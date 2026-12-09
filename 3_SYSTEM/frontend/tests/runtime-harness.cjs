@@ -9,7 +9,9 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const TYPES = {'.js':'text/javascript','.json':'application/json','.css':'text/css','.html':'text/html','.png':'image/png'};
 
-async function bootRuntime(){
+// hash: arranca una de las ventanas cliente ('#session', '#results', '#process-editor'),
+// que boot.js enruta por su cuenta en lugar del shell interno.
+async function bootRuntime({hash=''}={}){
   const errors=[];
   const server=createServer(async(req,res)=>{
     const name=req.url==='/'?'index.html':req.url.slice(1).split('?')[0];
@@ -23,7 +25,7 @@ async function bootRuntime(){
   const url=`http://127.0.0.1:${server.address().port}/`;
   const virtualConsole=new VirtualConsole();
   virtualConsole.on('jsdomError',e=>errors.push(e.message));
-  const dom=await JSDOM.fromURL(url,{resources:'usable',runScripts:'dangerously',virtualConsole,
+  const dom=await JSDOM.fromURL(url+hash,{resources:'usable',runScripts:'dangerously',virtualConsole,
     beforeParse(w){
       w.structuredClone=structuredClone;
       w.fetch=(input,options)=>fetch(new URL(input,url),options);
@@ -39,7 +41,13 @@ async function bootRuntime(){
       await new Promise(r=>setTimeout(r,20));
     }
   };
-  await until(()=>d.querySelector('h1')&&w.eval('typeof uat3Seed')==='function');
+  // Las ventanas cliente no pintan el shell interno, así que sólo se espera a que arranquen.
+  // boot.js enruta por hash de forma síncrona y marca el cuerpo: 'session-display' en las
+  // ventanas cliente, 'mode-internal' o 'mode-process-editor' en el resto. Esperar esa clase
+  // evita leer el shell estático de index.html antes de que el arranque decida.
+  await until(()=>hash
+    ?['session-display','mode-process-editor','mode-internal'].some(c=>d.body.classList.contains(c))
+    :d.querySelector('h1')&&w.eval('typeof uat3Seed')==='function');
   return {
     dom,w,d,url,errors,until,
     click:s=>{const el=d.querySelector(s);if(!el)throw Error('no existe: '+s);el.click();},
