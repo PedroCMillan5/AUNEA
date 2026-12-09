@@ -499,13 +499,19 @@ async function main(){
      return {crossing,pathCount:alternative.length,start:boundary('start'),end:boundary('end'),
        badges:[...board.querySelectorAll('.graph-decision-inline>.process-node-links')].map(el=>getComputedStyle(el).top),
        labels:[...board.querySelectorAll('.graph-decision-copy .boundary-kicker')].map(el=>el.textContent),
+       gatewayCount:board.querySelectorAll('.graph-decision-gateway').length,
        routeStart:alternative.map(path=>{
          const p=path.getPointAtLength(0),caption=board.querySelector('.graph-decision-copy').getBoundingClientRect();
-         const gateway=board.querySelector('.graph-decision-gateway').getBoundingClientRect();
+         // Un proceso puede tener varias bifurcaciones: cada ruta NO se mide contra SU compuerta,
+         // no contra la primera del lienzo. Medirlas todas contra una sola comparaba lienzos distintos.
+         const centers=[...board.querySelectorAll('.graph-decision-gateway')]
+           .map(g=>{const r=g.getBoundingClientRect();return r.left+r.width/2;});
+         const start=base.left+p.x;
          const next=path.getPointAtLength(Math.min(12,path.getTotalLength()));
-         return {x:base.left+p.x,y:base.top+p.y,
+         return {x:start,y:base.top+p.y,
            captionBottom:caption.bottom,captionCenter:caption.left+caption.width/2,
-           gatewayCenter:gateway.left+gateway.width/2,
+           gatewayCenter:centers.reduce((best,c)=>
+             Math.abs(c-start)<Math.abs(best-start)?c:best,centers[0]),
            vertical:Math.abs(p.x-next.x)<1};
        }),
        percentage:document.querySelector('.asis-demand-facts')?.innerText||'',rate:currentEng().answers.DF028};
@@ -517,6 +523,9 @@ async function main(){
      'NO must start below the last line of decision text');
    assert.ok(mapAudit.routeStart.every(p=>Math.abs(p.x-p.gatewayCenter)<2&&p.vertical),
      'NO must follow the original centered vertical-down layout');
+   // Emparejar por cercanía no debe poder tapar una compuerta sin ruta dibujada.
+   assert.equal(new Set(mapAudit.routeStart.map(p=>Math.round(p.gatewayCenter))).size,
+     mapAudit.gatewayCount,'every gateway must own exactly one drawn NO route');
    assert.ok(mapAudit.labels.some(s=>/Paso \d+ · Decisión/.test(s)),'the gateway includes its step number');
    for(const kind of ['start','end']){
      assert.ok(mapAudit[kind].text.length>25,'full '+kind+' boundary was loaded');
