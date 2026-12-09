@@ -81,10 +81,13 @@ async function requestScenario(e,o,scenario){
 }
 // El resultado ya calculado para una opción, mirando primero la óptima del motor y después las
 // alternativas guardadas. Nunca se fabrica uno: si no está, la columna lo dice.
+// La acción tiene que coincidir, no sólo el nivel de IA: ACT02 optimiza una herramienta que el
+// cliente ya tiene y ACT03 construye un sistema. Son líneas comerciales distintas, así que colar
+// el resultado de una en la columna de la otra mostraría su cobertura y su precio bajo una
+// promesa que no es la suya. Si falta, se calcula; nunca se sustituye.
 function solutionOptionResult(e,o,option){
   const all=[o?.optimal_scenario,...(e?.scenarioResults||[])].filter(Boolean);
-  return all.find(s=>s.ai_level_id===option.aiId&&s.action_id===option.actionId)
-    ||all.find(s=>s.ai_level_id===option.aiId)||null;
+  return all.find(s=>s.ai_level_id===option.aiId&&s.action_id===option.actionId)||null;
 }
 // Las tres se calculan al mismo nivel funcional que recomienda el motor, para que la comparación sea
 // entre inteligencias y no entre alcances distintos. Si no hay recomendación, se deja que decida el
