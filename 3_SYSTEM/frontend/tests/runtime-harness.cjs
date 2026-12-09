@@ -1,0 +1,86 @@
+// Helper de pruebas, no es una prueba: arranca el runtime modular real en un DOM aislado.
+// Tres ficheros montaban este mismo arranque a mano (runtime, no-reask, pg11-dom-journey); las
+// pruebas de página nuevas lo comparten en lugar de repetir veinticinco líneas cada una.
+// No requiere backend vivo: quien necesite motor sustituye w.fetch en su propia prueba.
+const {JSDOM, VirtualConsole} = require('jsdom');
+const {createServer} = require('node:http');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const TYPES = {'.js':'text/javascript','.json':'application/json','.css':'text/css','.html':'text/html','.png':'image/png'};
+
+async function bootRuntime(){
+  const errors=[];
+  const server=createServer(async(req,res)=>{
+    const name=req.url==='/'?'index.html':req.url.slice(1).split('?')[0];
+    try{
+      const bytes=await fs.readFile(path.join(root,name));
+      res.setHeader('Content-Type',TYPES[path.extname(name)]||'text/plain');
+      res.end(bytes);
+    }catch{res.statusCode=404;res.end('missing');}
+  });
+  await new Promise(r=>server.listen(0,'127.0.0.1',r));
+  const url=`http://127.0.0.1:${server.address().port}/`;
+  const virtualConsole=new VirtualConsole();
+  virtualConsole.on('jsdomError',e=>errors.push(e.message));
+  const dom=await JSDOM.fromURL(url,{resources:'usable',runScripts:'dangerously',virtualConsole,
+    beforeParse(w){
+      w.structuredClone=structuredClone;
+      w.fetch=(input,options)=>fetch(new URL(input,url),options);
+      w.confirm=()=>true;
+      w.URL.createObjectURL=()=>'blob:uat';
+      w.URL.revokeObjectURL=()=>{};
+    }});
+  const w=dom.window,d=w.document;
+  const until=async fn=>{
+    const end=Date.now()+5000;
+    while(!fn()){
+      if(Date.now()>end)throw Error('Timeout: '+d.body.textContent.slice(-600));
+      await new Promise(r=>setTimeout(r,20));
+    }
+  };
+  await until(()=>d.querySelector('h1')&&w.eval('typeof uat3Seed')==='function');
+  return {
+    dom,w,d,url,errors,until,
+    click:s=>{const el=d.querySelector(s);if(!el)throw Error('no existe: '+s);el.click();},
+    fill:(s,v)=>{const el=d.querySelector(s);if(!el)throw Error('no existe: '+s);el.value=v;
+      el.dispatchEvent(new w.Event('change',{bubbles:true}));},
+    text:()=>d.querySelector('#content')?.textContent||'',
+    open:page=>{w.eval(`state.activePage=${JSON.stringify(page)};render()`);},
+    // La app programa un guardado de recuperación a 350 ms. Cerrar la ventana antes de que
+    // dispare deja actividad asíncrona apuntando a un documento ya destruido, así que se le
+    // deja terminar en lugar de intentar alcanzar un temporizador interno del módulo.
+    close:async()=>{
+      await new Promise(r=>setTimeout(r,450));
+      dom.window.close();
+      await new Promise(r=>server.close(r));
+    }
+  };
+}
+
+// Carga uno de los tres casos sintéticos por su nombre de fichero y lo deja activo.
+async function seedCase(h,name='invoices'){
+  await h.w.eval(`(async()=>{
+    const row=uat3Seed(await (await fetch('uat/cases/${name}.json')).json());
+    if(typeof reconcileLoadedUat3InvoiceFlow==='function')reconcileLoadedUat3InvoiceFlow(row.engagement);
+    state.companies.push(row.company);state.contacts.push(...row.contacts);
+    state.opportunities.push(row.opportunity);state.interactions.push(row.interaction);
+    state.engagements.push(row.engagement);state.activeEngagementId=row.engagement.id;
+    render();
+  })()`);
+  await h.until(()=>h.w.eval('!!currentEng()'));
+}
+
+// Sella un AS-IS sintético para ejercitar sólo el comportamiento posterior al diagnóstico.
+// Las puertas del motor se dejan declaradas, no preconfirmadas en silencio.
+function sealSynthetic(h,reason='fixture sintético de prueba de página'){
+  h.w.eval(`(()=>{const e=currentEng();
+    e.confirmedAsIs=true;e.answers.DF093='YES';e.asIsConfirmedAt=now();
+    const snap=sealConfirmedSnapshot(e,${JSON.stringify(reason)});
+    e.engineGates=Object.fromEntries(ENGINE_GATE_CONTRACT.map(c=>[c.key,c.key==='existing_tool_can_close'?'YES':'NO']));
+    e.engineGateReview={snapshotVersion:snap.version,
+      decisions:Object.fromEntries(ENGINE_GATE_CONTRACT.map(c=>[c.key,{answer:e.engineGates[c.key]}]))};
+    render();})()`);
+}
+
+module.exports={bootRuntime,seedCase,sealSynthetic};
