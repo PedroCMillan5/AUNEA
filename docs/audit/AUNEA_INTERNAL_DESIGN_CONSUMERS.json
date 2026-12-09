@@ -745,6 +745,7 @@
             "pages/results-official.js",
             "domain/tobe-transactions.js",
             "pages/tobe.js",
+            "pages/comparison.js",
             "pages/crm-companies.js",
             "pages/crm-contacts.js",
             "pages/crm-interactions.js",
@@ -1780,7 +1781,7 @@
       "path": "pages/results.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-RESULTS-VIEW-010",
-      "lines": 592,
+      "lines": 596,
       "family": [
         "Resultados / PG10"
       ],
@@ -1870,6 +1871,7 @@
         "process-graph-readonly",
         "result-item",
         "result-list",
+        "section",
         "warn"
       ]
     },
@@ -2244,7 +2246,7 @@
       "path": "pages/comparison.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PG12-OVERLAY-VIEW-470",
-      "lines": 404,
+      "lines": 409,
       "family": [
         "Comparación / posterior"
       ],
@@ -2255,6 +2257,7 @@
         "aunea-ui-section-title",
         "btn",
         "btn-outline",
+        "btn-primary",
         "btn-small",
         "confirmed",
         "field",
@@ -4733,6 +4736,7 @@
         "pages/results-official.js",
         "domain/tobe-transactions.js",
         "pages/tobe.js",
+        "pages/comparison.js",
         "pages/crm-companies.js",
         "pages/crm-contacts.js",
         "pages/crm-interactions.js",
@@ -12883,6 +12887,7 @@
         "core/state.js",
         "domain/no-reask.js",
         "domain/company.js",
+        "pages/results.js",
         "ui/shell.js",
         "domain/internal-ai-pilot.js",
         "pages/tobe-global.js"
@@ -18952,6 +18957,7 @@
           "pages/results-official.js",
           "domain/tobe-transactions.js",
           "pages/tobe.js",
+          "pages/comparison.js",
           "pages/crm-companies.js",
           "pages/crm-contacts.js",
           "pages/crm-interactions.js",
@@ -20368,6 +20374,7 @@
           "core/state.js",
           "domain/no-reask.js",
           "domain/company.js",
+          "pages/results.js",
           "ui/shell.js",
           "domain/internal-ai-pilot.js",
           "pages/tobe-global.js"
