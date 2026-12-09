@@ -1664,6 +1664,53 @@ async function main(){
 
   // [AUNEA-UAT-PG11-PG12-BROWSER-238] END
 
+  // [AUNEA-UAT-ALL-SURFACES-BROWSER-571] START — every surface painted in a real browser.
+  // PURPOSE: acreditar en Chromium el recorrido que jsdom ya cubre: cada ruta registrada y cada
+  // etapa del Diagnostic Master pinta contenido, se identifica con un encabezado y no deja un
+  // solo error de JavaScript. Las ventanas por hash se cubren en all-surfaces-walk.test.cjs,
+  // porque abrirlas aquí recarga la página y destruye el estudio que el resto del arnés usa.
+  // BOUNDARY: no afirma redacción ni diseño; sólo que la superficie existe y se pinta.
+  const estadoAntesDelRecorrido=await page.evaluate(()=>JSON.stringify({
+    answers:currentEng()?.answers,steps:currentEng()?.processSteps,projects:state.projects
+  }));
+  const paginaPrevia=await page.evaluate(()=>state.activePage);
+  const etapaPrevia=await page.evaluate(()=>currentEng()?.stageId);
+  const recorrido=await page.evaluate(async()=>{
+    const esperar=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    const medir=()=>{const c=document.getElementById('content');
+      return {chars:(c?.textContent||'').trim().length,
+        encabezado:!!c?.querySelector('h1,h2,h3')};};
+    const rutas=[],etapas=[];
+    for(const ruta of Object.keys(pages).sort()){
+      state.activePage=ruta;render();await esperar();
+      rutas.push({ruta,...medir()});
+    }
+    const eng=currentEng();
+    for(const etapa of stageList().map(s=>s.Stage_ID)){
+      eng.stageId=etapa;state.activePage='diagnostico';render();await esperar();
+      etapas.push({etapa,...medir()});
+    }
+    return {rutas,etapas};
+  });
+  assert.equal(recorrido.rutas.length,24,'el mapa de páginas registra 24 rutas');
+  assert.equal(recorrido.etapas.length,9,'el Diagnostic Master declara 9 etapas');
+  for(const s of [...recorrido.rutas,...recorrido.etapas]){
+    const nombre=s.ruta||s.etapa;
+    assert.ok(s.chars>=40,nombre+' pinta sólo '+s.chars+' caracteres en Chromium');
+    assert.ok(s.encabezado,nombre+' no se identifica con un encabezado en Chromium');
+  }
+  assert.equal(await page.evaluate(()=>JSON.stringify({
+    answers:currentEng()?.answers,steps:currentEng()?.processSteps,projects:state.projects
+  })),estadoAntesDelRecorrido,'visitar las superficies no debe tocar el estudio');
+  // Recorrer las etapas mueve el puntero de etapa del estudio: se repone para que el resto
+  // del arnés siga encontrando el estudio donde lo dejó.
+  await page.evaluate(([p,e])=>{const eng=currentEng();if(eng)eng.stageId=e;
+    state.activePage=p;render()},[paginaPrevia,etapaPrevia]);
+  console.log('ALL_SURFACES_BROWSER_PASS: '+recorrido.rutas.length+' rutas y '
+    +recorrido.etapas.length+' etapas pintadas sin errores de JavaScript');
+
+  // [AUNEA-UAT-ALL-SURFACES-BROWSER-571] END
+
   await require('./ui-l4-l5-browser.cjs')({page,outDir});
   assert.deepEqual(failures,[],'Unhandled browser JS errors: '+failures.join(' / '));
   process.stdout.write('CHROMIUM_UAT_PASS: 1 study generated, navigated and recovered after reload.\n');
