@@ -50,6 +50,23 @@ function processLayerConfirmations(e){
 function processLayerKey(tab){return tab==='fricciones'?'frictions':tab==='riesgos'?'risks':tab==='impacto'?'impact':'map'}
 function allProcessLayersConfirmed(e){const x=processLayerConfirmations(e);return !!(x.map&&x.frictions&&x.risks&&x.impact)}
 
+// [AUNEA-FE-ASIS-BRANCH-TYPE-550] START — el tipo de paso manda sobre la respuesta del consultor.
+// PURPOSE: impedir que un AS-IS se confirme con una decisión o una aprobación que sólo tiene una
+//          salida. OS_STEP_TYPE llama a ST04 «Decisión / bifurcación» y a ST05 «Aprobación»: una
+//          aprobación que sólo puede aprobarse no es una aprobación, y el camino de rechazo
+//          desaparecía del mapa sin que nadie lo dijera.
+// SOURCE: OS_STEP_TYPE ST04/ST05; DF041 (obligatorio IF_DECISION_OR_APPROVAL); DF043 ruta de
+//         excepción «Tipo + condición + destino + owner»; DEC-050/065.
+// INPUTS: pasos activos. OUTPUTS: incidencias de integridad. No cambia datos ni cálculos.
+// CHANGE_RISK: HIGH; endurece la puerta de PG09 para cualquier proceso nuevo.
+const ASIS_BRANCHING_STEP_TYPES=Object.freeze(['ST04','ST05']);
+// El consultor puede convertir una tarea en bifurcación, pero no puede declarar que una
+// aprobación no se bifurca: para eso cambia el tipo del paso.
+function asisBranchingStep(s){
+  return ASIS_BRANCHING_STEP_TYPES.includes(String(s?.step_type||''))
+    ||(typeof processDecisionStep==='function'&&processDecisionStep(s));
+}
+// [AUNEA-FE-ASIS-BRANCH-TYPE-550] END
 function processLayerIntegrityIssues(e,key){
   if(!e)return [{layer:key||'map',message:'No hay un estudio activo.'}];
   const steps=typeof activeSteps==='function'?activeSteps(e):(e.processSteps||[]).filter(x=>x.status!=='SUPERSEDED');
@@ -63,8 +80,10 @@ function processLayerIntegrityIssues(e,key){
       };
       checkDest(s.normal_next_step,'El destino principal');
       if(s.exception_path)checkDest(s.exception_path.destination_step,'El destino alternativo');
-      if(typeof processDecisionStep==='function'&&processDecisionStep(s)&&(!s.normal_next_step||!s.exception_path?.destination_step))
-        push(`La decisión "${s.step_name||'Paso '+(i+1)}" necesita destino en ambas rutas.`);
+      if(asisBranchingStep(s)&&(!s.normal_next_step||!s.exception_path?.destination_step))
+        push(ASIS_BRANCHING_STEP_TYPES.includes(String(s.step_type||''))
+          ?`"${s.step_name||'Paso '+(i+1)}" es de tipo ${s.step_type==='ST05'?'Aprobación':'Decisión / bifurcación'} y necesita destino en ambas rutas: di qué pasa cuando no se aprueba o no se cumple la condición —volver a un paso anterior o terminar el expediente—, o cambia el tipo del paso si de verdad tiene una sola salida.`
+          :`La decisión "${s.step_name||'Paso '+(i+1)}" necesita destino en ambas rutas.`);
       const er=s.error_rate&&typeof s.error_rate==='object'?s.error_rate:null;
       if(er?.mode==='percent'&&Number(er.value)>100)push(`El porcentaje de error de "${s.step_name||'Paso '+(i+1)}" debe estar entre 0 y 100.`);
       if(er?.mode==='count'&&Number(er.value)>0&&!er.period)push(`La frecuencia en casos de "${s.step_name||'Paso '+(i+1)}" necesita periodo.`);
@@ -74,9 +93,11 @@ function processLayerIntegrityIssues(e,key){
   // SOURCE: Diagnostic Master DF042/043; DEC-050/065. Only branched maps require
   // explicit links for each step; purely linear maps retain ordered-step semantics.
   // No UI projection or guessed successor is used to validate the stored graph.
-  if(key==='map'&&steps.length&&typeof processDecisionStep==='function'&&steps.some(processDecisionStep)){
+  // El tipo de paso decide si el mapa tiene ramas. Si dependiera de la respuesta del consultor,
+  // contestar «No» en todas apagaría de golpe la comprobación de alcanzabilidad del grafo entero.
+  if(key==='map'&&steps.length&&steps.some(asisBranchingStep)){
     const byId=new Map(steps.map(s=>[s.id,s]));
-    const destinations=s=>processDecisionStep(s)?[s.normal_next_step,s.exception_path?.destination_step]:[s.normal_next_step];
+    const destinations=s=>asisBranchingStep(s)?[s.normal_next_step,s.exception_path?.destination_step]:[s.normal_next_step];
     const nextOf=s=>destinations(s).filter(x=>byId.has(x));
     steps.forEach((s,i)=>{
       if(!s.normal_next_step)push(`El paso ${i+1} («${s.step_name||s.id}») necesita un destino principal persistido o Fin del proceso.`);

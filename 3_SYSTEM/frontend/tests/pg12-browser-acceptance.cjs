@@ -211,7 +211,9 @@ async function main(){
     await page.locator('.pg12-view-selector [data-pg12-view="actual"]').click();
     const originalRemovedStyle=await json(page,()=>{
       const cell=document.querySelector('.pg12-native-map [data-pg12-state="removed"]'),
-        card=cell?.querySelector('.graph-flow-step');
+        // Una aprobación con sus dos rutas declaradas se dibuja como bifurcación en línea,
+        // igual que una decisión. Lo que se comprueba es su estilo, no de qué tipo es la tarjeta.
+        card=cell?.querySelector('.graph-flow-step,.graph-decision-inline');
       if(!card)throw Error('original removed activity is missing');
       const style=getComputedStyle(card);
       return {opacity:style.opacity,decoration:style.textDecorationLine,

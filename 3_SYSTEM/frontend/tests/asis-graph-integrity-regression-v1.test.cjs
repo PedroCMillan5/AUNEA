@@ -20,6 +20,8 @@ function extract(source,start,end){
 }
 const code=[
   extract(processSrc,'function processGraphData(e,steps){','function processNodeIconName('),
+  // El tipo de paso manda sobre la respuesta del consultor: la integridad del grafo depende de él.
+  extract(lifecycleSrc,'const ASIS_BRANCHING_STEP_TYPES','function processLayerIntegrityIssues(e,key){'),
   extract(lifecycleSrc,'function processLayerIntegrityIssues(e,key){','function captureIntegrityIssues(e){')
 ].join('\n');
 const ctx={

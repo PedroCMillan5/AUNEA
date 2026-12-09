@@ -292,7 +292,10 @@
       "decision": [
         "AUTHORITY"
       ],
-      "next": 4
+      "next": 4,
+      "no": "END",
+      "exceptionType": "AMOUNT_THRESHOLD",
+      "exceptionCondition": "El presupuesto excepcional no se aprueba"
     },
     {
       "name": "Crear registro único y asignar responsable",

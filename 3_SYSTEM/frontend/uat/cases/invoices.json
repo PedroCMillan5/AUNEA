@@ -318,7 +318,11 @@
       "decision": [
         "AUTHORITY"
       ],
-      "next": 5
+      "next": 5,
+      "no": 1,
+      "exceptionType": "MANUAL_OVERRIDE",
+      "exceptionCondition": "Dirección no aprueba la factura",
+      "exceptionOwner": "FINANCE"
     },
     {
       "name": "Registrar en ERP y archivar expediente",

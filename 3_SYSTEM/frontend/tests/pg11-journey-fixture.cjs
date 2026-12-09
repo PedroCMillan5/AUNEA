@@ -3,7 +3,13 @@ module.exports=async function setupPg11Journey({kind,backend}){
    const fixture=await (await fetch('uat/cases/invoices.json')).json(),row=uat3Seed(fixture),e=row.engagement;
    const original=e.processSteps;
    const names=kind==='invoice'?['Recibir factura','Determinar si procede aprobación','Aprobar factura','Registrar en ERP']:['Recibir mercancía','Validar entrega','Tratar incidencias','Expedir mercancía'];
-   e.processSteps=[original[0],original[3],original[4],original[5]].map((s,i)=>({...s,id:'P'+(i+1),step_name:names[i],step_type:i===1?'ST04':i===2&&kind==='invoice'?'ST05':'ST02',normal_next_step:i===3?'__END__':'P'+(i+2),exception_path:i===1?{destination_step:'P4',condition:'No procede intervención'}:undefined}));
+   // Al forzar el tipo del paso hay que reponer su marca de bifurcación: estos pasos se reutilizan
+   // para el caso de mercancía, y arrastrar el has_decision de la aprobación de facturas dejaría
+   // una segunda ruta exigida y sin destino en un paso que aquí es una tarea.
+   const bifurca=i=>i===1||(i===2&&kind==='invoice');
+   e.processSteps=[original[0],original[3],original[4],original[5]].map((s,i)=>({...s,id:'P'+(i+1),step_name:names[i],step_type:i===1?'ST04':i===2&&kind==='invoice'?'ST05':'ST02',_ui:{...(s._ui||{}),has_decision:bifurca(i)},normal_next_step:i===3?'__END__':'P'+(i+2),exception_path:i===1?{destination_step:'P4',condition:'No procede intervención'}
+     // La aprobación sintética declara su ruta de rechazo como la real: vuelve a Finanzas.
+     :i===2&&kind==='invoice'?{type:'MANUAL_OVERRIDE',condition:'Dirección no aprueba la factura',destination_step:'P1',owner:'FINANCE'}:undefined}));
    e.frictions=e.frictions.slice(0,1).map(f=>({...f,affected_steps:['P1'],client_label:'Reintroducción duplicada',frequency:f.frequency?.mode==='percent'?{...f.frequency,period:''}:f.frequency,time_attribution:{mode:'INCLUDED',step_id:'P1'}}));
    e.risks=e.risks.slice(0,1).map(r=>({...r,step_ids:['P1']}));e.economicInputs=e.economicInputs.map(x=>({...x,step_ids:['P1']}));e.answers.DF093='YES';
    e.confirmedAsIs=true;e.confirmedSnapshots=[];e.tobeProposals=[];e.answers.DF051=[];e.answers.DF075=['FINAL_DECISION'];e.answerDetails=e.answerDetails||{};e.answerDetails.DF075__steps=['P3'];
