@@ -199,7 +199,8 @@ function registerInternalWorkPages(){
   // [AUNEA-FE-PG11-GUIDED-INSPECTOR-253] END
   // [AUNEA-FE-PG11-TRANSFORMATION-LIVE-259] START
   // The canonical select emits change on its hidden owner input. Update only
-  // the visible label/help; values remain untouched until explicit save.
+  // the visible label/help; this block never rewrites typed text. The value is
+  // flushed to the model by the autosave block (AUNEA-FE-PG11-AUTOSAVE-530).
   document.addEventListener('change',event=>{
     const target=event.target;
     if(state.activePage!=='tobe'||target?.dataset?.tobeField!=='transformation')return;
@@ -235,6 +236,58 @@ function registerInternalWorkPages(){
     }
   },true);
   // [AUNEA-FE-PG11-TRANSFORMATION-LIVE-259] END
+  // [AUNEA-FE-PG11-AUTOSAVE-530] START — typed TO-BE work persists without an explicit save.
+  // PURPOSE: close the gap where a consultant fills an activity, never presses
+  // «Guardar borrador», and the review gate stays shut with no visible cause.
+  // SOURCE: owner instruction 2026-12-09; DEC-055 review gate unchanged.
+  // INPUTS: the same controls saveTobeFromDom already reads.
+  // OUTPUTS: model write + markDirty. No validation rule changes, no re-render.
+  // CHANGE_RISK: MEDIUM; must not steal focus, so the page is never repainted here.
+  const TOBE_AUTOSAVE_SELECTOR=['[data-tobe-item][data-tobe-field]',
+    '[data-tobe-catalog-item] [data-model-set]','[data-tobe-multi-item] [data-v1-multi]',
+    '[data-tobe-multi-item] [data-tobe-drop-legacy]','[data-tobe-flow-start]',
+    '[data-tobe-route-step]','[data-tobe-decision-criterion]'].join(',');
+  function refreshTobePendingWork(){
+    const panel=document.querySelector('[data-tobe-blockers]');
+    const button=document.getElementById('advanceTobe');
+    if(!panel&&!button)return;
+    const e=currentEng(),p=latestTobe(e);
+    if(!e||!p||typeof tobeReviewBlockers!=='function')return;
+    const blockers=tobeReviewBlockers(e,p),count=blockers.length;
+    if(panel){
+      if(typeof tobeBlockersMarkup==='function')panel.innerHTML=tobeBlockersMarkup(blockers);
+      panel.hidden=!count;
+    }
+    if(button){
+      button.disabled=count>0;
+      if(count)button.setAttribute('title',count+' actividad(es) sin configurar');
+      else button.removeAttribute('title');
+      button.textContent='Marcar como revisado'+
+        (count?' ('+count+' pendiente'+(count===1?'':'s')+')':'');
+    }
+  }
+  let __auneaTobeAutosaveTimer=null;
+  function flushTobeAutosave(){
+    __auneaTobeAutosaveTimer=null;
+    if(state.activePage!=='tobe')return;
+    const e=currentEng();
+    if(!e||!tobeEditable(latestTobe(e)))return;
+    if(saveTobeFromDom(e)!==false)markDirty('Diseño TO-BE actualizado');
+    refreshTobePendingWork();
+  }
+  document.addEventListener('input',event=>{
+    if(state.activePage!=='tobe')return;
+    if(!event.target?.closest?.(TOBE_AUTOSAVE_SELECTOR))return;
+    if(__auneaTobeAutosaveTimer)clearTimeout(__auneaTobeAutosaveTimer);
+    __auneaTobeAutosaveTimer=setTimeout(flushTobeAutosave,350);
+  },true);
+  document.addEventListener('change',event=>{
+    if(state.activePage!=='tobe')return;
+    if(!event.target?.closest?.(TOBE_AUTOSAVE_SELECTOR))return;
+    if(__auneaTobeAutosaveTimer)clearTimeout(__auneaTobeAutosaveTimer);
+    __auneaTobeAutosaveTimer=setTimeout(flushTobeAutosave,350);
+  });
+  // [AUNEA-FE-PG11-AUTOSAVE-530] END
   // [AUNEA-FE-PG11-SELECT-206] START — retain unsaved consultant data before switching inspector.
   document.addEventListener('click',event=>{
     const selected=event.target?.closest?.('[data-tobe-select]');

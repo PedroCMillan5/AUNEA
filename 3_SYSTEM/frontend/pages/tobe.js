@@ -84,6 +84,20 @@ function saveTobeFromDom(e){
   p.updatedAt=now();markDirty('TO-BE v'+p.version+' actualizado');
   return true;
 }
+// [AUNEA-FE-PG11-PENDING-PANEL-531] START — shared markup for the live pending-work panel.
+// PURPOSE: one source of truth for the blocker list so the page render and the
+// in-place refresh after typing cannot drift apart.
+// SOURCE: DEC-055 review gate; tobeReviewBlockers (AUNEA-FE-PG11-REVIEW-GATE-199).
+// INPUTS: the blocker list. OUTPUTS: markup only. No rules, no state.
+// CHANGE_RISK: LOW.
+function tobeBlockersMarkup(blockers){
+  const list=Array.isArray(blockers)?blockers:[];
+  if(!list.length)return '';
+  return '<b>Falta esto para enviar a revisión</b><ul>'+
+    list.map(b=>'<li><button type="button" class="link-btn" data-tobe-select="'+
+      attr(b.id)+'">'+esc(b.name)+'</button> — '+esc(b.message)+'</li>').join('')+'</ul>';
+}
+// [AUNEA-FE-PG11-PENDING-PANEL-531] END
 // [AUNEA-FE-PG11-CANONICAL-CONTROLS-251] START
 // Reuse AS-IS process editor selections and catalogs; legacy drafts may contain
 // CSV labels/codes. Never replace an unrecognized legacy value silently.
@@ -1292,11 +1306,8 @@ function tobePage(){
           '<p>Revisa las oportunidades y configura cada actividad. Las reglas y la IA proponen; '+
           'el consultor decide qué entra en el TO-BE. El AS-IS no se modifica.</p></div>'+
           '<span class="tobe-task-guide-progress">'+reviewed+' de '+activityItems.length+' actividades configuradas</span></div>'+
-        (pendingBlockers.length?'<div class="tobe-blockers" role="status">'+
-          '<b>Falta esto para enviar a revisión</b>'+
-          '<p class="field-help">Lo que escribas cuenta cuando pulses «Guardar borrador».</p>'+
-          '<ul>'+pendingBlockers.map(b=>'<li><button type="button" class="link-btn" data-tobe-select="'+
-            attr(b.id)+'">'+esc(b.name)+'</button> — '+esc(b.message)+'</li>').join('')+'</ul></div>':'')+
+        (editable?'<div class="tobe-blockers" role="status" data-tobe-blockers'+
+          (pendingBlockers.length?'':' hidden')+'>'+tobeBlockersMarkup(pendingBlockers)+'</div>':'')+
         '<div class="tobe-ia-guide-summary" role="status"><strong>'+esc(aiSummaryTitle)+'</strong>'+
           '<p>'+esc(aiSummaryDescription)+'</p></div>'+
         '<div class="tobe-task-guide-steps">'+

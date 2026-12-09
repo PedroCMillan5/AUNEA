@@ -319,10 +319,14 @@ test('HTTP, arranque, modos UX, CRM, navegación, pasos, fricciones y persistenc
     d.querySelectorAll('[data-tobe-field="transformation"]').forEach(el=>el.value='Se mantiene');
     d.querySelectorAll('[data-tobe-field="futureActor"]').forEach(el=>el.value='Responsable del proceso');
      d.querySelectorAll('[data-tobe-field="problemResolved"]').forEach(el=>el.value='Se mantiene la actividad existente mientras no se acredite una mejora; controles de origen conservados.');
-    // El botón de avanzar está deshabilitado mientras queden bloqueos, así que la pantalla tiene que
-    // volver a pintarse tras poblar las actividades — que es lo que hace «Guardar borrador» en uso real.
-    w.eval('render()');
-    assert.equal(d.querySelector('.tobe-blockers'),null,'sin actividades pendientes no se lista nada');
+    // El autoguardado (AUNEA-FE-PG11-AUTOSAVE-530) vuelca lo escrito y refresca la lista
+    // de pendientes en sitio, sin repintar: basta con emitir el evento y esperar el retardo.
+    d.querySelector('[data-tobe-field="problemResolved"]')
+      ?.dispatchEvent(new w.window.Event('input',{bubbles:true}));
+    await new Promise(resolve=>w.window.setTimeout(resolve,500));
+    const blockersPanel=d.querySelector('[data-tobe-blockers]');
+    assert.ok(blockersPanel,'el panel de pendientes existe para poder rellenarse en vivo');
+    assert.equal(blockersPanel.hidden,true,'sin actividades pendientes no se lista nada');
     assert.equal(d.getElementById('advanceTobe').disabled,false,'y el botón queda disponible');
     click('#advanceTobe');
     assert.equal(w.eval('latestTobe(currentEng()).status'),'REVIEWED',
