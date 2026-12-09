@@ -486,8 +486,12 @@ function resultsPage(){
       '<section><h3>Línea base económica del proceso</h3>'+diagnosisEconomicsHtml(official.economic_result||{},record,official.process_time_projection)+'</section>'+
       '<section><h3>Riesgos y controles</h3>'+diagnosisRisksHtml(official.risk_result||{},record)+'</section></div>'
     :asisBaselineHtml(e);
+  // Contract: every internal-work page shows its forward action in the header, not buried in a
+  // section. The gate is the same one section 6 already owns — an official diagnosis exists — so this
+  // surfaces that decision, it does not add a second rule.
+  const forward=official?'<button class="btn btn-primary" data-page="tobe">Continuar al diseño TO-BE</button>':'';
   return pageTop('Diagnóstico interno','Diagnóstico del proceso confirmado: problemas, causas, impactos y evidencias. Las soluciones se definen en las etapas siguientes.',
-    '<button class="btn" data-page="diagnostico">Volver a Sesión 1</button><button class="btn btn-outline" data-page="proceso">Revisar AS-IS</button>')+
+    '<button class="btn" data-page="diagnostico">Volver a Sesión 1</button><button class="btn btn-outline" data-page="proceso">Revisar AS-IS</button>'+forward)+
     auneaUiLegacySection('1. Resumen del estudio','Snapshot confirmado y navegación por etapas.',heading)+
     auneaUiLegacySection('2. Estado actual y mapa AS-IS','Los tiempos declarados y el mapa permiten localizar el origen de cada problema.',reference+map)+
     auneaUiLegacySection('3. Integridad de datos y gaps','Cobertura, coherencia y evidencias, sin nueva captura de datos.',coverage)+

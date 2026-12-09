@@ -7,3 +7,6 @@ __pycache__/
 
 # Local backend runtime database (regenerated on demand; never a source of truth).
 aunea_runtime.db
+
+# Capturas de UAT en navegador: evidencia generada, se publica como artefacto del gate.
+3_SYSTEM/frontend/tests/browser-evidence/

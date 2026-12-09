@@ -133,7 +133,9 @@ async function main(){
     const auditText=await audit.innerText();
     assert.match(auditText,/Fricciones AS-IS/);
     assert.match(auditText,/Bloqueos/);
-    assert.match(auditText,/Avisos PG11/);
+    // The column header is uppercased by CSS (.data-table th), and innerText returns the rendered
+    // text. Assert the content, not the letter case a stylesheet happens to impose.
+    assert.match(auditText,/avisos pg11/i);
     const warningBalance=await json(page,()=>{
       const summary=[...document.querySelectorAll('.pg12-diff-stats>div')].find(x=>
         x.querySelector('span')?.textContent?.trim()==='Observaciones');

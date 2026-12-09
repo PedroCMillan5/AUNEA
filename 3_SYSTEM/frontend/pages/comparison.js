@@ -267,9 +267,14 @@ function tobeComparisonPage(){
     metric('Capacidad liberada','No disponible con evidencia suficiente','No inferida de la transformación')+
     metric('Ahorro de caja','No disponible con evidencia suficiente','No equiparar con capacidad')+
     metric('Riesgo residual futuro','No disponible con evidencia suficiente','Sin verificación del nuevo control')+'</div>';
+  // Contract: the forward action belongs in the header. Reaching this point already means the
+  // sources are compatible; what remains is that the comparison carries no blocking finding. The
+  // count comes from the same model the page renders, so no second rule is introduced here.
+  const blocking=pg12ComparisonCounters(pg12OverlayModel(e,p,source)).blocking;
+  const forward=blocking?'':'<button class="btn btn-primary" data-page="escenarios">Continuar a escenarios</button>';
   return pageTop('AS-IS vs TO-BE','Versión AS-IS '+esc(source.version)+
       ' · TO-BE v'+esc(p.version)+'. Comparación de fuentes revisadas; sin cálculos económicos en el navegador.',
-      '<button class="btn" data-page="tobe">Volver a TO-BE</button>')+
+      '<button class="btn" data-page="tobe">Volver a TO-BE</button>'+forward)+
     '<main class="pg12-workspace">'+
       auneaUiStructureStart('section',{className:'aunea-ui-work-surface pg12-primary',ariaLabel:'Mapa comparativo único'})+
         '<header class="pg12-work-head"><div><span class="tobe-eyebrow">01 · COMPARACIÓN DE PROCESO</span>'+

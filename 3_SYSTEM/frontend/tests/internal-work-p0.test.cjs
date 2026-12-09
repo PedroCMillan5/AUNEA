@@ -1226,3 +1226,101 @@ test('PG10 explains risk severity before/after controls and does not hallucinate
   assert.doesNotMatch(html,/Se han evitado|Controles eficaces confirmados/);
 });
 // [AUNEA-UAT-PG10-COST-RISK-172] END
+
+// --- Contrato de páginas de trabajo interno -----------------------------------------------------
+// docs/TRABAJO_INTERNO_CONTRATO_PAGINAS.md fija qué hace cada página. Estas pruebas lo sujetan:
+// las acciones que el contrato declara están, y las que prohíbe no aparecen.
+const contractDoc=fs.readFileSync(path.join(root,'../../docs/TRABAJO_INTERNO_CONTRATO_PAGINAS.md'),'utf8');
+const officialPages=fs.readFileSync(path.join(root,'pages/results-official.js'),'utf8');
+const projectsPage=fs.readFileSync(path.join(root,'pages/projects.js'),'utf8');
+const shell=fs.readFileSync(path.join(root,'ui/shell.js'),'utf8');
+
+// The slice of a page function, so an assertion about one page cannot be satisfied by another.
+function pageBody(source,fn){
+  const from=source.indexOf('function '+fn+'(');
+  assert.ok(from>=0,fn+' must exist');
+  const next=source.indexOf('\nfunction ',from+10);
+  return source.slice(from,next<0?source.length:next);
+}
+
+test('contract: the nine internal-work routes are documented and registered',()=>{
+  const routes=['resultados','tobe','comparacion','escenarios','recomendacion',
+    'revision','quote','modoresultados','implementacion'];
+  const navBlock=state.slice(state.indexOf('const INTERNAL_WORK_NAV'),state.indexOf('const SYSTEM_NAV'));
+  for(const route of routes){
+    assert.ok(contractDoc.includes('ruta `'+route+'`'),route+' must have a contract entry');
+    assert.ok(navBlock.includes("'"+route+"'"),route+' must be in the internal-work rail');
+  }
+  // The rail and the contract describe the same set: no page without a card, no card without a page.
+  const documented=(contractDoc.match(/ruta `([a-z]+)`/g)||[]).map(m=>m.slice(6,-1));
+  assert.deepEqual([...documented].sort(),[...routes].sort());
+});
+
+test('contract: PG10 and PG12 expose their forward action in the header',()=>{
+  // Both used to offer only backward actions, with continuation buried in a section.
+  const pg10=pageBody(results,'resultsPage');
+  assert.match(pg10,/const forward=official\?'<button class="btn btn-primary" data-page="tobe">/);
+  assert.match(pg10,/data-page="proceso">Revisar AS-IS<\/button>'\+forward/);
+  const pg12=pageBody(comparison,'tobeComparisonPage');
+  assert.match(pg12,/data-page="escenarios">Continuar a escenarios</);
+  assert.match(pg12,/data-page="tobe">Volver a TO-BE<\/button>'\+forward/);
+});
+
+test('contract: forward actions are gated, never unconditional',()=>{
+  // PG10 only continues once an official diagnosis exists; PG12 only once nothing blocks.
+  assert.match(pageBody(results,'resultsPage'),/const forward=official\?/);
+  const pg12=pageBody(comparison,'tobeComparisonPage');
+  assert.match(pg12,/const blocking=pg12ComparisonCounters\(pg12OverlayModel\(e,p,source\)\)\.blocking/);
+  assert.match(pg12,/const forward=blocking\?''/);
+});
+
+test('contract: human review is the only gate that opens the client surface',()=>{
+  // Modo Resultados has no approval of its own: it reads the review's.
+  assert.match(display,/function buildResultsProjection\(e\)\{[\s\S]{0,400}approvedOutputReview\(e\)/);
+  assert.match(display,/if\(!snap\|\|!tobe\|\|!o\|\|!review\)/);
+  const launcher=pageBody(display,'resultsModeLauncherPage');
+  assert.doesNotMatch(launcher,/advanceOutputReview|createOutputReview/,
+    'the client launcher must not be able to approve anything itself');
+  // Whoever approves also decides, explicitly, whether the price may be shown.
+  assert.match(fs.readFileSync(path.join(root,'pages/internal-work-events.js'),'utf8'),
+    /advanceOutputReview\(e,!!by\('authorizeResultsPrice'\)\?\.checked\)/);
+});
+
+test('contract: the recommendation page reads results and never edits them',()=>{
+  const page=pageBody(officialPages,'recommendationPage');
+  // The meeting recap is a consultant note on the study — the single declared exception.
+  assert.match(page,/id="meetingRecap"/);
+  assert.match(page,/id="saveRecap"/);
+  assert.match(shell,/by\('saveRecap'\)\.onclick=\(\)=>\{currentEng\(\)\.meetingRecap=/);
+  // Nothing on this page may recompute or restate an engine output.
+  for(const forbidden of ['runDiag','newScenario','createProject','advanceOutputReview','printQuote']){
+    assert.ok(!page.includes('id="'+forbidden+'"'),
+      'recomendación must not expose '+forbidden+': engine outputs are read here, not produced');
+  }
+});
+
+test('contract: scenarios are created in Escenarios and chosen in Cotización',()=>{
+  const scenarios=pageBody(officialPages,'scenariosPage');
+  assert.match(scenarios,/id="newScenario"/);
+  assert.ok(!scenarios.includes('quoteScenario'),
+    'choosing the quoted scenario belongs to Cotización, not Escenarios');
+  const quote=pageBody(officialPages,'quotePage');
+  // The select is built through the shared control helper, not as raw markup.
+  assert.match(quote,/auneaSelectControl\('quoteScenario'/);
+  assert.match(shell,/by\('quoteScenario'\)\.onchange=\(\)=>\{currentEng\(\)\.selectedScenarioIndex=/);
+  // The review reads that same choice as its source, so the two cannot drift apart.
+  assert.match(fs.readFileSync(path.join(root,'domain/output-review.js'),'utf8'),
+    /e\?\.selectedScenarioIndex\s*\?\?\s*0/);
+});
+
+test('contract: the project is created from an implementation decision, not from a quote',()=>{
+  assert.match(pageBody(officialPages,'quotePage'),/id="createProject"/);
+  assert.match(shell,/by\('createProject'\)\.onclick=createProjectFromEngagement/);
+  // The guard lives in the action, so pressing it without a decision sends you to page 9.
+  assert.match(state,/function createProjectFromEngagement\(\)\{[\s\S]{0,260}recordImplementationDecision\(e\)/);
+  assert.match(state,/if\(!result\.ok\)\{toast\(result\.error\);state\.activePage='implementacion'/);
+  const impl=pageBody(projectsPage,'implementationPage');
+  for(const id of ['generateSpecification','approveSpecification','decideImplementation']){
+    assert.ok(impl.includes('id="'+id+'"'),'implementación must own '+id);
+  }
+});

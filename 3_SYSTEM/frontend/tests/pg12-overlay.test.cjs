@@ -287,12 +287,15 @@ test('PG12 audit reconciles warnings from added and unlinked steps',()=>{
   assert.ok(cells.length>=24,'source+new+orphan warnings require all audit rows');
 });
 test('PG12 refuses to mix a reviewed TO-BE with a materially changed AS-IS',()=>{
-  const {context}=harness();
+  // harness() already evaluated comparison.js into this context, so re-running the module here would
+  // redeclare its top-level `let __auneaPg12View` in the same global lexical scope and throw. The page
+  // is called through the api the harness returns, and the guard is driven by overriding the context
+  // global it reads at call time (`typeof tobeAsisCompatibility==='function'`).
+  const {api,context}=harness();
   context.tobeAsisCompatibility=()=>({
     compatible:false,message:'AS-IS v3 contiene cambios reales frente a la fuente TO-BE v2.'
   });
-  context.auneaUiFeedbackMessage=(_level,message)=>'<p>'+message+'</p>';
-  const page=vm.runInNewContext(code+';tobeComparisonPage()',context);
+  const page=api.tobeComparisonPage();
   assert.match(page,/contiene cambios reales/);
   assert.match(page,/Volver a TO-BE/);
   assert.doesNotMatch(page,/class="process-graph-board"/);
