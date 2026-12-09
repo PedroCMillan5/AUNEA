@@ -319,6 +319,11 @@ test('HTTP, arranque, modos UX, CRM, navegación, pasos, fricciones y persistenc
     d.querySelectorAll('[data-tobe-field="transformation"]').forEach(el=>el.value='Se mantiene');
     d.querySelectorAll('[data-tobe-field="futureActor"]').forEach(el=>el.value='Responsable del proceso');
      d.querySelectorAll('[data-tobe-field="problemResolved"]').forEach(el=>el.value='Se mantiene la actividad existente mientras no se acredite una mejora; controles de origen conservados.');
+    // El botón de avanzar está deshabilitado mientras queden bloqueos, así que la pantalla tiene que
+    // volver a pintarse tras poblar las actividades — que es lo que hace «Guardar borrador» en uso real.
+    w.eval('render()');
+    assert.equal(d.querySelector('.tobe-blockers'),null,'sin actividades pendientes no se lista nada');
+    assert.equal(d.getElementById('advanceTobe').disabled,false,'y el botón queda disponible');
     click('#advanceTobe');
     assert.equal(w.eval('latestTobe(currentEng()).status'),'REVIEWED',
       'PG11 must persist REVIEWED on the current Engagement after a synchronous recovery save');

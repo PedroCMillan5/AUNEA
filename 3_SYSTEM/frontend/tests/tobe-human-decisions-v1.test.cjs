@@ -20,7 +20,7 @@ test('03.2 presents both IA analyses but no longer asks for a whole-proposal vot
 });
 test('legacy ACCEPT MODIFY DISCARD remains versioned evidence, never an active gate',()=>{
  const inspector=pick('tobeInspectorHtml');
- const readiness=pick('tobeReviewReadiness');
+ const readiness=pick('tobeReviewBlockers');
  assert.match(inspector,/tobe-legacy-review/);
  assert.match(inspector,/historial anterior|Historial de revisión anterior/i);
  assert.doesNotMatch(readiness,/if\(!human\)|decision\.status===|Falta la revisión humana de las propuestas IA/);
@@ -59,7 +59,7 @@ test('03.3 has one editable field owner and three contextual actions',()=>{
  assert.doesNotMatch(inspector,/tobeHumanReviewHtml/);
 });
 test('final review is explicit and only after operational completeness checks',()=>{
- const readiness=pick('tobeReviewReadiness');
+ const readiness=pick('tobeReviewBlockers');
  const advance=pick('advanceTobeStatus');
  assert.match(readiness,/TOBE_TRANSFORMATIONS/);
  assert.match(readiness,/tobeFlowIntegrity/);

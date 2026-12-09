@@ -1238,10 +1238,14 @@ function tobePage(){
     keepAuditOpen=!!previousAudit?.open&&
       previousAudit.dataset?.engagementId===String(e.id)&&
       previousAudit.dataset?.tobeVersion===String(p.version);
+  // Lo que impide enviar a revisión, entero y de una vez. Antes sólo se veía al pulsar, de uno en uno.
+  const pendingBlockers=editable&&typeof tobeReviewBlockers==='function'?tobeReviewBlockers(e,p):[];
   const actions='<button class="btn" data-page="resultados">Volver al diagnóstico</button>'+
     (['REVIEWED','APPROVED_FOR_CLIENT','PUBLISHED'].includes(p.status)?'<button class="btn" data-page="comparacion">Ir a comparación PG12</button>':'')+
     (editable?'<button class="btn" id="saveTobe">Guardar borrador</button>':'')+
-    (editable?'<button class="btn btn-primary" id="advanceTobe">Marcar como revisado</button>':
+    (editable?'<button class="btn btn-primary" id="advanceTobe"'+
+        (pendingBlockers.length?' disabled title="'+attr(pendingBlockers.length+' actividad(es) sin configurar')+'"':'')+
+        '>Marcar como revisado'+(pendingBlockers.length?' ('+pendingBlockers.length+' pendiente'+(pendingBlockers.length===1?'':'s')+')':'')+'</button>':
       p.status==='REVIEWED'?'<button class="btn btn-primary" id="advanceTobe">Aprobar para cliente</button>':'')+
     (!editable&&p.status!=='PUBLISHED'?'<button class="btn" id="newTobeVersion">Crear nueva versión</button>':'');
   const review=tobeHumanReviewRecord(e,p),activityItems=[...(p.items||[]),...tobeAddedSteps(p)],
@@ -1288,6 +1292,11 @@ function tobePage(){
           '<p>Revisa las oportunidades y configura cada actividad. Las reglas y la IA proponen; '+
           'el consultor decide qué entra en el TO-BE. El AS-IS no se modifica.</p></div>'+
           '<span class="tobe-task-guide-progress">'+reviewed+' de '+activityItems.length+' actividades configuradas</span></div>'+
+        (pendingBlockers.length?'<div class="tobe-blockers" role="status">'+
+          '<b>Falta esto para enviar a revisión</b>'+
+          '<p class="field-help">Lo que escribas cuenta cuando pulses «Guardar borrador».</p>'+
+          '<ul>'+pendingBlockers.map(b=>'<li><button type="button" class="link-btn" data-tobe-select="'+
+            attr(b.id)+'">'+esc(b.name)+'</button> — '+esc(b.message)+'</li>').join('')+'</ul></div>':'')+
         '<div class="tobe-ia-guide-summary" role="status"><strong>'+esc(aiSummaryTitle)+'</strong>'+
           '<p>'+esc(aiSummaryDescription)+'</p></div>'+
         '<div class="tobe-task-guide-steps">'+

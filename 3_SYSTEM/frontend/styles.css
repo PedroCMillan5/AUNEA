@@ -229,6 +229,13 @@ body.session-display .flow-step p{font-size:var(--font-small)}
 .result-block{padding:16px}.result-block h3{font-size:var(--font-small);margin-bottom:9px}.result-list{display:flex;flex-direction:column;gap:7px}.result-item{padding:10px;border:1px solid #e2ddd5;border-radius:8px;background:#fff}.result-item b{font-size:var(--font-small)}.result-item p{font-size:var(--font-caption);color:var(--muted);margin:4px 0 0;line-height:1.45}.code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:10px;color:var(--gold-2);background:var(--gold-soft);border-radius:5px;padding:3px 5px}
 /* Las tres opciones de solución, en columnas comparables. Reutiliza tokens y superficies del
    design system; no introduce una segunda gramática visual (contrato maestro de UI/UX §0.4). */
+/* Lo que falta para enviar el TO-BE a revisión, visible de una vez. Antes había que descubrirlo
+   pulsando y leyendo un aviso fugaz cada vez. */
+.tobe-blockers{margin:12px 0 0;padding:12px 14px;border:1px solid var(--amber);border-left-width:3px;border-radius:var(--radius-sm);background:var(--amber-soft)}
+.tobe-blockers>b{display:block;font-size:var(--font-small);color:var(--amber);margin-bottom:6px}
+.tobe-blockers ul{list-style:none;margin:0;padding:0;font-size:var(--font-small);line-height:1.5}
+.tobe-blockers li+li{margin-top:4px}
+.tobe-blockers .link-btn{font-weight:700}
 .option-grid{display:grid;grid-template-columns:repeat(3,minmax(280px,1fr));gap:14px;align-items:stretch}/* Las columnas se comparan leyendo en horizontal, así que el precio y la acción quedan a la
    misma altura en las tres aunque el texto intermedio sea más largo en una. */
 .option-card{padding:0;overflow:hidden;display:flex;flex-direction:column}

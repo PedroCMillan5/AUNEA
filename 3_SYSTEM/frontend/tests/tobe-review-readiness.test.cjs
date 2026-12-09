@@ -17,12 +17,14 @@ function harness(){
       tool:'ERP',inputs:['PDF'],outputs:['RECORD'],controlsRisk:'Validar duplicados y registrar excepciones.',
       automationAi:'',humanSupervision:'',futureTime:'',futureTimeAssumption:''}]
   };
-  const snapshot={version:2,processSteps:[{id:'S1'}]};
+  // Los pasos de origen son mutables para poder probar varias actividades a la vez.
+  const sourceSteps=[{id:'S1'}];
+  const snapshot={version:2,processSteps:sourceSteps};
   const engagement={confirmedSnapshots:[snapshot]};
   const sandbox={
     Set,String,Array,engagement,
     confirmedSnapshot:()=>snapshot,
-    tobeSourceSteps:()=>[{id:'S1'}],
+    tobeSourceSteps:()=>sourceSteps,
     // Isolated field-readiness harness; future-route integrity is independently tested.
     tobeFlowIntegrity:()=>null,
     tobeAddedSteps:()=>[],selectedOtherMissingDetail:()=>false,
@@ -37,8 +39,9 @@ function harness(){
   const flow=src.match(/\/\/ \[AUNEA-FE-PG11-ASIS-VERSION-465\] START[\s\S]*?\/\/ \[AUNEA-FE-PG11-ASIS-VERSION-465\] END/)?.[0];
   assert.ok(flow,'Single AS-IS source contract must be loaded into readiness QA');
   vm.runInContext('const TOBE_TRANSFORMATIONS=["Se mantiene","Se modifica","Se elimina","Se automatiza","Se asiste con IA","Requiere decisión humana","Se incorpora control"];\n'+flow+'\n'+rationale+'\n'+block,sandbox);
-  return {current,warnings,dirty,
+  return {current,warnings,dirty,sourceSteps,
     check:()=>vm.runInContext('tobeReviewReadiness(engagement,latestTobe(engagement))',sandbox),
+    blockers:()=>JSON.parse(vm.runInContext('JSON.stringify(tobeReviewBlockers(engagement,latestTobe(engagement)))',sandbox)),
     advance:()=>vm.runInContext('advanceTobeStatus(engagement)',sandbox)};
 }
 
@@ -104,5 +107,28 @@ test('F4: same semantic placeholder validation governs reviewed TO-BE fields',()
   assert.match(h.check(),/herramienta, entradas, salidas y controles/);
   item.controlsRisk='Verificación de duplicados';
   assert.equal(h.check(),null);
+});
+// Con Levante no se podía pasar de TO-BE: el botón parecía disponible, al pulsarlo salía un aviso
+// fugaz con UN solo fallo, y había que descubrir los demás de uno en uno. La pantalla necesita la
+// lista entera, y readiness tiene que seguir devolviendo exactamente la primera.
+test('PG11 lista todos los bloqueos, uno por actividad, sin cambiar el contrato de readiness',()=>{
+  const h=harness();
+  h.sourceSteps.push({id:'S2'});
+  h.current.items.push({sourceStepId:'S2',sourceStepName:'Aprobar',transformation:'',
+    problemResolved:'',futureActor:'',tool:'',inputs:[],outputs:[],controlsRisk:'',
+    automationAi:'',humanSupervision:'',futureTime:'',futureTimeAssumption:''});
+  h.current.items[0].transformation='';
+  const blockers=h.blockers();
+  assert.equal(blockers.length,2,'cada actividad pendiente aporta su propia línea');
+  assert.deepEqual(blockers.map(b=>b.name),['Registrar','Aprobar']);
+  for(const b of blockers)assert.ok(b.id&&b.message,'cada bloqueo identifica su actividad');
+  assert.equal(h.check(),blockers[0].message,'readiness sigue devolviendo el primero');
+});
+
+test('PG11 sin bloqueos deja la lista vacía y readiness en null',()=>{
+  const h=harness();
+  assert.deepEqual(h.blockers(),[]);
+  assert.equal(h.check(),null);
+  assert.equal(h.advance(),true);
 });
 // [AUNEA-UAT-PG11-REVIEW-GATE-199] END

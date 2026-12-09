@@ -46,29 +46,35 @@ function tobeActivityDesignIssue(item){
   return null;
 }
 // [AUNEA-FE-PG11-SINGLE-DECISION-356] END
-function tobeReviewReadiness(e,p){
+// Todas las razones por las que el TO-BE no puede ir a revisión, no sólo la primera. La pantalla
+// necesita la lista entera: enseñarlas de una en una obligaba a descubrir ocho bloqueos a base de
+// pulsar y leer un aviso fugaz. Una línea por actividad, en el orden del flujo.
+// tobeReviewReadiness conserva su contrato y sigue devolviendo la primera.
+function tobeReviewBlockers(e,p){
+  const out=[],add=(id,name,message)=>{if(!out.some(x=>x.id===id))out.push({id,name,message})};
   const source=tobeAsisCompatibility(e,p);
-  if(!source.compatible)return source.message;
+  if(!source.compatible)return [{id:'__source__',name:'Fuente',message:source.message}];
   const originals=tobeSourceSteps(e);
   if(!Array.isArray(p?.items)||p.items.length!==originals.length||
       new Set(p.items.map(x=>String(x.sourceStepId))).size!==p.items.length||
       p.items.some(x=>!originals.some(y=>String(y.id)===String(x.sourceStepId))))
-    return 'Los pasos del TO-BE no coinciden con el AS-IS confirmado; no se puede enviar a revisión.';
+    return [{id:'__steps__',name:'Pasos',
+      message:'Los pasos del TO-BE no coinciden con el AS-IS confirmado; no se puede enviar a revisión.'}];
   for(const item of p.items){
-    const name=item.sourceStepName||item.sourceStepId||'actividad sin identificar';
+    const id=String(item.sourceStepId),name=item.sourceStepName||item.sourceStepId||'actividad sin identificar';
     if(!TOBE_TRANSFORMATIONS.includes(item.transformation))
-      return 'Selecciona una transformación válida para '+name+'.';
+      {add(id,name,'Selecciona una transformación válida para '+name+'.');continue}
     if(item.transformation!=='Se elimina'&&!String(item.futureActor||'').trim())
-      return 'Indica el responsable futuro de '+name+' antes de enviar a revisión.';
+      {add(id,name,'Indica el responsable futuro de '+name+' antes de enviar a revisión.');continue}
     if(!tobeMeaningfulRationale(item.problemResolved))
-      return 'Completa «'+tobeTransformationRationaleLabel(item.transformation)+
-        '» en '+name+' con una justificación concreta; «NO» no es suficiente.';
+      {add(id,name,'Completa «'+tobeTransformationRationaleLabel(item.transformation)+
+        '» en '+name+' con una justificación concreta; «NO» no es suficiente.');continue}
     if(String(item.futureTime||'').trim()&&!String(item.futureTimeAssumption||'').trim())
-      return 'El tiempo futuro de '+name+' requiere un supuesto trazable.';
+      {add(id,name,'El tiempo futuro de '+name+' requiere un supuesto trazable.');continue}
     if(item.transformation!=='Se elimina'&&['inputs','outputs'].some(k=>
       selectedOtherMissingDetail(fieldOptions('OS_ARTIFACT_TYPE'),
         tobeArtifactValues(item[k]).resolved,item._details?.[k])))
-      return 'Completa la descripción de «Otro» en las entradas o salidas de '+name+'.';
+      {add(id,name,'Completa la descripción de «Otro» en las entradas o salidas de '+name+'.');continue}
   }
   // [AUNEA-FE-PG11-HUMAN-GATE-225] START — SINGLE DECISION OWNER.
   // No mandatory vote on IA proposals: design is decided only through
@@ -76,34 +82,39 @@ function tobeReviewReadiness(e,p){
   // Historical aiDraft.humanReview is retained as evidence, never used as a
   // prerequisite or as an override of current consultant-owned values.
   for(const item of p.items){
-    const name=item.sourceStepName||item.sourceStepId||'actividad';
+    const id=String(item.sourceStepId),name=item.sourceStepName||item.sourceStepId||'actividad';
     if(!['Se mantiene','Se elimina'].includes(item.transformation)&&
        (['tool','controlsRisk'].some(k=>!tobeMeaningfulDesignValue(item[k]))||
         ['inputs','outputs'].some(k=>!tobeArtifactValues(item[k]).resolved.length)))
-      return 'Completa herramienta, entradas, salidas y controles de '+name+'.';
+      {add(id,name,'Completa herramienta, entradas, salidas y controles de '+name+'.');continue}
     if(['Se automatiza','Se asiste con IA'].includes(item.transformation)&&
        (!tobeMeaningfulDesignValue(item.automationAi)||!tobeMeaningfulDesignValue(item.humanSupervision)))
-      return 'Describe automatización y supervisión humana de '+name+'.';
+      {add(id,name,'Describe automatización y supervisión humana de '+name+'.');continue}
     if(item.transformation==='Requiere decisión humana'&&!tobeMeaningfulDesignValue(item.humanSupervision))
-      return 'Define qué debe decidir la persona responsable en '+name+'.';
+      {add(id,name,'Define qué debe decidir la persona responsable en '+name+'.');continue}
   }
   // [AUNEA-FE-PG11-HUMAN-GATE-225] END
   for(const added of tobeAddedSteps(p)){
+    const id='nueva:'+String(added.id),name=tobeFlowItemName(added);
     if(!TOBE_TRANSFORMATIONS.includes(added.transformation)||
        ['Se mantiene','Se elimina'].includes(added.transformation))
-      return 'Selecciona una transformación aplicable a la actividad nueva '+tobeFlowItemName(added)+'.';
+      {add(id,name,'Selecciona una transformación aplicable a la actividad nueva '+name+'.');continue}
     if(!String(added.stepName||'').trim()||
        !String(added.futureActor||'').trim()||
        !tobeMeaningfulRationale(added.problemResolved))
-      return 'Completa nombre, responsable y motivo de la actividad nueva '+tobeFlowItemName(added)+'.';
+      {add(id,name,'Completa nombre, responsable y motivo de la actividad nueva '+name+'.');continue}
   }
   const flowIssue=tobeFlowIntegrity(e,p);
-  if(flowIssue)return flowIssue;
+  if(flowIssue)add('__flow__','Flujo',flowIssue);
   // Semantic design constraints complement source and route readiness.
   const blocking=typeof tobeCoherenceFindings==='function'?
     tobeCoherenceFindings(e,p).find(x=>x.severity==='BLOCKING'):null;
-  if(blocking)return 'Coherencia de '+blocking.name+': '+blocking.message;
-  return null;
+  if(blocking)add('__coherence__','Coherencia','Coherencia de '+blocking.name+': '+blocking.message);
+  return out;
+}
+function tobeReviewReadiness(e,p){
+  const blockers=tobeReviewBlockers(e,p);
+  return blockers.length?blockers[0].message:null;
 }
 function advanceTobeStatus(e){
   const p=latestTobe(e),next=nextTobeStatus(p);
