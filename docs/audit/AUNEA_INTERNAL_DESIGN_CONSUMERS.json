@@ -8,7 +8,7 @@
   ],
   "metrics": {
     "modules": 50,
-    "cssClasses": 1129,
+    "cssClasses": 1130,
     "classesCrossFile": 107,
     "repeatedSelectorContextGroups": 138,
     "documentedComponents": 20,
@@ -1766,7 +1766,7 @@
       "path": "domain/tobe-model.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-PG11-REVIEW-GATE-199",
-      "lines": 127,
+      "lines": 138,
       "family": [
         "Trabajo interno / PG11"
       ],
@@ -2032,7 +2032,7 @@
       "path": "pages/tobe.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PG11-GUIDED-NAV-266",
-      "lines": 1333,
+      "lines": 1342,
       "family": [
         "Trabajo interno / PG11"
       ],
@@ -2068,6 +2068,7 @@
         "is-improvement",
         "is-removed",
         "legend-alt",
+        "link-btn",
         "notice",
         "now",
         "on",
@@ -2101,6 +2102,7 @@
         "tobe-artifact-origin-note",
         "tobe-artifact-origin-sample",
         "tobe-artifact-provenance-help",
+        "tobe-blockers",
         "tobe-boundary",
         "tobe-coherence",
         "tobe-coherence-list",
@@ -8217,9 +8219,10 @@
       "ownerFiles": [
         "styles.css"
       ],
-      "ruleOccurrences": 1,
+      "ruleOccurrences": 2,
       "runtimeConsumers": [
         "domain/no-reask.js",
+        "pages/tobe.js",
         "pages/crm-companies.js",
         "pages/crm-contacts.js",
         "pages/crm-interactions.js",
@@ -14320,6 +14323,18 @@
       "classification": "REFERENCED"
     },
     {
+      "className": "tobe-blockers",
+      "ownerFiles": [
+        "styles.css"
+      ],
+      "ruleOccurrences": 5,
+      "runtimeConsumers": [
+        "pages/tobe.js"
+      ],
+      "frozenRisk": false,
+      "classification": "REFERENCED"
+    },
+    {
       "className": "tobe-boundary",
       "ownerFiles": [
         "ui-system.css"
@@ -17299,7 +17314,7 @@
       "owners": [
         {
           "owner": "styles.css",
-          "line": 273
+          "line": 280
         },
         {
           "owner": "ui-system.css",
@@ -17312,7 +17327,7 @@
       "owners": [
         {
           "owner": "styles.css",
-          "line": 274
+          "line": 281
         },
         {
           "owner": "ui-system.css",
@@ -21443,7 +21458,7 @@
         "owners": [
           {
             "owner": "styles.css",
-            "line": 273
+            "line": 280
           },
           {
             "owner": "ui-system.css",
@@ -21464,7 +21479,7 @@
         "owners": [
           {
             "owner": "styles.css",
-            "line": 274
+            "line": 281
           },
           {
             "owner": "ui-system.css",
