@@ -1921,7 +1921,7 @@
       "path": "pages/results-official.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-RESULTS-OFFICIAL-PAGES-410",
-      "lines": 214,
+      "lines": 223,
       "family": [
         "Resultados / PG10"
       ],
@@ -2804,7 +2804,7 @@
       "path": "pages/projects.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PAGE-PROJECTS-010",
-      "lines": 49,
+      "lines": 53,
       "family": [
         "Comparación / posterior"
       ],
@@ -12910,7 +12910,7 @@
       "ownerFiles": [
         "styles.css"
       ],
-      "ruleOccurrences": 3,
+      "ruleOccurrences": 4,
       "runtimeConsumers": [
         "pages/results-official.js"
       ],
