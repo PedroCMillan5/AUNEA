@@ -1,7 +1,8 @@
 # PG12 — Auditoría de aceptación integral (17/11/2026)
 
-**Estado:** REVIEW — la aceptación local completa (backend + frontend + Chromium) está ejecutada y en
-PASS. Queda pendiente la ejecución verde del gate en GitHub Actions y la UAT visual nativa.
+**Estado:** aceptación integral **CUMPLIDA** sobre `085bb5f1`. Queda abierta la UAT visual nativa en
+Windows/Edge con revisión humana y la dependencia de negocio de la rama de rechazo (ver más abajo);
+hasta ambas, la página no se promueve a PRODUCTION.
 **Proyecto:** AUNEA Internal, rama `work/as-is-ux-simplification-20260930`.
 **Fuentes de gobierno:** `PROJECT_RULES.md`, `00_AUNEA_INTERNAL_MASTER_INDEX`, `DECISIONES_AUNEA` (DEC-050/055/075), `AUNEA_SYSTEM_SIMULATOR_CANONICAL`, `CODE_BLOCK_INDEX.md`.
 **Fuente funcional:** mismo `processGraphHtml` + `drawProcessGraph` de AUNEA; `pages/comparison.js` solo añade capas de comparación.
@@ -42,6 +43,11 @@ Ejecutado sobre la revisión que contiene las correcciones descritas abajo.
   `pg12-proposed.png`, `pg12-comparison.png`, `pg12-added.png`, `pg12-removed.png`.
 - **Contrato de páginas:** `tests/internal-work-p0.test.cjs` 58/58 PASS, incluidas las siete pruebas
   nuevas que sujetan `docs/TRABAJO_INTERNO_CONTRATO_PAGINAS.md`.
+- **Gate en GitHub Actions sobre `085bb5f1`:** los tres workflows en verde.
+  *AUNEA Internal V2 REVIEW Acceptance Gate* run `48280506621` con sus cuatro trabajos registrados y
+  en success — `backend`, `frontend`, `browser_uat`, `publish_gate_status` —; *AUNEA Shared UI
+  Contract Gate* run `48280506592`; *AUNEA F6 Windows Edge Browser UAT* run `48280506687`. Es la
+  primera ejecución que llega a registrar trabajos desde que se introdujo el paso de Chromium.
 - **Estado de publicación:** revisión de integración. `main` no se toca.
 
 ## Causas corregidas
@@ -93,6 +99,16 @@ vuelve a Finanzas, si se devuelve al proveedor, si se bloquea el registro, y con
 regla de negocio del cliente y no se infiere. Mientras no se decida, el TO-BE de este proceso no
 puede declararse operativamente completo. PG12 compara fuentes revisadas; no valida por sí sola la
 viabilidad del ERP ni el tratamiento financiero del rechazo.
+
+## Veredicto
+
+El criterio que esta matriz fija se cumple sobre `085bb5f1`: PASS en el commit que contiene las
+correcciones, trabajos de backend, frontend y Chromium independientes y en verde, capturas de las
+tres vistas y de los casos estructurales, fuente inmutable y sin errores de runtime.
+
+Quedan dos cosas fuera del alcance de PG12, y por eso la página se mantiene en REVIEW y no se
+promueve: la UAT visual nativa en Windows/Edge con revisión humana, que ninguna ejecución headless
+sustituye, y la decisión de negocio sobre el rechazo de factura.
 
 ## Criterio objetivo de cierre
 
