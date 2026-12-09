@@ -76,7 +76,7 @@ afectadas vuelven a quedar pendientes de revisar. La versión anterior se conser
 |---|---|
 | **Pregunta** | ¿Qué cambia exactamente, y se sostiene? |
 | **Consume** | AS-IS v*n* + TO-BE v*m* nacido de ese mismo *n* |
-| **Acciones** | Alternar Actual / Propuesto / Comparación · seleccionar actividad · buscar · Volver a TO-BE · Continuar a escenarios |
+| **Acciones** | Alternar *Cómo funciona hoy* / *Cómo funcionaría* / *Qué cambia* · seleccionar actividad · buscar · Volver a TO-BE · Continuar a escenarios |
 | **Produce** | El delta operativo: mantenidas, modificadas, añadidas, eliminadas, rutas y advertencias |
 | **No hace nunca** | Capturar datos · calcular economía en el navegador · comparar fuentes de versiones distintas |
 | **Para avanzar** | Comparación sin bloqueos y con fuentes compatibles |
@@ -90,10 +90,19 @@ actividades que el TO-BE elimina, porque describe el presente.
 |---|---|
 | **Pregunta** | ¿Qué alternativas defendibles hay además de la obvia? |
 | **Consume** | Diagnóstico + TO-BE revisado + comparación |
-| **Acciones** | Contrastar alternativas gobernadas contra la óptima calculada · ▸ crear un escenario alternativo |
-| **Produce** | El conjunto de alternativas sobre el que se decidirá. **La elección del escenario que se cotiza no se hace aquí**, sino en Cotización (`quoteScenario`) |
-| **No hace nunca** | Inventar ahorros · proponer escenarios fuera del catálogo gobernado · calcular el escenario en el navegador |
-| **Para avanzar** | Al menos la óptima disponible; las alternativas son opcionales |
+| **Acciones** | ▸ Comparar las tres opciones gobernadas · ▸ elegir una · ▸ crear una alternativa a medida con supuestos propios |
+| **Produce** | La opción elegida, que es la que después se cotiza (`selectedScenarioIndex`, la misma que lee la revisión) |
+| **No hace nunca** | Inventar ahorros · ofrecer niveles fuera del catálogo · exigir supuestos para poder comparar · calcular en el navegador |
+| **Para avanzar** | Una opción elegida |
+
+Las tres opciones son los niveles de `REF_LEVEL_AI` emparejados con su acción de `REF_ACTION`:
+**sin IA** (`I0`/`ACT03`), **asistida por IA** (`I1`/`ACT04`) y **con agente acotado**
+(`I2`/`ACT05`). `I3` no se ofrece: el catálogo lo marca `FUTURE_ONLY`. Cada columna muestra cuándo
+aplica, qué resuelve, qué aporta, qué exige, qué hay que vigilar, qué riesgo deja y qué cuesta;
+cobertura, riesgo y precio los calcula el motor sobre el snapshot confirmado. Si el motor no puede
+calcular una opción, la columna lo dice en vez de enseñar un cero. Los supuestos futuros siguen
+disponibles, pero detrás de un disclosure: refinan una opción ya visible, no son la puerta de
+entrada.
 
 La recomendación óptima ya viene calculada por los motores. Esta página **contrasta**; no calcula.
 
@@ -182,15 +191,16 @@ las fuentes de las que dependían.
 
 ## 4. Decisiones registradas
 
-Tres puntos quedaban ambiguos. Se resuelven así, en estado REVIEW hasta confirmación del propietario.
+Cuatro puntos quedaban ambiguos. A, B y D están **confirmados por el propietario**; C es un hecho
+verificado contra el código.
 
-**A · Escenarios va antes que Recomendación, y contrasta en vez de calcular.**
+**A · Escenarios va antes que Recomendación, y contrasta en vez de calcular.** *(Confirmado.)*
 El rail ya los ordena así. El código lo sostiene: ambas páginas leen `currentDiagnosticOutput(e)` y
 `o.optimal_scenario`, luego la óptima ya existe al entrar en Escenarios. El papel de Escenarios es
 contrastar esa óptima contra alternativas gobernadas y producir el escenario elegido; Recomendación
 presenta el resultado de esa elección con su precio.
 
-**B · Dos puertas, no tres.** Según §3.
+**B · Dos puertas, no tres.** *(Confirmado.)* Según §3.
 
 **C · `implementacion` sí es una página de este tramo, y es la novena.**
 Una revisión preliminar la dio por ruta muerta. Es falso: está en `INTERNAL_WORK_NAV`, registrada
@@ -203,20 +213,46 @@ No se toca su guarda en `setPage`.
 de implementación válida y redirige a `implementacion` (página 9) si no existe. El recorrido real es
 por tanto 7 → 9 → 7, no lineal.
 
-*Lectura propuesta:* no es un defecto, es el orden del negocio — se cotiza, el cliente decide, y sólo
-entonces nace el proyecto. Lo que falta es que la interfaz lo diga: en la página 7, el botón de crear
-proyecto debe presentarse como el final del camino, no como un paso más de la cotización. **Queda
-pendiente de confirmación del propietario** antes de tocar nada.
+No es un defecto: es el orden del negocio —se cotiza, el cliente decide, y sólo entonces nace el
+proyecto—. Se deja la lógica como está. Lo que el propietario señaló al respecto es más de fondo y
+gobierna el tramo entero: **la discusión relevante no es dónde cae un botón, sino la experiencia**
+—que la comparación enseñe el mismo flujo con las mejoras encima, que Escenarios compare opciones
+reales (sin IA, híbrida, con IA) y no variantes abstractas, que después vengan los precios, y que
+todo tenga una piel AUNEA amigable—. Esa dirección se recoge en §6.
 
 ---
 
 ## 5. Dependencias abiertas
 
-**Rama de rechazo de factura (caso Levante Instalaciones Técnicas).** En el AS-IS confirmado no
-existe el camino del rechazo: el paso *Determinar si procede aprobación* bifurca por importe —SÍ si
-supera 1.500 € o hay discrepancia, NO en caso contrario— y el paso *Aprobar factura por dirección*
-tiene una única salida hacia el registro en ERP. Falta decidir qué ocurre cuando dirección rechaza:
-si vuelve a Finanzas, si se devuelve al proveedor, si se bloquea el registro, y con qué tiempos.
+**Rama de rechazo de factura (caso Levante Instalaciones Técnicas).** El AS-IS confirmado no contiene
+el camino del rechazo: el paso *Determinar si procede aprobación* bifurca por importe —sí si supera
+1.500 € o hay discrepancia, no en caso contrario— y el paso *Aprobar factura por dirección* tiene una
+única salida hacia el registro en ERP.
 
-Es una regla de negocio del cliente. No se inventa. Mientras no se decida, el TO-BE de ese proceso no
-puede declararse operativamente completo, y así queda registrado en la matriz de aceptación de PG12.
+**Decisión del propietario:** cuando dirección rechaza, la factura **vuelve a Finanzas**, que la
+corrige o la aclara y la vuelve a presentar a aprobación.
+
+**Lo que sigue faltando para cerrarlo:** cuánto se tarda en ese reproceso y con qué frecuencia
+ocurre. El camino ya está definido, pero sin esos dos datos no se le puede atribuir tiempo ni
+impacto, y el TO-BE de este proceso no puede declararse operativamente completo. No se estiman.
+
+---
+
+## 6. Dirección de experiencia del tramo
+
+Indicación del propietario, 09/12/2026. Gobierna cómo se presentan las páginas 3 a 7; no cambia
+datos, reglas ni motores.
+
+- **Comparación** enseña el mismo flujo del proceso con las propuestas de mejora señaladas encima.
+  No dos diagramas enfrentados, no una tabla de diferencias como protagonista.
+- **Escenarios** compara opciones reales de solución —sin IA, híbrida, con IA—, no variantes
+  abstractas ni escenarios que el consultor tenga que inventar de uno en uno.
+- **Después**, los precios de cada opción.
+- **Todo con una piel AUNEA amigable**, no un volcado de tablas.
+
+Esto no exige inventar nada: las tres opciones son los niveles gobernados `REF_LEVEL_AI` —`I0`
+reglas sin IA, `I1` asistida por IA, `I2` agente acotado—, con `I3` marcado `FUTURE_ONLY` y por tanto
+fuera de lo que se ofrece. Las direcciones con su condición, ventaja, inconveniente y dependencias ya
+están en `ASIS_CONDITIONAL_DIRECTIONS`, y el motor calcula cobertura, riesgo y **precio** por opción
+a través de `/v1/scenarios/compare`. La piel la gobierna
+`docs/AUNEA_INTERNAL_UI_UX_MASTER_CONTRACT_20261117.md` con el design system de AUNEA.

@@ -247,7 +247,7 @@ function tobeComparisonPage(){
   const items=[...(p.items||[]),...tobeAddedSteps(p)],
     selected=items.some(i=>String(tobeFlowItemId(i))===__auneaPg12SelectedSource)?
       __auneaPg12SelectedSource:String(tobeFlowItemId(items[0])||''),
-    options=[['actual','Actual'],['proposed','Propuesto'],['comparison','Comparación']],
+    options=[['actual','Cómo funciona hoy'],['proposed','Cómo funcionaría'],['comparison','Qué cambia']],
     selector='<nav class="pg12-view-selector" aria-label="Capas del mapa">'+options.map(([value,label])=>
       auneaUiModeButton('data-pg12-view',value,label,__auneaPg12View===value)
     ).join('')+'</nav>';
@@ -278,8 +278,8 @@ function tobeComparisonPage(){
     '<main class="pg12-workspace">'+
       auneaUiStructureStart('section',{className:'aunea-ui-work-surface pg12-primary',ariaLabel:'Mapa comparativo único'})+
         '<header class="pg12-work-head"><div><span class="tobe-eyebrow">01 · COMPARACIÓN DE PROCESO</span>'+
-        '<h2 class="aunea-ui-section-title">Mapa AS-IS con cambios TO-BE</h2>'+
-        '<p class="aunea-ui-section-caption">Circuito original en verde tenue. Intervenciones, nuevas actividades, rutas modificadas y hallazgos sobre el mismo mapa.</p></div>'+
+        '<h2 class="aunea-ui-section-title">El proceso confirmado, con las mejoras propuestas encima</h2>'+
+        '<p class="aunea-ui-section-caption">Un solo mapa, el que el cliente validó. Las intervenciones, las actividades nuevas, las rutas que cambian y los avisos se señalan sobre él.</p></div>'+
         selector+'</header>'+pg12OverlayHtml(e,p,source,selected)+
         auneaUiStructureStart('subsection',{className:'pg12-selected-detail',id:'pg12SelectedDetail',ariaLive:'polite'})+
           tobeComparisonDetail(e,p,selected)+auneaUiStructureEnd('subsection')+

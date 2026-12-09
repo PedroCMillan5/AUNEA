@@ -227,6 +227,31 @@ body.session-display .flow-step p{font-size:var(--font-small)}
    CHANGE_RISK: MEDIUM.
 */
 .result-block{padding:16px}.result-block h3{font-size:var(--font-small);margin-bottom:9px}.result-list{display:flex;flex-direction:column;gap:7px}.result-item{padding:10px;border:1px solid #e2ddd5;border-radius:8px;background:#fff}.result-item b{font-size:var(--font-small)}.result-item p{font-size:var(--font-caption);color:var(--muted);margin:4px 0 0;line-height:1.45}.code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:10px;color:var(--gold-2);background:var(--gold-soft);border-radius:5px;padding:3px 5px}
+/* Las tres opciones de solución, en columnas comparables. Reutiliza tokens y superficies del
+   design system; no introduce una segunda gramática visual (contrato maestro de UI/UX §0.4). */
+.option-grid{display:grid;grid-template-columns:repeat(3,minmax(280px,1fr));gap:14px;align-items:stretch}/* Las columnas se comparan leyendo en horizontal, así que el precio y la acción quedan a la
+   misma altura en las tres aunque el texto intermedio sea más largo en una. */
+.option-card{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.option-card.is-chosen{border-color:var(--system);box-shadow:0 0 0 2px rgba(15,59,46,.12),var(--shadow-system)}
+.option-head{padding:16px 16px 12px;background:var(--system-soft);border-bottom:1px solid var(--system-line)}
+.option-head h3{margin:4px 0 6px;font-size:var(--font-h3);font-family:Sora,"Segoe UI",Arial,sans-serif}
+.option-head .field-help{margin:0}
+.option-row{padding:11px 16px;border-top:1px solid var(--line)}
+.option-row:first-of-type{border-top:0}
+.option-row>small{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.option-row>div{font-size:var(--font-small);line-height:1.45}
+.option-row b{font-size:var(--font-h3);font-family:Sora,"Segoe UI",Arial,sans-serif;display:block}
+.option-foot{margin-top:auto;padding:14px 16px;border-top:1px solid var(--line);background:#fcfbf9}
+.option-foot .btn{width:100%;justify-content:center}
+/* Igualar la altura de las tarjetas no basta: si las filas no se alinean entre columnas, no se puede
+   leer en horizontal, que es para lo que sirve comparar. Subgrid hace que las nueve filas compartan
+   pista. Donde no haya subgrid se conserva el apilado flex de arriba, que sigue siendo legible. */
+@supports (grid-template-rows:subgrid){
+  .option-grid{grid-template-rows:repeat(9,auto)}
+  .option-card{display:grid;grid-row:span 9;grid-template-rows:subgrid}
+}
+@media(max-width:1100px){.option-grid{grid-template-columns:1fr}
+  @supports (grid-template-rows:subgrid){.option-grid{grid-template-rows:none}.option-card{display:flex;grid-row:auto}}}
 .scenario-grid{display:grid;grid-template-columns:repeat(3,minmax(260px,1fr));gap:12px;overflow:auto}.scenario-card{padding:16px;min-width:260px}.scenario-card.optimal{border-color:var(--system);box-shadow:0 0 0 2px rgba(15,59,46,.09),var(--shadow-system)}.scenario-card h3{font-size:var(--font-small)}.scenario-kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}.scenario-kpi{padding:9px;background:#f7f6f2;border-radius:8px}.scenario-kpi small{display:block;font-size:10px;color:var(--muted)}.scenario-kpi b{font-size:var(--font-small)}
 .empty{padding:35px;text-align:center;border:1px dashed #ccc4b7;border-radius:10px;background:#fbfaf7}.empty h2{font-size:var(--font-h3)}.empty p{font-size:var(--font-small);color:var(--muted);line-height:1.5;max-width:620px;margin:7px auto 15px}
 /* [AUNEA-FE-STYLE-RESULTS-010] END */

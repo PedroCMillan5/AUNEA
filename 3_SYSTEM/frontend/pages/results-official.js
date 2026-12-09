@@ -11,9 +11,34 @@ function noOfficial(title,msg){return pageTop(title,msg,`<button class="btn" dat
 
 // __AUNEA_PG11_MODEL_MODULE__
 // __AUNEA_PG11_WORKSPACE_MODULE__
-function scenariosPage(){const e=currentEng();if(!e) return noOfficial('Escenarios','Se necesita una recomendación óptima calculada antes de comparar alternativas.');const o=currentDiagnosticOutput(e);if(!o)return pageTop('Escenarios','Explora alternativas condicionadas; la cotización y los ahorros oficiales exigen diagnóstico vigente.',`<button class="btn" data-page="resultados">Consultar análisis AS-IS</button>`)
-  +section('Puntos críticos y oportunidades','Basado únicamente en el snapshot confirmado.',asisPointCardsHtml(asisAnalysisSource(e)))
-  +section('Tres alternativas a contrastar','Sin cálculos futuros ni precios mientras no existan supuestos y propuesta canónica.',asisDirectionCardsHtml(e));const optimal=o.optimal_scenario;return pageTop('Escenarios','Compara la recomendación óptima con alternativas gobernadas sobre el mismo snapshot.',`<button class="btn btn-primary" id="newScenario">Crear alternativa</button>`)+`<div class="scenario-grid"><div class="card scenario-card optimal"><h3>Óptimo</h3>${scenarioBody(optimal)}</div>${(e.scenarioResults||[]).map((s,i)=>`<div class="card scenario-card"><h3>Alternativa ${i+1}</h3>${scenarioBody(s)}</div>`).join('')}</div>`+section('Opciones que aún deben contrastarse','Estas tres vías no sustituyen los escenarios calculados por el motor, ni implican precios sin alcance.',asisDirectionCardsHtml(e))+`<div class="internal-only">${section('Biblioteca interna','Consulta de productos, niveles y acciones; la cotización final sigue el backend.',libraryHtml())}</div>`}
+function scenariosPage(){
+  const e=currentEng();
+  if(!e)return noOfficial('Escenarios','Se necesita una recomendación óptima calculada antes de comparar alternativas.');
+  const o=currentDiagnosticOutput(e);
+  if(!o)return pageTop('Escenarios','Explora alternativas condicionadas; la cotización y los ahorros oficiales exigen diagnóstico vigente.',
+      `<button class="btn" data-page="resultados">Consultar análisis AS-IS</button>`)
+    +section('Puntos críticos y oportunidades','Basado únicamente en el snapshot confirmado.',asisPointCardsHtml(asisAnalysisSource(e)))
+    +section('Tres alternativas a contrastar','Sin cálculos futuros ni precios mientras no existan supuestos y propuesta canónica.',asisDirectionCardsHtml(e));
+
+  const options=solutionOptionCatalogue();
+  const pending=options.filter(x=>!solutionOptionResult(e,o,x)).length;
+  // Nada se calcula al entrar: el consultor pide la comparación cuando la quiere.
+  const action=pending
+    ?`<button class="btn btn-primary" id="compareOptions">Comparar las tres opciones</button>`
+    :`<button class="btn btn-outline" id="compareOptions">Recalcular opciones</button>`;
+
+  return pageTop('Escenarios','Qué resuelve, qué exige, qué riesgo deja y qué cuesta cada forma de resolverlo.',
+      action+`<button class="btn" id="newScenario">Crear alternativa a medida</button>`)
+    +section('Las tres formas de resolverlo',
+      'El mismo alcance funcional, tres niveles de inteligencia. Cobertura, riesgo y precio los calcula el motor sobre el snapshot confirmado; la interfaz no estima nada.',
+      `<div class="option-grid">${options.map(x=>solutionOptionColumn(e,o,x)).join('')}</div>`
+      +(pending?`<p class="field-help aunea-ui-mt-12">${pending===options.length?'Todavía no se ha calculado ninguna opción.':`Faltan ${pending} por calcular.`} Pulsa «Comparar las tres opciones».</p>`:''))
+    +auneaUiLegacySection('Afinar una opción',
+      'Opcional. Los supuestos futuros no hacen falta para ver la comparación: sirven para refinar una opción que ya está delante.',
+      `<details class="step-group"><summary><span>Alternativas calculadas con supuestos propios</span><span class="conditional-tag">${(e.scenarioResults||[]).length}</span></summary>`
+      +`<div class="scenario-grid">${(e.scenarioResults||[]).map((x,i)=>`<div class="card scenario-card"><h3>${esc(x.scenario_name||'Alternativa '+(i+1))}</h3>${scenarioBody(x)}</div>`).join('')||'<p class="field-help">Aún no hay alternativas a medida.</p>'}</div></details>`)
+    +`<div class="internal-only">${section('Biblioteca interna','Consulta de productos, niveles y acciones; la cotización final sigue el backend.',libraryHtml())}</div>`;
+}
 function scenarioBody(s){
   if(!s)return'<p>—</p>';
   const econ=s.economics||{},assumptions=s.assumptions||[],econReady=econ.status&&econ.status!=='NOT_CALCULATED'&&assumptions.length>0;
@@ -32,6 +57,102 @@ function scenarioBody(s){
   return `<div class="scenario-kpis"><div class="scenario-kpi"><small>Acción</small><b>${esc(actionLabel(s.action_id))}</b><span class="internal-tag">${esc(s.action_id||'—')}</span></div><div class="scenario-kpi"><small>Nivel</small><b>${esc(funcLevelLabel(s.functional_level_id))} / ${esc(aiLevelLabel(s.ai_level_id))}</b><span class="internal-tag">${esc(s.functional_level_id||'—')} / ${esc(s.ai_level_id||'—')}</span></div><div class="scenario-kpi"><small>Precio</small><b>${price}</b></div><div class="scenario-kpi"><small>Riesgo</small><b>${s.risk?.residual_level?esc(engineLabel('risk_level',s.risk.residual_level)):'—'}</b></div>${econHtml}</div>`;
 }
 function libraryHtml(){const products=schema.tables.REF_PRODUCT||[],levels=schema.tables.REF_LEVEL_FUNC||[],ais=schema.tables.REF_LEVEL_AI||[];return `<div class="internal-only"><div class="grid g3"><div><b>Productos</b><div class="field-help">${products.map(x=>esc(x.Product_Name)).join('<br>')}</div></div><div><b>Niveles funcionales</b><div class="field-help">${levels.map(x=>esc(x.Name)).join('<br>')}</div></div><div><b>Inteligencia</b><div class="field-help">${ais.map(x=>esc(x.Name)).join('<br>')}</div></div></div></div>`}
+// [AUNEA-FE-SCENARIO-OPTIONS-520] START — Las tres opciones gobernadas, calculadas por el motor
+// PURPOSE: Poner delante del consultor las opciones de solución que el catálogo define —sin IA,
+//          asistida por IA y agente acotado— con lo que cada una resuelve, exige, arriesga y cuesta,
+//          sin que haya que teclear nada para verlas.
+// SOURCE: REF_LEVEL_AI (I0/I1/I2; I3 es FUTURE_ONLY y no se ofrece); REF_ACTION ACT03/ACT04/ACT05;
+//         ASIS_CONDITIONAL_DIRECTIONS; /v1/scenarios/compare. DEC-034: la interfaz no calcula negocio.
+// INPUTS: snapshot confirmado y diagnóstico vigente.
+// OUTPUTS: comparación de las tres opciones y selección de una.
+// SIDE_EFFECTS: llamadas al motor; resultados guardados en el engagement.
+// CHANGE_RISK: HIGH.
+
+// Una sola puerta hacia el motor de escenarios, compartida por la comparación y por la alternativa
+// manual: mismo snapshot, misma comprobación de coherencia, un solo cliente HTTP.
+async function requestScenario(e,o,scenario){
+  const r=await fetch(`${state.backendUrl}/v1/scenarios/compare`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({engagement:buildBackendPayload(e),diagnostic:o,scenario})});
+  if(r.status===409)throw new Error('El diagnóstico ya no coincide con los inputs actuales. Recalcula antes de comparar.');
+  if(!r.ok)throw new Error(await r.text());
+  const j=await r.json();
+  if(j.input_snapshot_hash!==o.input_snapshot_hash||j.rule_bundle_version!==o.rule_bundle_version)
+    throw new Error('El backend devolvió un escenario asociado a otro snapshot.');
+  return j.compared;
+}
+// El resultado ya calculado para una opción, mirando primero la óptima del motor y después las
+// alternativas guardadas. Nunca se fabrica uno: si no está, la columna lo dice.
+function solutionOptionResult(e,o,option){
+  const all=[o?.optimal_scenario,...(e?.scenarioResults||[])].filter(Boolean);
+  return all.find(s=>s.ai_level_id===option.aiId&&s.action_id===option.actionId)
+    ||all.find(s=>s.ai_level_id===option.aiId)||null;
+}
+// Las tres se calculan al mismo nivel funcional que recomienda el motor, para que la comparación sea
+// entre inteligencias y no entre alcances distintos. Si no hay recomendación, se deja que decida el
+// motor en vez de fijar un nivel aquí.
+async function compareSolutionOptions(){
+  const e=currentEng(),o=currentDiagnosticOutput(e);
+  if(!o)return toast('Recalcula el diagnóstico vigente antes de comparar opciones.');
+  if(!state.backendOnline)return toast('Conecta el backend para comparar opciones.');
+  const level=o.recommendation?.functional_level_id||null;
+  const btn=document.getElementById('compareOptions');
+  if(btn){btn.disabled=true;btn.textContent='Comparando…'}
+  const failed=[];
+  for(const option of solutionOptionCatalogue()){
+    if(solutionOptionResult(e,o,option))continue;
+    try{
+      e.scenarioResults.push(await requestScenario(e,o,{
+        scenario_name:option.name,action_id:option.actionId,
+        functional_level_id:level,ai_level_id:option.aiId,assumptions:[],
+        commercial_scope:e.commercialScope||null
+      }));
+    }catch(err){failed.push(`${solutionOptionLabel(option.aiId)}: ${err.message}`)}
+  }
+  markDirty('Opciones de solución comparadas sobre el snapshot vigente');
+  render();
+  if(failed.length)toast('No se han podido calcular todas las opciones. '+failed[0]);
+}
+
+function solutionOptionColumn(e,o,option){
+  const r=solutionOptionResult(e,o,option);
+  const chosen=r&&(e.scenarioResults||[]).indexOf(r)+1===(e.selectedScenarioIndex??0);
+  const row=(label,value)=>`<div class="option-row"><small>${esc(label)}</small><div>${value}</div></div>`;
+  const list=items=>items&&items.length?`<ul class="plain-list">${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<span class="field-help">—</span>';
+  // Cobertura y capacidades vienen del motor; si no hay resultado, se dice, no se rellena.
+  const solves=r?(()=>{
+    const covered=Object.entries(r.coverage_by_pain||{}).filter(([,v])=>String(v).toUpperCase()!=='NOT_COVERED');
+    return covered.length?`${covered.length} de ${Object.keys(r.coverage_by_pain||{}).length} problemas cubiertos`:'Ninguno de los problemas registrados';
+  })():'<span class="field-help">Pendiente de calcular</span>';
+  const caps=r?[...new Set([].concat(...Object.values(r.capability_delta||{})))]:[];
+  // No hay catálogo gobernado que traduzca CAP* a lenguaje de negocio, así que no se inventa el
+  // nombre: se dice cuántas capacidades añade y el código queda detrás del modo interno.
+  const adds=!r?'<span class="field-help">Pendiente de calcular</span>'
+    :caps.length?`${caps.length} capacidad${caps.length===1?'':'es'} que hoy no existe${caps.length===1?'':'n'}`
+      +`<div class="internal-only"><span class="internal-tag">${esc(caps.join(' · '))}</span></div>`
+    :'<span class="field-help">Ninguna capacidad nueva</span>';
+  const risk=r?.risk?.residual_level?esc(engineLabel('risk_level',r.risk.residual_level)):'<span class="field-help">Pendiente de calcular</span>';
+  // Precio sólo si lo da el motor. Ni estimaciones ni ceros.
+  const price=!r?'<span class="field-help">Pendiente de calcular</span>'
+    :r.quote?.status==='BLOCKED'?'<span class="field-help">Sin precio autorizado</span>'
+    :r.quote?.one_off_eur==null?'<span class="field-help">No disponible</span>'
+    :`<b>${eur(r.quote.one_off_eur)}</b>${r.payback_months!=null?`<span class="field-help">Retorno en ${num(r.payback_months)} meses</span>`:''}`;
+  const pick=r?`<button class="btn btn-small ${chosen?'btn-primary':'btn-outline'}" data-pick-option="${attr(option.aiId)}">${chosen?'Opción elegida':'Elegir esta opción'}</button>`:'';
+  return `<div class="card option-card${chosen?' is-chosen':''}" data-option="${attr(option.aiId)}">
+    <header class="option-head"><span class="tobe-eyebrow">${esc(option.aiId)}</span>
+      <h3>${esc(solutionOptionLabel(option.aiId))}</h3>
+      <p class="field-help">${esc(option.approach)}</p></header>
+    ${row('Cuándo aplica','<span class="field-help">'+esc(option.condition)+'</span>')}
+    ${row('Qué resuelve',solves)}
+    ${row('Qué aporta',adds)}
+    ${row('Qué exige',list(option.dependencies))}
+    ${row('Qué hay que vigilar','<span class="field-help">'+esc(option.drawback)+'</span>')}
+    ${row('Riesgo que queda',risk)}
+    ${row('Qué cuesta',price)}
+    <div class="option-foot">${pick}</div>
+  </div>`;
+}
+
+// [AUNEA-FE-SCENARIO-OPTIONS-520] END
+
 async function createScenario(presetIndex=null){
   // [AUNEA-FE-SCENARIO-PRESETS-152] START — Canonical options, never assumed savings or automatic approval
   const preset=Number.isInteger(presetIndex)&&typeof ASIS_CONDITIONAL_DIRECTIONS!=='undefined'
@@ -79,12 +200,8 @@ async function createScenario(presetIndex=null){
     });
     const scenario={scenario_name:document.getElementById('scName').value,action_id:document.getElementById('scAction').value||null,functional_level_id:document.getElementById('scN').value||null,ai_level_id:document.getElementById('scI').value||null,assumptions,commercial_scope:null};
     try{
-      const r=await fetch(`${state.backendUrl}/v1/scenarios/compare`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({engagement:buildBackendPayload(e),diagnostic:o,scenario})});
-      if(r.status===409)throw new Error('El diagnóstico ya no coincide con los inputs actuales. Recalcula antes de crear una alternativa.');
-      if(!r.ok)throw new Error(await r.text());
-      const j=await r.json();
-      if(j.input_snapshot_hash!==o.input_snapshot_hash||j.rule_bundle_version!==o.rule_bundle_version)throw new Error('El backend devolvió un escenario asociado a otro snapshot.');
-      e.scenarioResults.push(j.compared);markDirty('Escenario alternativo calculado sobre el snapshot vigente y supuestos futuros explícitos');closeModal();render()
+      e.scenarioResults.push(await requestScenario(e,o,scenario));
+      markDirty('Escenario alternativo calculado sobre el snapshot vigente y supuestos futuros explícitos');closeModal();render()
     }catch(err){toast(err.message)}
   })
 }

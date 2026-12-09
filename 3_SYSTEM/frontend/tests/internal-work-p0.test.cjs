@@ -1324,3 +1324,75 @@ test('contract: the project is created from an implementation decision, not from
     assert.ok(impl.includes('id="'+id+'"'),'implementación must own '+id);
   }
 });
+
+// --- Escenarios: las tres opciones gobernadas ---------------------------------------------------
+const workbenchSrc=fs.readFileSync(path.join(root,'domain/analysis-workbench.js'),'utf8');
+const masterSchema=JSON.parse(fs.readFileSync(path.join(root,'data/diagnostic-master.min.json'),'utf8'));
+
+function workbenchApi(){
+  const src=workbenchSrc.slice(0,workbenchSrc.indexOf('function asisAnalysisSnapshot'));
+  return new Function(src+';return {solutionOptionCatalogue,solutionOptionLabel,ASIS_CONDITIONAL_DIRECTIONS};')();
+}
+
+test('escenarios: las tres opciones son niveles gobernados de REF_LEVEL_AI, e I3 nunca se ofrece',()=>{
+  const {solutionOptionCatalogue}=workbenchApi();
+  const options=solutionOptionCatalogue();
+  assert.equal(options.length,3);
+  assert.deepEqual(options.map(o=>o.aiId),['I0','I1','I2']);
+  // Cada nivel y cada acción existen en el catálogo canónico, con el estado que permite ofrecerlos.
+  const levels=Object.fromEntries(masterSchema.tables.REF_LEVEL_AI.map(r=>[r.AI_Level_ID,r]));
+  const actions=new Set(masterSchema.tables.REF_ACTION.map(r=>r.Action_ID));
+  for(const o of options){
+    assert.ok(levels[o.aiId],o.aiId+' must exist in REF_LEVEL_AI');
+    assert.match(levels[o.aiId].Status,/^ACTIVE/,o.aiId+' must be an active level');
+    assert.ok(actions.has(o.actionId),o.actionId+' must exist in REF_ACTION');
+  }
+  // I3 está marcado futuro en el propio catálogo: ofrecerlo sería vender lo que no hay.
+  assert.match(levels.I3.Status,/FUTURE/);
+  assert.ok(!options.some(o=>o.aiId==='I3'));
+});
+
+test('escenarios: la tríada de exploración del AS-IS no se toca al añadir las opciones',()=>{
+  const {ASIS_CONDITIONAL_DIRECTIONS}=workbenchApi();
+  assert.equal(ASIS_CONDITIONAL_DIRECTIONS.length,3,'las direcciones siguen siendo tres');
+  assert.deepEqual(ASIS_CONDITIONAL_DIRECTIONS.map(d=>d.actionId),['ACT03','ACT04','ACT02']);
+});
+
+test('escenarios: cada opción declara cuándo aplica, qué exige y qué hay que vigilar',()=>{
+  const {solutionOptionCatalogue}=workbenchApi();
+  for(const o of solutionOptionCatalogue()){
+    for(const field of ['condition','approach','advantage','drawback']){
+      assert.ok(typeof o[field]==='string'&&o[field].length>20,`${o.aiId}.${field}`);
+    }
+    assert.ok(Array.isArray(o.dependencies)&&o.dependencies.length>=2,o.aiId+'.dependencies');
+  }
+});
+
+test('escenarios: la comparación no exige teclear supuestos, y el precio sólo sale del motor',()=>{
+  const page=pageBody(officialPages,'scenariosPage');
+  // Un solo botón para ver las tres; los supuestos quedan detrás de un disclosure.
+  assert.match(page,/id="compareOptions"/);
+  assert.match(page,/Comparar las tres opciones/);
+  assert.match(page,/<details class="step-group">/);
+  assert.doesNotMatch(page,/scFutureActive_|scRationale_/,'los supuestos no son la puerta de entrada');
+  // El precio se lee de quote; sin quote se dice, no se rellena con un cero.
+  const column=pageBody(officialPages,'solutionOptionColumn');
+  assert.match(column,/r\.quote\?\.one_off_eur==null\?'<span class="field-help">No disponible/);
+  assert.match(column,/Pendiente de calcular/);
+  assert.doesNotMatch(column,/Math\.|\*\s*0\.\d|estimad/i,'la interfaz no estima economía');
+});
+
+test('escenarios: se calculan al nivel funcional recomendado y por un único cliente HTTP',()=>{
+  const compare=pageBody(officialPages,'compareSolutionOptions');
+  assert.match(compare,/o\.recommendation\?\.functional_level_id\|\|null/);
+  assert.match(compare,/requestScenario\(e,o,\{/);
+  // Una sola llamada real al endpoint en toda la página: la del helper compartido.
+  assert.equal((officialPages.match(/fetch\(`\$\{state\.backendUrl\}\/v1\/scenarios\/compare`/g)||[]).length,1);
+  // Elegir una opción fija el mismo índice que Cotización ya gobierna.
+  assert.match(shell,/e\.selectedScenarioIndex=index/);
+});
+
+test('comparación: las tres vistas se nombran como las entiende el cliente',()=>{
+  assert.match(comparison,/\['actual','Cómo funciona hoy'\],\['proposed','Cómo funcionaría'\],\['comparison','Qué cambia'\]/);
+  assert.match(comparison,/El proceso confirmado, con las mejoras propuestas encima/);
+});

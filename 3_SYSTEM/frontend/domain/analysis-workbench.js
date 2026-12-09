@@ -22,6 +22,28 @@ const ASIS_CONDITIONAL_DIRECTIONS=Object.freeze([
    drawback:'Depende de capacidades, licencias, restricciones y aceptación del cambio que aún deben verificarse.',
    dependencies:['Capacidades y licencias de herramientas existentes','Políticas reales y cambios organizativos','Evidencia de tiempos tras el rediseño']}
 ]);
+// Las tres opciones de solución que se contrastan en Escenarios. No son las direcciones de arriba:
+// aquélla es una tríada de exploración del AS-IS; ésta es el eje de inteligencia de REF_LEVEL_AI
+// —I0 reglas sin IA, I1 asistida, I2 agente acotado— emparejado con su acción de REF_ACTION.
+// I3 (Advanced autonomy) queda fuera a propósito: el catálogo lo marca FUTURE_ONLY.
+// La copia de I0 e I1 se reutiliza de las direcciones gobernadas; la de I2 se deriva campo a campo
+// de REF_ACTION ACT05 (Definition) y REF_LEVEL_AI I2 (Definition, Decision_Authority,
+// Evidence_Basis), no se redacta libremente.
+const SOLUTION_OPTION_I2=Object.freeze({
+  name:'Con agente acotado',actionId:'ACT05',aiId:'I2',
+  condition:'Si hace falta interpretar el contexto y además dar el siguiente paso, no sólo sugerirlo',
+  approach:'Sistema propio con interpretación y acciones acotadas del agente, bajo controles explícitos.',
+  advantage:'Puede ejecutar la acción siguiente dentro de límites definidos, no sólo proponerla.',
+  drawback:'Autoridad acotada con registro y reglas de control humano; exige controles, trazabilidad, supervisión y evaluación de riesgo más fuertes.',
+  dependencies:['Reglas explícitas de control humano y límites de actuación','Registro y trazabilidad de las acciones del agente','Evaluación de riesgo antes de permitir que la IA influya en acciones']
+});
+function solutionOptionCatalogue(){
+  const byAi=id=>ASIS_CONDITIONAL_DIRECTIONS.find(d=>d.aiId===id&&d.actionId!=='ACT02')||null;
+  return [byAi('I0'),byAi('I1'),SOLUTION_OPTION_I2].filter(Boolean).map(d=>Object.freeze({...d}));
+}
+function solutionOptionLabel(aiId){
+  return {I0:'Sin IA',I1:'Asistida por IA',I2:'Con agente acotado'}[aiId]||aiId;
+}
 function asisAnalysisSnapshot(e){
   return typeof confirmedSnapshot==='function'?confirmedSnapshot(e):null;
 }
