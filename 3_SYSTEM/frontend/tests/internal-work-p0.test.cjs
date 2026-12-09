@@ -1396,3 +1396,30 @@ test('comparación: las tres vistas se nombran como las entiende el cliente',()=
   assert.match(comparison,/\['actual','Cómo funciona hoy'\],\['proposed','Cómo funcionaría'\],\['comparison','Qué cambia'\]/);
   assert.match(comparison,/El proceso confirmado, con las mejoras propuestas encima/);
 });
+
+test('un escenario se llama igual en Escenarios y en Cotización',()=>{
+  // Elegir «Asistida por IA» y leer «Alternativa 2» rompe el hilo entre decidir y poner precio.
+  const namer=pageBody(officialPages,'quoteScenarioName');
+  assert.match(namer,/solutionOptionCatalogue\(\)\.find/);
+  assert.match(namer,/x\.aiId===scenario\?\.ai_level_id&&x\.actionId===scenario\?\.action_id/,
+    'sólo lleva el nombre de la opción si coincide también la acción');
+  assert.match(namer,/solutionOptionLabel\(option\.aiId\)/);
+  assert.match(namer,/Alternativa \$\{index\+1\}/,'las alternativas a medida sí se numeran');
+  assert.match(officialPages,/name:quoteScenarioName\(s,i\)/,'y Cotización lo usa');
+});
+
+test('una página con puerta explica por qué está cerrada, no se queda en blanco',()=>{
+  const projects=fs.readFileSync(path.join(root,'pages/projects.js'),'utf8');
+  const gate=projects.match(/if\(!review\)return pageTop\('Decisión e implementación'[\s\S]*?;/)?.[0];
+  assert.ok(gate,'Falta la puerta de Decisión e implementación');
+  assert.match(gate,/auneaEmptyState\(/,
+    'usa la misma superficie de vacío que el resto, como ya hace Modo Resultados con su pausa');
+  assert.match(gate,/Falta aprobar los resultados/);
+  assert.match(gate,/data-page="revision"/,'y deja a mano el sitio donde se desbloquea');
+});
+
+test('el texto explicativo de un KPI no se pega al valor',()=>{
+  const styles=fs.readFileSync(path.join(root,'styles.css'),'utf8');
+  assert.match(styles,/\.scenario-kpi b\+span\{display:block/,
+    'el «No calculada» y su explicación son dos líneas, no una palabra pegada a la frase');
+});
