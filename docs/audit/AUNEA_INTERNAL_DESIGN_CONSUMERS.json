@@ -8,7 +8,7 @@
   ],
   "metrics": {
     "modules": 50,
-    "cssClasses": 1123,
+    "cssClasses": 1129,
     "classesCrossFile": 107,
     "repeatedSelectorContextGroups": 138,
     "documentedComponents": 20,
@@ -1672,7 +1672,7 @@
       "path": "domain/analysis-workbench.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-ASIS-WORKBENCH-152",
-      "lines": 661,
+      "lines": 683,
       "family": [
         "Resultados / PG10"
       ],
@@ -1921,7 +1921,7 @@
       "path": "pages/results-official.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-RESULTS-OFFICIAL-PAGES-410",
-      "lines": 94,
+      "lines": 211,
       "family": [
         "Resultados / PG10"
       ],
@@ -1935,8 +1935,10 @@
         "btn",
         "btn-outline",
         "btn-primary",
+        "btn-small",
         "card",
         "card-pad",
+        "conditional-tag",
         "field",
         "field-help",
         "form-grid",
@@ -1947,13 +1949,18 @@
         "internal-tag",
         "metric",
         "notice",
-        "optimal",
+        "option-foot",
+        "option-grid",
+        "option-head",
+        "option-row",
         "result-item",
         "result-list",
         "scenario-card",
         "scenario-grid",
         "scenario-kpi",
-        "scenario-kpis"
+        "scenario-kpis",
+        "step-group",
+        "tobe-eyebrow"
       ]
     },
     {
@@ -2814,7 +2821,7 @@
       "path": "ui/shell.js",
       "layer": "ui",
       "blockId": "AUNEA-FE-SHELL-NAV-010",
-      "lines": 247,
+      "lines": 260,
       "family": [
         "CRM / PG00",
         "Transversal / engine"
@@ -4631,7 +4638,7 @@
         "styles.css",
         "ui-system.css"
       ],
-      "ruleOccurrences": 73,
+      "ruleOccurrences": 74,
       "runtimeConsumers": [
         "core/state.js",
         "pages/diagnostic-stages.js",
@@ -4767,6 +4774,7 @@
         "domain/process-suggestions.js",
         "domain/risk.js",
         "domain/economics.js",
+        "pages/results-official.js",
         "domain/tobe-transactions.js",
         "pages/tobe.js",
         "pages/comparison.js",
@@ -5525,7 +5533,8 @@
       "ruleOccurrences": 2,
       "runtimeConsumers": [
         "pages/diagnostic-stages.js",
-        "domain/no-reask.js"
+        "domain/no-reask.js",
+        "pages/results-official.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -7020,7 +7029,7 @@
         "styles.css",
         "ui-system.css"
       ],
-      "ruleOccurrences": 35,
+      "ruleOccurrences": 36,
       "runtimeConsumers": [
         "core/state.js",
         "pages/diagnostic-stages.js",
@@ -8030,6 +8039,16 @@
       "classification": "REVIEW_DYNAMIC_OR_HTML"
     },
     {
+      "className": "is-chosen",
+      "ownerFiles": [
+        "styles.css"
+      ],
+      "ruleOccurrences": 1,
+      "runtimeConsumers": [],
+      "frozenRisk": false,
+      "classification": "REVIEW_DYNAMIC_OR_HTML"
+    },
+    {
       "className": "is-decision",
       "ownerFiles": [
         "styles.css",
@@ -8799,6 +8818,62 @@
         "styles.css"
       ],
       "ruleOccurrences": 1,
+      "runtimeConsumers": [],
+      "frozenRisk": false,
+      "classification": "REVIEW_DYNAMIC_OR_HTML"
+    },
+    {
+      "className": "option-card",
+      "ownerFiles": [
+        "styles.css"
+      ],
+      "ruleOccurrences": 4,
+      "runtimeConsumers": [],
+      "frozenRisk": false,
+      "classification": "REVIEW_DYNAMIC_OR_HTML"
+    },
+    {
+      "className": "option-foot",
+      "ownerFiles": [
+        "styles.css"
+      ],
+      "ruleOccurrences": 2,
+      "runtimeConsumers": [
+        "pages/results-official.js"
+      ],
+      "frozenRisk": false,
+      "classification": "REFERENCED"
+    },
+    {
+      "className": "option-grid",
+      "ownerFiles": [
+        "styles.css"
+      ],
+      "ruleOccurrences": 4,
+      "runtimeConsumers": [
+        "pages/results-official.js"
+      ],
+      "frozenRisk": false,
+      "classification": "REFERENCED"
+    },
+    {
+      "className": "option-head",
+      "ownerFiles": [
+        "styles.css"
+      ],
+      "ruleOccurrences": 3,
+      "runtimeConsumers": [
+        "pages/results-official.js"
+      ],
+      "frozenRisk": false,
+      "classification": "REFERENCED"
+    },
+    {
+      "className": "option-row",
+      "ownerFiles": [
+        "styles.css"
+      ],
+      "ruleOccurrences": 5,
       "runtimeConsumers": [
         "pages/results-official.js"
       ],
@@ -13389,6 +13464,7 @@
       "runtimeConsumers": [
         "domain/risk.js",
         "domain/economics.js",
+        "pages/results-official.js",
         "domain/process.js",
         "domain/internal-ai-pilot.js"
       ],
@@ -14638,6 +14714,7 @@
       ],
       "ruleOccurrences": 4,
       "runtimeConsumers": [
+        "pages/results-official.js",
         "pages/tobe.js",
         "pages/comparison.js",
         "pages/tobe-global.js"
@@ -17222,7 +17299,7 @@
       "owners": [
         {
           "owner": "styles.css",
-          "line": 248
+          "line": 273
         },
         {
           "owner": "ui-system.css",
@@ -17235,7 +17312,7 @@
       "owners": [
         {
           "owner": "styles.css",
-          "line": 249
+          "line": 274
         },
         {
           "owner": "ui-system.css",
@@ -18991,6 +19068,7 @@
           "domain/process-suggestions.js",
           "domain/risk.js",
           "domain/economics.js",
+          "pages/results-official.js",
           "domain/tobe-transactions.js",
           "pages/tobe.js",
           "pages/comparison.js",
@@ -19124,7 +19202,8 @@
         ],
         "consumers": [
           "pages/diagnostic-stages.js",
-          "domain/no-reask.js"
+          "domain/no-reask.js",
+          "pages/results-official.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -20524,6 +20603,7 @@
         "consumers": [
           "domain/risk.js",
           "domain/economics.js",
+          "pages/results-official.js",
           "domain/process.js",
           "domain/internal-ai-pilot.js"
         ],
@@ -21363,7 +21443,7 @@
         "owners": [
           {
             "owner": "styles.css",
-            "line": 248
+            "line": 273
           },
           {
             "owner": "ui-system.css",
@@ -21384,7 +21464,7 @@
         "owners": [
           {
             "owner": "styles.css",
-            "line": 249
+            "line": 274
           },
           {
             "owner": "ui-system.css",
