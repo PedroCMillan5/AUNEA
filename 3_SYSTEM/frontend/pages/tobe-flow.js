@@ -470,7 +470,11 @@ function tobeOptimizationPanelHtml(e,p,item){
     variant:'group',className:'tobe-design-group tobe-optimization-panel',
     number:'04',title:'Impacto del cambio sobre el flujo',
     description:'Revisión de rutas y dependencias; no modifica conexiones ni acepta propuestas.',
-    open:auneaUiDisclosureOpen('tobeStepOptimization',item.sourceStepId,true),
+    // Se abre sólo cuando tiene algo que decir. Abrirlo siempre costaba ~300 px en una página de
+    // 6,6 pantallas; cerrarlo siempre escondería UNJUSTIFIED_CHANGE, el aviso que sostiene la
+    // decisión de 2026-12-10 de no exigir motivo al conservar una actividad. Con hallazgos
+    // pendientes o incompatibles, abierto; sin ellos, plegado y a un clic.
+    open:auneaUiDisclosureOpen('tobeStepOptimization',item.sourceStepId,issues>0),
     ariaLabel:'Comprobación de dependencias del flujo'})+
     '<div class="tobe-optimization-body">'+
       '<div class="tobe-optimization-connections">'+

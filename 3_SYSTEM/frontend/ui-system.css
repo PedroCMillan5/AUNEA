@@ -3230,14 +3230,44 @@ body.shell-session .topbar-study{gap:10px;padding-inline:11px}
   font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;
   vertical-align:middle;white-space:nowrap}
 .tobe-design-fields .field[data-tobe-required] > label{font-weight:700}
-/* [AUNEA-FE-PG11-NEXT-ACTION-592] La siguiente acción, delante de todo lo demás. */
-.tobe-task-guide-next{display:flex;flex-direction:column;justify-content:center;gap:5px;
-  padding:13px 17px;border-radius:var(--radius-md);
-  background:#fff;border:1px solid var(--system-line);border-left:3px solid var(--system)}
-.tobe-task-guide-next .field-help{margin:0}
+/* [AUNEA-FE-PG11-ASSISTANT-595] El asistente fijo. Sustituye a .tobe-task-guide-next, que decía
+   la siguiente acción pero se perdía al primer scroll de una página de 6,6 pantallas.
+   Es hijo directo de .tobe-workspace: sticky se resuelve contra el bloque contenedor, así que
+   colgarlo de la guía —578 px de alto— no lo mantendría a la vista. */
+.tobe-assistant{position:sticky;top:0;z-index:40;display:flex;flex-direction:column;gap:6px;
+  margin-bottom:12px;padding:11px 15px;border-radius:var(--radius-md);
+  background:#fff;border:1px solid var(--system-line);border-left:3px solid var(--system);
+  box-shadow:0 2px 10px rgba(16,32,25,.07)}
+.tobe-assistant-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.tobe-assistant-where{font-weight:700;font-size:13px;color:var(--system)}
+.tobe-assistant-progress{font-size:11px;color:var(--muted)}
+.tobe-assistant-head [data-tobe-assistant-toggle]{margin-left:auto;font-size:11px}
+.tobe-assistant-now,.tobe-assistant-how,.tobe-assistant-left,.tobe-assistant-end,
+.tobe-assistant-sections{margin:0;font-size:12px;line-height:1.45}
+.tobe-assistant-how,.tobe-assistant-left,.tobe-assistant-end,
+.tobe-assistant-sections{color:var(--muted)}
+.tobe-assistant-sections{font-size:11px}
+.tobe-assistant-blockers{margin:0}
+/* Pegado arriba, el asistente no puede comerse la pantalla: con seis actividades pendientes el
+   cuerpo medía 650 px de los 900 del viewport y tapaba justo el campo al que manda ir. Se acota y
+   el detalle se desplaza dentro; la cabecera y la línea «Ahora» quedan siempre visibles. */
+
+.tobe-assistant-blockers[hidden]{display:none}
+.tobe-assistant-sections b{color:var(--system)}
+.tobe-assistant-body{display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto}
+.tobe-assistant-steps{display:flex;flex-wrap:wrap;gap:4px 14px;margin:2px 0 0;padding:0;
+  list-style:none;font-size:11px}
+.tobe-assistant-steps li{display:flex;align-items:baseline;gap:5px}
+.tobe-assistant-steps li[data-tobe-assistant-state="hecha"]{opacity:.62}
+.tobe-assistant-steps li[aria-current="step"]{font-weight:700}
 /* No se nombra .link-btn: es una clase protegida por las páginas congeladas y declararla aquí
    convertiría ui-system.css en un segundo propietario suyo. Se apunta al botón del bloque. */
-.tobe-task-guide-next button{white-space:normal;text-align:left}
+.tobe-assistant button{white-space:normal;text-align:left}
+/* Plegado: queda la cabecera y la acción de ahora, que es lo que no puede perderse de vista. */
+.tobe-assistant[data-tobe-assistant-collapsed] .tobe-assistant-body{display:none}
+/* La pestaña de actividad dice si está configurada, para no bajar a la última pantalla a mirarlo. */
+.tobe-activity-state{margin-left:5px;font-weight:700;color:var(--system)}
+.tobe-guided-tabs [data-tobe-activity-state="hecha"]:not(.is-selected){opacity:.66}
 
 /* The map reuses existing AUNEA .btn styling; use a consistent minimum
    spacing and hit area instead of a dense, single-line cluster. */

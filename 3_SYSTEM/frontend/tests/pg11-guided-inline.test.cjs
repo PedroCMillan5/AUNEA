@@ -176,8 +176,13 @@ test('legacy whole-proposal discard is kept as read-only history and never locks
 test('review navigation derives active step, neighbors and current UI-only mode',()=>{
  const steps=['P1','P2','P3','P4'].map(id=>({sourceStepId:id,sourceStepName:'Actividad '+id}));
  let index=0;
+ // Las pestañas dicen ahora si la actividad está configurada, así que la navegación depende de
+ // tobeActivityDesignIssue. Aquí se declara pendiente todo: lo que esta prueba vigila es la
+ // derivación de activa, vecinas y modo, no el estado de configuración, que tiene su propia
+ // prueba en tobe-assistant contra la función real.
  const context={String,__auneaTobeMode:'guided',
   tobeAddedSteps:()=>[],tobeSelectedItem:()=>steps[index],
+  tobeActivityDesignIssue:()=>'pendiente',
   tobeFlowItemId:x=>x.sourceStepId,tobeFlowItemName:x=>x.sourceStepName,
   esc:x=>String(x),attr:x=>String(x)};
  vm.createContext(context);vm.runInContext(uiModes+'\n'+navBlock,context);

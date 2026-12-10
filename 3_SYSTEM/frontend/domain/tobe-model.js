@@ -72,6 +72,26 @@ function tobeRequiredFields(item){
   return Object.freeze(out);
 }
 // [AUNEA-FE-PG11-REQUIRED-FIELDS-590] END
+
+// [AUNEA-FE-PG11-PENDING-FIELD-594] START — qué campo concreto falta, para poder decir cómo se hace.
+// El asistente no puede explicar «cómo se rellena» si sólo sabe que la actividad está incompleta:
+// necesita el campo. tobeReviewBlockers devuelve el mensaje, no la clave, así que aquí se nombra
+// la clave aplicando los mismos criterios de «vacío» que usa cada puerta, en un solo sitio.
+// Una prueba afirma que coincide con tobeActivityDesignIssue en las siete transformaciones: si una
+// actividad está bloqueada, hay campo pendiente, y si no lo está, no lo hay.
+function tobeFieldSatisfied(item,key){
+  if(key==='transformation')return TOBE_TRANSFORMATIONS.includes(item?.transformation);
+  if(key==='problemResolved')return tobeMeaningfulRationale(item?.problemResolved);
+  if(key==='futureActor'||key==='futureTimeAssumption')
+    return !!String(item?.[key]||'').trim();
+  if(key==='inputs'||key==='outputs')
+    return tobeArtifactValues(item?.[key]).resolved.length>0;
+  return tobeMeaningfulDesignValue(item?.[key]);
+}
+function tobePendingFieldKey(item){
+  return tobeRequiredFields(item).find(key=>!tobeFieldSatisfied(item,key))||null;
+}
+// [AUNEA-FE-PG11-PENDING-FIELD-594] END
 // Todas las razones por las que el TO-BE no puede ir a revisión, no sólo la primera. La pantalla
 // necesita la lista entera: enseñarlas de una en una obligaba a descubrir ocho bloqueos a base de
 // pulsar y leer un aviso fugaz. Una línea por actividad, en el orden del flujo.

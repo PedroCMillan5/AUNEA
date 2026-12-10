@@ -24,7 +24,11 @@ async function borradorNuevo(h){
     if(typeof engineGateFingerprint==='function')e.lastEngineGateFingerprint=engineGateFingerprint(e);
     createTobeDraft(e);state.activePage='tobe';render();})()`);
 }
-const guia=h=>h.d.querySelector('.tobe-task-guide')?.textContent.replace(/\s+/g,' ').trim()||'';
+// La orientación vive hoy en dos superficies: el asistente fijo, que no se va con el scroll, y la
+// guía, que da el contexto largo. Se leen juntas porque lo que se vigila es lo que el consultor
+// tiene delante, no en qué sección quedó cada frase.
+const guia=h=>[h.d.querySelector('.tobe-assistant'),h.d.querySelector('.tobe-task-guide')]
+  .map(n=>n?.textContent||'').join(' ').replace(/\s+/g,' ').trim();
 
 test('Al entrar, lo primero que se lee es la siguiente acción concreta',async t=>{
   const h=await bootRuntime();
@@ -32,7 +36,11 @@ test('Al entrar, lo primero que se lee es la siguiente acción concreta',async t
   await borradorNuevo(h);
 
   const texto=guia(h);
-  assert.match(texto,/Siguiente paso:/,'la orientación nombra la siguiente acción');
+  // Se mira el elemento, no el texto corrido: los nodos se concatenan sin espacio
+  // («…ayudaAhora:») y un \b entre dos letras no existe, así que un match sobre el texto
+  // plano fallaría por la forma del DOM y no por lo que dice la pantalla.
+  const ahora=h.d.querySelector('.tobe-assistant-now')?.textContent.replace(/\s+/g,' ').trim()||'';
+  assert.match(ahora,/^Ahora:/,'el asistente nombra la siguiente acción, y es lo primero que dice');
 
   // Lo que se ofrece es el primer bloqueo de la actividad enfocada, no un requisito paralelo.
   const esperado=JSON.parse(h.w.eval(`(()=>{const e=currentEng(),p=latestTobe(e);
@@ -47,8 +55,8 @@ test('Al entrar, lo primero que se lee es la siguiente acción concreta',async t
     'dice cuántos puntos quedan, tomados de la misma puerta');
 
   // Y un enlace para llegar hasta ahí, sin buscar a mano entre las secciones.
-  assert.ok(h.d.querySelector('.tobe-task-guide-next [data-tobe-jump],'
-    +'.tobe-task-guide-next [data-tobe-select]'),
+  assert.ok(h.d.querySelector('.tobe-assistant-now [data-tobe-jump],'
+    +'.tobe-assistant-now [data-tobe-select]'),
     'la siguiente acción lleva un enlace a donde se resuelve');
   assert.equal(h.errors.join('|'),'');
 });

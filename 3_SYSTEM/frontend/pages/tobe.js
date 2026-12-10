@@ -207,6 +207,7 @@ function tobeArtifactField(item,key,label,disabled=false,sourceStep=null){
 // [AUNEA-FE-PG11-CANONICAL-CONTROLS-251] END
 // [AUNEA-FE-PG11-FIELD-GUIDANCE-246] START — field help never persists as data.
 const TOBE_FIELD_HELP={
+ transformation:'Es el primer campo: lo que elijas aquí decide qué más te va a pedir esta actividad.',
  stepName:'Nombra la actividad futura con una acción y un resultado claros.',
  problemResolved:'Explica qué problema diagnosticado resuelve esta decisión, por qué y con qué evidencia.',
  futureActor:'Indica el rol responsable en el proceso futuro; no inventes nombres ni responsables.',
@@ -823,7 +824,10 @@ function tobeFutureTimeReviewHtml(item,sourceStep){
   return auneaUiDisclosureStart({id:'tobeDesignGroup05',sourceId:item.sourceStepId,variant:'group',
       className:'tobe-design-time tobe-design-group',number:'05',title:'Tiempo futuro y estimación',
       description:'Cálculo con datos comparables, no captura manual',
-      open:auneaUiDisclosureOpen('tobeDesignGroup05',item.sourceStepId,true)})+
+      // Grupo 05: el tiempo futuro no es obligatorio de entrada y su supuesto sólo se exige si
+      // se escribe un tiempo. Empieza plegado salvo que sea justo lo que falta.
+      open:auneaUiDisclosureOpen('tobeDesignGroup05',item.sourceStepId,
+        TOBE_FIELD_GROUP[tobePendingFieldKey(item)]==='05')})+
     '<div class="tobe-time-readout">'+
       '<p><b>Trabajo activo AS-IS:</b> '+(hasBaseline?esc(round(baseline))+' min por ejecución':
         'Sin tiempo de referencia comparable.')+'</p>'+
@@ -855,6 +859,12 @@ function tobeDecisionSourceSummaryHtml(e,p,item){
 }
 // [AUNEA-FE-PG11-UNIFIED-DECISIONS-357] END
 // [AUNEA-FE-PG11-DISCLOSURE-CONTRACT-421] MOVED to ui/renderer.js AUNEA-FE-GLOBAL-DISCLOSURE-450
+// Qué grupo de la pantalla contiene cada campo. En ámbito de módulo porque lo usan tanto el
+// grupo 03 como groupOpen, y declararlo entre ambos lo dejaba en zona muerta temporal.
+const TOBE_FIELD_GROUP=Object.freeze({stepName:'00',transformation:'01',problemResolved:'01',
+  automationAi:'02',humanSupervision:'02',controlsRisk:'02',
+  futureActor:'03',tool:'03',inputs:'03',outputs:'03',
+  futureTime:'05',futureTimeAssumption:'05'});
 function tobeInspectorHtml(e,p){
   const item=tobeSelectedItem(e,p),editable=tobeEditable(p);
   if(!item)return auneaNoticeMessage('warn','No hay actividades TO-BE vinculadas al AS-IS.');
@@ -863,10 +873,12 @@ function tobeInspectorHtml(e,p){
     nextItem=itemIndex>=0?allItems[itemIndex+1]:null,
     previousItem=itemIndex>0?allItems[itemIndex-1]:null;
   const historicalChoice=tobeHumanReviewRecord(e,p)?.decisions?.[String(item.sourceStepId)];
-  const originWasExpanded=auneaUiDisclosureOpen('tobeOriginDetails',item.sourceStepId,true);
+  // 03.1 y 03.2 son de sólo lectura: útiles cuando las buscas, ruido cuando no. Empiezan
+  // plegadas y a un clic, en vez de ocupar pantallas antes de llegar a lo que sí escribe.
+  const originWasExpanded=auneaUiDisclosureOpen('tobeOriginDetails',item.sourceStepId,false);
   const aiDetailWasExpanded=typeof document!=='undefined'?
     !!document.getElementById('tobeAiTechnicalDetails')?.open:false;
-  const opportunitiesWereExpanded=auneaUiDisclosureOpen('tobeAdviceDetails',item.sourceStepId,true);
+  const opportunitiesWereExpanded=auneaUiDisclosureOpen('tobeAdviceDetails',item.sourceStepId,false);
   const hasCurrentAi=typeof internalAiSavedDraft==='function'&&
     internalAiSavedDraft(e)?.items?.some(x=>String(x.source_step_id)===String(item.sourceStepId));
   const pendingKey=editable&&!item.isAddition&&typeof internalAiPilotKey==='function'?
@@ -878,12 +890,24 @@ function tobeInspectorHtml(e,p){
     document.getElementById?.('tobeExecutionFields'):null;
   // A newly added TO-BE-only activity has no own IA proposal and must expose
   // its required execution data immediately, even if it links to an analyzed AS-IS step.
-  const executionOpen=auneaUiDisclosureOpen('tobeExecutionFields',item.sourceStepId,true);
+  // Grupo 03: se pliega salvo que el campo pendiente viva en él. Sus dos filas de chips de
+  // entradas y salidas son de lo más alto de la pantalla, y la mayoría de las veces vienen ya
+  // heredadas del AS-IS y no hay nada que tocar.
+  const executionOpen=auneaUiDisclosureOpen('tobeExecutionFields',item.sourceStepId,
+    TOBE_FIELD_GROUP[tobePendingFieldKey(item)]==='03');
   const prevEvidence=typeof document!=='undefined'?
     document.getElementById?.('tobeDesignEvidence'):null;
   const evidenceOpen=auneaUiDisclosureOpen('tobeDesignEvidence',item.sourceStepId,false);
   const designOpen=auneaUiDisclosureOpen('tobeDesignDetails',item.sourceStepId,true);
-  const groupOpen=number=>auneaUiDisclosureOpen('tobeDesignGroup'+number,item.sourceStepId,true);
+  // [AUNEA-FE-PG11-FOCUSED-DISCLOSURE-598] START — empezar plegado salvo por lo que toca ahora.
+  // La página mide 6,6 pantallas por actividad y abría ocho desplegables a la vez. Con el
+  // asistente guiando, de entrada sólo se abre el grupo que contiene el campo pendiente; el resto
+  // queda plegado y a un clic. auneaUiDisclosureOpen conserva lo que el consultor abra mientras
+  // siga en esa actividad, así que esto fija el punto de partida, no le quita el control.
+  const pendingGroup=TOBE_FIELD_GROUP[tobePendingFieldKey(item)]||'01';
+  const groupOpen=number=>
+    auneaUiDisclosureOpen('tobeDesignGroup'+number,item.sourceStepId,number===pendingGroup);
+  // [AUNEA-FE-PG11-FOCUSED-DISCLOSURE-598] END
   const savedReview=hasCurrentAi?internalAiSavedDraft(e)?.review:null;
   const fieldBlockers=(savedReview?.issues||[]).filter(issue=>
     issue.category==='BLOCKING'&&String(issue.step_id)===String(item.sourceStepId)).length;
@@ -893,7 +917,7 @@ function tobeInspectorHtml(e,p){
   const statusField='<div class="field"'+(tobeFieldRequired(item,'transformation')?' data-tobe-required="1"':'')+
     '><label for="tobe_'+attr(item.id)+'_transformation">Qué cambia'+
     tobeRequiredMark(item,'transformation')+'</label>'+
-    '<p class="field-help">Es el primer campo: lo que elijas aquí decide qué más te va a pedir esta actividad.</p>'+
+    '<p class="field-help">'+esc(tobeFieldHelp('transformation',item))+'</p>'+
     (editable?auneaUiNamedSelect('Qué cambia','tobe_'+item.id+'_transformation',TOBE_TRANSFORMATIONS.map(v=>({value:v,label:v})),
       item.transformation||'',{extra:'data-tobe-item="'+attr(item.id)+'" data-tobe-field="transformation"',placeholder:'Selecciona una transformación'}):
       '<input value="'+attr(item.transformation||'Sin definir')+'" disabled>')+'</div>';
@@ -1241,43 +1265,104 @@ function tobeGuidedNavHtml(e,p){
     '<div class="tobe-guided-modes">'+modeButton('guided','Revisión por actividad')+
     modeButton('map','Mapa TO-BE')+'</div>'+
     '<div class="tobe-guided-tabs" aria-label="Actividades del proceso">'+
-    guidedItems.map((step,i)=>'<button type="button" class="btn btn-outline btn-small '+
+    // La pestaña dice si esa actividad está configurada. Antes sólo señalaba cuál estabas
+    // mirando, así que para saber cuántas te faltaban había que bajar a la última pantalla.
+    // El estado sale de tobeActivityDesignIssue, la misma que cuenta «N de M configuradas».
+    guidedItems.map((step,i)=>{
+      const lista=!tobeActivityDesignIssue(step);
+      return '<button type="button" class="btn btn-outline btn-small '+
       (tobeFlowItemId(step)===selectedId?'is-selected':'')+'" data-tobe-select="'+
-      attr(tobeFlowItemId(step))+'" aria-pressed="'+String(tobeFlowItemId(step)===selectedId)+'">'+
+      attr(tobeFlowItemId(step))+'" aria-pressed="'+String(tobeFlowItemId(step)===selectedId)+'"'+
+      ' data-tobe-activity-state="'+(lista?'hecha':'pendiente')+'"'+
+      // title y no un texto oculto: no existe una clase de sólo-lectores en el sistema y crearla
+      // movería su línea base por un adorno. El título es nativo y lo leen las ayudas técnicas.
+      ' title="'+attr(tobeFlowItemName(step))+' · '+(lista?'configurada':'pendiente')+'">'+
       '<b>P'+(i+1)+'</b> '+esc(tobeFlowItemName(step).split(/\s+/).slice(0,3).join(' '))+
-      '</button>').join('')+'</div>'+
+      (lista?'<span class="tobe-activity-state" aria-hidden="true">✓</span>':'')+
+      '</button>';}).join('')+'</div>'+
     '<div class="tobe-guided-switch"><span class="tobe-muted">Actividad '+
       (focusedIndex+1)+' de '+guidedItems.length+'</span>'+ 
     '</div></nav>';}
 // [AUNEA-FE-PG11-GUIDED-NAV-266] END
-// [AUNEA-FE-PG11-NEXT-ACTION-592] START — decir la siguiente acción, no describir la pantalla.
-// Quien llegaba aquí se encontraba un párrafo genérico, un contador a cero y tres etiquetas
-// grises: nada decía por dónde empezar. Esto nombra la actividad enfocada y el primer bloqueo
-// pendiente, con un enlace a él. La fuente es tobeReviewBlockers, el mismo que consume el botón
-// de avanzar, así que no puede pedir algo distinto de lo que exige la puerta.
-function tobeNextActionHtml(e,p,blockers,editable){
-  if(!editable)
-    return '<div class="tobe-task-guide-next"><p>Esta versión ya no se edita. Para cambiarla, crea '+
-      'una nueva versión del diseño.</p></div>';
+
+// [AUNEA-FE-PG11-ASSISTANT-595] START — el asistente fijo de la página más densa del producto.
+// La página mide 5.922 px (6,6 pantallas) para UNA actividad, y se recorre seis veces. El bloque
+// de orientación decía qué hacer, pero se perdía al primer scroll, y el panel que resume el
+// progreso vive a 5.600 px, en la última pantalla. Resultado: a mitad de página nadie sabe dónde
+// está, qué lleva hecho ni qué toca.
+// Esto no es una navegación nueva ni un segundo modelo de progreso: es el mismo bloque, pegado al
+// viewport, leyendo de las mismas funciones que la puerta de revisión. Si tuviera lógica propia
+// podría decir «ya está» mientras el botón sigue bloqueado, que es justo el fallo que arregla.
+// El estado plegado vive en una variable de módulo, igual que __auneaTobeMode en esta misma
+// página, en vez de abrir una quinta clave de localStorage para una preferencia de pantalla.
+let __auneaTobeAssistantOpen=true;
+function tobeAssistantHtml(e,p,blockers,editable){
+  // Las actividades añadidas en el TO-BE cuentan igual que las heredadas del AS-IS: contar sólo
+  // p.items hacía que el asistente dijera «3 de 6» con una séptima actividad sin configurar.
+  const activityItems=[...(p.items||[]),...tobeAddedSteps(p)],items=activityItems;
   const focused=tobeSelectedItem(e,p),focusedId=focused?String(tobeFlowItemId(focused)):'';
-  if(!blockers.length)
-    return '<div class="tobe-task-guide-next"><p><b>No falta nada.</b> Puedes marcar el diseño '+
-      'como revisado con el botón de arriba, y después aprobarlo para cliente.</p></div>';
-  // Si la actividad en pantalla tiene un bloqueo, se atiende esa: mandar al consultor a otra
-  // actividad cuando la que está mirando está incompleta sería moverlo sin motivo.
-  const mine=blockers.find(b=>String(b.id)===focusedId)||blockers[0];
-  const here=String(mine.id)===focusedId;
-  return '<div class="tobe-task-guide-next"><p><b>Siguiente paso:</b> '+esc(mine.message)+' '+
-    (here
-      ?'<button type="button" class="link-btn" data-tobe-jump="tobeStepDesign">Ir a 03.3 · '+
-        'Configurar la actividad futura</button>'
-      :'<button type="button" class="link-btn" data-tobe-select="'+attr(String(mine.id))+'">'+
-        'Ir a '+esc(mine.name)+'</button>')+
-    '</p><p class="field-help">Quedan '+blockers.length+
-    (blockers.length===1?' punto':' puntos')+' por resolver. Lo que escribas se guarda solo.</p>'+
-    '</div>';
+  const index=items.findIndex(x=>String(tobeFlowItemId(x))===focusedId);
+  const hechas=items.filter(x=>!tobeActivityDesignIssue(x)).length;
+  const donde=focused
+    ?'Actividad '+(index+1)+' de '+items.length+' · '+
+      esc(focused.sourceStepName||focused.stepName||'sin nombre')
+    :'Sin actividad seleccionada';
+  // Qué toca ahora, y cómo se hace. Se prioriza la actividad en pantalla: mandar a otra cuando la
+  // que miras está incompleta sería moverte sin motivo.
+  const mine=blockers.find(b=>String(b.id)===focusedId)||blockers[0]||null;
+  const owner=mine?items.find(x=>String(tobeFlowItemId(x))===String(mine.id)):null;
+  const pendingKey=owner?tobePendingFieldKey(owner):null;
+  const ahora=!editable
+    ?'<p class="tobe-assistant-now">Esta versión ya no se edita. Para cambiarla, crea una nueva '+
+      'versión del diseño.</p>'
+    :!mine
+      ?'<p class="tobe-assistant-now"><b>No falta nada.</b> '+
+        '<button type="button" class="link-btn" data-tobe-advance="1">Marcar el diseño como '+
+        'revisado</button></p>'
+      :'<p class="tobe-assistant-now"><b>Ahora:</b> '+esc(mine.message)+' '+
+        (String(mine.id)===focusedId
+          ?'<button type="button" class="link-btn" data-tobe-jump="tobeStepDesign">Ir al campo</button>'
+          :'<button type="button" class="link-btn" data-tobe-select="'+attr(String(mine.id))+
+            '">Ir a '+esc(mine.name)+'</button>')+'</p>';
+  const como=editable&&pendingKey
+    ?'<p class="tobe-assistant-how"><b>Cómo se hace:</b> '+esc(tobeFieldHelp(pendingKey,owner))+'</p>'
+    :'';
+  // El detalle de lo que falta, actividad por actividad, es el panel [data-tobe-blockers]: ya
+  // existía, lo refresca refreshTobePendingWork sin repintar y vivía en la guía, donde repetía
+  // palabra por palabra lo que dice el asistente. Vive aquí y en un solo sitio; el estado de cada
+  // actividad lo llevan además las pestañas P1…P6 con su ✓.
+  const lista=editable
+    ?'<div class="tobe-blockers tobe-assistant-blockers" role="status" data-tobe-blockers'+
+      (blockers.length?'':' hidden')+'>'+tobeBlockersMarkup(blockers)+'</div>'
+    :'';
+  const quedan=editable&&blockers.length
+    ?'<p class="tobe-assistant-left">Quedan '+blockers.length+
+      (blockers.length===1?' punto':' puntos')+' por resolver. Lo que escribas se guarda solo.</p>'
+    :'';
+  // Qué hace cada sección y cuál es la única que escribe. Vivía en la guía, que se perdía al
+  // primer scroll; aquí queda a mano y se pliega cuando ya no hace falta.
+  const secciones='<p class="tobe-assistant-sections">'+
+    '<b>03.1 Entender el AS-IS</b> cómo funciona hoy. Sólo lectura. · '+
+    '<b>03.2 Revisar oportunidades de mejora</b> lo que las reglas y la IA te proponen. '+
+    'Sólo lectura. · '+
+    '<b>03.3 Configurar la actividad futura</b> la única sección que escribe en el TO-BE.</p>';
+  const cierre='<p class="tobe-assistant-end">Revisa las rutas en «Mapa TO-BE»: las conexiones '+
+    'sólo se editan ahí. Cuando no falte nada, marca el diseño como revisado y apruébalo para '+
+    'cliente. Eso abre «AS-IS vs TO-BE» y el resto del trabajo interno.</p>';
+  return '<aside class="tobe-assistant" data-tobe-assistant'+
+    (__auneaTobeAssistantOpen?'':' data-tobe-assistant-collapsed="1"')+
+    ' aria-label="Asistente del diseño TO-BE">'+
+    '<div class="tobe-assistant-head">'+
+      '<span class="tobe-assistant-where">'+donde+'</span>'+
+      '<span class="tobe-assistant-progress">'+hechas+' de '+items.length+' configuradas</span>'+
+      '<button type="button" class="link-btn" data-tobe-assistant-toggle="1" aria-expanded="'+
+        (__auneaTobeAssistantOpen?'true':'false')+'">'+
+        (__auneaTobeAssistantOpen?'Ocultar ayuda':'Mostrar ayuda')+'</button>'+
+    '</div>'+ahora+
+    '<div class="tobe-assistant-body">'+como+quedan+lista+secciones+cierre+'</div>'+
+  '</aside>';
 }
-// [AUNEA-FE-PG11-NEXT-ACTION-592] END
+// [AUNEA-FE-PG11-ASSISTANT-595] END
 function tobePage(){
   const e=currentEng(),snap=typeof confirmedSnapshot==='function'?confirmedSnapshot(e):null;
   if(!snap)return pageTop('Diseño TO-BE','Necesita un AS-IS confirmado.',
@@ -1337,8 +1422,9 @@ function tobePage(){
         '>Marcar como revisado'+(pendingBlockers.length?' ('+pendingBlockers.length+' pendiente'+(pendingBlockers.length===1?'':'s')+')':'')+'</button>':
       p.status==='REVIEWED'?'<button class="btn btn-primary" id="advanceTobe">Aprobar para cliente</button>':'')+
     (!editable&&p.status!=='PUBLISHED'?'<button class="btn" id="newTobeVersion">Crear nueva versión</button>':'');
-  const review=tobeHumanReviewRecord(e,p),activityItems=[...(p.items||[]),...tobeAddedSteps(p)],
-    reviewed=activityItems.filter(it=>tobeActivityDecisionRecorded(e,p,it)).length;
+  // activityItems y su contador vivían aquí para la insignia de la guía, que ahora lleva el
+  // asistente con su propio recuento sobre la misma función. Se retiran para no dejar dos cuentas.
+  const review=tobeHumanReviewRecord(e,p);
   const savedAi=typeof internalAiSavedDraft==='function'?internalAiSavedDraft(e):null,
     pendingAi=!savedAi&&typeof internalAiPendingSteps==='function'&&
       typeof internalAiPilotKey==='function'?internalAiPendingSteps(e,internalAiPilotKey(e)):null,
@@ -1369,6 +1455,9 @@ function tobePage(){
     ' · Origen AS-IS v'+esc(p.sourceSnapshotVersion)+'. Las decisiones pertenecen al consultor.',actions)+
     '<main class="tobe-workspace" data-tobe-version="'+p.version+
     '" data-tobe-mode="'+attr(__auneaTobeMode)+'">'+
+      // Primer hijo del main y pegado al viewport: sticky se resuelve contra el bloque que lo
+      // contiene, así que colgarlo de la guía —578 px de alto— no lo mantendría a la vista.
+      tobeAssistantHtml(e,p,pendingBlockers,editable)+
       (p.sourceReconciliation?
         '<p class="notice info" role="status">Borrador conciliado: AS-IS v'+esc(p.sourceReconciliation.fromAsis)+
         ' → v'+esc(p.sourceReconciliation.toAsis)+
@@ -1380,19 +1469,15 @@ function tobePage(){
         '<div class="tobe-task-guide-intro"><div><h2>Diseñar el proceso futuro</h2>'+
           '<p>Trabajas una actividad a la vez. Las reglas y la IA proponen; el consultor decide '+
           'qué entra en el TO-BE. El AS-IS no se modifica.</p></div>'+
-          '<span class="tobe-task-guide-progress">'+reviewed+' de '+activityItems.length+' actividades configuradas</span></div>'+
-        tobeNextActionHtml(e,p,pendingBlockers,editable)+
-        (editable?'<div class="tobe-blockers" role="status" data-tobe-blockers'+
-          (pendingBlockers.length?'':' hidden')+'>'+tobeBlockersMarkup(pendingBlockers)+'</div>':'')+
+          '</div>'+
+        // El contador y la lista de bloqueos los dice el asistente, que no se va con el scroll.
+        // Repetirlos aquí costaba ~250 px y dejaba dos textos que podían discrepar.
+
         '<div class="tobe-ia-guide-summary" role="status"><strong>'+esc(aiSummaryTitle)+'</strong>'+
           '<p>'+esc(aiSummaryDescription)+'</p></div>'+
-        '<div class="tobe-task-guide-steps">'+
-          '<span><b>03.1 · Entender el AS-IS</b><br><span class="tobe-muted">Cómo funciona hoy. Sólo lectura.</span></span>'+
-          '<span><b>03.2 · Revisar oportunidades de mejora</b><br><span class="tobe-muted">Lo que las reglas y la IA te proponen. Sólo lectura.</span></span>'+
-          '<span><b>03.3 · Configurar la actividad futura</b><br><span class="tobe-muted">La única sección que escribe en el TO-BE.</span></span></div>'+
-        '<p class="tobe-task-guide-result">Revisa las rutas en «Mapa TO-BE»: las conexiones sólo se '+
-          'editan ahí. Cuando no falte nada, marca el diseño como revisado y apruébalo para '+
-          'cliente. Eso abre «AS-IS vs TO-BE» y el resto del trabajo interno.</p>'+
+        // La leyenda de las tres secciones y la línea de cierre vivían aquí y las dice ahora el
+        // asistente, que no se va con el scroll. Dejarlas en los dos sitios las pondría dos veces
+        // en la misma pantalla y costaría ~200 px en una página que sobra por todos lados.
       '</section>'+
       tobeContextOverviewHtml(e,p)+
       tobeGlobalOverviewHtml(e,p)+

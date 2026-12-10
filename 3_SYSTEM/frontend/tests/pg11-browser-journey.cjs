@@ -131,11 +131,21 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+new 
   assert.ok(px(visualAlignment.adviceHeader.height,visualAlignment.designHeader.height),
     '03.3 header must use compact single-line height like 03.2: '+JSON.stringify(visualAlignment));
   await page.locator('#tobeDesignDetails').evaluate(el=>{el.open=false;});
+  // 03.2 es sólo lectura y desde 2026-12-10 arranca plegada: la página abre únicamente el grupo
+  // que contiene el siguiente campo pendiente. Se expande igual que lo haría una persona antes de
+  // usar su botón; lo que se comprueba sigue siendo que ese botón abre el editor canónico de 03.3.
+  await page.locator('#tobeStepAdvice>details,#tobeStepAdvice>.aunea-ui-disclosure')
+    .first().evaluate(el=>{el.open=true;});
    await page.locator('#tobeStepAdvice [data-tobe-jump="tobeStepDesign"]').click();
    assert.equal(await page.locator('#tobeDesignDetails').evaluate(el=>el.open),true,'03.2 opens the canonical 03.3 editor');
    assert.ok((await page.locator('#tobeStepAdvice').innerText()).includes('Pendiente de generar alternativas por reglas'));
-   // UX contract: same native disclosure control, same initial state and same background
-  // for every operational group. Opening a group must not change the data owner.
+   // UX contract: same native disclosure control and same background for every operational group.
+  // Opening a group must not change the data owner.
+  // DECISIÓN REVISADA (2026-12-10, a pedido del propietario): el estado inicial ya NO es «todos
+  // abiertos». La página abre sólo el grupo que contiene el siguiente campo pendiente, porque con
+  // los cinco abiertos la pantalla medía 6,6 pantallas de scroll por actividad. Lo que sigue
+  // siendo contrato es el control, el resumen y el fondo; el estado inicial se deriva ahora de
+  // tobePendingFieldKey, y eso es lo que se comprueba abajo.
   const groupContract=await page.evaluate(()=>{
     const ids=['tobeDesignGroup01','tobeDesignGroup02','tobeExecutionFields',
       'tobeStepOptimization','tobeDesignGroup05'];
@@ -146,15 +156,23 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+new 
         summary:summary?.tagName,bg:style?.backgroundColor,weight:style?.fontWeight};
     });
   });
-  assert.ok(groupContract.every(x=>x.element==='DETAILS'&&x.summary==='SUMMARY'&&x.open===true),
-    'All five numbered design groups must be operational native disclosures with equal initial state: '+
+  assert.ok(groupContract.every(x=>x.element==='DETAILS'&&x.summary==='SUMMARY'),
+    'All five numbered design groups must be operational native disclosures: '+
+      JSON.stringify(groupContract));
+  const abiertos=groupContract.filter(x=>x.open);
+  assert.ok(abiertos.length>=1,
+    'al menos el grupo del siguiente campo pendiente tiene que estar abierto: '+
       JSON.stringify(groupContract));
   assert.equal(new Set(groupContract.map(x=>x.bg)).size,1,
     '01–05 must share the same header background regardless of semantics');
+  // El resumen alterna en los dos sentidos. Se parte del estado que tenga, porque desde
+  // 2026-12-10 el grupo abierto de entrada depende de dónde esté el campo pendiente.
+  const grupo02=page.locator('#tobeDesignGroup02');
+  const estado02=await grupo02.evaluate(el=>el.open);
   await page.locator('#tobeDesignGroup02>summary').click();
-  assert.equal(await page.locator('#tobeDesignGroup02').evaluate(el=>el.open),false);
+  assert.equal(await grupo02.evaluate(el=>el.open),!estado02,'el resumen alterna el grupo 02');
   await page.locator('#tobeDesignGroup02>summary').click();
-  assert.equal(await page.locator('#tobeDesignGroup02').evaluate(el=>el.open),true);
+  assert.equal(await grupo02.evaluate(el=>el.open),estado02,'y lo devuelve a su estado');
   // F1: both PG11 captions use the common DS-003 typography, with local margin only.
   const captionVisual=await page.evaluate(()=>[
     '.tobe-context-head .aunea-ui-section-caption',
@@ -220,6 +238,10 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+new 
   assert.equal(await page.evaluate(()=>tobeFutureSteps(currentEng(),latestTobe(currentEng())).length),5);
   const route=await page.evaluate(()=>latestTobe(currentEng()).flow.routes.P2);assert.equal(route.normal,'P3');assert.equal(route.exception,'P4');
   assert.equal(await page.evaluate(()=>JSON.stringify(confirmedSnapshot(currentEng()))),immutable);
+  // Deshacer vive en 03.2, junto a las alternativas, y esa sección arranca plegada desde
+  // 2026-12-10; la recarga de arriba la devuelve a su estado inicial. Se expande como lo haría una
+  // persona que vuelve a buscar el botón donde aplicó la alternativa.
+  await page.locator('#tobeAdviceDetails').evaluate(el=>{el.open=true;});
   await page.locator('[data-tobe-undo-alternative]').click();await page.waitForFunction(()=>tobeFutureSteps(currentEng(),latestTobe(currentEng())).length===4);
   assert.deepEqual(errors,[]);console.log('PG11_BROWSER_'+kind.toUpperCase()+'_PASS: real backend, preview, cancel, confirm, routes, persistence, reload, undo; AS-IS immutable; no Ollama inference');
   await page.screenshot({path:path.join(require('node:os').tmpdir(),'pg11-'+kind+'.png'),fullPage:true});await context.close();

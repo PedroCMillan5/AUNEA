@@ -103,6 +103,32 @@ function registerInternalWorkPages(){
     }
   },true);
   // [AUNEA-FE-PG11-ARTIFACT-OTHER-252] END
+  // [AUNEA-FE-PG11-ASSISTANT-EVENTS-596] START — plegar el asistente y su atajo para avanzar.
+  // Plegar no repinta la página: el asistente queda fijo en pantalla mientras trabajas, y un
+  // render completo te devolvería al principio y te quitaría el foco del campo que estés usando.
+  document.addEventListener('click',event=>{
+    const btn=event.target?.closest?.('[data-tobe-assistant-toggle]');
+    if(!btn||state.activePage!=='tobe')return;
+    event.preventDefault();
+    __auneaTobeAssistantOpen=!__auneaTobeAssistantOpen;
+    const panel=document.querySelector('[data-tobe-assistant]');
+    if(panel){
+      if(__auneaTobeAssistantOpen)panel.removeAttribute('data-tobe-assistant-collapsed');
+      else panel.setAttribute('data-tobe-assistant-collapsed','1');
+    }
+    btn.setAttribute('aria-expanded',String(__auneaTobeAssistantOpen));
+    btn.textContent=__auneaTobeAssistantOpen?'Ocultar ayuda':'Mostrar ayuda';
+  },true);
+  // El atajo delega en el botón real de la barra de acciones en lugar de repetir su lógica:
+  // guardar el borrador, avanzar el estado y revertirlo si la persistencia falla vive en un solo
+  // sitio, y dos copias acabarían divergiendo.
+  document.addEventListener('click',event=>{
+    const btn=event.target?.closest?.('[data-tobe-advance]');
+    if(!btn||state.activePage!=='tobe')return;
+    event.preventDefault();
+    document.getElementById('advanceTobe')?.click();
+  },true);
+  // [AUNEA-FE-PG11-ASSISTANT-EVENTS-596] END
   // [AUNEA-FE-PG11-GUIDED-ACTIONS-264] START — UI-only review/map mode
   document.addEventListener('click',event=>{
     const btn=event.target?.closest?.('[data-tobe-mode-switch]');
@@ -218,7 +244,10 @@ function registerInternalWorkPages(){
     if(status)status.textContent=value||'Sin definir';
     const hint=root.querySelector('[data-tobe-transformation-message]');
     if(hint)hint.textContent=value==='Se mantiene'?
-      'Has seleccionado «Se mantiene». Explica por qué no cambias esta actividad y cómo se atienden sus hallazgos. La recomendación IA no se aplica automáticamente.':
+      // Desde 2026-12-10 conservar una actividad no exige motivo, así que ya no se pide. Lo que
+      // sigue siendo cierto es que si la actividad tiene hallazgos conviene decir cómo se
+      // controlan, y eso lo avisa el panel de optimización sin cerrar la puerta.
+      'Has seleccionado «Se mantiene». La actividad queda como está y no necesitas justificarlo. Si tiene hallazgos vinculados, conviene explicar cómo se controlan. La recomendación IA no se aplica automáticamente.':
       value==='Se elimina'?
       'Has seleccionado «Se elimina». Justifica la retirada y revisa las conexiones afectadas en el mapa TO-BE.':
       value?
@@ -236,6 +265,47 @@ function registerInternalWorkPages(){
     }
   },true);
   // [AUNEA-FE-PG11-TRANSFORMATION-LIVE-259] END
+  // [AUNEA-FE-PG11-AUTO-ADVANCE-599] START — pasar a la siguiente actividad al completar una.
+  // El propietario pidió recorrerlas «una a una, pero más rápido». Al completar una actividad
+  // había que buscar a mano la siguiente pendiente entre seis pestañas.
+  // Restricción deliberada: sólo salta tras una interacción DISCRETA —el selector de
+  // transformación o un chip de catálogo—, nunca desde el autoguardado de texto. Saltar a media
+  // frase sería peor que no saltar, así que cualquier tecleo cancela el salto pendiente.
+  let __auneaTobeDiscreteChange=false;
+  function tobeMaybeAdvanceActivity(){
+    if(!__auneaTobeDiscreteChange)return;
+    __auneaTobeDiscreteChange=false;
+    const e=currentEng(),p=latestTobe(e);
+    if(!e||!p||!tobeEditable(p)||typeof tobeActivityDesignIssue!=='function')return;
+    const focused=tobeSelectedItem(e,p);
+    // Si la actividad en pantalla sigue incompleta no se mueve nadie: el salto premia terminar,
+    // no cambiar de selector.
+    if(!focused||tobeActivityDesignIssue(focused))return;
+    const ids=(p.items||[]).map(x=>String(tobeFlowItemId(x)));
+    const here=ids.indexOf(String(tobeFlowItemId(focused)));
+    const pending=new Set((p.items||[]).filter(x=>tobeActivityDesignIssue(x))
+      .map(x=>String(tobeFlowItemId(x))));
+    if(!pending.size){
+      // La última: no se salta a ninguna parte, se señala la puerta que acaba de abrirse.
+      document.getElementById('advanceTobe')?.focus();
+      return;
+    }
+    const next=[...ids.slice(here+1),...ids.slice(0,Math.max(0,here))].find(id=>pending.has(id));
+    if(next)document.querySelector('.tobe-guided-tabs [data-tobe-select="'+next+'"]')?.click();
+  }
+  document.addEventListener('change',event=>{
+    if(state.activePage!=='tobe')return;
+    const target=event.target;
+    const discrete=target?.dataset?.tobeField==='transformation'||
+      !!target?.closest?.('[data-tobe-catalog-item],[data-tobe-multi-item]');
+    if(discrete)__auneaTobeDiscreteChange=true;
+  },true);
+  document.addEventListener('input',event=>{
+    // Teclear cancela el salto: a partir de aquí el consultor está escribiendo, no despachando.
+    if(state.activePage==='tobe'&&event.target?.closest?.('[data-tobe-field]'))
+      __auneaTobeDiscreteChange=false;
+  },true);
+  // [AUNEA-FE-PG11-AUTO-ADVANCE-599] END
   // [AUNEA-FE-PG11-AUTOSAVE-530] START — typed TO-BE work persists without an explicit save.
   // PURPOSE: close the gap where a consultant fills an activity, never presses
   // «Guardar borrador», and the review gate stays shut with no visible cause.
@@ -274,6 +344,9 @@ function registerInternalWorkPages(){
     if(!e||!tobeEditable(latestTobe(e)))return;
     if(saveTobeFromDom(e)!==false)markDirty('Diseño TO-BE actualizado');
     refreshTobePendingWork();
+    // El salto se decide aquí porque éste es el momento en que el modelo ya es cierto; hacerlo
+    // en el propio «change» leería la actividad antes de volcar el valor que acaba de elegirse.
+    tobeMaybeAdvanceActivity();
   }
   document.addEventListener('input',event=>{
     if(state.activePage!=='tobe')return;
