@@ -8,7 +8,7 @@
   ],
   "metrics": {
     "modules": 50,
-    "cssClasses": 1130,
+    "cssClasses": 1132,
     "classesCrossFile": 107,
     "repeatedSelectorContextGroups": 138,
     "documentedComponents": 20,
@@ -1766,7 +1766,7 @@
       "path": "domain/tobe-model.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-PG11-REVIEW-GATE-199",
-      "lines": 138,
+      "lines": 160,
       "family": [
         "Trabajo interno / PG11"
       ],
@@ -2032,7 +2032,7 @@
       "path": "pages/tobe.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PG11-GUIDED-NAV-266",
-      "lines": 1353,
+      "lines": 1425,
       "family": [
         "Trabajo interno / PG11"
       ],
@@ -2156,6 +2156,7 @@
         "tobe-process-canvas",
         "tobe-readonly-options",
         "tobe-removed-list",
+        "tobe-required-mark",
         "tobe-review-section-head",
         "tobe-review-steps",
         "tobe-review-workbench",
@@ -2163,6 +2164,7 @@
         "tobe-subdetails",
         "tobe-task-guide",
         "tobe-task-guide-intro",
+        "tobe-task-guide-next",
         "tobe-task-guide-progress",
         "tobe-task-guide-result",
         "tobe-task-guide-steps",
@@ -6995,7 +6997,7 @@
         "styles.css",
         "ui-system.css"
       ],
-      "ruleOccurrences": 95,
+      "ruleOccurrences": 96,
       "runtimeConsumers": [
         "core/state.js",
         "pages/diagnostic-stages.js",
@@ -7031,7 +7033,7 @@
         "styles.css",
         "ui-system.css"
       ],
-      "ruleOccurrences": 36,
+      "ruleOccurrences": 37,
       "runtimeConsumers": [
         "core/state.js",
         "pages/diagnostic-stages.js",
@@ -14607,7 +14609,7 @@
       "ownerFiles": [
         "ui-system.css"
       ],
-      "ruleOccurrences": 13,
+      "ruleOccurrences": 14,
       "runtimeConsumers": [
         "pages/tobe.js"
       ],
@@ -16374,6 +16376,18 @@
       "classification": "REFERENCED"
     },
     {
+      "className": "tobe-required-mark",
+      "ownerFiles": [
+        "ui-system.css"
+      ],
+      "ruleOccurrences": 1,
+      "runtimeConsumers": [
+        "pages/tobe.js"
+      ],
+      "frozenRisk": false,
+      "classification": "REFERENCED"
+    },
+    {
       "className": "tobe-review-guidance",
       "ownerFiles": [
         "ui-system.css"
@@ -16558,6 +16572,18 @@
       "classification": "REFERENCED"
     },
     {
+      "className": "tobe-task-guide-next",
+      "ownerFiles": [
+        "ui-system.css"
+      ],
+      "ruleOccurrences": 3,
+      "runtimeConsumers": [
+        "pages/tobe.js"
+      ],
+      "frozenRisk": false,
+      "classification": "REFERENCED"
+    },
+    {
       "className": "tobe-task-guide-progress",
       "ownerFiles": [
         "ui-system.css"
@@ -16574,7 +16600,7 @@
       "ownerFiles": [
         "ui-system.css"
       ],
-      "ruleOccurrences": 2,
+      "ruleOccurrences": 1,
       "runtimeConsumers": [
         "pages/tobe.js"
       ],
@@ -16586,7 +16612,7 @@
       "ownerFiles": [
         "ui-system.css"
       ],
-      "ruleOccurrences": 5,
+      "ruleOccurrences": 4,
       "runtimeConsumers": [
         "pages/tobe.js"
       ],
@@ -16610,7 +16636,7 @@
       "ownerFiles": [
         "ui-system.css"
       ],
-      "ruleOccurrences": 213,
+      "ruleOccurrences": 211,
       "runtimeConsumers": [
         "pages/tobe.js"
       ],
@@ -18358,7 +18384,7 @@
         },
         {
           "owner": "ui-system.css",
-          "line": 3244
+          "line": 3259
         }
       ]
     },
@@ -18371,7 +18397,7 @@
         },
         {
           "owner": "ui-system.css",
-          "line": 3829
+          "line": 3845
         }
       ]
     },
@@ -18410,7 +18436,7 @@
         },
         {
           "owner": "ui-system.css",
-          "line": 3240
+          "line": 3255
         }
       ]
     },
@@ -18423,7 +18449,7 @@
         },
         {
           "owner": "ui-system.css",
-          "line": 3241
+          "line": 3256
         }
       ]
     },
@@ -18436,7 +18462,7 @@
         },
         {
           "owner": "ui-system.css",
-          "line": 3229
+          "line": 3244
         }
       ]
     },
@@ -18449,7 +18475,7 @@
         },
         {
           "owner": "ui-system.css",
-          "line": 3231
+          "line": 3246
         }
       ]
     },
@@ -18462,7 +18488,7 @@
         },
         {
           "owner": "ui-system.css",
-          "line": 3233
+          "line": 3248
         }
       ]
     },
@@ -18475,7 +18501,7 @@
         },
         {
           "owner": "ui-system.css",
-          "line": 3239
+          "line": 3254
         }
       ]
     },
@@ -18484,11 +18510,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3320
+          "line": 3336
         },
         {
           "owner": "ui-system.css",
-          "line": 3557
+          "line": 3573
         }
       ]
     },
@@ -18497,11 +18523,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3327
+          "line": 3343
         },
         {
           "owner": "ui-system.css",
-          "line": 3565
+          "line": 3581
         }
       ]
     },
@@ -18510,11 +18536,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3336
+          "line": 3352
         },
         {
           "owner": "ui-system.css",
-          "line": 3571
+          "line": 3587
         }
       ]
     },
@@ -18523,11 +18549,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3337
+          "line": 3353
         },
         {
           "owner": "ui-system.css",
-          "line": 3572
+          "line": 3588
         }
       ]
     },
@@ -18536,11 +18562,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3340
+          "line": 3356
         },
         {
           "owner": "ui-system.css",
-          "line": 3591
+          "line": 3607
         }
       ]
     },
@@ -18549,11 +18575,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3356
+          "line": 3372
         },
         {
           "owner": "ui-system.css",
-          "line": 3631
+          "line": 3647
         }
       ]
     },
@@ -18562,11 +18588,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3357
+          "line": 3373
         },
         {
           "owner": "ui-system.css",
-          "line": 3632
+          "line": 3648
         }
       ]
     },
@@ -18575,11 +18601,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3405
+          "line": 3421
         },
         {
           "owner": "ui-system.css",
-          "line": 4918
+          "line": 4934
         }
       ]
     },
@@ -18588,11 +18614,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3430
+          "line": 3446
         },
         {
           "owner": "ui-system.css",
-          "line": 4929
+          "line": 4945
         }
       ]
     },
@@ -18601,11 +18627,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3431
+          "line": 3447
         },
         {
           "owner": "ui-system.css",
-          "line": 4930
+          "line": 4946
         }
       ]
     },
@@ -18614,11 +18640,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3465
+          "line": 3481
         },
         {
           "owner": "ui-system.css",
-          "line": 3503
+          "line": 3519
         }
       ]
     },
@@ -18627,11 +18653,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3638
+          "line": 3654
         },
         {
           "owner": "ui-system.css",
-          "line": 3801
+          "line": 3817
         }
       ]
     },
@@ -18640,11 +18666,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3641
+          "line": 3657
         },
         {
           "owner": "ui-system.css",
-          "line": 3771
+          "line": 3787
         }
       ]
     },
@@ -18653,11 +18679,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3725
+          "line": 3741
         },
         {
           "owner": "ui-system.css",
-          "line": 3764
+          "line": 3780
         }
       ]
     },
@@ -18666,11 +18692,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3752
+          "line": 3768
         },
         {
           "owner": "ui-system.css",
-          "line": 3948
+          "line": 3964
         }
       ]
     },
@@ -18679,11 +18705,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3775
+          "line": 3791
         },
         {
           "owner": "ui-system.css",
-          "line": 3851
+          "line": 3867
         }
       ]
     },
@@ -18692,11 +18718,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3854
+          "line": 3870
         },
         {
           "owner": "ui-system.css",
-          "line": 3992
+          "line": 4008
         }
       ]
     },
@@ -18705,11 +18731,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3867
+          "line": 3883
         },
         {
           "owner": "ui-system.css",
-          "line": 4006
+          "line": 4022
         }
       ]
     },
@@ -18718,11 +18744,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 4039
+          "line": 4055
         },
         {
           "owner": "ui-system.css",
-          "line": 4579
+          "line": 4595
         }
       ]
     },
@@ -18731,11 +18757,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 4303
+          "line": 4319
         },
         {
           "owner": "ui-system.css",
-          "line": 4324
+          "line": 4340
         }
       ]
     }
@@ -23199,7 +23225,7 @@
           },
           {
             "owner": "ui-system.css",
-            "line": 3244
+            "line": 3259
           }
         ],
         "cssClasses": [
@@ -23221,7 +23247,7 @@
           },
           {
             "owner": "ui-system.css",
-            "line": 3829
+            "line": 3845
           }
         ],
         "cssClasses": [
@@ -23284,7 +23310,7 @@
           },
           {
             "owner": "ui-system.css",
-            "line": 3240
+            "line": 3255
           }
         ],
         "cssClasses": [
@@ -23305,7 +23331,7 @@
           },
           {
             "owner": "ui-system.css",
-            "line": 3241
+            "line": 3256
           }
         ],
         "cssClasses": [
@@ -23327,7 +23353,7 @@
           },
           {
             "owner": "ui-system.css",
-            "line": 3229
+            "line": 3244
           }
         ],
         "cssClasses": [
@@ -23350,7 +23376,7 @@
           },
           {
             "owner": "ui-system.css",
-            "line": 3231
+            "line": 3246
           }
         ],
         "cssClasses": [
@@ -23373,7 +23399,7 @@
           },
           {
             "owner": "ui-system.css",
-            "line": 3233
+            "line": 3248
           }
         ],
         "cssClasses": [
@@ -23394,7 +23420,7 @@
           },
           {
             "owner": "ui-system.css",
-            "line": 3239
+            "line": 3254
           }
         ],
         "cssClasses": [
@@ -23412,11 +23438,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3320
+            "line": 3336
           },
           {
             "owner": "ui-system.css",
-            "line": 3557
+            "line": 3573
           }
         ],
         "cssClasses": [
@@ -23435,11 +23461,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3327
+            "line": 3343
           },
           {
             "owner": "ui-system.css",
-            "line": 3565
+            "line": 3581
           }
         ],
         "cssClasses": [
@@ -23456,11 +23482,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3336
+            "line": 3352
           },
           {
             "owner": "ui-system.css",
-            "line": 3571
+            "line": 3587
           }
         ],
         "cssClasses": [
@@ -23477,11 +23503,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3337
+            "line": 3353
           },
           {
             "owner": "ui-system.css",
-            "line": 3572
+            "line": 3588
           }
         ],
         "cssClasses": [
@@ -23499,11 +23525,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3340
+            "line": 3356
           },
           {
             "owner": "ui-system.css",
-            "line": 3591
+            "line": 3607
           }
         ],
         "cssClasses": [
@@ -23521,11 +23547,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3356
+            "line": 3372
           },
           {
             "owner": "ui-system.css",
-            "line": 3631
+            "line": 3647
           }
         ],
         "cssClasses": [
@@ -23543,11 +23569,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3357
+            "line": 3373
           },
           {
             "owner": "ui-system.css",
-            "line": 3632
+            "line": 3648
           }
         ],
         "cssClasses": [
@@ -23566,11 +23592,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3405
+            "line": 3421
           },
           {
             "owner": "ui-system.css",
-            "line": 4918
+            "line": 4934
           }
         ],
         "cssClasses": [
@@ -23587,11 +23613,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3430
+            "line": 3446
           },
           {
             "owner": "ui-system.css",
-            "line": 4929
+            "line": 4945
           }
         ],
         "cssClasses": [
@@ -23608,11 +23634,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3431
+            "line": 3447
           },
           {
             "owner": "ui-system.css",
-            "line": 4930
+            "line": 4946
           }
         ],
         "cssClasses": [
@@ -23629,11 +23655,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3465
+            "line": 3481
           },
           {
             "owner": "ui-system.css",
-            "line": 3503
+            "line": 3519
           }
         ],
         "cssClasses": [
@@ -23651,11 +23677,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3638
+            "line": 3654
           },
           {
             "owner": "ui-system.css",
-            "line": 3801
+            "line": 3817
           }
         ],
         "cssClasses": [
@@ -23673,11 +23699,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3641
+            "line": 3657
           },
           {
             "owner": "ui-system.css",
-            "line": 3771
+            "line": 3787
           }
         ],
         "cssClasses": [
@@ -23695,11 +23721,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3725
+            "line": 3741
           },
           {
             "owner": "ui-system.css",
-            "line": 3764
+            "line": 3780
           }
         ],
         "cssClasses": [
@@ -23718,11 +23744,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3752
+            "line": 3768
           },
           {
             "owner": "ui-system.css",
-            "line": 3948
+            "line": 3964
           }
         ],
         "cssClasses": [
@@ -23740,11 +23766,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3775
+            "line": 3791
           },
           {
             "owner": "ui-system.css",
-            "line": 3851
+            "line": 3867
           }
         ],
         "cssClasses": [
@@ -23762,11 +23788,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3854
+            "line": 3870
           },
           {
             "owner": "ui-system.css",
-            "line": 3992
+            "line": 4008
           }
         ],
         "cssClasses": [
@@ -23784,11 +23810,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3867
+            "line": 3883
           },
           {
             "owner": "ui-system.css",
-            "line": 4006
+            "line": 4022
           }
         ],
         "cssClasses": [
@@ -23806,11 +23832,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 4039
+            "line": 4055
           },
           {
             "owner": "ui-system.css",
-            "line": 4579
+            "line": 4595
           }
         ],
         "cssClasses": [
@@ -23828,11 +23854,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 4303
+            "line": 4319
           },
           {
             "owner": "ui-system.css",
-            "line": 4324
+            "line": 4340
           }
         ],
         "cssClasses": [
