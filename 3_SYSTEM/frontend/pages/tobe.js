@@ -120,6 +120,31 @@ function tobeArtifactDisplay(value,otherDetail=''){
     labelFrom('OS_ARTIFACT_TYPE',x)||x);
   return [...labels,...v.unknown].join(' · ')||'No documentado';
 }
+// [AUNEA-FE-PG11-REQUIRED-MARK-591] START — marcar lo exigible antes de rellenarlo.
+// Los tres campos del mínimo están repartidos en dos grupos distintos de la pantalla y ninguno
+// decía que lo fuera: se descubría al pulsar «Marcar como revisado». La marca sale de
+// tobeRequiredFields, la misma condición que aplica la puerta de revisión.
+function tobeFieldRequired(item,key){
+  return typeof tobeRequiredFields==='function'&&tobeRequiredFields(item).includes(key);
+}
+function tobeRequiredMark(item,key){
+  return tobeFieldRequired(item,key)
+    ?'<span class="tobe-required-mark" title="Obligatorio para enviar a revisión">obligatorio</span>':'';
+}
+// Cuántos de los campos de un grupo exige la transformación elegida, para decirlo en su cabecera
+// en lugar de que los tres grupos aparenten la misma importancia.
+function tobeGroupRequirement(item,keys){
+  const n=keys.filter(k=>tobeFieldRequired(item,k)).length;
+  const t=String(item?.transformation||'').trim();
+  // El sustantivo concuerda con el total, no con la cuenta: «1 de 4 campos», nunca «1 de 4 campo».
+  if(n)return n+' de '+keys.length+(keys.length===1?' campo obligatorio':' campos obligatorios');
+  // Sin transformación elegida, un grupo que hoy no exige nada puede exigirlo luego: lo que lo
+  // decide es ese primer campo, así que se dice eso en lugar de un «ninguno» que se leería como
+  // definitivo. Los grupos que exigen algo siempre ya han contestado arriba.
+  if(!t)return 'lo que exija depende de la transformación que elijas';
+  return 'ninguno obligatorio con «'+t+'»';
+}
+// [AUNEA-FE-PG11-REQUIRED-MARK-591] END
 function tobeCatalogField(item,key,label,setId,disabled=false){
   const raw=String(item[key]||''),opts=fieldOptions(setId),
     match=opts.find(o=>String(o.value)===raw||
@@ -128,8 +153,10 @@ function tobeCatalogField(item,key,label,setId,disabled=false){
   const id='tobe_catalog_'+key+'_'+String(item.id).replace(/[^a-zA-Z0-9_-]/g,'_');
   const control=disabled?'<input disabled value="'+attr(match?.label||raw)+'">':
     datalistControl(id,setId,selected,'Selecciona una opción del catálogo vigente');
-  return '<div class="field" data-tobe-catalog-item="'+attr(item.id)+
-    '" data-tobe-catalog-field="'+attr(key)+'"><label>'+esc(label)+'</label>'+
+  return '<div class="field"'+(tobeFieldRequired(item,key)?' data-tobe-required="1"':'')+
+    ' data-tobe-catalog-item="'+attr(item.id)+
+    '" data-tobe-catalog-field="'+attr(key)+'"><label>'+esc(label)+
+    tobeRequiredMark(item,key)+'</label>'+
     control+'</div>';
 }
 // [AUNEA-FE-PG11-ARTIFACT-PROVENANCE-312] START
@@ -234,11 +261,19 @@ function tobeField(item,key,label,value,type='text',disabled=false){
  const suspect=/^(no|n\/a|ninguno)$/i.test(raw.trim())&&['problemResolved','automationAi','humanSupervision','controlsRisk'].includes(key);
  const warning=suspect?'<p class="field-help">Valor heredado sin explicación («'+esc(raw)+'»). Revísalo: no equivale a una justificación.</p>':'';
  const shown=raw; // Never silently discard legacy consultant/AI text while editing.
+ const required=tobeFieldRequired(item,key),aria=required?' aria-required="true"':'';
+ // La ayuda vivía sólo en el placeholder, así que desaparecía al empezar a escribir, que es
+ // cuando se necesita. Se queda también ahí para el campo vacío, y además se ve siempre.
+ // Estaba sólo en el placeholder y desaparecía al empezar a escribir, que es cuando se necesita.
+ // Pasa a verse siempre bajo la etiqueta, y SALE del placeholder: una sola copia, no dos.
+ const guidance=help?'<p class="field-help">'+esc(help)+'</p>':'';
  return '<div class="field"'+(key==='problemResolved'?' data-tobe-rationale-wrapper="1"':'')+
-   '><label'+(key==='problemResolved'?' data-tobe-rationale-label="1"':'')+'>'+esc(label)+'</label>'+
- (type==='textarea'?'<textarea data-tobe-item="'+attr(item.id)+'" data-tobe-field="'+attr(key)+'" placeholder="'+attr(help)+'" '+(disabled?'disabled':'')+'>'+esc(shown)+'</textarea>':
- '<input data-tobe-item="'+attr(item.id)+'" data-tobe-field="'+attr(key)+'" value="'+attr(shown)+'" placeholder="'+attr(help)+'" '+(disabled?'disabled':'')+'>')+
- warning+'</div>';
+   (required?' data-tobe-required="1"':'')+
+   '><label'+(key==='problemResolved'?' data-tobe-rationale-label="1"':'')+'>'+esc(label)+
+   tobeRequiredMark(item,key)+'</label>'+guidance+
+ (type==='textarea'?'<textarea data-tobe-item="'+attr(item.id)+'" data-tobe-field="'+attr(key)+'"'+aria+' '+(disabled?'disabled':'')+'>'+esc(shown)+'</textarea>':
+ '<input data-tobe-item="'+attr(item.id)+'" data-tobe-field="'+attr(key)+'" value="'+attr(shown)+'"'+aria+' '+(disabled?'disabled':'')+'>')+
+   warning+'</div>';
 }
 // [AUNEA-FE-PG11-FIELD-GUIDANCE-246] END
 // [AUNEA-FE-PG11-WORKSPACE-205] START — single versioned TO-BE canvas and contextual inspector.
@@ -852,14 +887,17 @@ function tobeInspectorHtml(e,p){
   const sourceStep=item.isAddition?null:
     tobeProposalSourceSteps(e,p).find(x=>String(x.id)===String(item.sourceStepId))||null;
   const withAi=(key,html)=>tobeWithAiHint(e,p,item,key,html);
-  const statusField='<div class="field"><label for="tobe_'+attr(item.id)+'_transformation">Qué cambia</label>'+
+  const statusField='<div class="field"'+(tobeFieldRequired(item,'transformation')?' data-tobe-required="1"':'')+
+    '><label for="tobe_'+attr(item.id)+'_transformation">Qué cambia'+
+    tobeRequiredMark(item,'transformation')+'</label>'+
+    '<p class="field-help">Es el primer campo: lo que elijas aquí decide qué más te va a pedir esta actividad.</p>'+
     (editable?auneaUiNamedSelect('Qué cambia','tobe_'+item.id+'_transformation',TOBE_TRANSFORMATIONS.map(v=>({value:v,label:v})),
       item.transformation||'',{extra:'data-tobe-item="'+attr(item.id)+'" data-tobe-field="transformation"',placeholder:'Selecciona una transformación'}):
       '<input value="'+attr(item.transformation||'Sin definir')+'" disabled>')+'</div>';
   const supportingInformation=
     '<section class="tobe-origin aunea-ui-work-stage" id="tobeStepOrigin">'+
       auneaUiDisclosureStart({id:'tobeOriginDetails',sourceId:item.sourceStepId,variant:'stage',
-        title:'03.1 · Entender el AS-IS',titleClass:'tobe-stage-heading',
+        title:'03.1 · Entender el AS-IS (sólo lectura)',titleClass:'tobe-stage-heading',
         status:'AS-IS confirmado · Solo lectura',statusClass:'tobe-origin-header-status',open:originWasExpanded})+
       '<div class="aunea-ui-disclosure__content">'+
       tobeOriginalStepFacts(e,item)+tobeSnapshotIssueCards(e,item)+'</div>'+auneaUiDisclosureEnd()+'</section>'+
@@ -867,7 +905,7 @@ function tobeInspectorHtml(e,p){
     // View-only sources and one action path: no duplicate AI approval.
     '<section class="tobe-advice aunea-ui-work-stage" id="tobeStepAdvice" aria-label="Oportunidades y fuentes">'+
       auneaUiDisclosureStart({id:'tobeAdviceDetails',sourceId:item.sourceStepId,variant:'stage',
-        title:'03.2 · Revisar oportunidades de mejora',titleClass:'tobe-stage-heading',
+        title:'03.2 · Revisar oportunidades de mejora (sólo lectura)',titleClass:'tobe-stage-heading',
         open:opportunitiesWereExpanded})+
       '<div class="aunea-ui-disclosure__content">'+
         '<p class="tobe-stage-intro">Estudia las oportunidades vinculadas al AS-IS y selecciona una intervención para comparar sus efectos. '+
@@ -925,7 +963,7 @@ function tobeInspectorHtml(e,p){
     '<section class="tobe-edit tobe-design-workspace aunea-ui-work-stage" id="tobeStepDesign">'+
       auneaUiDisclosureStart({id:'tobeDesignDetails',sourceId:item.sourceStepId,variant:'stage',
         className:'tobe-stage-disclosure',summaryClass:'tobe-design-header',
-        title:'03.3 · Configurar la actividad futura',titleClass:'tobe-stage-heading',
+        title:'03.3 · Configurar la actividad futura (la única que escribe)',titleClass:'tobe-stage-heading',
         status:editable?'Borrador editable':'Solo lectura',statusClass:'tobe-design-status',
         open:designOpen})+
       '<div class="aunea-ui-disclosure__content">'+
@@ -964,7 +1002,8 @@ function tobeInspectorHtml(e,p){
       auneaUiDisclosureStart({id:'tobeDesignGroup01',sourceId:item.sourceStepId,variant:'group',
           className:'tobe-design-group tobe-design-transformation',
           number:'01',title:'Transformación y propósito',
-          description:'Qué cambia y qué problema del AS-IS resuelve tu diseño.',
+          description:'Empieza aquí: qué cambia y qué problema del AS-IS resuelve tu diseño · '
+            +tobeGroupRequirement(item,['transformation','problemResolved']),
           open:groupOpen('01'),ariaLabel:'Transformación y propósito'})+
         (item.transformation==='Se mantiene'&&/^(no|n\/a|ninguno)$/i.test(String(item.problemResolved||'').trim())?
           '<p class="notice warn"><b>Justificación pendiente:</b> «Se mantiene» conserva esta actividad sin rediseño. El valor «NO» no explica cómo se controlan sus hallazgos; revisa la decisión antes de validar.</p>':'')+
@@ -977,7 +1016,8 @@ function tobeInspectorHtml(e,p){
       auneaUiDisclosureStart({id:'tobeDesignGroup02',sourceId:item.sourceStepId,variant:'group',
           className:'tobe-design-group tobe-design-operation',
           number:'02',title:'Funcionamiento futuro',
-          description:'Cómo se ejecuta, qué supervisión exige y cómo se controlan sus riesgos.',
+          description:'Cómo se ejecuta, qué supervisión exige y cómo se controlan sus riesgos · '
+            +tobeGroupRequirement(item,['automationAi','humanSupervision','controlsRisk']),
           open:groupOpen('02'),ariaLabel:'Funcionamiento operativo futuro'})+
         '<div class="form-grid tobe-design-fields">'+
           withAi('automationAi',tobeField(item,'automationAi','Automatización e IA',item.automationAi,'textarea',!editable))+
@@ -987,7 +1027,8 @@ function tobeInspectorHtml(e,p){
       auneaUiDisclosureStart({id:'tobeExecutionFields',sourceId:item.sourceStepId,variant:'group',
           className:'tobe-execution-fields tobe-design-group',
           number:'03',title:'Recursos y datos de ejecución',
-          description:'Responsable, herramientas, entradas y salidas · 4 campos',
+          description:'Responsable, herramientas, entradas y salidas · '
+            +tobeGroupRequirement(item,['futureActor','tool','inputs','outputs']),
           open:executionOpen})+
         '<div class="tobe-artifact-origin-legend" aria-label="Origen de los datos de entrada y salida">'+
           '<span class="tobe-artifact-origin-sample is-asis">Del estudio AS-IS</span>'+
@@ -1203,6 +1244,34 @@ function tobeGuidedNavHtml(e,p){
       (focusedIndex+1)+' de '+guidedItems.length+'</span>'+ 
     '</div></nav>';}
 // [AUNEA-FE-PG11-GUIDED-NAV-266] END
+// [AUNEA-FE-PG11-NEXT-ACTION-592] START — decir la siguiente acción, no describir la pantalla.
+// Quien llegaba aquí se encontraba un párrafo genérico, un contador a cero y tres etiquetas
+// grises: nada decía por dónde empezar. Esto nombra la actividad enfocada y el primer bloqueo
+// pendiente, con un enlace a él. La fuente es tobeReviewBlockers, el mismo que consume el botón
+// de avanzar, así que no puede pedir algo distinto de lo que exige la puerta.
+function tobeNextActionHtml(e,p,blockers,editable){
+  if(!editable)
+    return '<div class="tobe-task-guide-next"><p>Esta versión ya no se edita. Para cambiarla, crea '+
+      'una nueva versión del diseño.</p></div>';
+  const focused=tobeSelectedItem(e,p),focusedId=focused?String(tobeFlowItemId(focused)):'';
+  if(!blockers.length)
+    return '<div class="tobe-task-guide-next"><p><b>No falta nada.</b> Puedes marcar el diseño '+
+      'como revisado con el botón de arriba, y después aprobarlo para cliente.</p></div>';
+  // Si la actividad en pantalla tiene un bloqueo, se atiende esa: mandar al consultor a otra
+  // actividad cuando la que está mirando está incompleta sería moverlo sin motivo.
+  const mine=blockers.find(b=>String(b.id)===focusedId)||blockers[0];
+  const here=String(mine.id)===focusedId;
+  return '<div class="tobe-task-guide-next"><p><b>Siguiente paso:</b> '+esc(mine.message)+' '+
+    (here
+      ?'<button type="button" class="link-btn" data-tobe-jump="tobeStepDesign">Ir a 03.3 · '+
+        'Configurar la actividad futura</button>'
+      :'<button type="button" class="link-btn" data-tobe-select="'+attr(String(mine.id))+'">'+
+        'Ir a '+esc(mine.name)+'</button>')+
+    '</p><p class="field-help">Quedan '+blockers.length+
+    (blockers.length===1?' punto':' puntos')+' por resolver. Lo que escribas se guarda solo.</p>'+
+    '</div>';
+}
+// [AUNEA-FE-PG11-NEXT-ACTION-592] END
 function tobePage(){
   const e=currentEng(),snap=typeof confirmedSnapshot==='function'?confirmedSnapshot(e):null;
   if(!snap)return pageTop('Diseño TO-BE','Necesita un AS-IS confirmado.',
@@ -1303,18 +1372,21 @@ function tobePage(){
         }).length)+' decisiones pendientes de revisar. La versión anterior se conserva.</p>':'')+
       '<section class="tobe-task-guide" aria-label="Qué hacer en Diseño TO-BE">'+
         '<div class="tobe-task-guide-intro"><div><h2>Diseñar el proceso futuro</h2>'+
-          '<p>Revisa las oportunidades y configura cada actividad. Las reglas y la IA proponen; '+
-          'el consultor decide qué entra en el TO-BE. El AS-IS no se modifica.</p></div>'+
+          '<p>Trabajas una actividad a la vez. Las reglas y la IA proponen; el consultor decide '+
+          'qué entra en el TO-BE. El AS-IS no se modifica.</p></div>'+
           '<span class="tobe-task-guide-progress">'+reviewed+' de '+activityItems.length+' actividades configuradas</span></div>'+
+        tobeNextActionHtml(e,p,pendingBlockers,editable)+
         (editable?'<div class="tobe-blockers" role="status" data-tobe-blockers'+
           (pendingBlockers.length?'':' hidden')+'>'+tobeBlockersMarkup(pendingBlockers)+'</div>':'')+
         '<div class="tobe-ia-guide-summary" role="status"><strong>'+esc(aiSummaryTitle)+'</strong>'+
           '<p>'+esc(aiSummaryDescription)+'</p></div>'+
         '<div class="tobe-task-guide-steps">'+
-          '<span><b>03.1 · Entender el AS-IS</b></span>'+ 
-          '<span><b>03.2 · Revisar oportunidades de mejora</b></span>'+ 
-          '<span><b>03.3 · Configurar la actividad futura</b></span></div>'+ 
-        '<p class="tobe-task-guide-result">Revisa las rutas en «Mapa TO-BE». Después guarda, comprueba requisitos y marca el diseño como revisado para abrir PG12.</p>'+
+          '<span><b>03.1 · Entender el AS-IS</b><br><span class="tobe-muted">Cómo funciona hoy. Sólo lectura.</span></span>'+
+          '<span><b>03.2 · Revisar oportunidades de mejora</b><br><span class="tobe-muted">Lo que las reglas y la IA te proponen. Sólo lectura.</span></span>'+
+          '<span><b>03.3 · Configurar la actividad futura</b><br><span class="tobe-muted">La única sección que escribe en el TO-BE.</span></span></div>'+
+        '<p class="tobe-task-guide-result">Revisa las rutas en «Mapa TO-BE»: las conexiones sólo se '+
+          'editan ahí. Cuando no falte nada, marca el diseño como revisado y apruébalo para '+
+          'cliente. Eso abre «AS-IS vs TO-BE» y el resto del trabajo interno.</p>'+
       '</section>'+
       tobeContextOverviewHtml(e,p)+
       tobeGlobalOverviewHtml(e,p)+

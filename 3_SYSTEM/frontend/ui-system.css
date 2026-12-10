@@ -3220,10 +3220,25 @@ body.shell-session .topbar-study{gap:10px;padding-inline:11px}
 .tobe-task-guide p{font-size:13px;line-height:1.55;color:var(--ink);margin:0}
 .tobe-task-guide-progress{border-radius:var(--radius-pill);border:1px solid var(--system-line);
   background:#fff;color:var(--system);font-weight:700;font-size:12px;padding:7px 12px}
-.tobe-task-guide-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tobe-task-guide-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .tobe-task-guide-steps>span{padding:10px 12px;border:1px solid var(--system-line);
   border-radius:var(--radius-sm);background:#fff;font-size:12px;line-height:1.5;color:var(--ink)}
 .tobe-task-guide-result{padding-top:9px;border-top:1px solid var(--system-line)}
+/* [AUNEA-FE-PG11-REQUIRED-MARK-591] Lo obligatorio se ve antes de rellenarlo, no al fallar. */
+.tobe-required-mark{margin-left:7px;padding:2px 7px;border-radius:var(--radius-pill);
+  border:1px solid var(--system-line);background:var(--system-soft);color:var(--system);
+  font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;
+  vertical-align:middle;white-space:nowrap}
+.tobe-design-fields .field[data-tobe-required] > label{font-weight:700}
+/* [AUNEA-FE-PG11-NEXT-ACTION-592] La siguiente acción, delante de todo lo demás. */
+.tobe-task-guide-next{display:flex;flex-direction:column;justify-content:center;gap:5px;
+  padding:13px 17px;border-radius:var(--radius-md);
+  background:#fff;border:1px solid var(--system-line);border-left:3px solid var(--system)}
+.tobe-task-guide-next .field-help{margin:0}
+/* No se nombra .link-btn: es una clase protegida por las páginas congeladas y declararla aquí
+   convertiría ui-system.css en un segundo propietario suyo. Se apunta al botón del bloque. */
+.tobe-task-guide-next button{white-space:normal;text-align:left}
+
 /* The map reuses existing AUNEA .btn styling; use a consistent minimum
    spacing and hit area instead of a dense, single-line cluster. */
 .tobe-process-canvas .tobe-free-board .process-graph-cell{
@@ -3293,9 +3308,10 @@ body.shell-session .topbar-study{gap:10px;padding-inline:11px}
 .tobe-workspace[data-tobe-mode="map"] #tobeStepAdvice,
 .tobe-workspace[data-tobe-mode="map"] #tobeStepDesign,
 .tobe-workspace[data-tobe-mode="map"] .tobe-review-steps,
-.tobe-workspace .tobe-review-steps,
-.tobe-workspace[data-tobe-mode="guided"] .tobe-task-guide-steps,
-.tobe-workspace[data-tobe-mode="guided"] .tobe-task-guide-result{display:none}
+.tobe-workspace .tobe-review-steps{display:none}
+/* La leyenda de 03.1/03.2/03.3 y la línea de cierre se ocultaban en modo guiado, que es el modo
+   por defecto: quien entraba por primera vez no tenía dónde leer qué hace cada sección ni qué
+   pasa al terminar. Se quedan visibles en los dos modos. */
 .tobe-ai-inline{margin-top:9px;padding:9px 11px;background:var(--system-soft);
   border:1px solid var(--system-line);border-radius:var(--radius-sm);display:grid;gap:7px}
 .tobe-ai-inline .field-help{margin:0;line-height:1.5}

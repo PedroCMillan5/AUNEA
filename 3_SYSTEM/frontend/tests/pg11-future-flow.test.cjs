@@ -262,7 +262,11 @@ test('PG11 field help describes every text field and treats NO as invalid ration
     'automationAi','humanSupervision','controlsRisk','futureTime','futureTimeAssumption'])
     assert.match(src,new RegExp(' '+field+':'),field+' must have contextual guidance');
   assert.match(src,/const shown=raw/);
-  assert.match(src,/placeholder="'\+attr\(help\)/);
+  // DECISIÓN REVISADA (2026-12-10, a pedido del propietario): la guía vivía sólo en el
+  // placeholder y desaparecía al empezar a escribir, justo cuando se necesita. Pasa a verse
+  // siempre bajo la etiqueta. Lo que sigue prohibido es tenerla dos veces.
+  assert.match(src,/class="field-help">'\+esc\(help\)/,
+    'la guía de cada campo se renderiza visible, no sólo como placeholder');
 });
 test('PG11 free canvas has separately persisted positions and explicit YES/NO connections',()=>{
   assert.match(src,/AUNEA-FE-PG11-FREE-CANVAS-248/);
@@ -343,13 +347,18 @@ test('PG11 has a compact guide consistent with its three stages and map-only rou
   const page=src.slice(src.indexOf('function tobePage()'),src.indexOf('tobeContextOverviewHtml(e,p)+',src.indexOf('function tobePage()')));
   assert.doesNotMatch(page,/03\.4 · Conectar el proceso futuro/,'guide does not show map-only stage');
 });
-test('PG11 text instructions appear as placeholders rather than duplicate help below fields',()=>{
+test('PG11 text instructions appear once, visible under the field and not duplicated',()=>{
+  // Antes esta prueba exigía lo contrario: la guía en el placeholder y nunca como párrafo. Lo
+  // que la motivaba era no duplicar el mismo texto, y eso se conserva. Lo que cambia es dónde
+  // vive la única copia, porque en el placeholder desaparecía al escribir.
   const start=src.indexOf('function tobeField(item,key,label,value');
   const end=src.indexOf('\n}\n',start)+2;
   const field=src.slice(start,end);
   assert.ok(start>=0&&end>start);
-  assert.match(field,/placeholder=/);
-  assert.doesNotMatch(field,/esc\(help\)<\/p>/);
+  assert.match(field,/class="field-help">'\+esc\(help\)\+'<\/p>/,
+    'la guía se ve bajo la etiqueta');
+  assert.doesNotMatch(field,/placeholder="'\+attr\(help\)/,
+    'y no se repite en el placeholder: una sola copia');
   assert.match(field,/warning\+'<\/div>'/);
 });
 test('PG11 keeps map controls connected while increasing room for readable actions',()=>{

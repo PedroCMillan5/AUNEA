@@ -46,6 +46,28 @@ function tobeActivityDesignIssue(item){
   return null;
 }
 // [AUNEA-FE-PG11-SINGLE-DECISION-356] END
+
+// [AUNEA-FE-PG11-REQUIRED-FIELDS-590] START — qué campos exige la transformación elegida.
+// La puerta de revisión ya sabe qué falta, pero sólo lo dice cuando intentas avanzar, y los tres
+// campos del mínimo están repartidos en dos grupos distintos de la pantalla. Esto nombra los
+// campos exigibles para que el formulario pueda marcarlos ANTES de rellenarlo.
+// Deriva de las mismas condiciones que tobeReviewBlockers aplica; una prueba afirma que no pueden
+// divergir, en lugar de mantener dos listas a mano.
+const TOBE_AI_TRANSFORMATIONS=Object.freeze(['Se automatiza','Se asiste con IA']);
+const TOBE_DESIGNLESS_TRANSFORMATIONS=Object.freeze(['Se mantiene','Se elimina']);
+function tobeRequiredFields(item){
+  const t=String(item?.transformation||'');
+  const out=['transformation','problemResolved'];
+  if(t!=='Se elimina')out.push('futureActor');
+  if(!TOBE_DESIGNLESS_TRANSFORMATIONS.includes(t)&&TOBE_TRANSFORMATIONS.includes(t))
+    out.push('tool','inputs','outputs','controlsRisk');
+  if(TOBE_AI_TRANSFORMATIONS.includes(t))out.push('automationAi','humanSupervision');
+  if(t==='Requiere decisión humana'&&!out.includes('humanSupervision'))out.push('humanSupervision');
+  // El supuesto sólo se exige si hay un tiempo futuro escrito: no es obligatorio de entrada.
+  if(String(item?.futureTime||'').trim())out.push('futureTimeAssumption');
+  return Object.freeze(out);
+}
+// [AUNEA-FE-PG11-REQUIRED-FIELDS-590] END
 // Todas las razones por las que el TO-BE no puede ir a revisión, no sólo la primera. La pantalla
 // necesita la lista entera: enseñarlas de una en una obligaba a descubrir ocho bloqueos a base de
 // pulsar y leer un aviso fugaz. Una línea por actividad, en el orden del flujo.
