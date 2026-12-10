@@ -392,8 +392,11 @@ test('PG11 transformation selection updates only visible guidance and keeps user
   assert.match(block,/data-tobe-ai-difference/);
 });
 test('PG11 rejects empty and inherited NO rationale without modifying source',()=>{
-  assert.match(src,/if\(!tobeMeaningfulRationale\(item\.problemResolved\)\)/);
-  assert.match(src,/if\(TOBE_TRANSFORMATIONS\.includes\(t\)&&!tobeMeaningfulRationale/);
+  // DECISIÓN REVISADA (2026-12-10, a pedido del propietario): «ninguna justificación si no cambia».
+  // Las dos puertas siguen existiendo; lo que cambia es que ambas eximen a «Se mantiene». Se exige
+  // la exención en el patrón para que nadie pueda quitarla de una sin quitarla de la otra.
+  assert.match(src,/if\(item\.transformation!=='Se mantiene'&&!tobeMeaningfulRationale\(item\.problemResolved\)\)/);
+  assert.match(src,/if\(TOBE_TRANSFORMATIONS\.includes\(t\)&&t!=='Se mantiene'&&\s*!tobeMeaningfulRationale/);
   assert.match(src,/Completa nombre, responsable y motivo/);
   assert.match(src,/function tobeActivityDesignIssue/);
   assert.match(src,/AUNEA-FE-PG11-SINGLE-DECISION-356/);
@@ -429,7 +432,15 @@ test('PG11 review rejects P4 NO rationale but never depends on whole-IA acceptan
   const sourceOwner=src.match(/\/\/ \[AUNEA-FE-PG11-ASIS-VERSION-465\] START[\s\S]*?\/\/ \[AUNEA-FE-PG11-ASIS-VERSION-465\] END/)?.[0];
   assert.ok(sourceOwner,'shared production source contract exists');
   vm.runInContext(sourceOwner+'\n'+code,sandbox);
-  assert.match(sandbox.tobeReviewReadiness(e,p),/Motivo para conservar la actividad/);
+  // DECISIÓN REVISADA (2026-12-10): conservar una actividad ya no exige motivo, así que «Se
+  // mantiene» con «NO» deja de ser el vehículo del rechazo. Lo que esta prueba vigila —que la
+  // revisión no dependa de aceptar la propuesta IA— no cambia; sólo cambia la transformación con
+  // la que se provoca el rechazo, a una que sí sigue exigiendo motivo.
+  assert.equal(sandbox.tobeReviewReadiness(e,p),null,
+    'conservar una actividad sin motivo escrito ya no bloquea la revisión');
+  item.transformation='Se modifica';
+  assert.match(sandbox.tobeReviewReadiness(e,p),/justificación concreta/,
+    'modificar una actividad sí sigue exigiendo motivo, y «NO» no vale');
   item.problemResolved='Se conserva el registro humano y se documentan sus riesgos.';
   assert.equal(sandbox.tobeReviewReadiness(e,p),null,
     'a consultant may keep a justified design without accepting IA transformation');

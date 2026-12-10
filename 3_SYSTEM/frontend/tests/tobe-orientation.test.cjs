@@ -79,10 +79,15 @@ test('Los campos obligatorios se ven antes de rellenarlos',async t=>{
   await borradorNuevo(h);
   h.w.eval(`(()=>{latestTobe(currentEng()).items[0].transformation='Se mantiene';render();})()`);
 
+  // DECISIÓN REVISADA (2026-12-10): con «Se mantiene» el mínimo bajó de tres campos a dos, porque
+  // conservar una actividad dejó de exigir motivo escrito. La marca visible tiene que haber bajado
+  // con la regla; si siguiera marcando tres, la pantalla pediría algo que la puerta ya no exige.
   const marcados=[...h.d.querySelectorAll('#tobeStepDesign [data-tobe-required]')]
     .map(f=>f.querySelector('label')?.textContent.replace(/obligatorio/,'').trim());
-  assert.equal(marcados.length,3,
-    'con «Se mantiene» el mínimo son tres campos, y los tres están marcados: '+marcados.join(' / '));
+  assert.equal(marcados.length,2,
+    'con «Se mantiene» el mínimo son dos campos, y los dos están marcados: '+marcados.join(' / '));
+  assert.ok(marcados.every(m=>!/Motivo para conservar/i.test(m||'')),
+    'el motivo ya no se marca como obligatorio al conservar la actividad');
 
   // El grupo 02 no exige nada con «Se mantiene», y lo dice en lugar de aparentar lo contrario.
   const texto=h.d.querySelector('#tobeStepDesign').textContent.replace(/\s+/g,' ');

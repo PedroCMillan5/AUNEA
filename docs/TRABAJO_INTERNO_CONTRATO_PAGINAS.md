@@ -220,6 +220,32 @@ gobierna el tramo entero: **la discusión relevante no es dónde cae un botón, 
 reales (sin IA, híbrida, con IA) y no variantes abstractas, que después vengan los precios, y que
 todo tenga una piel AUNEA amigable—. Esa dirección se recoge en §6.
 
+**E · Una actividad que se mantiene no exige justificación escrita.** (2026-12-10)
+
+Decisión del propietario, preguntado expresamente: *«ninguna justificación si no cambia»*. Modifica
+una regla de validación vigente, por eso queda aquí y no sólo en el código.
+
+*Alcance exacto.* La exención es de `transformation === 'Se mantiene'` y de ninguna otra. `Se elimina`
+es un cambio y conserva su exigencia, aunque no pida responsable futuro. Las actividades **añadidas**
+en el TO-BE siguen teniendo que justificar su incorporación. Lo que sí se mantiene al conservar una
+actividad es el resto del mínimo: elegir la transformación e indicar el responsable futuro.
+
+*Dónde se aplica*, en los cinco sitios que la exigían, para que no puedan divergir:
+`domain/tobe-model.js` → `tobeActivityDesignIssue`, `tobeRequiredFields`, `tobeReviewBlockers`;
+`pages/tobe.js` → `tobeCoherenceFindings` y el aviso del grupo 01.
+
+*Salvaguarda que se conserva.* `pages/tobe-flow.js` sigue emitiendo `UNJUSTIFIED_CHANGE` con severidad
+`REVIEW` cuando una actividad **con fricciones o riesgos vinculados** se conserva sin explicar. Avisa,
+no bloquea. En el caso de facturas alcanza a 4 de las 6 actividades: P2, P4, P5 y P6 llevan hallazgos;
+P1 y P3 no. Esa distinción es la que impide que la exención degrade el entregable: una actividad sin
+hallazgos no tiene nada que explicar, una con hallazgos sí, y el consultor lo ve antes de aprobar.
+
+*Arrastre.* Con el motivo vacío, PG12 imprimía «No documentado» y la proyección al cliente dejaba un
+hueco. Ambas dicen ahora **«Sin cambios respecto al AS-IS»**, que es lo cierto.
+
+*Efecto medido.* El mínimo para enviar a revisión el caso de facturas baja de 12 campos repartidos en
+6 pantallas a **6 selecciones**, sin escribir un solo carácter.
+
 ---
 
 ## 5. Dependencias abiertas

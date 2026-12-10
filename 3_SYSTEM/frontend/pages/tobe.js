@@ -607,7 +607,10 @@ function tobeCoherenceFindings(e,p){
     if(['Se automatiza','Se asiste con IA'].includes(t)&&
        /\b(sin supervisi[oó]n|aprueba autom[aá]ticamente|sin intervenci[oó]n humana)\b/i.test(auto))
       add(item,'BLOCKING','La intervención describe autonomía sin un control humano explícito.');
-    if(TOBE_TRANSFORMATIONS.includes(t)&&!tobeMeaningfulRationale(item.problemResolved))
+    // «Se mantiene» exenta por decisión del propietario de 2026-12-10, igual que en la puerta de
+    // revisión; si divergieran, el panel marcaría en rojo una actividad que el botón ya acepta.
+    if(TOBE_TRANSFORMATIONS.includes(t)&&t!=='Se mantiene'&&
+       !tobeMeaningfulRationale(item.problemResolved))
       add(item,'BLOCKING','Completa «'+tobeTransformationRationaleLabel(t)+
         '»; un campo vacío o «NO» no justifica esta decisión.');
     if(item.futureTime&&item.futureTimeAssumption)
@@ -1005,8 +1008,11 @@ function tobeInspectorHtml(e,p){
           description:'Empieza aquí: qué cambia y qué problema del AS-IS resuelve tu diseño · '
             +tobeGroupRequirement(item,['transformation','problemResolved']),
           open:groupOpen('01'),ariaLabel:'Transformación y propósito'})+
+        // Ya no dice «pendiente»: desde 2026-12-10 mantener una actividad no exige motivo, así que
+        // anunciar algo pendiente sería falso. Lo que sigue siendo cierto es que escribir «NO» es
+        // peor que dejarlo vacío: ocupa el hueco de la explicación sin decir nada.
         (item.transformation==='Se mantiene'&&/^(no|n\/a|ninguno)$/i.test(String(item.problemResolved||'').trim())?
-          '<p class="notice warn"><b>Justificación pendiente:</b> «Se mantiene» conserva esta actividad sin rediseño. El valor «NO» no explica cómo se controlan sus hallazgos; revisa la decisión antes de validar.</p>':'')+
+          '<p class="notice warn"><b>«NO» no explica nada:</b> conservar esta actividad no exige motivo, así que puedes dejar el campo vacío. Si tiene hallazgos vinculados, explica cómo se controlan en lugar de escribir «NO».</p>':'')+
         '<div class="form-grid tobe-design-fields">'+
           withAi('transformation',statusField)+
           withAi('problemResolved',tobeField(item,'problemResolved',

@@ -29,7 +29,7 @@ function tobeActivityDesignIssue(item){
     return 'Selecciona la transformación futura de '+name+'.';
   if(item.transformation!=='Se elimina'&&!String(item.futureActor||'').trim())
     return 'Indica el responsable futuro de '+name+'.';
-  if(!tobeMeaningfulRationale(item.problemResolved))
+  if(item.transformation!=='Se mantiene'&&!tobeMeaningfulRationale(item.problemResolved))
     return 'Explica el motivo del diseño futuro de '+name+'.';
   if(!['Se mantiene','Se elimina'].includes(item.transformation)){
     if(!tobeMeaningfulDesignValue(item.tool)||!tobeMeaningfulDesignValue(item.controlsRisk)||
@@ -57,7 +57,11 @@ const TOBE_AI_TRANSFORMATIONS=Object.freeze(['Se automatiza','Se asiste con IA']
 const TOBE_DESIGNLESS_TRANSFORMATIONS=Object.freeze(['Se mantiene','Se elimina']);
 function tobeRequiredFields(item){
   const t=String(item?.transformation||'');
-  const out=['transformation','problemResolved'];
+  const out=['transformation'];
+  // Decisión del propietario de 2026-12-10: conservar una actividad tal cual no es un cambio que
+  // haya que defender, así que no se le exige motivo escrito. Mientras no se elija transformación
+  // el motivo sigue contando como exigible, para no prometer un mínimo más barato del que será.
+  if(t!=='Se mantiene')out.push('problemResolved');
   if(t!=='Se elimina')out.push('futureActor');
   if(!TOBE_DESIGNLESS_TRANSFORMATIONS.includes(t)&&TOBE_TRANSFORMATIONS.includes(t))
     out.push('tool','inputs','outputs','controlsRisk');
@@ -88,7 +92,8 @@ function tobeReviewBlockers(e,p){
       {add(id,name,'Selecciona una transformación válida para '+name+'.');continue}
     if(item.transformation!=='Se elimina'&&!String(item.futureActor||'').trim())
       {add(id,name,'Indica el responsable futuro de '+name+' antes de enviar a revisión.');continue}
-    if(!tobeMeaningfulRationale(item.problemResolved))
+    // «Se mantiene» queda exenta por decisión del propietario de 2026-12-10; el resto no.
+    if(item.transformation!=='Se mantiene'&&!tobeMeaningfulRationale(item.problemResolved))
       {add(id,name,'Completa «'+tobeTransformationRationaleLabel(item.transformation)+
         '» en '+name+' con una justificación concreta; «NO» no es suficiente.');continue}
     if(String(item.futureTime||'').trim()&&!String(item.futureTimeAssumption||'').trim())

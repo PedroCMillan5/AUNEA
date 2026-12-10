@@ -2,6 +2,14 @@
    SOURCE: Simulator CANONICAL PG12; DEC-034/050/052/055/075.
    No new data owners, inferred savings, changes to PG11, or duplicate maps. */
 function comparable(v){return v===null||v===undefined||v===''?'No disponible con evidencia suficiente':String(v)}
+// Desde 2026-12-10 una actividad que se mantiene no exige motivo escrito, así que el hueco vacío
+// es lo esperado y no una omisión del consultor. Se dice en los dos sitios donde PG12 imprime el
+// motivo, con una sola definición para que no puedan decir cosas distintas.
+function motivoDeDisenyo(item,vacio){
+  const texto=String(item?.problemResolved||'').trim();
+  if(texto)return texto;
+  return item?.transformation==='Se mantiene'?'Sin cambios respecto al AS-IS.':vacio;
+}
 function stepMetric(step,key){return step?.[key]??step?.[key.replace(/[A-Z]/g,m=>'_'+m.toLowerCase())]??''}
 
 // [AUNEA-FE-PG12-OVERLAY-MODEL-469] START
@@ -209,7 +217,7 @@ function tobeComparisonDetail(e,p,sourceId){
     '<span class="tobe-eyebrow">'+esc(label)+' · '+esc(item.transformation||'Pendiente')+'</span>'+
     '<h3>'+esc(name)+'</h3>'+
     '<p><b>Origen AS-IS:</b> '+esc(sourceName)+'</p>'+
-    '<p><b>Qué cambia y por qué:</b> '+esc(item.problemResolved||'No documentado')+'</p>'+
+    '<p><b>Qué cambia y por qué:</b> '+esc(motivoDeDisenyo(item,'No documentado'))+'</p>'+
     '<dl class="pg12-before-after">'+
       initial('Responsable AS-IS',originalOwner)+initial('Responsable TO-BE',removed?'Actividad eliminada':owner)+
       initial('Herramienta AS-IS',originalTool)+initial('Herramienta TO-BE',removed?'Actividad eliminada':tool)+
@@ -256,7 +264,8 @@ function tobeComparisonPage(){
     const button='<button type="button" class="btn btn-outline btn-small" data-pg12-source="'+
       attr(tobeFlowItemId(item))+'">'+esc(name)+'</button>';
     return auneaUiTableRow([button,item.isAddition?'No existía':item.sourceStepName||name,
-      item.transformation||'Pendiente',comparable(item.problemResolved)],[0]);
+      item.transformation||'Pendiente',
+      motivoDeDisenyo(item,'No disponible con evidencia suficiente')],[0]);
   }).join('');
   const diagnostic=currentDiagnosticOutput(e),pt=diagnostic?.process_time_projection||null;
   const metric=(title,value,note)=>auneaUiMetric(title,value,note,'pg12');

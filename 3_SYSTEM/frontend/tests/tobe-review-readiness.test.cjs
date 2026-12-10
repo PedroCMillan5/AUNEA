@@ -67,8 +67,13 @@ test('PG11 requires a valid transformation, future actor and problem for a chang
   item.futureActor='Administración';
   item.problemResolved='';
   assert.match(h.check(),/justificación concreta/);
+  // DECISIÓN REVISADA (2026-12-10, a pedido del propietario): «ninguna justificación si no cambia».
+  // Antes esta línea fijaba lo contrario («Mantener también exige justificación»). Conservar una
+  // actividad tal cual no es un cambio que haya que defender, así que ya no bloquea la revisión.
+  // La salvaguarda vive en tobe-flow.js (UNJUSTIFIED_CHANGE, severidad REVIEW): una actividad CON
+  // hallazgos vinculados que se mantiene sin explicar sigue avisando, sin cerrar la puerta.
   item.transformation='Se mantiene';
-  assert.match(h.check(),/Motivo para conservar la actividad/,'Mantener también exige justificación');
+  assert.equal(h.check(),null,'Mantener sin cambios no exige motivo escrito');
   item.problemResolved='Se mantiene el control existente porque responde a la obligación declarada.';
   assert.equal(h.check(),null,'Se mantiene con motivo trazable, sin inventar cambios');
 });
@@ -130,5 +135,48 @@ test('PG11 sin bloqueos deja la lista vacía y readiness en null',()=>{
   assert.deepEqual(h.blockers(),[]);
   assert.equal(h.check(),null);
   assert.equal(h.advance(),true);
+});
+
+// Decisión del propietario de 2026-12-10: una actividad que NO cambia no necesita justificación
+// escrita. Esta prueba fija el alcance exacto para que nadie lo ensanche por descuido: la exención
+// es de «Se mantiene» y de nadie más. «Se elimina» es un cambio, aunque no pida responsable futuro.
+test('PG11 exime del motivo escrito a «Se mantiene» y sólo a ella',()=>{
+  const exigenMotivo=['Se modifica','Se elimina','Se automatiza','Se asiste con IA',
+    'Requiere decisión humana','Se incorpora control'];
+  for(const t of exigenMotivo){
+    const h=harness(),item=h.current.items[0];
+    item.transformation=t;
+    item.problemResolved='';
+    // Se rellenan el resto de exigencias de cada transformación para aislar el motivo como
+    // único campo vacío: si el bloqueo que sale fuera otro, la prueba no probaría nada.
+    item.futureActor='Administración';
+    item.tool='ERP';item.inputs=['PDF'];item.outputs=['RECORD'];
+    item.controlsRisk='Validar duplicados y registrar excepciones.';
+    item.automationAi='Extrae los datos del PDF y los propone.';
+    item.humanSupervision='Finanzas revisa antes de registrar.';
+    assert.match(h.check(),/justificación concreta/,
+      t+' sigue exigiendo motivo escrito');
+  }
+  const h=harness(),item=h.current.items[0];
+  item.transformation='Se mantiene';
+  item.problemResolved='';
+  item.futureActor='Administración';
+  assert.equal(h.check(),null,'Se mantiene avanza sin motivo escrito');
+  assert.deepEqual(h.blockers(),[],'y no deja ningún bloqueo en la lista');
+  assert.equal(h.advance(),true,'la puerta se abre de verdad, no sólo el mensaje');
+});
+
+// La exención es del motivo, no de todo lo demás: mantener una actividad sigue necesitando
+// transformación elegida y responsable futuro. Si esto se relajara, el TO-BE podría enviarse a
+// revisión con actividades vacías.
+test('PG11 mantiene el resto del mínimo aunque la actividad se conserve',()=>{
+  const h=harness(),item=h.current.items[0];
+  item.transformation='Se mantiene';
+  item.problemResolved='';
+  item.futureActor='';
+  assert.match(h.check(),/responsable futuro/,'conservar no exime de decir quién la ejecuta');
+  item.futureActor='Administración';
+  item.transformation='';
+  assert.match(h.check(),/transformación válida/,'y hay que elegir qué pasa con ella');
 });
 // [AUNEA-UAT-PG11-REVIEW-GATE-199] END
