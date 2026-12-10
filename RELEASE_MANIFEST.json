@@ -1,0 +1,81 @@
+{
+  "release": "AUNEA Internal V2.0",
+  "status": "REVIEW",
+  "never": "PRODUCTION",
+  "status_reason": "Las pruebas automáticas pasan, pero ninguna acredita la aceptación visual humana ni un expediente de cliente real. Nada sale de REVIEW sin la firma del propietario en docs/UAT_MANUAL_PROPIETARIO_20261209.md.",
+  "generated_at": "2026-12-09",
+  "branch": "work/as-is-ux-simplification-20260930",
+  "source_head": "6868ee9f86236d3fb6b8ba994c38ebb1165f4187",
+  "surfaces": {
+    "routes": 24,
+    "stages": 9,
+    "hash_windows": 3,
+    "total": 36,
+    "paused": [
+      "#session",
+      "#results",
+      "modoresultados"
+    ],
+    "paused_reason": "CLIENT_DISPLAY_PAUSED=true en pages/session-display.js, por decisión del propietario"
+  },
+  "counts": {
+    "activeFiles": 448,
+    "archivedFiles": 14,
+    "frontendFiles": 243,
+    "backendFiles": 92,
+    "workflows": 8,
+    "runtimeModules": 50,
+    "runtimeLines": 18828,
+    "frontendTests": 101,
+    "backendTests": 42,
+    "indexedBlockIds": 572,
+    "indexedPaths": 201,
+    "frozenPages": 9
+  },
+  "tests": {
+    "frontend": 1083,
+    "backend": 493,
+    "browser_harnesses": [
+      "uat-browser-smoke.cjs",
+      "pg11-browser-journey.cjs",
+      "pg11-dom-journey.cjs",
+      "pg12-browser-acceptance.cjs",
+      "three-cases-end-to-end.cjs"
+    ]
+  },
+  "synthetic_cases": [
+    "invoices",
+    "unified-requests",
+    "email-orders"
+  ],
+  "synthetic_cases_note": "Recorren el producto de punta a punta sobre su mapa real de seis pasos. Sus cifras son inventadas para la prueba: no son un cliente real.",
+  "frozen_pages": {
+    "version": 10,
+    "count": 9,
+    "rule": "Se prueban, no se modifican. La referencia de píxel no se re-bendice: decide CI."
+  },
+  "open_blockers": {
+    "owner_decisions": [
+      "Tiempo y frecuencia del reproceso de una factura rechazada",
+      "Si la espera del paso es pérdida de la fricción",
+      "Si la demanda debe reflejarse por paso en el mapa AS-IS",
+      "Contextualizar los filtros de riesgo al proceso",
+      "Semántica de «pérdida monetaria directa» comprensible para el cliente",
+      "Regla actor → coste empresa/hora anualizado",
+      "Aceptación visual humana en Windows y Edge nativos"
+    ],
+    "engineering": [
+      "Proveedor Ollama vivo sin acreditar en el gate",
+      "El motor devuelve cobertura y riesgo idénticos para las tres opciones en el caso de facturas, con precio autorizado sólo en la asistida"
+    ]
+  },
+  "documents_in_review": [
+    "Diagnostic Master v1.3",
+    "Simulator CANONICAL v1.15",
+    "Architecture Contract v1.8",
+    "Contrato maestro de UI/UX"
+  ],
+  "excluded_by_design": {
+    "I3": "Autonomía avanzada de IA, declarada FUTURE_ONLY en domain/analysis-workbench.js"
+  }
+}
