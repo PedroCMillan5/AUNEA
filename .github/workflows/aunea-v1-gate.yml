@@ -97,6 +97,8 @@ jobs:
         run: node tests/pg11-dom-journey.cjs
       - name: 'PG12 Chromium full acceptance: native map, SÍ/NO, layers, counts and persistence'
         run: node tests/pg12-browser-acceptance.cjs
+      - name: Three synthetic cases end to end on their real six-step map
+        run: node tests/three-cases-end-to-end.cjs
       - name: Preserve browser screenshots for review
         if: always()
         uses: actions/upload-artifact@v4

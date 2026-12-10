@@ -1,0 +1,188 @@
+// [AUNEA-UAT-THREE-CASES-580] START — los tres expedientes sintéticos hasta el final.
+// PURPOSE: hasta ahora sólo facturas recorría el trabajo interno, y lo hacía sobre una forma
+//   sintética de cuatro actividades. Esto lleva los TRES casos sobre su mapa REAL de seis pasos,
+//   de AS-IS sellado a proyecto con resultados medidos, con el motor de verdad detrás.
+// SOURCE: uat/cases/*.json; domain/tobe-model.js (puertas); domain/output-review.js; domain/project.js.
+// INPUTS: Chromium headless + backend vivo en :8017; expedientes sintéticos sin recortar.
+// OUTPUTS: por caso, assertions sobre las puertas del TO-BE, la comparación, el escenario elegido
+//   que se cotiza y referencia el proyecto, y la desviación estimado/real.
+// BOUNDARY: no es un cliente real; no afirma que las cifras del motor sean las correctas, sólo que
+//   el recorrido se completa sobre cada mapa y que lo elegido es lo que llega al final.
+// CHANGE_RISK: MEDIUM.
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
+const {chromium}=require('playwright');const root=path.resolve(__dirname,'..');
+const backend=process.env.AUNEA_UAT_BACKEND||'http://127.0.0.1:8017';
+const TIPOS={'.js':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.png':'image/png','.svg':'image/svg+xml'};
+const server=http.createServer((req,res)=>{
+  const file=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname.replace(/\/$/,'/index.html'));
+  if(!file.startsWith(root+path.sep))return res.writeHead(403).end();
+  fs.readFile(file,(err,data)=>{if(err)return res.writeHead(404).end();
+    res.setHeader('Content-Type',TIPOS[path.extname(file)]||'application/octet-stream');res.end(data);});});
+
+const CASOS=['invoices','unified-requests','email-orders'];
+
+// Rellena el TO-BE con valores tomados de los catálogos gobernados, no inventados: la primera
+// actividad cambia de verdad para que la comparación tenga contenido, el resto se mantiene.
+function rellenarTobe(){
+  const e=currentEng(),p=latestTobe(e);
+  const artefactos=fieldOptions('OS_ARTIFACT_TYPE').filter(o=>!/otro/i.test(o.label||o.value||''));
+  const artefacto=artefactos[0].value;
+  p.items.forEach((item,i)=>{
+    if(i===0){
+      item.transformation='Se asiste con IA';
+      item.futureActor='Responsable del proceso';
+      item.problemResolved='La asistencia retira la reintroducción manual que hoy duplica el trabajo.';
+      item.tool='Herramienta existente del cliente';
+      item.inputs=[artefacto];item.outputs=[artefacto];
+      item.controlsRisk='Revisión del responsable antes de registrar.';
+      item.automationAi='La asistencia propone y el responsable confirma.';
+      item.humanSupervision='El responsable valida cada propuesta antes de darla por buena.';
+    }else{
+      item.transformation='Se mantiene';
+      item.futureActor='Responsable del proceso';
+      item.problemResolved='Se mantiene la actividad existente mientras no se acredite una mejora.';
+    }
+  });
+  markDirty('UAT tres casos');
+  return JSON.stringify(tobeReviewBlockers(e,p).map(b=>b.name+': '+b.message));
+}
+
+(async()=>{
+  await new Promise(r=>server.listen(0,'127.0.0.1',r));
+  const origin='http://127.0.0.1:'+server.address().port;
+  const canal=process.env.AUNEA_BROWSER_CHANNEL||'';
+  const browser=await chromium.launch({headless:true,
+    ...(canal?{channel:canal}:{executablePath:process.env.CHROMIUM_PATH||
+      (fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)}),args:['--no-sandbox']});
+  try{
+    for(const caso of CASOS){
+      const context=await browser.newContext({viewport:{width:1440,height:1000}});
+      const page=await context.newPage(),errores=[];
+      page.on('pageerror',e=>errores.push(e.message));
+      await page.goto(origin+'/index.html');
+      await page.waitForFunction(()=>typeof uat3Seed==='function'&&schema?.fields?.length);
+      await page.evaluate(require('./pg11-journey-fixture.cjs'),{kind:'invoice',backend,caso,pasos:'todos'});
+
+      // 1 · El mapa que se prueba es el del expediente, sin recortar.
+      const mapa=await page.evaluate(()=>{const e=currentEng(),s=confirmedSnapshot(e);
+        return {pasosSellados:s.processSteps.length,
+          itemsTobe:latestTobe(e).items.length,
+          incidencias:processLayerIntegrityIssues(e,'process').length};});
+      assert.equal(mapa.pasosSellados,6,caso+': el snapshot sellado conserva los seis pasos reales');
+      assert.equal(mapa.itemsTobe,6,caso+': el TO-BE nace con una actividad por paso real');
+      assert.equal(mapa.incidencias,0,caso+': el AS-IS sellado no deja incidencias de integridad');
+
+      // 2 · Las puertas del TO-BE se cumplen rellenando, no saltándolas.
+      const bloqueosAntes=await page.evaluate(()=>JSON.stringify(
+        tobeReviewBlockers(currentEng(),latestTobe(currentEng())).length));
+      assert.ok(Number(bloqueosAntes)>0,caso+': un TO-BE recién nacido no puede ir a revisión');
+      const pendientes=JSON.parse(await page.evaluate(rellenarTobe));
+      assert.deepEqual(pendientes,[],caso+': quedan pendientes tras rellenar: '+pendientes.join(' | '));
+
+      const estados=await page.evaluate(()=>{const e=currentEng();
+        advanceTobeStatus(e,'REVIEWED');const revisado=latestTobe(e).status;
+        advanceTobeStatus(e,'APPROVED_FOR_CLIENT');
+        return JSON.stringify([revisado,latestTobe(e).status]);});
+      assert.deepEqual(JSON.parse(estados),['REVIEWED','APPROVED_FOR_CLIENT'],
+        caso+': el TO-BE recorre sus dos puertas');
+
+      // 3 · La comparación se deriva del snapshot sellado, no de datos nuevos.
+      const sellado=await page.evaluate(()=>JSON.stringify(confirmedSnapshot(currentEng())));
+      await page.evaluate(()=>{state.activePage='comparacion';render();});
+      await page.locator('.pg12-workspace').waitFor();
+      const comparacion=await page.evaluate(()=>({
+        texto:document.getElementById('content').textContent.length,
+        fuente:tobeProposalSnapshot(currentEng(),latestTobe(currentEng())).version,
+        actual:confirmedSnapshot(currentEng()).version}));
+      assert.ok(comparacion.texto>400,caso+': la comparación pinta contenido');
+      assert.equal(comparacion.fuente,comparacion.actual,
+        caso+': la comparación se deriva del snapshot confirmado vigente');
+      assert.equal(await page.evaluate(()=>JSON.stringify(confirmedSnapshot(currentEng()))),sellado,
+        caso+': abrir la comparación no toca el AS-IS sellado');
+
+      // 4 · Escenarios: las tres opciones se calculan con el motor y se elige una que NO es la
+      // óptima, para que lo elegido tenga que demostrarse hasta el final.
+      await page.evaluate(()=>{state.activePage='escenarios';render();});
+      await page.locator('#compareOptions').click();
+      await page.waitForFunction(()=>(currentEng().scenarioResults||[]).length>=1,null,{timeout:30000});
+      const opciones=await page.evaluate(()=>JSON.stringify(
+        solutionOptionCatalogue().map(o=>({ai:o.aiId,
+          calculada:!!solutionOptionResult(currentEng(),currentDiagnosticOutput(currentEng()),o)}))));
+      const calculadas=JSON.parse(opciones).filter(o=>o.calculada);
+      assert.ok(calculadas.length>=1,caso+': el motor no devolvió ninguna opción: '+opciones);
+      const elegida=calculadas[calculadas.length-1].ai;
+      await page.locator(`[data-pick-option="${elegida}"]`).click();
+      const indice=await page.evaluate(()=>currentEng().selectedScenarioIndex);
+      assert.ok(indice>0,caso+': la opción elegida debe ser una alternativa, no la óptima');
+      const nombreElegido=await page.evaluate(()=>{const e=currentEng();
+        return quoteScenarioName([currentDiagnosticOutput(e)?.optimal_scenario,
+          ...(e.scenarioResults||[])][e.selectedScenarioIndex],e.selectedScenarioIndex-1);});
+
+      // 5 · La cotización nombra la opción elegida, no «Alternativa N».
+      await page.evaluate(()=>{state.activePage='quote';render();});
+      const cotizacion=await page.locator('#content').innerText();
+      assert.match(cotizacion,new RegExp(nombreElegido.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')),
+        caso+': la cotización no nombra la opción elegida «'+nombreElegido+'»');
+
+      // 6 · Revisión humana, especificación del backend y decisión: el proyecto nace de ahí.
+      const revision=await page.evaluate(()=>{const e=currentEng();
+        createOutputReview(e);advanceOutputReview(e);advanceOutputReview(e);
+        const r=approvedOutputReview(e);
+        return JSON.stringify({id:r&&r.id,escenario:r&&r.sources.scenario.scenario_id});});
+      const rev=JSON.parse(revision);
+      assert.ok(rev.id,caso+': la revisión humana no llega a aprobada');
+
+      await page.evaluate(()=>{state.activePage='implementacion';render();});
+      await page.locator('#generateSpecification').click();
+      await page.waitForFunction(()=>!!currentSpecification(currentEng()),null,{timeout:30000});
+      await page.evaluate(()=>{const e=currentEng();
+        advanceSpecification(e);advanceSpecification(e);render();});
+      assert.equal(await page.evaluate(()=>currentSpecification(currentEng()).status),
+        'APPROVED_FOR_CLIENT',caso+': la especificación necesita sus dos aprobaciones humanas');
+
+      const proyecto=await page.evaluate(()=>{const e=currentEng();
+        advanceEngagementTo(e,'Sesión 2','UAT tres casos');
+        const r=recordImplementationDecision(e);render();
+        return JSON.stringify({ok:r.ok,error:r.error||'',
+          escenario:r.project&&r.project.scenarioRef&&r.project.scenarioRef.scenarioId,
+          revision:r.project&&r.project.scenarioRef&&r.project.scenarioRef.reviewId,
+          tobe:r.project&&r.project.tobeRef&&r.project.tobeRef.version,
+          spec:r.project&&r.project.solutionSpecificationRef&&r.project.solutionSpecificationRef.id,
+          id:r.project&&r.project.id,
+          estudio:engagementStatus(e)});});
+      const prj=JSON.parse(proyecto);
+      assert.equal(prj.ok,true,caso+': la decisión de implementación falla: '+prj.error);
+      assert.equal(prj.escenario,rev.escenario,
+        caso+': el proyecto referencia un escenario distinto del elegido');
+      assert.equal(prj.revision,rev.id,caso+': el proyecto no referencia su revisión aprobada');
+      assert.ok(prj.tobe,caso+': el proyecto no referencia el TO-BE aprobado');
+      assert.ok(prj.spec,caso+': el proyecto no referencia su especificación aprobada');
+      assert.equal(prj.estudio,'Cerrado',caso+': el estudio queda cerrado al decidir');
+
+      // 7 · Ejecución real y resultados medidos: la comparación da su desviación.
+      const aprendizaje=await page.evaluate(id=>{
+        const actual=addProjectActual(id,{phase:'Implantación',hours:10,cost:0});
+        // El resultado medido exige periodo y evidencia: el dominio no acepta un número suelto.
+        const medido=addProjectOutcome(id,{field:PROJECT_OUTCOME_FIELDS[0][0],value:8,
+          period:'2026',evidence:'Medición sintética de UAT, no cliente real'});
+        render();
+        return JSON.stringify({actual:actual&&actual.ok,medido:medido.ok,
+          error:medido.error||'',filas:projectLearning(projectById(id))});},prj.id);
+      const medicion=JSON.parse(aprendizaje);
+      assert.equal(medicion.medido,true,caso+': no se registra el resultado medido: '+medicion.error);
+      assert.ok(medicion.filas.length>=1,caso+': no hay comparación estimado/real');
+      assert.ok(medicion.filas.some(f=>f.delta!=null),
+        caso+': la comparación no devuelve ninguna desviación: '+aprendizaje);
+
+      await page.evaluate(()=>{state.activePage='proyectos';render();});
+      assert.ok((await page.locator('#content').innerText()).length>400,
+        caso+': la página Proyectos no pinta el proyecto creado');
+
+      assert.deepEqual(errores,[],caso+': errores de JavaScript: '+errores.join(' / '));
+      console.log('TRES_CASOS_'+caso.toUpperCase()+'_PASS: 6 pasos, TO-BE, comparación, opción elegida, cotización, proyecto y resultados');
+      await context.close();
+    }
+    process.stdout.write('TRES_CASOS_PASS: '+CASOS.length+' expedientes sobre su mapa real.\n');
+  }finally{await browser.close();await new Promise(r=>server.close(r));}
+})().catch(err=>{console.error('TRES_CASOS_FAIL:',err.stack||err);process.exitCode=1});
+// [AUNEA-UAT-THREE-CASES-580] END
