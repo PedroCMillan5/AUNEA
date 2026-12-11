@@ -153,29 +153,35 @@ Ninguna de estas se puede resolver escribiendo código: son reglas de negocio.
 
 ## 4 · Gobernanza: qué falta para decir que esta versión está cerrada
 
+> **Corregido el 11/12/2026.** Tres afirmaciones de esta sección habían quedado falsas y se
+> rectifican abajo, cada una señalada. Lo demás se mantiene.
+
 **Lo que ya está bien.** `CODE_BLOCK_INDEX.md` está al día y declara **V2.0 REVIEW**, «nunca
 PRODUCTION». El registro de gate `docs/audit/AUNEA_INTERNAL_ACCEPTANCE_GATE.json` lo regenera CI en
-cada ejecución verde y hoy declara `PASS` sobre `25f43a9b`, con sus tres comprobaciones en éxito.
+cada ejecución verde y declara `PASS` sobre `f52bd142`, con sus tres comprobaciones en éxito.
 
 **Lo que falta.**
 
-- **Un gate muerto y rojo.** `AUNEA F0 Inventory` está activo, su última ejecución falló, y exige
-  `runtimeModules===46` cuando `module-manifest.json` declara **50**. No se dispara en esta rama,
-  así que nadie lo ve. Comprueba algo real: hay que corregir el umbral, no retirarlo.
-- **Dos documentos de UAT han quedado falsos.**
-  `docs/UAT_PG11_PG12_FACTURAS_4_ACTIVIDADES_20261117.md` declara como «punto crítico sin inventar»
-  el hueco de la ruta de rechazo, que está cerrado; y
-  `docs/UAT3_END_TO_END_AUDIT_12_MILESTONES_20260930.md` marca los hitos 11 y 12 como pendientes
-  cuando el recorrido llega a proyecto con resultados medidos.
+- ~~**Un gate muerto y rojo.**~~ **Falso desde el 09/12.** El umbral se corrigió: el gate exige
+  `runtimeModules===50` y `frozenPages===9`, y su ejecución del **10/12 sobre `d5845b9a` terminó en
+  éxito**; la anterior, del 13/11, había fallado. Resuelto, no pendiente.
+- ~~**Dos documentos de UAT han quedado falsos.**~~ **Corregidos el 09/12.** Ya no declaran
+  pendiente la ruta de rechazo ni los hitos 11 y 12. Resuelto, no pendiente.
 - **La matriz visual F6 es inejecutable a mano.**
   `docs/audit/AUNEA_F6_MATRIZ_PAGINA_FAMILIA_20261117.csv` tiene 1.040 controles (26 pantallas × 40
   familias) con el 100 % en `PENDIENTE`. Es un producto cartesiano, no un guión. No se resucita: su
   parte mecánica está automatizada y la persona recibe el guión corto de
   `docs/UAT_MANUAL_PROPIETARIO_20261209.md`.
-- **No existen `RELEASE_MANIFEST.json` ni `CHANGELOG.md`.**
+- **El papeleo de cierre va desfasado.** Corrige la afirmación anterior de esta sección:
+  `RELEASE_MANIFEST.json` y `CHANGELOG.md` **sí existen**. Lo que falla es que declaran una revisión
+  de hace **39 commits**, y nada vigila que los documentos digan la verdad. Es el defecto D17 del
+  registro del 11/12.
 - **Documentos candidatos en REVIEW** que describen lo ya implementado: Diagnostic Master v1.3,
   Simulator v1.15, Architecture Contract v1.8 y el contrato maestro de UI/UX. No se promueven porque
   las pruebas pasen: eso exige la aceptación visual del propietario.
+- **Dieciocho defectos medidos** el 11/12, con su reproducción y su gravedad, en
+  `docs/AUNEA_BARRIDO_DEFECTOS_20261211.md`. Tres bloquean cerrar, y ninguno de los tres es una
+  caída: son afirmaciones falsas del propio producto.
 
 ---
 

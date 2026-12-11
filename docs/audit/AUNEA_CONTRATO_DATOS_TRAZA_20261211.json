@@ -1,0 +1,328 @@
+{
+ "generado": "2026-12-11",
+ "fuente": "backend 127.0.0.1:8017 + contrato v12 (55 entradas)",
+ "proposito": "Trazar cada entrada del contrato: campos origen -> presencia -> lo que el motor devuelve de verdad. Se marca toda entrada COVERED cuyo motor produce cero, nulo, PARTIAL o BLOCKED.",
+ "nota_metodologica": [
+  "pain_results es la clave real de DiagnosticOutput; una lectura previa de o.pains dio 0 hallazgos por error de la sonda, no del producto.",
+  "numeric_comparison NO forma parte de DiagnosticOutput: lo sirve POST /v1/diagnostic/time-reconciliation, asi que su ausencia aqui es esperada."
+ ],
+ "contrato": {
+  "entradas": 55,
+  "por_criticidad": {
+   "CRITICAL": 23,
+   "MATERIAL": 27,
+   "OPTIONAL": 5
+  },
+  "por_motor": {
+   "PainEngine": 20,
+   "EconomicsEngine": 10,
+   "RecommendationEngine": 14,
+   "RiskEngine": 7,
+   "Governance": 4
+  }
+ },
+ "casos": {
+  "invoices": {
+   "por_motor": {
+    "PainEngine": {
+     "total": 20,
+     "cubiertas": 20,
+     "gaps": 0,
+     "noAplica": 0
+    },
+    "EconomicsEngine": {
+     "total": 10,
+     "cubiertas": 8,
+     "gaps": 0,
+     "noAplica": 2
+    },
+    "RecommendationEngine": {
+     "total": 14,
+     "cubiertas": 10,
+     "gaps": 0,
+     "noAplica": 4
+    },
+    "RiskEngine": {
+     "total": 7,
+     "cubiertas": 7,
+     "gaps": 0,
+     "noAplica": 0
+    },
+    "Governance": {
+     "total": 4,
+     "cubiertas": 4,
+     "gaps": 0,
+     "noAplica": 0
+    }
+   },
+   "motores": {
+    "PainEngine": {
+     "status": "PRESENTE",
+     "cifras": {
+      "hallazgos": 3,
+      "confirmados": 3
+     }
+    },
+    "EconomicsEngine": {
+     "status": "COMPLETE",
+     "cifras": {
+      "horas_activas": 0,
+      "horas_espera": 0,
+      "valor_capacidad": 0,
+      "perdida_directa": 0
+     }
+    },
+    "RiskEngine": {
+     "status": "ASSESSED",
+     "cifras": {
+      "residual": "R3"
+     }
+    },
+    "RecommendationEngine": {
+     "status": "presente",
+     "cifras": {
+      "accion": "ACT02",
+      "precio": 0,
+      "estado_precio": "BLOCKED"
+     }
+    },
+    "Governance": {
+     "status": "(sin overall)",
+     "cifras": {
+      "entradas": 55
+     }
+    }
+   },
+   "contradicciones": [
+    {
+     "motor": "EconomicsEngine",
+     "entradas": 10,
+     "cubiertas": 8,
+     "gaps": 0,
+     "veredicto": "contrato dice COMPLETO y el motor no entrega ninguna cifra",
+     "cifras": {
+      "horas_activas": 0,
+      "horas_espera": 0,
+      "valor_capacidad": 0,
+      "perdida_directa": 0
+     }
+    }
+   ],
+   "razones_precio": [
+    "Optimization effort must be explicitly estimated.",
+    "Scope/Definition of Done not fully bounded.",
+    "Critical risk or I3 prevents automatic quote readiness."
+   ]
+  },
+  "unified-requests": {
+   "por_motor": {
+    "PainEngine": {
+     "total": 20,
+     "cubiertas": 20,
+     "gaps": 0,
+     "noAplica": 0
+    },
+    "EconomicsEngine": {
+     "total": 10,
+     "cubiertas": 8,
+     "gaps": 0,
+     "noAplica": 2
+    },
+    "RecommendationEngine": {
+     "total": 14,
+     "cubiertas": 10,
+     "gaps": 0,
+     "noAplica": 4
+    },
+    "RiskEngine": {
+     "total": 7,
+     "cubiertas": 7,
+     "gaps": 0,
+     "noAplica": 0
+    },
+    "Governance": {
+     "total": 4,
+     "cubiertas": 4,
+     "gaps": 0,
+     "noAplica": 0
+    }
+   },
+   "motores": {
+    "PainEngine": {
+     "status": "PRESENTE",
+     "cifras": {
+      "hallazgos": 3,
+      "confirmados": 3
+     }
+    },
+    "EconomicsEngine": {
+     "status": "COMPLETE",
+     "cifras": {
+      "horas_activas": 0,
+      "horas_espera": 0,
+      "valor_capacidad": 0,
+      "perdida_directa": 0
+     }
+    },
+    "RiskEngine": {
+     "status": "CONTROL_GAP",
+     "cifras": {
+      "residual": "R3"
+     }
+    },
+    "RecommendationEngine": {
+     "status": "presente",
+     "cifras": {
+      "accion": "ACT02",
+      "precio": 0,
+      "estado_precio": "BLOCKED"
+     }
+    },
+    "Governance": {
+     "status": "(sin overall)",
+     "cifras": {
+      "entradas": 55
+     }
+    }
+   },
+   "contradicciones": [
+    {
+     "motor": "EconomicsEngine",
+     "entradas": 10,
+     "cubiertas": 8,
+     "gaps": 0,
+     "veredicto": "contrato dice COMPLETO y el motor no entrega ninguna cifra",
+     "cifras": {
+      "horas_activas": 0,
+      "horas_espera": 0,
+      "valor_capacidad": 0,
+      "perdida_directa": 0
+     }
+    }
+   ],
+   "razones_precio": [
+    "Optimization effort must be explicitly estimated.",
+    "Scope/Definition of Done not fully bounded.",
+    "Critical risk or I3 prevents automatic quote readiness."
+   ]
+  },
+  "email-orders": {
+   "por_motor": {
+    "PainEngine": {
+     "total": 20,
+     "cubiertas": 19,
+     "gaps": 0,
+     "noAplica": 1
+    },
+    "EconomicsEngine": {
+     "total": 10,
+     "cubiertas": 8,
+     "gaps": 0,
+     "noAplica": 2
+    },
+    "RecommendationEngine": {
+     "total": 14,
+     "cubiertas": 10,
+     "gaps": 0,
+     "noAplica": 4
+    },
+    "RiskEngine": {
+     "total": 7,
+     "cubiertas": 7,
+     "gaps": 0,
+     "noAplica": 0
+    },
+    "Governance": {
+     "total": 4,
+     "cubiertas": 4,
+     "gaps": 0,
+     "noAplica": 0
+    }
+   },
+   "motores": {
+    "PainEngine": {
+     "status": "PRESENTE",
+     "cifras": {
+      "hallazgos": 3,
+      "confirmados": 3
+     }
+    },
+    "EconomicsEngine": {
+     "status": "COMPLETE",
+     "cifras": {
+      "horas_activas": 0,
+      "horas_espera": 0,
+      "valor_capacidad": 0,
+      "perdida_directa": 0
+     }
+    },
+    "RiskEngine": {
+     "status": "CONTROL_GAP",
+     "cifras": {
+      "residual": "R3"
+     }
+    },
+    "RecommendationEngine": {
+     "status": "presente",
+     "cifras": {
+      "accion": "ACT02",
+      "precio": 0,
+      "estado_precio": "BLOCKED"
+     }
+    },
+    "Governance": {
+     "status": "(sin overall)",
+     "cifras": {
+      "entradas": 55
+     }
+    }
+   },
+   "contradicciones": [
+    {
+     "motor": "EconomicsEngine",
+     "entradas": 10,
+     "cubiertas": 8,
+     "gaps": 0,
+     "veredicto": "contrato dice COMPLETO y el motor no entrega ninguna cifra",
+     "cifras": {
+      "horas_activas": 0,
+      "horas_espera": 0,
+      "valor_capacidad": 0,
+      "perdida_directa": 0
+     }
+    }
+   ],
+   "razones_precio": [
+    "Optimization effort must be explicitly estimated.",
+    "Scope/Definition of Done not fully bounded.",
+    "Critical risk or I3 prevents automatic quote readiness."
+   ]
+  }
+ },
+ "hallazgo_unico": {
+  "motor": "EconomicsEngine",
+  "reproducible_en": [
+   "invoices",
+   "unified-requests",
+   "email-orders"
+  ],
+  "sintoma": "8 de 10 entradas COVERED, 2 NOT_APPLICABLE, 0 gaps, status COMPLETE, coverage_status COMPLETE, missing_input_ids vacio; y las cuatro cifras a cero (horas activas, espera, valor de capacidad, perdida directa).",
+  "causa": "input_coverage.py comprueba PRESENCIA de los campos origen, no que lleven una medicion utilizable. IN-E-02 active_minutes e IN-E-04 waiting_hours resuelven desde campos del paso, que existen; pero el Economics Engine tiene prohibido por canon (DEC-034/065/068) leer tiempos de paso y solo suma filas EconomicInput declaradas, de las que no hay ninguna de tiempo. Nadie reconcilia las dos cosas.",
+  "consecuencia": "El producto afirma que la informacion esta completa mientras no puede poner un numero.",
+  "depende_de": "codigo + dato gobernado; no de una decision del propietario"
+ },
+ "sin_hallazgo": {
+  "PainEngine": "3 hallazgos confirmados en los tres casos; 20/20 cubiertas (19/20 en email-orders). Coherente.",
+  "RiskEngine": "7/7 cubiertas en los tres; residual R3 (ASSESSED en facturas, CONTROL_GAP en los otros dos). Coherente.",
+  "Governance": "4/4 cubiertas, 55 entradas evaluadas. Coherente."
+ },
+ "observacion_recommendation": {
+  "sintoma": "ACT02, precio 0, estado BLOCKED en los tres casos, con 10/14 cubiertas y 0 gaps.",
+  "matiz": "NO es una contradiccion del contrato: el motor explica por que bloquea y lo hace con razones concretas. El defecto es que esas razones no se muestran en ninguna pantalla.",
+  "razones_devueltas": [
+   "Optimization effort must be explicitly estimated.",
+   "Scope/Definition of Done not fully bounded.",
+   "Critical risk or I3 prevents automatic quote readiness."
+  ]
+ }
+}
