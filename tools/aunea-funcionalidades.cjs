@@ -14,6 +14,8 @@ const fs=require('node:fs'),path=require('node:path');
 const RAIZ=path.join(__dirname,'..');
 const FE=path.join(RAIZ,'3_SYSTEM/frontend'),BE=path.join(RAIZ,'3_SYSTEM/backend');
 const leer=f=>fs.readFileSync(f,'utf8');
+const RAMA=require('node:child_process')
+  .execSync('git rev-parse --abbrev-ref HEAD',{cwd:RAIZ}).toString().trim();
 
 // ---------------------------------------------------------------- lo que dice el codigo
 
@@ -66,15 +68,23 @@ function tienePuerta(ruta){
   const p=PREFIJOS.find(x=>ruta.startsWith(x)&&new RegExp(`'${ruta.slice(x.length)}'`).test(fuenteFE));
   return p?'compuesta':'';
 }
-const endpoints=[...sApi.matchAll(/@app\.(get|post|put|delete)\("([^"]+)"/g)]
-  .map(m=>({verbo:m[1].toUpperCase(),ruta:m[2],puerta:tienePuerta(m[2])}));
+const lineasApi=sApi.split('\n');
+const endpoints=[...sApi.matchAll(/@app\.(get|post|put|delete)\("([^"]+)"/g)].map(m=>({
+  verbo:m[1].toUpperCase(),ruta:m[2],puerta:tienePuerta(m[2]),
+  sitio:'3_SYSTEM/backend/aunea_backend/api.py:'+
+    (lineasApi.findIndex(l=>l.includes(`@app.${m[1]}("${m[2]}")`))+1)}));
 
-// 5 · El indice de funciones de dominio, para poder decir que linea ejecuta cada cosa.
-const dominio=new Map();
-for(const f of fs.readdirSync(path.join(FE,'domain')).filter(x=>x.endsWith('.js')))
-  leer(path.join(FE,'domain',f)).split('\n').forEach((l,n)=>{
+// 5 · Donde esta cada trozo de codigo: todo el frontend, no solo domain/, porque las
+//     paginas tambien hacen cosas y hay que poder ir a verlas.
+const dominio=new Map(), codigo=new Map();
+for(const d of ['core','domain','pages','services','ui','uat'])
+ for(const f of fs.readdirSync(path.join(FE,d)).filter(x=>x.endsWith('.js')))
+  leer(path.join(FE,d,f)).split('\n').forEach((l,n)=>{
     const m=l.match(/^(?:async )?function ([a-zA-Z_][\w]*)\(/);
-    if(m&&!dominio.has(m[1]))dominio.set(m[1],`domain/${f}:${n+1}`);
+    if(!m)return;
+    const sitio=`3_SYSTEM/frontend/${d}/${f}:${n+1}`;
+    if(!codigo.has(m[1]))codigo.set(m[1],sitio);
+    if(d==='domain'&&!dominio.has(m[1]))dominio.set(m[1],sitio);
   });
 
 // ------------------------------------------------------------- lo que escribo yo a mano
@@ -85,16 +95,16 @@ const CATALOGO=[
  {g:'Clientes y oportunidades'},
  {n:'Registrar una empresa cliente',
   necesita:'nombre, sector y tamano',produce:'ficha de empresa con su historial',
-  rutas:['empresas']},
+  rutas:['empresas'],funciones:['addCompany']},
  {n:'Registrar las personas de contacto',
   necesita:'una empresa',produce:'contactos con su papel en la decision',
-  rutas:['contactos']},
+  rutas:['contactos'],funciones:['addContact','addContactForEngagementField']},
  {n:'Anotar cada conversacion con el cliente',
   necesita:'un contacto',produce:'historial de interacciones fechado',
-  rutas:['interacciones']},
+  rutas:['interacciones'],funciones:['addInteraction','deleteInteraction']},
  {n:'Seguir una oportunidad comercial',
   necesita:'una empresa',produce:'oportunidad con su estado',
-  rutas:['oportunidades']},
+  rutas:['oportunidades'],funciones:['addOpportunity','createStudyFromOpportunity']},
  {n:'Abrir un estudio y verlo de un vistazo',
   necesita:'un contacto',produce:'el expediente, que nace en Preparacion',
   rutas:['estudios','inicio']},
@@ -102,7 +112,7 @@ const CATALOGO=[
  {g:'La sesion de 90 minutos con el cliente'},
  {n:'Capturar el proceso actual en nueve etapas',
   necesita:'un estudio abierto',produce:'los 100 campos canonicos del AS-IS',
-  rutas:['diagnostico'],
+  rutas:['diagnostico'],funciones:['setAnswer'],
   transiciones:['Sesión 1 · apertura de la primera sesión','Sesión 1 · primera captura de la sesión',
                 'Sesión 1 · captura de proceso','Sesión 1 · captura vinculada a paso']},
  {n:'Dibujar el mapa del proceso mientras se habla',
@@ -121,6 +131,7 @@ const CATALOGO=[
  {n:'Decir que falta para poder cerrar',
   necesita:'la captura en curso',produce:'la lista de campos obligatorios pendientes',
   endpoints:['POST /v1/diagnostic/coverage'],
+  funciones:['engagementCompletion','completionBlockers','completionEngineGates'],
   falta:'declara «cubierto» cuando el campo existe, aunque no lleve una medicion usable (defecto D3)'},
  {n:'Enseñar al cliente lo que se esta capturando, en vivo',
   necesita:'la sesion abierta',produce:'una ventana aparte, sin la consola interna',
@@ -168,7 +179,7 @@ const CATALOGO=[
              'POST /v1/diagnostic/interventions/reconcile-review']},
  {n:'Comparar como funciona hoy y como funcionaria',
   necesita:'AS-IS sellado y TO-BE revisado',produce:'el mismo mapa con los cambios encima, y que cambia en cada actividad',
-  rutas:['comparacion']},
+  rutas:['comparacion'],funciones:['tobeComparisonDetail']},
 
  {g:'Decidir y cotizar'},
  {n:'Contrastar tres escenarios',
@@ -177,7 +188,7 @@ const CATALOGO=[
   falta:'las tres dan el mismo precio: el catalogo no distingue por nivel de IA. Regla de negocio tuya (defecto D11)'},
  {n:'Presentar lo que el motor recomienda y su precio',
   necesita:'un escenario elegido',produce:'la recomendacion y el importe autorizado',
-  rutas:['recomendacion'],
+  rutas:['recomendacion'],funciones:['diagnosisRecommendationHtml'],
   falta:'cuando Pricing bloquea el precio da doce razones concretas y la pantalla no enseña ninguna (defecto D5)'},
  {n:'Firmar la revision humana',
   necesita:'diagnostico, escenario y TO-BE de la misma version',
@@ -186,12 +197,12 @@ const CATALOGO=[
   transiciones:['Listo para resultados · resultados revisados y aprobados por el consultor']},
  {n:'Cotizar y empaquetar los entregables',
   necesita:'la revision aprobada',produce:'precio, paquete y documentos',
-  rutas:['quote'],
+  rutas:['quote'],funciones:['quoteScenarioName'],
   endpoints:['POST /v1/deliverables/generate','POST /v1/engagements/{engagement_id}/deliverables/generate',
              'POST /v1/deliverables/pdf','POST /v1/engagements/{engagement_id}/deliverables/pdf']},
  {n:'Enseñar los resultados al cliente en la Sesion 2',
   necesita:'la revision aprobada',produce:'un documento de solo lectura, sin consola ni recalculos',
-  rutas:['modoresultados'],
+  rutas:['modoresultados'],funciones:['buildResultsProjection','openResultsMode'],
   transiciones:['Sesión 2 · apertura de Modo Resultados']},
 
  {g:'Del estudio al proyecto'},
@@ -202,6 +213,7 @@ const CATALOGO=[
  {n:'Decidir la implementacion y crear el proyecto',
   necesita:'la especificacion aprobada',produce:'un proyecto que referencia empresa, escenario y TO-BE, sin copiar el diagnostico',
   rutas:['implementacion'],
+  funciones:['projectDecisionReadiness','approvedSpecification','recordImplementationDecision'],
   transiciones:['Cerrado · decisión de implementación']},
  {n:'Convertir la especificacion en un plan de ingenieria',
   necesita:'la especificacion aprobada',
@@ -253,8 +265,10 @@ const rutasReales=new Set(etiqueta.keys()), epReales=new Set(endpoints.map(e=>e.
 for(const r of vistas.rutas) if(!rutasReales.has(r)) faltan.push('ruta que ya no existe: '+r);
 for(const e of vistas.endpoints) if(!epReales.has(e)) faltan.push('endpoint que ya no existe: '+e);
 for(const t of vistas.transiciones) if(!transiciones.has(t)) faltan.push('transicion que ya no existe: '+t);
+// Se comprueba que la funcion EXISTA, en cualquier capa: una funcionalidad puede estar
+// implementada en core/ o en pages/ y eso es un dato, no un error.
 for(const f of CATALOGO.filter(x=>x.n)) for(const fn of (f.funciones||[]))
-  if(!dominio.has(fn)) faltan.push(`funcion que no existe en domain/: ${fn} (en "${f.n}")`);
+  if(!codigo.has(fn)) faltan.push(`funcion que no existe en el frontend: ${fn} (en "${f.n}")`);
 
 if(faltan.length){
   console.error('\nNo se genera nada hasta que esto tenga nombre:\n');
@@ -279,11 +293,22 @@ function donde(f){
   const r=(f.rutas||[]).map(x=>etiqueta.get(x)).filter(Boolean);
   return r.length?r.join(' · '):'**ninguna pantalla**';
 }
+const REPO='https://github.com/PedroCMillan5/AUNEA/blob/'+RAMA+'/';
+const enlace=(txt,sitio)=>{
+  if(!sitio)return '`'+txt+'`';
+  const [f,n]=sitio.split(':');
+  return `[\`${txt}\`](${REPO}${f}#L${n})<br><sub>${f.replace('3_SYSTEM/','')}:${n}</sub>`;
+};
 function ejecuta(f){
-  return [...(f.funciones||[]).map(x=>'`'+x+'`'),
-          ...(f.endpoints||[]).map(x=>'`'+x.replace('{engagement_id}','…')+'`'),
-          ...(f.rutas||[]).map(x=>pagina.get(x)).filter(Boolean).map(x=>'`'+x+'`')]
-         .filter((v,i,a)=>a.indexOf(v)===i).slice(0,3).join('<br>')||'—';
+  const epPorN=new Map(endpoints.map(e=>[e.verbo+' '+e.ruta,e]));
+  const items=[
+    ...(f.funciones||[]).map(x=>enlace(x,codigo.get(x))),
+    ...(f.endpoints||[]).map(x=>enlace(x.replace('{engagement_id}','…'),epPorN.get(x)?.sitio)),
+    ...(f.rutas||[]).map(x=>pagina.get(x)).filter(Boolean)
+      .map(x=>enlace(x,codigo.get(x))),
+  ];
+  // Sin recortar: la pregunta era «que trozo de codigo hace cada cosa», no «un ejemplo».
+  return [...new Set(items)].join('<br>')||'—';
 }
 
 const filas=CATALOGO.filter(x=>x.n).map(f=>({...f,estado:estadoDe(f)}));
