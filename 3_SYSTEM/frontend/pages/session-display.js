@@ -8,7 +8,11 @@
 // CHANGE_RISK: HIGH.
 
 // [AUNEA-FE-CLIENT-PAUSE-056] START — Temporary product gate; no data or snapshot deletion.
-const CLIENT_DISPLAY_PAUSED=true;
+// 2026-12-11: el propietario levanta la pausa de las DOS superficies de cliente, #session y
+// #results. El interruptor y sus cinco puntos de lectura se quedan tal cual: para volver a
+// pausar basta con poner true otra vez, sin tocar nada más y sin borrar ninguna proyección.
+// El motivo se conserva literal para ese caso; no se reescribe ni se inventa otro.
+const CLIENT_DISPLAY_PAUSED=false;
 const CLIENT_DISPLAY_PAUSE_REASON='Vista cliente temporalmente bloqueada. Se está revisando la coherencia del diagnóstico; utiliza la Consola y el editor AS-IS.';
 function bootPausedClientDisplay(){
   removeConsoleChrome();
@@ -146,7 +150,11 @@ function renderSessionDisplay() {
     if(snap?.steps?.some(s=>s.id===detail.dataset.stepId))showSessionStepDetails(detail.dataset.stepId,true);
     else closeSessionStepDetails();
   }
-  requestAnimationFrame(drawProcessGraph);
+  // Única llamada sin guarda de las 29 del frontend: la vista cliente nunca se recorrió
+  // mientras estuvo en pausa. Donde no hay requestAnimationFrame se dibuja directamente,
+  // para que el grafo salga igual y no sólo deje de romperse.
+  if(typeof requestAnimationFrame==='function')requestAnimationFrame(drawProcessGraph);
+  else drawProcessGraph();
 }
 function removeConsoleChrome(){document.querySelectorAll('.sidebar,.topbar,#modalRoot,#toast').forEach(el=>el.remove())}
 function bootSessionDisplay() {
@@ -180,11 +188,29 @@ function buildResultsProjection(e){
   const snap=typeof confirmedSnapshot==='function'?confirmedSnapshot(e):null,tobe=approvedTobeForClient(e),review=approvedOutputReview(e),o=review?.sources.output;if(!snap||!tobe||!o||!review)return null;
   const rec=o.recommendation||{},econ=o.economic_result||{},risk=o.risk_result||{},scenarios=[o.optimal_scenario,...(e.scenarioResults||[])].filter(Boolean),selected=review.sources.scenario;
   const spec=typeof approvedSpecification==='function'?approvedSpecification(e,review):null;
-  return {version:1,solutionSpecification:spec?{version:spec.version,objective:spec.data.objective||'',outputs:spec.data.outputs||[]}:null,publishedAt:now(),company:snap.company?.name||companyById(e.companyId)?.name||'',process:snap.answers?.DF011||e.title||'',asis:{steps:(snap.processSteps||[]).filter(x=>x.status!=='SUPERSEDED').map((s,i)=>({n:i+1,name:s.name||s.step_name||`Paso ${i+1}`,actor:labelFrom('OS_ACTOR_ROLE',s.actor)||'',tool:labelFrom('OS_TOOL_CATEGORY',s.tool)||''})),frictions:(snap.frictions||[]).filter(x=>x.status!=='SUPERSEDED').map(f=>({label:labelFrom('OS_FRICTION_TYPE',f.friction_type)||'Fricción',signal:f.observable_signal||''})),risks:(snap.risks||[]).map(r=>({label:labelFrom('OS_RISK_CATEGORY',r.category)||r.category||'Riesgo',description:r.description||''}))},findings:(o.pain_results||[]).filter(x=>x.state==='CONFIRMED').map(p=>({label:painLabelForClient(p),confidence:p.confidence?engineLabel('confidence',p.confidence):''})),impact:{activeHours:econ.annual_active_hours??null,waitHours:econ.annual_wait_hours??null,capacityValue:econ.capacity_value_eur_annual??null,directLoss:econ.direct_loss_eur_annual??null,residualRisk:risk.residual_level?engineLabel('risk_level',risk.residual_level):null},tobe:tobeIntegrationProjection(e,tobe),recommendation:{action:actionLabel(rec.action_id),functionalLevel:funcLevelLabel(rec.functional_level_id),aiLevel:aiLevelLabel(rec.ai_level_id)},businessCase:selected?{scenario:selected.scenario_name||'Escenario seleccionado',oneOff:review.includePrice?(selected.quote?.one_off_eur??null):null,recurring:review.includePrice?(selected.quote?.recurring_monthly_eur??null):null,tco12:review.includePrice?(selected.quote?.tco_12m_eur??null):null,priceAuthorized:review.includePrice}:null,nextStep:snap.answers?.DF098||''};
+  return {version:1,solutionSpecification:spec?{version:spec.version,objective:spec.data.objective||'',outputs:spec.data.outputs||[]}:null,publishedAt:now(),company:snap.company?.name||companyById(e.companyId)?.name||'',process:snap.answers?.DF011||e.title||'',asis:{steps:(snap.processSteps||[]).filter(x=>x.status!=='SUPERSEDED').map((s,i)=>({n:i+1,name:s.name||s.step_name||`Paso ${i+1}`,actor:labelFrom('OS_ACTOR_ROLE',s.actor)||'',tool:labelFrom('OS_TOOL_CATEGORY',s.tool)||''})),frictions:(snap.frictions||[]).filter(x=>x.status!=='SUPERSEDED').map(f=>({label:labelFrom('OS_FRICTION_TYPE',f.friction_type)||'Fricción',signal:f.observable_signal||''})),risks:(snap.risks||[]).map(r=>({label:labelFrom('OS_RISK_CATEGORY',r.category)||r.category||'Riesgo',description:r.description||''}))},findings:(o.pain_results||[]).filter(x=>x.state==='CONFIRMED').map(p=>({label:painLabelForClient(p),confidence:p.confidence?engineLabel('confidence',p.confidence):''})),impact:{activeHours:econ.annual_active_hours??null,waitHours:econ.annual_wait_hours??null,capacityValue:econ.capacity_value_eur_annual??null,directLoss:econ.direct_loss_eur_annual??null,residualRisk:risk.residual_level?engineLabel('risk_level',risk.residual_level):null},tobe:clientSafeTobeLabels(tobeIntegrationProjection(e,tobe)),recommendation:{action:actionLabel(rec.action_id),functionalLevel:funcLevelLabel(rec.functional_level_id),aiLevel:aiLevelLabel(rec.ai_level_id)},businessCase:selected?{scenario:selected.scenario_name||'Escenario seleccionado',oneOff:review.includePrice?(selected.quote?.one_off_eur??null):null,recurring:review.includePrice?(selected.quote?.recurring_monthly_eur??null):null,tco12:review.includePrice?(selected.quote?.tco_12m_eur??null):null,priceAuthorized:review.includePrice}:null,nextStep:snap.answers?.DF098||''};
 }
 function publishResultsProjection(e){const projection=buildResultsProjection(e);if(!projection)return {ok:false,error:'Falta snapshot confirmado, TO-BE aprobado o diagnóstico oficial.'};localStorage.setItem(RESULTS_DISPLAY_KEY,JSON.stringify(projection));return {ok:true,projection}}
 function readResultsProjection(){try{return JSON.parse(localStorage.getItem(RESULTS_DISPLAY_KEY)||'null')}catch{return null}}
 function resultsMoney(v){return v===null||v===undefined?'No disponible':Number(v).toLocaleString('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0})}
+// La ventana de cliente (#results) no carga el Diagnostic Master, así que labelFrom allí
+// devuelve el código crudo: el cliente leía «ADMIN» en la columna actual y «Administración»
+// en la futura, en la misma fila de la tabla AS-IS vs TO-BE. Las etiquetas se resuelven aquí,
+// al publicar, donde el catálogo está cargado, igual que ya se hacía con asis.steps. Se usan
+// los mismos conjuntos que la Comparación interna (comparison.js); el texto libre que escribe
+// el consultor no está en ningún catálogo y pasa tal cual.
+function clientSafeTobeLabels(projection){
+  const etiqueta=(conjunto,valor)=>{
+    const v=String(valor||'').trim();
+    if(!v)return '';
+    return (typeof labelFrom==='function'?labelFrom(conjunto,v):'')||v;
+  };
+  return {...projection,items:(projection.items||[]).map(x=>({...x,
+    currentActor:etiqueta('OS_ACTOR_ROLE',x.currentActor),
+    futureActor:etiqueta('OS_ACTOR_ROLE',x.futureActor),
+    currentTool:etiqueta('OS_TOOL_CATEGORY',x.currentTool),
+    tool:etiqueta('OS_TOOL_CATEGORY',x.tool)}))};
+}
 function resultsModePage(){
   const p=readResultsProjection();if(!p)return `<div class="empty session-idle"><h2>Resultados todavía no publicados</h2><p>El consultor debe aprobar y compartir los resultados desde AUNEA Internal.</p></div>`;
   const head=`<div class="session-display-head"><div><div class="screen-id">MODO RESULTADOS · SESIÓN 2</div><h1>${esc(p.process||'Resultados')}</h1><p class="subtitle">${esc(p.company||'')}</p></div><div class="session-sync"><span class="badge ok">Publicado ${esc(formatDateEs(p.publishedAt))}</span></div></div>`;
@@ -196,6 +222,8 @@ function resultsModePage(){
   const motivoCliente=x=>String(x.problemResolved||'').trim()||
     (x.transformation==='Se mantiene'?'Sin cambios respecto al AS-IS.':'');
   const tobe=(p.tobe.items||[]).map((x,i)=>`<div class="result-item"><b>${i+1}. ${esc(x.step)} · ${esc(x.transformation)}</b><p>${esc([motivoCliente(x),x.futureActor,x.tool,x.automationAi,x.humanSupervision,x.controlsRisk].filter(Boolean).join(' · '))}</p></div>`).join('');
+  // Las etiquetas llegan ya resueltas en la proyección: la ventana de cliente no carga el
+  // catálogo gobernado, así que aquí labelFrom devolvería el código crudo.
   const comparison=(p.tobe.items||[]).map(x=>`<tr><td>${esc(x.step)}</td><td>${esc(x.transformation||'—')}</td><td>${esc(x.currentActor||'No disponible')}</td><td>${esc(x.futureActor||'No disponible')}</td><td>${esc(x.currentTool||'No disponible')}</td><td>${esc(x.tool||'No disponible')}</td><td>${esc(x.automationAi||'No disponible')}</td></tr>`).join('');
   const business=p.businessCase?`<div class="grid g3"><div class="notice"><b>Escenario</b><br>${esc(p.businessCase.scenario)}</div>${p.businessCase.priceAuthorized?`<div class="notice"><b>Inversión inicial</b><br>${resultsMoney(p.businessCase.oneOff)}</div><div class="notice"><b>TCO 12 meses</b><br>${resultsMoney(p.businessCase.tco12)}</div>`:''}</div>`:'<div class="notice">Business case no disponible.</div>';
   return head+section('1. AS-IS confirmado','El proceso que validamos juntos.',`<div class="card card-pad">${asis}</div>`)+section('2. Qué detectamos y por qué','Hallazgos, fricciones, riesgos e impacto publicados.',`<div class="result-list">${findings}</div>`)+section('3. Fricciones','Fricciones confirmadas en el AS-IS.',`<div class="result-list">${frictions}</div>`)+section('4. Riesgos','Riesgos confirmados durante el diagnóstico.',`<div class="result-list">${p.asis.risks.map(r=>`<div class="result-item"><b>${esc(r.label)}</b><p>${esc(r.description)}</p></div>`).join('')||'Sin riesgos registrados.'}</div>`)+section('5. Impacto','Trabajo activo y espera se mantienen separados.',`<div class="grid g3 aunea-ui-mt-12"><div class="notice"><b>Trabajo activo anual</b><br>${p.impact.activeHours??'No disponible'}</div><div class="notice"><b>Espera anual</b><br>${p.impact.waitHours??'No disponible'}</div><div class="notice"><b>Riesgo residual</b><br>${esc(p.impact.residualRisk||'No disponible')}</div></div>`)+section('6. TO-BE aprobado','Cómo proponemos que funcione el proceso.',`<div class="result-list">${tobe}</div>`)+section('7. AS-IS vs TO-BE','Qué cambia, sin abrir una nueva captura.',`<div class="table-wrap"><table class="data-table"><thead><tr><th>Paso</th><th>Cambio</th><th>Responsable actual</th><th>Responsable futuro</th><th>Herramienta actual</th><th>Herramienta propuesta</th><th>Automatización / IA</th></tr></thead><tbody>${comparison}</tbody></table></div>`)+section('8. Solución recomendada','Salida de los engines canónicos aprobada para esta devolución.',`<div class="grid g3"><div class="notice"><b>Acción</b><br>${esc(p.recommendation.action||'No disponible')}</div><div class="notice"><b>Nivel funcional</b><br>${esc(p.recommendation.functionalLevel||'No disponible')}</div><div class="notice"><b>IA</b><br>${esc(p.recommendation.aiLevel||'No disponible')}</div></div>${p.solutionSpecification?`<h3>Especificación de solución aprobada · v${p.solutionSpecification.version}</h3><p>${esc(p.solutionSpecification.objective)}</p><p>${p.solutionSpecification.outputs.map(esc).join(' · ')}</p>`:''}`)+section('9. Escenario y business case','Datos procedentes del escenario seleccionado y Pricing Engine.',business)+section('10. Siguientes pasos','Cierre de la devolución.',`<div class="notice good"><b>Siguiente paso acordado</b><br>${esc(p.nextStep||'Pendiente de acordar')}</div>`);

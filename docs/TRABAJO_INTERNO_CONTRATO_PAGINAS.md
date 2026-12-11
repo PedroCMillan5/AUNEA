@@ -152,9 +152,13 @@ se muestre fuera de AUNEA.
 | **No hace nunca** | Recalcular · preguntar nada · mostrar algo no aprobado |
 
 Es una superficie separada y de sólo lectura. Lo que el cliente no debe ver no se le envía: no basta
-con ocultarlo. **Hoy está bloqueada a propósito** mediante `CLIENT_DISPLAY_PAUSED`, por decisión del
-propietario, mientras se revisa la coherencia transversal del flujo. La pausa es reversible y no
-suprime el AS-IS interno ni las proyecciones históricas.
+con ocultarlo. **Encendida el 11/12/2026** por decisión del propietario; `CLIENT_DISPLAY_PAUSED` se
+conserva en `false` para poder volver a pausarla sin tocar más código.
+
+Pulsar «Abrir Modo Resultados» publica la proyección y mueve el estudio a «Sesión 2»: es la transición
+real del ciclo de vida, no un cambio de pantalla. La ventana no carga el Diagnostic Master, así que
+cualquier etiqueta del catálogo debe venir ya resuelta en la proyección; resolverla al pintar imprime
+el código crudo.
 
 ### 9 · Decisión e implementación — ruta `implementacion`
 

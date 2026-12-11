@@ -82,20 +82,35 @@ rutas **no confirma** mientras una decisión o una aprobación deje sin declarar
 
 | Superficie | Qué hace | Grado |
 |---|---|---|
-| `#session` | Vista de sesión para el cliente, sin Console | **Apagado** (ver §2) |
-| `#results` | Modo Resultados en ventana propia | **Apagado** (ver §2) |
+| `#session` | Vista de sesión para el cliente, sin Console | Encendida 11/12/2026, sin acreditar |
+| `#results` | Modo Resultados en ventana propia | **Lista para usar** (acreditada 11/12/2026) |
 | `#process-editor` | Editor del mapa en modo cliente, conserva el shell | Funciona, sin acreditar |
 
 ---
 
 ## 2 · Huecos funcionales reales, con su causa
 
-**La vista cliente está apagada a propósito.** `CLIENT_DISPLAY_PAUSED=true`
-(`pages/session-display.js:11`) apaga `#session`, `#results`, `modoresultados` y el botón «Abrir
-vista de sesión» de las etapas. El motivo que muestra es el declarado en el propio código: se está
-revisando la coherencia del diagnóstico. Es una decisión del propietario, no un fallo, y se levanta
-en un minuto cuando él lo decida. El contenido de Modo Resultados sí se afirma en pruebas, sin
-levantar la pausa en el producto.
+**La vista cliente ya está encendida.** El 11/12/2026 el propietario levanta la pausa de las dos
+superficies: `CLIENT_DISPLAY_PAUSED=false` (`pages/session-display.js:11`). La bandera y sus cinco
+puntos de lectura se conservan para poder volver a pausar sin tocar más código.
+
+Modo Resultados queda acreditado recorriendo Levante de punta a punta en Chromium con el backend
+vivo, hasta pulsar el botón real y abrir la ventana del cliente: las diez secciones salen en el orden
+del contrato, el estudio pasa de «Listo para resultados» a «Sesión 2» por la transición real, el
+snapshot sellado no se toca, y la ventana no monta Console ni barra superior, no ofrece un solo campo
+editable ni un solo botón, y no imprime DRAFT, BLOCKED ni identificadores internos.
+
+**Lo que ese recorrido dejó al descubierto, y sigue siendo decisión del propietario:** la sección 5,
+«Impacto», imprime «Trabajo activo anual 0 · Espera anual 0» delante del cliente. El Economics Engine
+devuelve `status: COMPLETE` y `missing_input_ids: []` con todas sus cifras a cero, porque el expediente
+declara el driver ED14 —que el catálogo define como *Capacity cost rate*, EUR por hora productiva, con
+`Annualization_Required: NO`— cargando en él `value: 1600, unit: h`, y no declara ni ED01 (*Manual
+execution time*) ni ED13 (*Waiting delay*). El motor suma correctamente lo que se le declara. Decidir
+si un cero así debe presentarse como cero o como «no cuantificado» es una regla de negocio.
+
+Tres defectos más que la pausa tapaba, ya corregidos: `requestAnimationFrame` sin guarda en la vista
+en vivo y en la sincronización entre pestañas, y los códigos crudos de actor y herramienta en la tabla
+AS-IS vs TO-BE del documento de cliente.
 
 **La autonomía avanzada de IA no se ofrece.** El catálogo de niveles declara `I3` como
 `FUTURE_ONLY`, así que Escenarios presenta tres opciones y no cuatro

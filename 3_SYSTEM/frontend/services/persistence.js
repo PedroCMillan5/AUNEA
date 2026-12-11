@@ -177,12 +177,17 @@ window.addEventListener('storage',ev=>{
     if(isProcessEditorWindow())state.activePage='proceso';
     if(sharedBefore===sharedAfter){updateHeader();return}
     render();
-    if(viewport)requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const restoreViewport=()=>{
       const next=document.querySelector('.flow-canvas');
       const nextMain=document.querySelector('.client-process-main');
       if(next){next.scrollLeft=viewport.left;next.scrollTop=viewport.top}
       if(nextMain)nextMain.scrollTop=viewport.mainTop;
-    }));
+    };
+    if(viewport){
+      if(typeof requestAnimationFrame==='function')
+        requestAnimationFrame(()=>requestAnimationFrame(restoreViewport));
+      else restoreViewport();
+    }
   }catch(err){console.error('AUNEA_CROSS_TAB_SYNC_ERROR',err)}
 });
 // [AUNEA-FE-PERSIST-SYNC-051] END

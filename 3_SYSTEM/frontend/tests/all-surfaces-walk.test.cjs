@@ -114,6 +114,17 @@ test('Las tres ventanas por hash arrancan en la superficie que les toca',async()
       if(h.w.eval('CLIENT_DISPLAY_PAUSED===true')){
         assert.ok(texto.includes(h.w.eval('CLIENT_DISPLAY_PAUSE_REASON')),
           hash+' muestra el motivo de la pausa tal cual lo declara el dominio');
+      }else{
+        // 2026-12-11, pausa levantada: estando encendida, la rama sólo comprobaba que la
+        // superficie pintara algo. Esa ventana no carga el Diagnostic Master, así que todo lo
+        // que resuelva el catálogo al pintar sale crudo; y dibujar el grafo no puede dar por
+        // hecho requestAnimationFrame, que en este entorno no existe.
+        assert.doesNotMatch(texto,/Vista cliente en pausa|temporalmente bloquead/i,
+          hash+' sigue anunciando una pausa que ya no existe');
+        assert.equal(h.d.querySelectorAll('input,textarea,select').length,0,
+          hash+' es sólo lectura: no puede ofrecer campos que el cliente edite');
+        assert.ok(!/\bReferenceError\b/.test(h.errors.join('|')),
+          hash+' usa una API del navegador sin comprobar que existe: '+h.errors.join('|'));
       }
     }finally{await h.close();}
   }

@@ -65,6 +65,23 @@ Se ejecutan tres escenarios sintéticos con proyección temporal exacta del back
 
 Por indicación del propietario, `#session` y `#results` y sus launchers están temporalmente bloqueados mediante `CLIENT_DISPLAY_PAUSED` con mensaje explícito, sin borrar proyecciones históricas ni modificar Console/editor AS-IS. Commit funcional/test `237d6c0ad66dee2746a06af0168afa904f42cd84`; run `36711692358` frontend 381/381, backend 79/79, Chromium PASS. Se congela el avance al Bloque 4 para definir coherencia funcional de Contexto/Alcance/Demanda→Mapa→Fricciones→Riesgos→Impacto. UAT facturas revela que la fricción de aprobación tiene `wait_time_loss=0` aun existiendo 720 min en el paso condicional; otras brechas de contexto: demanda ausente de mapa, filtros contextualizados de riesgos, semántica comprensible de pérdida monetaria directa y actor→coste empresa/hora anualizado. Estos cambios son propuestas en REVIEW, no implementación ni modificación de CANONICAL, DECISIONES o ROADMAP. La pausa es reversible y no suprime AS-IS interno.
 
+**11/12/2026 · pausa levantada.** El propietario enciende las DOS superficies: `CLIENT_DISPLAY_PAUSED=false`.
+La bandera y sus cinco puntos de lectura se conservan, de modo que volver a pausar es cambiar un valor.
+Al recorrer por fin lo que la puerta tapaba aparecen tres defectos que la pausa escondía, los tres
+corregidos: la vista en vivo llamaba a `requestAnimationFrame` sin comprobar que existe (única de las
+29 llamadas del frontend sin guarda); el mismo descuido en la sincronización entre pestañas; y la tabla
+AS-IS vs TO-BE de la ventana de cliente imprimía los códigos crudos de actor y herramienta, porque esa
+ventana no carga el Diagnostic Master y resolvía las etiquetas al pintar. Ahora se resuelven al publicar,
+donde el catálogo está cargado, igual que ya hacía `asis.steps`.
+
+Lo que el recorrido deja al descubierto y **sigue pendiente de decisión del propietario**: el Economics
+Engine devuelve `status: COMPLETE`, `missing_input_ids: []` y a la vez cero horas y cero euros en el
+caso de facturas, porque el expediente declara el driver ED14 (*Capacity cost rate*, EUR por hora
+productiva, `Annualization_Required: NO`) con `value: 1600, unit: h` y no declara ni ED01 (*Manual
+execution time*) ni ED13 (*Waiting delay*). La sección 5 del documento de cliente imprime por tanto
+«Trabajo activo anual 0 · Espera anual 0». Distinguir un cero medido de un cero no declarado es una
+regla de negocio y no se inventa aquí.
+
 
 ## Cierre UX AS-IS · Single Owner / Riesgos / Impacto · 06/10/2026
 

@@ -42,8 +42,67 @@ test('El lanzador respeta la pausa de la vista cliente con su motivo gobernado',
       .replace(/[.*+?^${}()|[\]\\]/g,'\\$&')),'el motivo es el del dominio, no texto inventado');
     assert.equal(h.d.querySelector('#openResultsMode'),null,'no hay acción que abra la vista');
   }else{
+    // 2026-12-11: el propietario levanta la pausa. La rama encendida sólo comprobaba que NO
+    // dijera «en pausa», con lo que pasaba igual estando roto. Ahora afirma el camino real.
     assert.doesNotMatch(h.text(),/Vista cliente en pausa/);
+    assert.match(h.text(),/Revisión humana|resultados/i,
+      'sin resultados aprobados el lanzador dice qué falta, no un acceso bloqueado');
+    assert.equal(h.d.querySelector('#openResultsMode'),null,
+      'sin resultados aprobados todavía no hay nada que abrir');
+    sealSynthetic(h);publicar(h);
+    h.open('modoresultados');
+    assert.ok(h.d.querySelector('#openResultsMode'),
+      'con resultados aprobados el lanzador ofrece abrir la vista de cliente');
   }
+  assert.equal(h.errors.join('|'),'');
+});
+
+test('Abrir Modo Resultados publica y mueve el ciclo de vida por la transición real',async t=>{
+  const h=await bootRuntime();
+  t.after(()=>h.close());
+  await seedCase(h);
+  if(h.w.eval('CLIENT_DISPLAY_PAUSED===true'))return t.skip('vista cliente en pausa');
+  sealSynthetic(h);publicar(h);
+  assert.equal(h.w.eval('engagementStatus(currentEng())'),'Listo para resultados');
+  // La ventana del cliente no se puede abrir en el DOM de prueba; lo que se comprueba es que
+  // openResultsMode publica y avanza el estudio, que es lo que la pausa dejaba sin recorrer.
+  h.w.eval('window.open=()=>({closed:false})');
+  h.open('modoresultados');
+  h.click('#openResultsMode');
+  assert.equal(h.w.eval('engagementStatus(currentEng())'),'Sesión 2',
+    'abrir la vista de cliente es la transición que inicia la Sesión 2');
+  assert.ok(h.w.eval('!!readResultsProjection()'),'abrir publica la proyección');
+  assert.equal(h.errors.join('|'),'');
+});
+
+test('La vista de cliente no imprime códigos internos de actor ni de herramienta',async t=>{
+  const h=await bootRuntime();
+  t.after(()=>h.close());
+  await seedCase(h);
+  sealSynthetic(h);publicar(h);
+  const items=JSON.parse(h.w.eval('JSON.stringify(readResultsProjection().tobe.items)'));
+  assert.ok(items.length,'la proyección publicada trae las actividades del TO-BE');
+  // La ventana #results no carga el Diagnostic Master, así que labelFrom allí devolvería el
+  // código crudo. Las etiquetas tienen que venir ya resueltas en la proyección.
+  // No vale una lista de códigos a mano: «ERP» es a la vez el código y su propia etiqueta.
+  // El criterio lo pone el catálogo: si traduce el valor a algo DISTINTO, es un código sin
+  // traducir. Si no lo conoce (texto libre) o se traduce a sí mismo, está bien.
+  const traduce=(conjunto,valor)=>h.w.eval(
+    'JSON.stringify(labelFrom('+JSON.stringify(conjunto)+','+JSON.stringify(valor)+')||"")');
+  for(const x of items){
+    for(const [campo,conjunto,valor] of [
+      ['currentActor','OS_ACTOR_ROLE',x.currentActor],['futureActor','OS_ACTOR_ROLE',x.futureActor],
+      ['currentTool','OS_TOOL_CATEGORY',x.currentTool],['tool','OS_TOOL_CATEGORY',x.tool]]){
+      const v=String(valor||'');
+      if(!v)continue;
+      const etiqueta=JSON.parse(traduce(conjunto,v));
+      assert.ok(!etiqueta||etiqueta===v,campo+' llega como código crudo «'+v+
+        '» (el catálogo lo llama «'+etiqueta+'»): la ventana de cliente no puede traducirlo');
+    }
+  }
+  const html=h.w.eval('resultsModePage()');
+  for(const codigo of ['>ADMIN<','>FINANCE<','>MANAGER<','>EMAIL<'])
+    assert.ok(!html.includes(codigo),'la tabla AS-IS vs TO-BE imprime el código '+codigo);
   assert.equal(h.errors.join('|'),'');
 });
 
