@@ -73,6 +73,26 @@ function tobeRequiredFields(item){
 }
 // [AUNEA-FE-PG11-REQUIRED-FIELDS-590] END
 
+// [AUNEA-FE-PG11-TIME-COMPARISON-600] START — si la estimación futura es comparable, y cuánto cambia.
+// SOURCE: DEC-050/052/055; PG11 CANONICAL. La regla vivía dentro de un constructor de HTML
+// (tobeFutureTimeReviewHtml), fuera del catálogo y sin prueba propia; ahí su expresión regular
+// escapaba de más (\\d en vez de \d) y NUNCA podía coincidir, así que la comparación estaba muerta.
+// INPUTS: el elemento TO-BE y su paso del AS-IS confirmado.
+// OUTPUTS: linea base, duración futura, si son comparables y la diferencia. No decide ahorro.
+// SIDE_EFFECTS: ninguno. No estima, no monetiza, no toca el expediente.
+function tobeFutureTimeComparison(item,sourceStep){
+  const v=sourceStep?.active_time, baseline=Number(v);
+  const hasBaseline=v!==null&&v!==undefined&&v!==''&&Number.isFinite(baseline)&&baseline>=0;
+  const escrito=String(item?.futureTime||'').trim();
+  const m=escrito.match(/^(\d+(?:[.,]\d+)?)\s*(?:min|mins|minuto|minutos)$/i);
+  const future=m?Number(m[1].replace(',','.')):NaN;
+  const comparable=hasBaseline&&Number.isFinite(future)&&future>=0;
+  return {hasBaseline,baseline:hasBaseline?baseline:null,escrito,
+    future:Number.isFinite(future)?future:null,comparable,
+    delta:comparable?baseline-future:null};
+}
+// [AUNEA-FE-PG11-TIME-COMPARISON-600] END
+
 // [AUNEA-FE-PG11-PENDING-FIELD-594] START — qué campo concreto falta, para poder decir cómo se hace.
 // El asistente no puede explicar «cómo se rellena» si sólo sabe que la actividad está incompleta:
 // necesita el campo. tobeReviewBlockers devuelve el mensaje, no la clave, así que aquí se nombra

@@ -799,19 +799,15 @@ function tobeIntegrationProjection(e,p){
 
 // [AUNEA-FE-PG11-TIME-REVIEW-352] START — read-only comparison with evidence.
 function tobeFutureTimeReviewHtml(item,sourceStep){
-  const value=sourceStep?.active_time;
-  const baseline=Number(value),hasBaseline=value!==null&&value!==undefined&&
-    value!==''&&Number.isFinite(baseline)&&baseline>=0;
-  const previous=String(item.futureTime||'').trim();
-  const match=previous.match(/^(\\d+(?:[.,]\\d+)?)\\s*(?:min|mins|minuto|minutos)$/i);
-  const future=match?Number(match[1].replace(',','.')):NaN;
-  const comparable=hasBaseline&&Number.isFinite(future)&&future>=0;
+  // El calculo es de dominio: tobeFutureTimeComparison. Aqui solo se pinta.
+  const c=tobeFutureTimeComparison(item,sourceStep);
+  const {hasBaseline,baseline,future,comparable}=c, previous=c.escrito;
   const round=n=>String(Math.round(n*100)/100);
   let comparison='<p><b>Estimación futura:</b> aún no puede calcularse con evidencia suficiente. '+
     'No tienes que inventar una duración: la reducción debe derivarse de una intervención concreta '+
     'y de parámetros de ejecución verificables antes de estimar escenarios.</p>';
   if(comparable){
-    const delta=baseline-future;
+    const delta=c.delta;
     comparison='<p><b>Tiempo futuro ya registrado:</b> '+esc(round(future))+' min por ejecución. '+
       '<b>Diferencia calculada:</b> '+esc(round(Math.abs(delta)))+' min '+
       (delta>=0?'menos':'más')+' por ejecución. No constituye un ahorro validado.</p>'+
