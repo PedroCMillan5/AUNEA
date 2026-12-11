@@ -43,14 +43,24 @@ test('Recomendación presenta exactamente lo que devuelve el motor',async t=>{
   h.open('recomendacion');
   const texto=h.text();
 
-  // Las etiquetas salen de los catálogos reales, no de texto escrito en la página.
-  const accion=h.w.eval(`(schema.tables.REF_ACTION.find(x=>String(x.Action_ID)==='ACT03')||{}).Name`);
-  const nivelIa=h.w.eval(`(schema.tables.REF_LEVEL_AI.find(x=>String(x.AI_Level_ID)==='I1')||{}).Name`);
-  assert.ok(accion&&nivelIa,'los identificadores usados existen en el catálogo gobernado');
-  assert.match(texto,new RegExp(accion.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')),
-    'la acción se muestra con su nombre de catálogo');
-  assert.match(texto,new RegExp(nivelIa.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')),
-    'el nivel de IA se muestra con su nombre de catálogo');
+  // 11/12/2026: decisión revisada a petición del propietario. Las etiquetas siguen saliendo
+  // de una fuente gobernada y no de texto escrito en la página, pero la fuente es ahora el
+  // mapa español congelado de core/i18n.js, porque REF_ACTION y REF_LEVEL_AI sólo traen
+  // nombre en inglés y la regla 13 de PROJECT_RULES exige español en toda superficie que
+  // lea consultor o cliente. Se exige el español Y se prohíbe el inglés del catálogo: así
+  // la prueba no es tautológica y muerde si alguien vuelve a invertir la precedencia.
+  const accionEn=h.w.eval(`(schema.tables.REF_ACTION.find(x=>String(x.Action_ID)==='ACT03')||{}).Name`);
+  const nivelIaEn=h.w.eval(`(schema.tables.REF_LEVEL_AI.find(x=>String(x.AI_Level_ID)==='I1')||{}).Name`);
+  const accion=h.w.eval(`businessEngineLabel('action','ACT03','')`);
+  const nivelIa=h.w.eval(`businessEngineLabel('ai_level','I1','')`);
+  assert.ok(accionEn&&nivelIaEn,'los identificadores usados existen en el catálogo gobernado');
+  assert.ok(accion&&accion!=='ACT03','ACT03 tiene etiqueta española gobernada');
+  assert.ok(nivelIa&&nivelIa!=='I1','I1 tiene etiqueta española gobernada');
+  const literal=x=>new RegExp(x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  assert.match(texto,literal(accion),'la acción se muestra con su etiqueta española gobernada');
+  assert.match(texto,literal(nivelIa),'el nivel de IA se muestra con su etiqueta española gobernada');
+  assert.doesNotMatch(texto,literal(accionEn),'la acción no se muestra en el inglés del catálogo');
+  assert.doesNotMatch(texto,literal(nivelIaEn),'el nivel de IA no se muestra en el inglés del catálogo');
   assert.match(texto,/4[.\s]?500/,'el precio es el que dio el motor, sin recalcular');
   assert.match(texto,/Racional sintético de prueba/,'el racional interno se presenta en modo interno');
   assert.match(texto,/Puntos calientes/);

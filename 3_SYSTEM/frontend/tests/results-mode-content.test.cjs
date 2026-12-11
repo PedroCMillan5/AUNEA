@@ -11,18 +11,33 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const {bootRuntime,seedCase,sealSynthetic}=require('./runtime-harness.cjs');
 
+// Lo que el backend devuelve de verdad para Levante, recortado a lo que la §5 presenta.
+// El cero de economic_result es el de producción: su cabecera dice que sólo agrega filas
+// EconomicInput declaradas y nunca deriva de los tiempos del mapa (DEC-034/065/068).
+const PROYECCION_TIEMPO={process_time_projection:{status:'CALCULATED',annual_cases:1920,
+  annual_active_hours:848,annual_total_active_hours:848,annual_wait_exposure_hours:10560,
+  annual_rework_hours:54.4,
+  note:'Espera = suma de exposiciones por actividad, no ciclo end-to-end.',
+  process_labor_capacity:{status:'PARTIAL',annual_labor_capacity_value_eur:null,
+    capacity_value_eur_per_case:null,covered_value_eur:17408,covered_hours:544,
+    steps_valued:3,step_count:6,rework_separate_value_eur:null,
+    note:'Valor orientativo de capacidad ocupada. No es gasto de caja.'}}};
+const ECONOMIA_EN_CERO={economic_result:{annual_active_hours:0,annual_wait_hours:0,
+  capacity_value_eur_annual:0,direct_loss_eur_annual:0,status:'COMPLETE',
+  coverage_status:'COMPLETE',missing_input_ids:[]}};
+
 const ESCENARIO={scenario_id:'SC-RES',scenario_name:'Escenario publicado',action_id:'ACT03',
   ai_level_id:'I1',economics:{status:'CALCULATED',annual_active_hours:12},
   risk:{residual_risk_level:'MEDIUM'},
   quote:{status:'OK',one_off_eur:4500,recurring_monthly_eur:0,tco_12m_eur:4500}};
 
-function publicar(h){
+function publicar(h,extra){
   return h.w.eval(`(()=>{const e=currentEng();
     e.diagnosticOutput={optimal_scenario:${JSON.stringify(ESCENARIO)},
       quote:${JSON.stringify(ESCENARIO.quote)},
       recommendation:{action_id:'ACT03',functional_level_id:'FL02',ai_level_id:'I1',
         rationale:['Racional interno que el cliente no debe ver']},
-      economic_result:{},risk_result:{}};
+      economic_result:{},risk_result:{},...${JSON.stringify(extra||{})}};
     e.lastEngineSnapshotVersion=confirmedSnapshot(e).version;
     if(typeof engineGateFingerprint==='function')e.lastEngineGateFingerprint=engineGateFingerprint(e);
     const p=latestTobe(e)||createTobeDraft(e);p.status='APPROVED_FOR_CLIENT';
@@ -156,3 +171,106 @@ test('La proyección publicada sigue el orden del contrato y no filtra nada inte
   assert.equal(h.errors.join('|'),'');
 });
 // [AUNEA-UAT-PAGE-RESULTS-MODE-565] END
+
+// [AUNEA-UAT-PAGE-RESULTS-MODE-603] START — §5 no presenta ceros, y nada se lee en inglés
+// PURPOSE: La §5 leía economic_result, que vale cero por diseño gobernado, e imprimía ese
+//          cero como si fuera una medición mientras el mismo diagnóstico ya traía 848 h y
+//          10.560 caso-horas en process_time_projection. Y las etiquetas de hallazgos,
+//          acción y niveles salían del catálogo en inglés, contra la regla 13.
+// SOURCE: PROJECT_RULES reglas 7 y 13; DEC-032/033/034/065/068; core/i18n.js
+//         BUSINESS_LABELS_ES; process_labor_capacity (AUNEA-BE-PG10-CAPACITY-VALUATION-172).
+// INPUTS: runtime en DOM aislado; proyección gobernada sintética, sin backend vivo.
+// OUTPUTS: assertions de presentación. SIDE_EFFECTS: ninguno. CHANGE_RISK: HIGH.
+function seccionImpacto(html){
+  const desde=html.indexOf('<h2>5. Impacto');
+  const hasta=html.indexOf('<h2>6. ',desde);
+  return desde<0?'':html.slice(desde,hasta<0?html.length:hasta);
+}
+
+test('Con economía en cero y proyección vigente, la §5 presenta lo calculado',async t=>{
+  const h=await bootRuntime();
+  t.after(()=>h.close());
+  await seedCase(h);
+  sealSynthetic(h);
+  publicar(h,{...PROYECCION_TIEMPO,...ECONOMIA_EN_CERO});
+  const html=h.w.eval('resultsModePage()');
+  // Se corta por el encabezado, no por «6. »: la §1 numera los pasos del AS-IS y su
+  // «6. Registrar en ERP…» aparece antes, con lo que el corte salía vacío.
+  const impacto=seccionImpacto(html);
+  assert.ok(impacto,'la §5 tiene que existir');
+
+  // Lo que el cliente debe leer: lo que el motor calculó, no el cero del agregador.
+  assert.match(impacto,/848\s*h/,'el trabajo activo anual sale de la proyección gobernada');
+  assert.match(impacto,/10\.560/,'la espera sale en caso-horas de la proyección');
+  assert.match(impacto,/1\.920/,'los casos al año se presentan con su separador de miles');
+  assert.match(impacto,/54,4/,'el retrabajo se presenta separado, como exige DEC-032/033');
+
+  // La valoración está en PARTIAL: se dice lo que cubre, nunca un total que el motor no da.
+  assert.match(impacto,/17\.408/,'el valor de capacidad cubierto se presenta');
+  assert.match(impacto,/[Pp]arcial/,'un PARTIAL se declara como parcial');
+  assert.match(impacto,/544 de 848/,'se dice sobre cuántas horas cubre');
+  assert.match(impacto,/3 de 6/,'se dice sobre cuántas actividades cubre');
+
+  // Y lo que NO debe leer: un cero presentado como medición.
+  assert.doesNotMatch(impacto,/>\s*0\s*</,'un 0 del agregador no puede presentarse como cifra');
+  // Las notas son las de los engines, no texto nuestro.
+  assert.ok(impacto.includes('no ciclo end-to-end'),'viaja la nota del motor sobre la espera');
+  assert.ok(impacto.includes('No es gasto de caja'),'viaja la nota de la valoración');
+  assert.equal(h.errors.join('|'),'');
+});
+
+test('Sin proyección vigente la §5 dice que no está cuantificado, no cero',async t=>{
+  const h=await bootRuntime();
+  t.after(()=>h.close());
+  await seedCase(h);
+  sealSynthetic(h);
+  publicar(h,ECONOMIA_EN_CERO);
+  const html=h.w.eval('resultsModePage()');
+  const impacto=seccionImpacto(html);
+  assert.match(impacto,/No cuantificado/,'sin proyección se dice que no está cuantificado');
+  assert.doesNotMatch(impacto,/>\s*0\s*</,'y nunca un 0 delante del cliente');
+  assert.equal(h.errors.join('|'),'');
+});
+
+test('Nada que el cliente lee queda en el inglés del catálogo',async t=>{
+  const h=await bootRuntime();
+  t.after(()=>h.close());
+  await seedCase(h);
+  sealSynthetic(h);
+  publicar(h,PROYECCION_TIEMPO);
+  const p=JSON.parse(h.w.eval('JSON.stringify(readResultsProjection())'));
+
+  // El criterio lo pone el mapa español congelado en core/i18n.js, no una lista a mano:
+  // si para un identificador existe traducción y el texto publicado es el nombre inglés
+  // del catálogo, es que la superficie no está cableada.
+  const ingles=JSON.parse(h.w.eval(`(()=>{const fuera=[];
+    for(const [cat,tabla,campo,nombre] of [
+      ['pain','REF_PAIN','Pain_ID','Pain_Pattern'],
+      ['action','REF_ACTION','Action_ID','Name'],
+      ['functional_level','REF_LEVEL_FUNC','Functional_Level_ID','Name'],
+      ['ai_level','REF_LEVEL_AI','AI_Level_ID','Name']]){
+      for(const fila of (schema?.tables?.[tabla]||[])){
+        const id=fila[campo],en=fila[nombre],es=businessEngineLabel(cat,id,'');
+        if(en&&es&&es!==en)fuera.push(en);
+      }
+    }
+    return JSON.stringify(fuera);})()`));
+  assert.ok(ingles.length>10,'el mapa español tiene que cubrir los catálogos de verdad');
+
+  const visibles=[...(p.findings||[]).map(x=>x.label),
+    p.recommendation&&p.recommendation.action,
+    p.recommendation&&p.recommendation.functionalLevel,
+    p.recommendation&&p.recommendation.aiLevel,
+    p.businessCase&&p.businessCase.scenario].filter(Boolean);
+  assert.ok(visibles.length,'hay etiquetas publicadas que comprobar');
+  for(const texto of visibles)
+    assert.ok(!ingles.includes(texto),
+      'el cliente lee «'+texto+'», que es el nombre inglés del catálogo y tiene traducción');
+
+  // El escenario óptimo del motor se llama «Optimal»; eso tampoco puede llegar al cliente.
+  assert.notEqual(p.businessCase&&p.businessCase.scenario,'Optimal',
+    'el nombre interno del escenario no se presenta al cliente');
+  assert.equal(h.errors.join('|'),'');
+});
+// [AUNEA-UAT-PAGE-RESULTS-MODE-603] END
+
