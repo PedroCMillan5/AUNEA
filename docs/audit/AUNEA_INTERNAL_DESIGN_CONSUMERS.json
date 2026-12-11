@@ -2033,7 +2033,7 @@
       "path": "pages/tobe.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PG11-GUIDED-NAV-266",
-      "lines": 1516,
+      "lines": 1539,
       "family": [
         "Trabajo interno / PG11"
       ],
@@ -2110,9 +2110,6 @@
         "tobe-assistant-body",
         "tobe-assistant-end",
         "tobe-assistant-head",
-        "tobe-assistant-how",
-        "tobe-assistant-left",
-        "tobe-assistant-now",
         "tobe-assistant-progress",
         "tobe-assistant-sections",
         "tobe-assistant-where",
@@ -2940,7 +2937,7 @@
       "path": "pages/internal-work-events.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-INTERNAL-WORK-EVENTS-381",
-      "lines": 916,
+      "lines": 971,
       "family": [
         "Trabajo interno / PG11"
       ],
@@ -14416,11 +14413,9 @@
         "ui-system.css"
       ],
       "ruleOccurrences": 2,
-      "runtimeConsumers": [
-        "pages/tobe.js"
-      ],
+      "runtimeConsumers": [],
       "frozenRisk": false,
-      "classification": "REFERENCED"
+      "classification": "REVIEW_DYNAMIC_OR_HTML"
     },
     {
       "className": "tobe-assistant-left",
@@ -14428,11 +14423,9 @@
         "ui-system.css"
       ],
       "ruleOccurrences": 2,
-      "runtimeConsumers": [
-        "pages/tobe.js"
-      ],
+      "runtimeConsumers": [],
       "frozenRisk": false,
-      "classification": "REFERENCED"
+      "classification": "REVIEW_DYNAMIC_OR_HTML"
     },
     {
       "className": "tobe-assistant-now",
@@ -14440,11 +14433,9 @@
         "ui-system.css"
       ],
       "ruleOccurrences": 1,
-      "runtimeConsumers": [
-        "pages/tobe.js"
-      ],
+      "runtimeConsumers": [],
       "frozenRisk": false,
-      "classification": "REFERENCED"
+      "classification": "REVIEW_DYNAMIC_OR_HTML"
     },
     {
       "className": "tobe-assistant-progress",
