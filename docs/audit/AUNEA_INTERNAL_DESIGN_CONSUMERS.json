@@ -1922,7 +1922,7 @@
       "path": "pages/results-official.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-RESULTS-OFFICIAL-PAGES-410",
-      "lines": 228,
+      "lines": 236,
       "family": [
         "Resultados / PG10"
       ],
@@ -2493,7 +2493,7 @@
       "path": "pages/session-display.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PAGE-SESSION-DISPLAY-010",
-      "lines": 237,
+      "lines": 355,
       "family": [
         "Sesión / PG01–PG09"
       ],
@@ -2532,6 +2532,7 @@
         "result-item",
         "result-list",
         "screen-id",
+        "selected",
         "session-client-brand",
         "session-client-topbar",
         "session-compact-step",
@@ -13055,6 +13056,7 @@
         "pages/tobe-review.js",
         "pages/comparison.js",
         "domain/output-review.js",
+        "pages/session-display.js",
         "domain/process.js",
         "ui/shell.js",
         "services/persistence.js",
