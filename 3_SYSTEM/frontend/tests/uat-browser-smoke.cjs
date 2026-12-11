@@ -791,13 +791,20 @@ async function main(){
       stepButton:inspector?.querySelectorAll('[data-tobe-generate-selected]').length||0,
       canonicalTransformation:inspector?.querySelectorAll('[data-tobe-field="transformation"]').length||0};
   });
+  // DECISIÓN REVISADA (2026-12-10, a pedido del propietario): 03.1 y 03.2 son sólo lectura y
+  // arrancan PLEGADAS. La página abre únicamente el grupo que contiene el siguiente campo
+  // pendiente, porque con todo abierto la pantalla medía 6,6 pantallas de scroll por actividad.
+  // Lo que sigue siendo contrato es el orden de las tres secciones y que haya un único editor.
   assert.deepEqual(stepGuide,{originBeforeAdvice:true,adviceBeforeDesign:true,
-    sourceExpanded:true,adviceExpanded:true,stepButton:1,canonicalTransformation:1},
+    sourceExpanded:false,adviceExpanded:false,stepButton:1,canonicalTransformation:1},
     'PG11 presents compact AS-IS, available opportunity analysis and one canonical editor in order');
+  // El AS-IS confirmado se abre y se cierra sin tocar la fuente, en los dos sentidos.
+  await page.locator('#tobeStepOrigin > details > summary').click();
+  assert.equal(await page.locator('#tobeStepOrigin > details').evaluate(el=>el.open),true,
+    'the confirmed AS-IS can be consulted on demand');
   await page.locator('#tobeStepOrigin > details > summary').click();
   assert.equal(await page.locator('#tobeStepOrigin > details').evaluate(el=>el.open),false,
     'confirmed AS-IS can be collapsed without editing the source');
-  await page.locator('#tobeStepOrigin > details > summary').click();
   console.log('PG11_GUIDED_STEP_REVIEW_PASS: '+JSON.stringify(stepGuide));
   // One click changes the inspector, without destroying any draft edits.
   const sourceIds=await page.evaluate(()=>latestTobe(currentEng()).items.map(x=>String(x.sourceStepId)));
