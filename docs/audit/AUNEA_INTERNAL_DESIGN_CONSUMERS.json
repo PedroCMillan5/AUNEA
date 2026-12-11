@@ -2493,7 +2493,7 @@
       "path": "pages/session-display.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PAGE-SESSION-DISPLAY-010",
-      "lines": 209,
+      "lines": 237,
       "family": [
         "Sesión / PG01–PG09"
       ],
@@ -2878,7 +2878,7 @@
       "path": "services/persistence.js",
       "layer": "services",
       "blockId": "AUNEA-FE-PERSIST-050",
-      "lines": 213,
+      "lines": 218,
       "family": [
         "Transversal / engine"
       ],
