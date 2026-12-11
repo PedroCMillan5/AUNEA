@@ -1269,7 +1269,7 @@ function tobeGuidedNavHtml(e,p){
     // mirando, así que para saber cuántas te faltaban había que bajar a la última pantalla.
     // El estado sale de tobeActivityDesignIssue, la misma que cuenta «N de M configuradas».
     guidedItems.map((step,i)=>{
-      const lista=!tobeActivityDesignIssue(step);
+      const lista=tobeAssistantActivityState(step)==='hecha';
       return '<button type="button" class="btn btn-outline btn-small '+
       (tobeFlowItemId(step)===selectedId?'is-selected':'')+'" data-tobe-select="'+
       attr(tobeFlowItemId(step))+'" aria-pressed="'+String(tobeFlowItemId(step)===selectedId)+'"'+
@@ -1278,7 +1278,9 @@ function tobeGuidedNavHtml(e,p){
       // movería su línea base por un adorno. El título es nativo y lo leen las ayudas técnicas.
       ' title="'+attr(tobeFlowItemName(step))+' · '+(lista?'configurada':'pendiente')+'">'+
       '<b>P'+(i+1)+'</b> '+esc(tobeFlowItemName(step).split(/\s+/).slice(0,3).join(' '))+
-      (lista?'<span class="tobe-activity-state" aria-hidden="true">✓</span>':'')+
+      // El ✓ se emite siempre, vacío mientras está pendiente: el refresco en vivo cambia sólo su
+      // texto y nunca crea ni borra nodos dentro de un botón que puede tener el foco.
+      '<span class="tobe-activity-state" aria-hidden="true">'+(lista?'✓':'')+'</span>'+
       '</button>';}).join('')+'</div>'+
     '<div class="tobe-guided-switch"><span class="tobe-muted">Actividad '+
       (focusedIndex+1)+' de '+guidedItems.length+'</span>'+ 
@@ -1296,48 +1298,59 @@ function tobeGuidedNavHtml(e,p){
 // El estado plegado vive en una variable de módulo, igual que __auneaTobeMode en esta misma
 // página, en vez de abrir una quinta clave de localStorage para una preferencia de pantalla.
 let __auneaTobeAssistantOpen=true;
-function tobeAssistantHtml(e,p,blockers,editable){
+// Las partes que cambian mientras se trabaja, en una sola función. La pinta el render y la
+// vuelve a leer refreshTobeAssistant cada vez que el autoguardado vuelca, para que el asistente
+// no se quede describiendo el minuto cero mientras el consultor cierra actividades.
+// Mismas funciones que la puerta de revisión: no hay un segundo modelo de progreso.
+function tobeAssistantLive(e,p,blockers,editable){
   // Las actividades añadidas en el TO-BE cuentan igual que las heredadas del AS-IS: contar sólo
   // p.items hacía que el asistente dijera «3 de 6» con una séptima actividad sin configurar.
   const activityItems=[...(p.items||[]),...tobeAddedSteps(p)],items=activityItems;
+  const list=Array.isArray(blockers)?blockers:[];
   const focused=tobeSelectedItem(e,p),focusedId=focused?String(tobeFlowItemId(focused)):'';
   const index=items.findIndex(x=>String(tobeFlowItemId(x))===focusedId);
   const hechas=items.filter(x=>!tobeActivityDesignIssue(x)).length;
-  const donde=focused
+  const where=focused
     ?'Actividad '+(index+1)+' de '+items.length+' · '+
-      esc(focused.sourceStepName||focused.stepName||'sin nombre')
+      (focused.sourceStepName||focused.stepName||'sin nombre')
     :'Sin actividad seleccionada';
   // Qué toca ahora, y cómo se hace. Se prioriza la actividad en pantalla: mandar a otra cuando la
   // que miras está incompleta sería moverte sin motivo.
-  const mine=blockers.find(b=>String(b.id)===focusedId)||blockers[0]||null;
+  const mine=list.find(b=>String(b.id)===focusedId)||list[0]||null;
   const owner=mine?items.find(x=>String(tobeFlowItemId(x))===String(mine.id)):null;
   const pendingKey=owner?tobePendingFieldKey(owner):null;
-  const ahora=!editable
-    ?'<p class="tobe-assistant-now">Esta versión ya no se edita. Para cambiarla, crea una nueva '+
-      'versión del diseño.</p>'
+  const nowHtml=!editable
+    ?'Esta versión ya no se edita. Para cambiarla, crea una nueva versión del diseño.'
     :!mine
-      ?'<p class="tobe-assistant-now"><b>No falta nada.</b> '+
-        '<button type="button" class="link-btn" data-tobe-advance="1">Marcar el diseño como '+
-        'revisado</button></p>'
-      :'<p class="tobe-assistant-now"><b>Ahora:</b> '+esc(mine.message)+' '+
+      ?'<b>No falta nada.</b> <button type="button" class="link-btn" data-tobe-advance="1">'+
+        'Marcar el diseño como revisado</button>'
+      :'<b>Ahora:</b> '+esc(mine.message)+' '+
         (String(mine.id)===focusedId
           ?'<button type="button" class="link-btn" data-tobe-jump="tobeStepDesign">Ir al campo</button>'
           :'<button type="button" class="link-btn" data-tobe-select="'+attr(String(mine.id))+
-            '">Ir a '+esc(mine.name)+'</button>')+'</p>';
-  const como=editable&&pendingKey
-    ?'<p class="tobe-assistant-how"><b>Cómo se hace:</b> '+esc(tobeFieldHelp(pendingKey,owner))+'</p>'
+            '">Ir a '+esc(mine.name)+'</button>');
+  const howHtml=editable&&pendingKey
+    ?'<b>Cómo se hace:</b> '+esc(tobeFieldHelp(pendingKey,owner))
     :'';
+  const leftHtml=editable&&list.length
+    ?'Quedan '+list.length+(list.length===1?' punto':' puntos')+
+      ' por resolver. Lo que escribas se guarda solo.'
+    :'';
+  return {where,progress:hechas+' de '+items.length+' configuradas',nowHtml,howHtml,leftHtml};
+}
+// Estado de una actividad para la pestaña P1…P6 y para el refresco en vivo, en un solo sitio.
+function tobeAssistantActivityState(item){
+  return tobeActivityDesignIssue(item)?'pendiente':'hecha';
+}
+function tobeAssistantHtml(e,p,blockers,editable){
+  const live=tobeAssistantLive(e,p,blockers,editable);
   // El detalle de lo que falta, actividad por actividad, es el panel [data-tobe-blockers]: ya
   // existía, lo refresca refreshTobePendingWork sin repintar y vivía en la guía, donde repetía
   // palabra por palabra lo que dice el asistente. Vive aquí y en un solo sitio; el estado de cada
   // actividad lo llevan además las pestañas P1…P6 con su ✓.
   const lista=editable
     ?'<div class="tobe-blockers tobe-assistant-blockers" role="status" data-tobe-blockers'+
-      (blockers.length?'':' hidden')+'>'+tobeBlockersMarkup(blockers)+'</div>'
-    :'';
-  const quedan=editable&&blockers.length
-    ?'<p class="tobe-assistant-left">Quedan '+blockers.length+
-      (blockers.length===1?' punto':' puntos')+' por resolver. Lo que escribas se guarda solo.</p>'
+      ((Array.isArray(blockers)?blockers:[]).length?'':' hidden')+'>'+tobeBlockersMarkup(blockers)+'</div>'
     :'';
   // Qué hace cada sección y cuál es la única que escribe. Vivía en la guía, que se perdía al
   // primer scroll; aquí queda a mano y se pliega cuando ya no hace falta.
@@ -1349,17 +1362,27 @@ function tobeAssistantHtml(e,p,blockers,editable){
   const cierre='<p class="tobe-assistant-end">Revisa las rutas en «Mapa TO-BE»: las conexiones '+
     'sólo se editan ahí. Cuando no falte nada, marca el diseño como revisado y apruébalo para '+
     'cliente. Eso abre «AS-IS vs TO-BE» y el resto del trabajo interno.</p>';
+  // Los tres párrafos vivos se emiten siempre, vacíos y ocultos cuando no aplican: así el
+  // refresco escribe dentro de nodos que ya existen y no tiene que insertar ni borrar elementos
+  // bajo el cursor del consultor.
+  const vivo=(cls,html)=>'<p class="'+cls+'" data-tobe-assistant-live'+(html?'':' hidden')+'>'+
+    html+'</p>';
   return '<aside class="tobe-assistant" data-tobe-assistant'+
     (__auneaTobeAssistantOpen?'':' data-tobe-assistant-collapsed="1"')+
     ' aria-label="Asistente del diseño TO-BE">'+
     '<div class="tobe-assistant-head">'+
-      '<span class="tobe-assistant-where">'+donde+'</span>'+
-      '<span class="tobe-assistant-progress">'+hechas+' de '+items.length+' configuradas</span>'+
+      '<span class="tobe-assistant-where">'+esc(live.where)+'</span>'+
+      '<span class="tobe-assistant-progress">'+esc(live.progress)+'</span>'+
       '<button type="button" class="link-btn" data-tobe-assistant-toggle="1" aria-expanded="'+
         (__auneaTobeAssistantOpen?'true':'false')+'">'+
         (__auneaTobeAssistantOpen?'Ocultar ayuda':'Mostrar ayuda')+'</button>'+
-    '</div>'+ahora+
-    '<div class="tobe-assistant-body">'+como+quedan+lista+secciones+cierre+'</div>'+
+    '</div>'+
+    vivo('tobe-assistant-now',live.nowHtml)+
+    '<div class="tobe-assistant-body">'+
+      vivo('tobe-assistant-how',live.howHtml)+
+      vivo('tobe-assistant-left',live.leftHtml)+
+      lista+secciones+cierre+
+    '</div>'+
   '</aside>';
 }
 // [AUNEA-FE-PG11-ASSISTANT-595] END

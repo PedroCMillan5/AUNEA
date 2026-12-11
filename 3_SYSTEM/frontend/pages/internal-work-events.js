@@ -281,9 +281,12 @@ function registerInternalWorkPages(){
     // Si la actividad en pantalla sigue incompleta no se mueve nadie: el salto premia terminar,
     // no cambiar de selector.
     if(!focused||tobeActivityDesignIssue(focused))return;
-    const ids=(p.items||[]).map(x=>String(tobeFlowItemId(x)));
+    // Las actividades añadidas en el TO-BE entran en el recorrido igual que las heredadas: con
+    // sólo p.items el salto se las dejaba, aunque la puerta sí las exige (tobeReviewBlockers).
+    const todas=[...(p.items||[]),...tobeAddedSteps(p)];
+    const ids=todas.map(x=>String(tobeFlowItemId(x)));
     const here=ids.indexOf(String(tobeFlowItemId(focused)));
-    const pending=new Set((p.items||[]).filter(x=>tobeActivityDesignIssue(x))
+    const pending=new Set(todas.filter(x=>tobeActivityDesignIssue(x))
       .map(x=>String(tobeFlowItemId(x))));
     if(!pending.size){
       // La última: no se salta a ninguna parte, se señala la puerta que acaba de abrirse.
@@ -335,7 +338,58 @@ function registerInternalWorkPages(){
       button.textContent='Marcar como revisado'+
         (count?' ('+count+' pendiente'+(count===1?'':'s')+')':'');
     }
+    refreshTobeAssistant(e,p,blockers);
   }
+  // [AUNEA-FE-PG11-ASSISTANT-LIVE-601] START — el asistente se pone al día sin repintar.
+  // PURPOSE: cerrar el defecto que vio el propietario: el asistente se pintaba una vez y sólo el
+  //          panel de bloqueos y el botón se refrescaban, así que al elegir una transformación la
+  //          línea «Ahora» seguía pidiendo el campo recién resuelto, el contador decía «0 de 6»
+  //          con el diseño entero cerrado y las pestañas no ganaban su ✓.
+  // SOURCE: instrucción del propietario 2026-12-11. Sin cambios de regla: lee tobeAssistantLive,
+  //         que usa las mismas funciones que tobeReviewBlockers.
+  // INPUTS: el engagement y la propuesta vigentes más los bloqueos ya calculados por quien llama.
+  // OUTPUTS: texto de la cabecera, «Ahora», «Cómo se hace», «Quedan N» y el estado de P1…P6.
+  // CHANGE_RISK: MEDIUM; corre dentro del autoguardado, así que NO puede repintar ni tocar un
+  //              campo de entrada: hacerlo arrancaría el cursor a media palabra.
+  function refreshTobeAssistant(e,p,blockers){
+    const aside=document.querySelector('[data-tobe-assistant]');
+    if(!aside||typeof tobeAssistantLive!=='function')return;
+    const live=tobeAssistantLive(e,p,blockers,tobeEditable(p));
+    const texto=(sel,valor)=>{const el=aside.querySelector(sel);if(el)el.textContent=valor};
+    texto('.tobe-assistant-where',live.where);
+    texto('.tobe-assistant-progress',live.progress);
+    const parrafo=(sel,html)=>{
+      const el=aside.querySelector(sel);
+      if(!el)return;
+      if(el.innerHTML!==html)el.innerHTML=html;
+      el.hidden=!html;
+    };
+    parrafo('.tobe-assistant-now',live.nowHtml);
+    parrafo('.tobe-assistant-how',live.howHtml);
+    parrafo('.tobe-assistant-left',live.leftHtml);
+    if(typeof tobeAssistantActivityState!=='function')return;
+    for(const chip of document.querySelectorAll('.tobe-guided-tabs [data-tobe-select]')){
+      const item=tobeFlowItem(e,p,chip.getAttribute('data-tobe-select'));
+      if(!item)continue;
+      const estado=tobeAssistantActivityState(item);
+      chip.setAttribute('data-tobe-activity-state',estado);
+      chip.setAttribute('title',tobeFlowItemName(item)+' · '+
+        (estado==='hecha'?'configurada':'pendiente'));
+      // Sólo el texto de la marca: el nombre de la pestaña no se toca, y el botón puede tener
+      // el foco mientras esto corre.
+      const marca=chip.querySelector('.tobe-activity-state');
+      if(marca)marca.textContent=estado==='hecha'?'✓':'';
+    }
+  }
+  // Cambiar de actividad tampoco repinta la página: el selector sustituye a mano el inspector,
+  // la navegación y el lienzo para no perder el scroll. El asistente no estaba en esa lista y se
+  // quedaba describiendo la actividad anterior, que es el mismo defecto por otra puerta.
+  function refreshTobeAssistantNow(){
+    const e=currentEng(),p=latestTobe(e);
+    if(!e||!p||typeof tobeReviewBlockers!=='function')return;
+    refreshTobeAssistant(e,p,tobeReviewBlockers(e,p));
+  }
+  // [AUNEA-FE-PG11-ASSISTANT-LIVE-601] END
   let __auneaTobeAutosaveTimer=null;
   function flushTobeAutosave(){
     __auneaTobeAutosaveTimer=null;
@@ -417,6 +471,7 @@ function registerInternalWorkPages(){
       const active=node.getAttribute('data-tobe-select')===String(sourceId);
       node.classList.toggle('is-selected',active);node.setAttribute('aria-pressed',String(active));
     });
+    refreshTobeAssistantNow();
     // A global card is above the activity inspector. Navigate to the actual
     // review only when this selection originated from a global recommendation.
     if(fromGlobal)document.getElementById('tobeInspector')?.

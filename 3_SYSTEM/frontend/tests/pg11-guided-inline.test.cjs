@@ -183,6 +183,9 @@ test('review navigation derives active step, neighbors and current UI-only mode'
  const context={String,__auneaTobeMode:'guided',
   tobeAddedSteps:()=>[],tobeSelectedItem:()=>steps[index],
   tobeActivityDesignIssue:()=>'pendiente',
+  // El estado de la pestaña se deriva en un solo sitio (AUNEA-FE-PG11-ASSISTANT-595) para que
+  // el refresco en vivo y el repintado no puedan discrepar; el sandbox lo refleja igual.
+  tobeAssistantActivityState:item=>'pendiente',
   tobeFlowItemId:x=>x.sourceStepId,tobeFlowItemName:x=>x.sourceStepName,
   esc:x=>String(x),attr:x=>String(x)};
  vm.createContext(context);vm.runInContext(uiModes+'\n'+navBlock,context);

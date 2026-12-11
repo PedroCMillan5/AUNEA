@@ -150,3 +150,25 @@ test('Conservar una actividad con hallazgos avisa, pero no cierra la puerta',asy
   assert.equal(h.errors.join('|'),'');
 });
 // [AUNEA-UAT-PG11-FAST-PATH-600] END
+
+// Guarda del salto: recorría sólo p.items, así que una actividad añadida en el TO-BE quedaba
+// fuera del recorrido aunque la puerta sí la exige (tobeReviewBlockers recorre las añadidas).
+test('El salto automático también va a una actividad añadida en el TO-BE',async t=>{
+  const h=await bootRuntime();
+  t.after(()=>h.close());
+  await borradorNuevo(h);
+  // Todas las heredadas quedan cerradas salvo la que está en pantalla, y se añade una nueva sin
+  // configurar: al cerrar la de pantalla, el salto no tiene más destino que la añadida.
+  h.w.eval(`(()=>{const p=latestTobe(currentEng());
+    p.items.slice(1).forEach(x=>{x.transformation='Se mantiene'});
+    p.flow=p.flow||{};
+    (p.flow.addedSteps=p.flow.addedSteps||[]).push({id:'nueva-1',isAddition:true,
+      stepName:'Actividad nueva del TO-BE'});
+    render();})()`);
+  elegir(h,'Se mantiene');
+  await reposar(h);
+  const enfocada=h.w.eval(`(()=>{const e=currentEng(),p=latestTobe(e);
+    return String(tobeFlowItemId(tobeSelectedItem(e,p))||'')})()`);
+  assert.equal(enfocada,'nueva-1','el salto lleva a la actividad añadida, que es la que falta');
+  assert.equal(h.errors.join('|'),'');
+});
