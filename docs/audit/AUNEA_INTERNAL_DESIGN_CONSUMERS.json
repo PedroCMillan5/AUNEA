@@ -8,7 +8,7 @@
   ],
   "metrics": {
     "modules": 50,
-    "cssClasses": 1132,
+    "cssClasses": 1144,
     "classesCrossFile": 107,
     "repeatedSelectorContextGroups": 138,
     "documentedComponents": 20,
@@ -723,6 +723,7 @@
             "pages/projects.js",
             "ui/shell.js",
             "uat/visible.js",
+            "pages/internal-work-events.js",
             "domain/internal-ai-pilot.js",
             "pages/tobe-global.js"
           ]
@@ -1766,7 +1767,7 @@
       "path": "domain/tobe-model.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-PG11-REVIEW-GATE-199",
-      "lines": 160,
+      "lines": 185,
       "family": [
         "Trabajo interno / PG11"
       ],
@@ -2032,7 +2033,7 @@
       "path": "pages/tobe.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PG11-GUIDED-NAV-266",
-      "lines": 1425,
+      "lines": 1516,
       "family": [
         "Trabajo interno / PG11"
       ],
@@ -2069,6 +2070,7 @@
         "is-removed",
         "legend-alt",
         "link-btn",
+        "main",
         "notice",
         "now",
         "on",
@@ -2083,6 +2085,7 @@
         "selected",
         "show",
         "status",
+        "tobe-activity-state",
         "tobe-advice",
         "tobe-advice-content",
         "tobe-advice-label",
@@ -2102,6 +2105,17 @@
         "tobe-artifact-origin-note",
         "tobe-artifact-origin-sample",
         "tobe-artifact-provenance-help",
+        "tobe-assistant",
+        "tobe-assistant-blockers",
+        "tobe-assistant-body",
+        "tobe-assistant-end",
+        "tobe-assistant-head",
+        "tobe-assistant-how",
+        "tobe-assistant-left",
+        "tobe-assistant-now",
+        "tobe-assistant-progress",
+        "tobe-assistant-sections",
+        "tobe-assistant-where",
         "tobe-blockers",
         "tobe-boundary",
         "tobe-coherence",
@@ -2164,10 +2178,6 @@
         "tobe-subdetails",
         "tobe-task-guide",
         "tobe-task-guide-intro",
-        "tobe-task-guide-next",
-        "tobe-task-guide-progress",
-        "tobe-task-guide-result",
-        "tobe-task-guide-steps",
         "tobe-time-readout",
         "tobe-workspace",
         "tobe-workspace-head",
@@ -2224,7 +2234,7 @@
       "path": "pages/tobe-flow.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PG11-FUTURE-FLOW-228",
-      "lines": 503,
+      "lines": 507,
       "family": [
         "Trabajo interno / PG11"
       ],
@@ -2257,7 +2267,7 @@
       "path": "pages/comparison.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PG12-OVERLAY-VIEW-470",
-      "lines": 409,
+      "lines": 418,
       "family": [
         "Comparación / posterior"
       ],
@@ -2486,7 +2496,7 @@
       "path": "pages/session-display.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PAGE-SESSION-DISPLAY-010",
-      "lines": 205,
+      "lines": 209,
       "family": [
         "Sesión / PG01–PG09"
       ],
@@ -2930,13 +2940,14 @@
       "path": "pages/internal-work-events.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-INTERNAL-WORK-EVENTS-381",
-      "lines": 843,
+      "lines": 916,
       "family": [
         "Trabajo interno / PG11"
       ],
       "view": true,
       "inlineStyleAttributes": 0,
       "referencedCssClasses": [
+        "btn",
         "card",
         "chip",
         "confirmed",
@@ -2949,6 +2960,7 @@
         "tobe-artifact-compact",
         "tobe-artifact-field",
         "tobe-free-board",
+        "tobe-guided-tabs",
         "tobe-muted",
         "tobe-selected-data-chip"
       ]
@@ -4667,6 +4679,7 @@
         "pages/projects.js",
         "ui/shell.js",
         "uat/visible.js",
+        "pages/internal-work-events.js",
         "domain/internal-ai-pilot.js",
         "pages/tobe-global.js"
       ],
@@ -7033,7 +7046,7 @@
         "styles.css",
         "ui-system.css"
       ],
-      "ruleOccurrences": 37,
+      "ruleOccurrences": 36,
       "runtimeConsumers": [
         "core/state.js",
         "pages/diagnostic-stages.js",
@@ -8132,7 +8145,7 @@
       "ownerFiles": [
         "ui-system.css"
       ],
-      "ruleOccurrences": 7,
+      "ruleOccurrences": 8,
       "runtimeConsumers": [],
       "frozenRisk": false,
       "classification": "REVIEW_DYNAMIC_OR_HTML"
@@ -8303,6 +8316,7 @@
       "runtimeConsumers": [
         "pages/diagnostic-stages.js",
         "domain/no-reask.js",
+        "pages/tobe.js",
         "pages/crm-interactions.js",
         "pages/crm-opportunities.js",
         "domain/process.js",
@@ -13747,6 +13761,18 @@
       "classification": "REVIEW_DYNAMIC_OR_HTML"
     },
     {
+      "className": "tobe-activity-state",
+      "ownerFiles": [
+        "ui-system.css"
+      ],
+      "ruleOccurrences": 1,
+      "runtimeConsumers": [
+        "pages/tobe.js"
+      ],
+      "frozenRisk": false,
+      "classification": "REFERENCED"
+    },
+    {
       "className": "tobe-advice",
       "ownerFiles": [
         "ui-system.css"
@@ -14314,6 +14340,148 @@
     },
     {
       "className": "tobe-artifact-provenance-help",
+      "ownerFiles": [
+        "ui-system.css"
+      ],
+      "ruleOccurrences": 1,
+      "runtimeConsumers": [
+        "pages/tobe.js"
+      ],
+      "frozenRisk": false,
+      "classification": "REFERENCED"
+    },
+    {
+      "className": "tobe-assistant",
+      "ownerFiles": [
+        "ui-system.css"
+      ],
+      "ruleOccurrences": 3,
+      "runtimeConsumers": [
+        "pages/tobe.js"
+      ],
+      "frozenRisk": false,
+      "classification": "REFERENCED"
+    },
+    {
+      "className": "tobe-assistant-blockers",
+      "ownerFiles": [
+        "ui-system.css"
+      ],
+      "ruleOccurrences": 2,
+      "runtimeConsumers": [
+        "pages/tobe.js"
+      ],
+      "frozenRisk": false,
+      "classification": "REFERENCED"
+    },
+    {
+      "className": "tobe-assistant-body",
+      "ownerFiles": [
+        "ui-system.css"
+      ],
+      "ruleOccurrences": 2,
+      "runtimeConsumers": [
+        "pages/tobe.js"
+      ],
+      "frozenRisk": false,
+      "classification": "REFERENCED"
+    },
+    {
+      "className": "tobe-assistant-end",
+      "ownerFiles": [
+        "ui-system.css"
+      ],
+      "ruleOccurrences": 2,
+      "runtimeConsumers": [
+        "pages/tobe.js"
+      ],
+      "frozenRisk": false,
+      "classification": "REFERENCED"
+    },
+    {
+      "className": "tobe-assistant-head",
+      "ownerFiles": [
+        "ui-system.css"
+      ],
+      "ruleOccurrences": 2,
+      "runtimeConsumers": [
+        "pages/tobe.js"
+      ],
+      "frozenRisk": false,
+      "classification": "REFERENCED"
+    },
+    {
+      "className": "tobe-assistant-how",
+      "ownerFiles": [
+        "ui-system.css"
+      ],
+      "ruleOccurrences": 2,
+      "runtimeConsumers": [
+        "pages/tobe.js"
+      ],
+      "frozenRisk": false,
+      "classification": "REFERENCED"
+    },
+    {
+      "className": "tobe-assistant-left",
+      "ownerFiles": [
+        "ui-system.css"
+      ],
+      "ruleOccurrences": 2,
+      "runtimeConsumers": [
+        "pages/tobe.js"
+      ],
+      "frozenRisk": false,
+      "classification": "REFERENCED"
+    },
+    {
+      "className": "tobe-assistant-now",
+      "ownerFiles": [
+        "ui-system.css"
+      ],
+      "ruleOccurrences": 1,
+      "runtimeConsumers": [
+        "pages/tobe.js"
+      ],
+      "frozenRisk": false,
+      "classification": "REFERENCED"
+    },
+    {
+      "className": "tobe-assistant-progress",
+      "ownerFiles": [
+        "ui-system.css"
+      ],
+      "ruleOccurrences": 1,
+      "runtimeConsumers": [
+        "pages/tobe.js"
+      ],
+      "frozenRisk": false,
+      "classification": "REFERENCED"
+    },
+    {
+      "className": "tobe-assistant-sections",
+      "ownerFiles": [
+        "ui-system.css"
+      ],
+      "ruleOccurrences": 4,
+      "runtimeConsumers": [
+        "pages/tobe.js"
+      ],
+      "frozenRisk": false,
+      "classification": "REFERENCED"
+    },
+    {
+      "className": "tobe-assistant-steps",
+      "ownerFiles": [
+        "ui-system.css"
+      ],
+      "ruleOccurrences": 4,
+      "runtimeConsumers": [],
+      "frozenRisk": false,
+      "classification": "REVIEW_DYNAMIC_OR_HTML"
+    },
+    {
+      "className": "tobe-assistant-where",
       "ownerFiles": [
         "ui-system.css"
       ],
@@ -15509,9 +15677,10 @@
       "ownerFiles": [
         "ui-system.css"
       ],
-      "ruleOccurrences": 8,
+      "ruleOccurrences": 9,
       "runtimeConsumers": [
-        "pages/tobe.js"
+        "pages/tobe.js",
+        "pages/internal-work-events.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -16572,28 +16741,14 @@
       "classification": "REFERENCED"
     },
     {
-      "className": "tobe-task-guide-next",
-      "ownerFiles": [
-        "ui-system.css"
-      ],
-      "ruleOccurrences": 3,
-      "runtimeConsumers": [
-        "pages/tobe.js"
-      ],
-      "frozenRisk": false,
-      "classification": "REFERENCED"
-    },
-    {
       "className": "tobe-task-guide-progress",
       "ownerFiles": [
         "ui-system.css"
       ],
       "ruleOccurrences": 2,
-      "runtimeConsumers": [
-        "pages/tobe.js"
-      ],
+      "runtimeConsumers": [],
       "frozenRisk": false,
-      "classification": "REFERENCED"
+      "classification": "REVIEW_DYNAMIC_OR_HTML"
     },
     {
       "className": "tobe-task-guide-result",
@@ -16601,11 +16756,9 @@
         "ui-system.css"
       ],
       "ruleOccurrences": 1,
-      "runtimeConsumers": [
-        "pages/tobe.js"
-      ],
+      "runtimeConsumers": [],
       "frozenRisk": false,
-      "classification": "REFERENCED"
+      "classification": "REVIEW_DYNAMIC_OR_HTML"
     },
     {
       "className": "tobe-task-guide-steps",
@@ -16613,11 +16766,9 @@
         "ui-system.css"
       ],
       "ruleOccurrences": 4,
-      "runtimeConsumers": [
-        "pages/tobe.js"
-      ],
+      "runtimeConsumers": [],
       "frozenRisk": false,
-      "classification": "REFERENCED"
+      "classification": "REVIEW_DYNAMIC_OR_HTML"
     },
     {
       "className": "tobe-time-readout",
@@ -18384,7 +18535,7 @@
         },
         {
           "owner": "ui-system.css",
-          "line": 3259
+          "line": 3289
         }
       ]
     },
@@ -18397,7 +18548,7 @@
         },
         {
           "owner": "ui-system.css",
-          "line": 3845
+          "line": 3875
         }
       ]
     },
@@ -18436,7 +18587,7 @@
         },
         {
           "owner": "ui-system.css",
-          "line": 3255
+          "line": 3285
         }
       ]
     },
@@ -18449,7 +18600,7 @@
         },
         {
           "owner": "ui-system.css",
-          "line": 3256
+          "line": 3286
         }
       ]
     },
@@ -18462,7 +18613,7 @@
         },
         {
           "owner": "ui-system.css",
-          "line": 3244
+          "line": 3274
         }
       ]
     },
@@ -18475,7 +18626,7 @@
         },
         {
           "owner": "ui-system.css",
-          "line": 3246
+          "line": 3276
         }
       ]
     },
@@ -18488,7 +18639,7 @@
         },
         {
           "owner": "ui-system.css",
-          "line": 3248
+          "line": 3278
         }
       ]
     },
@@ -18501,7 +18652,7 @@
         },
         {
           "owner": "ui-system.css",
-          "line": 3254
+          "line": 3284
         }
       ]
     },
@@ -18510,11 +18661,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3336
+          "line": 3366
         },
         {
           "owner": "ui-system.css",
-          "line": 3573
+          "line": 3603
         }
       ]
     },
@@ -18523,11 +18674,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3343
+          "line": 3373
         },
         {
           "owner": "ui-system.css",
-          "line": 3581
+          "line": 3611
         }
       ]
     },
@@ -18536,11 +18687,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3352
+          "line": 3382
         },
         {
           "owner": "ui-system.css",
-          "line": 3587
+          "line": 3617
         }
       ]
     },
@@ -18549,11 +18700,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3353
+          "line": 3383
         },
         {
           "owner": "ui-system.css",
-          "line": 3588
+          "line": 3618
         }
       ]
     },
@@ -18562,11 +18713,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3356
+          "line": 3386
         },
         {
           "owner": "ui-system.css",
-          "line": 3607
+          "line": 3637
         }
       ]
     },
@@ -18575,11 +18726,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3372
+          "line": 3402
         },
         {
           "owner": "ui-system.css",
-          "line": 3647
+          "line": 3677
         }
       ]
     },
@@ -18588,11 +18739,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3373
+          "line": 3403
         },
         {
           "owner": "ui-system.css",
-          "line": 3648
+          "line": 3678
         }
       ]
     },
@@ -18601,11 +18752,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3421
+          "line": 3451
         },
         {
           "owner": "ui-system.css",
-          "line": 4934
+          "line": 4964
         }
       ]
     },
@@ -18614,11 +18765,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3446
+          "line": 3476
         },
         {
           "owner": "ui-system.css",
-          "line": 4945
+          "line": 4975
         }
       ]
     },
@@ -18627,11 +18778,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3447
+          "line": 3477
         },
         {
           "owner": "ui-system.css",
-          "line": 4946
+          "line": 4976
         }
       ]
     },
@@ -18640,11 +18791,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3481
+          "line": 3511
         },
         {
           "owner": "ui-system.css",
-          "line": 3519
+          "line": 3549
         }
       ]
     },
@@ -18653,11 +18804,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3654
+          "line": 3684
         },
         {
           "owner": "ui-system.css",
-          "line": 3817
+          "line": 3847
         }
       ]
     },
@@ -18666,11 +18817,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3657
+          "line": 3687
         },
         {
           "owner": "ui-system.css",
-          "line": 3787
+          "line": 3817
         }
       ]
     },
@@ -18679,11 +18830,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3741
+          "line": 3771
         },
         {
           "owner": "ui-system.css",
-          "line": 3780
+          "line": 3810
         }
       ]
     },
@@ -18692,11 +18843,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3768
+          "line": 3798
         },
         {
           "owner": "ui-system.css",
-          "line": 3964
+          "line": 3994
         }
       ]
     },
@@ -18705,11 +18856,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3791
+          "line": 3821
         },
         {
           "owner": "ui-system.css",
-          "line": 3867
+          "line": 3897
         }
       ]
     },
@@ -18718,11 +18869,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3870
+          "line": 3900
         },
         {
           "owner": "ui-system.css",
-          "line": 4008
+          "line": 4038
         }
       ]
     },
@@ -18731,11 +18882,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 3883
+          "line": 3913
         },
         {
           "owner": "ui-system.css",
-          "line": 4022
+          "line": 4052
         }
       ]
     },
@@ -18744,11 +18895,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 4055
+          "line": 4085
         },
         {
           "owner": "ui-system.css",
-          "line": 4595
+          "line": 4625
         }
       ]
     },
@@ -18757,11 +18908,11 @@
       "owners": [
         {
           "owner": "ui-system.css",
-          "line": 4319
+          "line": 4349
         },
         {
           "owner": "ui-system.css",
-          "line": 4340
+          "line": 4370
         }
       ]
     }
@@ -19017,6 +19168,7 @@
           "pages/projects.js",
           "ui/shell.js",
           "uat/visible.js",
+          "pages/internal-work-events.js",
           "domain/internal-ai-pilot.js",
           "pages/tobe-global.js"
         ],
@@ -20047,6 +20199,7 @@
         "consumers": [
           "pages/diagnostic-stages.js",
           "domain/no-reask.js",
+          "pages/tobe.js",
           "pages/crm-interactions.js",
           "pages/crm-opportunities.js",
           "domain/process.js",
@@ -23225,7 +23378,7 @@
           },
           {
             "owner": "ui-system.css",
-            "line": 3259
+            "line": 3289
           }
         ],
         "cssClasses": [
@@ -23247,7 +23400,7 @@
           },
           {
             "owner": "ui-system.css",
-            "line": 3845
+            "line": 3875
           }
         ],
         "cssClasses": [
@@ -23310,7 +23463,7 @@
           },
           {
             "owner": "ui-system.css",
-            "line": 3255
+            "line": 3285
           }
         ],
         "cssClasses": [
@@ -23331,7 +23484,7 @@
           },
           {
             "owner": "ui-system.css",
-            "line": 3256
+            "line": 3286
           }
         ],
         "cssClasses": [
@@ -23353,7 +23506,7 @@
           },
           {
             "owner": "ui-system.css",
-            "line": 3244
+            "line": 3274
           }
         ],
         "cssClasses": [
@@ -23376,7 +23529,7 @@
           },
           {
             "owner": "ui-system.css",
-            "line": 3246
+            "line": 3276
           }
         ],
         "cssClasses": [
@@ -23399,7 +23552,7 @@
           },
           {
             "owner": "ui-system.css",
-            "line": 3248
+            "line": 3278
           }
         ],
         "cssClasses": [
@@ -23420,7 +23573,7 @@
           },
           {
             "owner": "ui-system.css",
-            "line": 3254
+            "line": 3284
           }
         ],
         "cssClasses": [
@@ -23438,11 +23591,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3336
+            "line": 3366
           },
           {
             "owner": "ui-system.css",
-            "line": 3573
+            "line": 3603
           }
         ],
         "cssClasses": [
@@ -23461,11 +23614,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3343
+            "line": 3373
           },
           {
             "owner": "ui-system.css",
-            "line": 3581
+            "line": 3611
           }
         ],
         "cssClasses": [
@@ -23482,11 +23635,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3352
+            "line": 3382
           },
           {
             "owner": "ui-system.css",
-            "line": 3587
+            "line": 3617
           }
         ],
         "cssClasses": [
@@ -23503,11 +23656,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3353
+            "line": 3383
           },
           {
             "owner": "ui-system.css",
-            "line": 3588
+            "line": 3618
           }
         ],
         "cssClasses": [
@@ -23525,11 +23678,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3356
+            "line": 3386
           },
           {
             "owner": "ui-system.css",
-            "line": 3607
+            "line": 3637
           }
         ],
         "cssClasses": [
@@ -23547,11 +23700,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3372
+            "line": 3402
           },
           {
             "owner": "ui-system.css",
-            "line": 3647
+            "line": 3677
           }
         ],
         "cssClasses": [
@@ -23569,11 +23722,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3373
+            "line": 3403
           },
           {
             "owner": "ui-system.css",
-            "line": 3648
+            "line": 3678
           }
         ],
         "cssClasses": [
@@ -23592,11 +23745,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3421
+            "line": 3451
           },
           {
             "owner": "ui-system.css",
-            "line": 4934
+            "line": 4964
           }
         ],
         "cssClasses": [
@@ -23613,11 +23766,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3446
+            "line": 3476
           },
           {
             "owner": "ui-system.css",
-            "line": 4945
+            "line": 4975
           }
         ],
         "cssClasses": [
@@ -23634,11 +23787,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3447
+            "line": 3477
           },
           {
             "owner": "ui-system.css",
-            "line": 4946
+            "line": 4976
           }
         ],
         "cssClasses": [
@@ -23655,11 +23808,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3481
+            "line": 3511
           },
           {
             "owner": "ui-system.css",
-            "line": 3519
+            "line": 3549
           }
         ],
         "cssClasses": [
@@ -23677,11 +23830,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3654
+            "line": 3684
           },
           {
             "owner": "ui-system.css",
-            "line": 3817
+            "line": 3847
           }
         ],
         "cssClasses": [
@@ -23699,11 +23852,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3657
+            "line": 3687
           },
           {
             "owner": "ui-system.css",
-            "line": 3787
+            "line": 3817
           }
         ],
         "cssClasses": [
@@ -23721,11 +23874,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3741
+            "line": 3771
           },
           {
             "owner": "ui-system.css",
-            "line": 3780
+            "line": 3810
           }
         ],
         "cssClasses": [
@@ -23744,11 +23897,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3768
+            "line": 3798
           },
           {
             "owner": "ui-system.css",
-            "line": 3964
+            "line": 3994
           }
         ],
         "cssClasses": [
@@ -23766,11 +23919,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3791
+            "line": 3821
           },
           {
             "owner": "ui-system.css",
-            "line": 3867
+            "line": 3897
           }
         ],
         "cssClasses": [
@@ -23788,11 +23941,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3870
+            "line": 3900
           },
           {
             "owner": "ui-system.css",
-            "line": 4008
+            "line": 4038
           }
         ],
         "cssClasses": [
@@ -23810,11 +23963,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 3883
+            "line": 3913
           },
           {
             "owner": "ui-system.css",
-            "line": 4022
+            "line": 4052
           }
         ],
         "cssClasses": [
@@ -23832,11 +23985,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 4055
+            "line": 4085
           },
           {
             "owner": "ui-system.css",
-            "line": 4595
+            "line": 4625
           }
         ],
         "cssClasses": [
@@ -23854,11 +24007,11 @@
         "owners": [
           {
             "owner": "ui-system.css",
-            "line": 4319
+            "line": 4349
           },
           {
             "owner": "ui-system.css",
-            "line": 4340
+            "line": 4370
           }
         ],
         "cssClasses": [
