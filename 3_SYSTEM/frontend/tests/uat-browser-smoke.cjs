@@ -10,6 +10,15 @@ function serve(req,res){
   res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(data);
  });
 }
+// Desde la decisión del 2026-12-10 el inspector abre sólo el grupo que contiene el siguiente
+// campo pendiente, y 03.1/03.2 arrancan plegadas por ser sólo lectura. Esta UAT comprueba
+// INTERACCIONES, no el estado inicial —eso se afirma una vez, en stepGuide—, así que antes de
+// usar un control se despliega su sección, igual que haría una persona.
+async function abrirSeccionesDeDiseno(page){
+  await page.evaluate(()=>{
+    document.querySelectorAll('#tobeInspector details').forEach(d=>{d.open=true;});
+  });
+}
 async function main(){
  fs.mkdirSync(outDir,{recursive:true});
  const server=http.createServer(serve);
@@ -889,9 +898,13 @@ async function main(){
   // step suggestion, both before and after reload; no new Ollama calls or TO-BE edits.
   const inspectorBusinessBefore=await page.evaluate(()=>
     JSON.stringify(latestTobe(currentEng()).items));
-  await page.locator('#tobeAiTechnicalDetails > summary').click();
   for(let i=0;i<sourceIds.length;i++){
     await page.locator('.tobe-guided-tabs [data-tobe-select="'+sourceIds[i]+'"]').click();
+    // 03.2 y su detalle técnico arrancan plegados desde la decisión del 2026-12-10, y cambiar de
+    // actividad vuelve a pintar el inspector. Se abren en cada vuelta, como haría quien consulta
+    // la recomendación: lo que se comprueba sigue siendo el texto VISIBLE de esa actividad.
+    await page.locator('#tobeAdviceDetails').evaluate(el=>{el.open=true;});
+    await page.locator('#tobeAiTechnicalDetails').evaluate(el=>{el.open=true;});
     const advice=await page.locator('#tobeAiRecommendation').innerText();
     assert.match(advice,new RegExp('Problema sintético vinculado '+(i+1)),
       'inspector must match the selected source step');
@@ -915,9 +928,12 @@ async function main(){
   assert.match(pg11ReloadText,/guardadas en el estudio/);
   assert.equal(await page.locator('#retryTobeAiReview').count(),1,
     'review may be retried without regenerating any verified activities');
-  await page.locator('#tobeAiTechnicalDetails > summary').click();
   for(let i=sourceIds.length-1;i>=0;i--){
     await page.locator('.tobe-guided-tabs [data-tobe-select="'+sourceIds[i]+'"]').click();
+    // Igual que arriba: 03.2 y su detalle técnico arrancan plegados y el cambio de actividad
+    // vuelve a pintar el inspector, así que se abren en cada vuelta antes de leer lo visible.
+    await page.locator('#tobeAdviceDetails').evaluate(el=>{el.open=true;});
+    await page.locator('#tobeAiTechnicalDetails').evaluate(el=>{el.open=true;});
     const advice=await page.locator('#tobeAiRecommendation').innerText();
     assert.match(advice,new RegExp('Problema sintético vinculado '+(i+1)),
       'checkpoint must remain linked to each original source ID after page reload');
@@ -1110,6 +1126,10 @@ async function main(){
     'TO-BE improvement values use corporate gold-soft');
   assert.ok(artifactColors.saved&&artifactColors.included&&artifactColors.restored);
   assert.ok(artifactColors.sourceUnchanged);
+  // El grupo 04 sólo se abre de entrada cuando su salvaguarda dispara (decisión del 2026-12-10):
+  // con el diseño limpio arranca plegado, así que se expande antes de usar su botón.
+  await page.locator('#tobeStepOptimization').evaluate(el=>{
+    (el.tagName==='DETAILS'?el:el.querySelector('details'))?.setAttribute('open','');});
   await page.locator('[data-tobe-recheck-optimization]').click();
   assert.equal(await page.locator('#tobeStepOptimization').count(),1,
     'the optimization check must rerender after saving');
@@ -1137,6 +1157,7 @@ async function main(){
   });
   assert.deepEqual(kept,{action:'KEEP',key:keepTarget.field,source:keepTarget.source,stillDraft:true},
     'Mantener must persist a decision on an actually proposed field without copying IA data');
+  await abrirSeccionesDeDiseno(page);
   await page.locator('#tobeInspector [data-tobe-row-key="controlsRisk"] textarea').click();
   assert.equal(await page.evaluate(()=>
     document.activeElement===document.querySelector(
@@ -1550,6 +1571,7 @@ async function main(){
   assert.equal(addition?.sourceStepId,sourceIds[0],
     'new future activity must retain a confirmed AS-IS source');
   assert.ok(addition?.id,'new activity needs a stable TO-BE-only ID');
+  await abrirSeccionesDeDiseno(page);
   await page.locator('#tobeInspector [data-tobe-field="stepName"]').fill('Control adicional UAT');
   await page.locator('#tobeInspector [data-tobe-field="problemResolved"]').fill(
     'Validar entradas faltantes antes de continuar al siguiente paso');
