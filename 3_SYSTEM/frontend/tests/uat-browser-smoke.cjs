@@ -120,11 +120,23 @@ async function main(){
   assert.equal(requiredNames.length,18,'FROZEN reference must contain nine desktop/mobile pairs');
   assert.deepEqual(visualEvidence.map(x=>x.file).sort(),requiredNames,
     'Every approved FROZEN page must have a verified desktop/mobile screenshot');
+  // Se comparan las dieciocho antes de fallar, y el digest calculado se imprime para cada
+  // una que no coincida. Abortar en la primera dejaba sin saber cuántas páginas había
+  // movido un cambio ni con qué valor, y la única forma de averiguarlo era bajarse el
+  // artefacto de la ejecución. Esto no bendice nada: sigue fallando igual, y la referencia
+  // sólo se toca con autorización expresa del propietario.
+  const desviadas=[];
   for(const name of requiredNames){
     const sha=crypto.createHash('sha256')
       .update(fs.readFileSync(path.join(outDir,name))).digest('hex');
-    assert.equal(sha,frozenReference.sha256[name],
-      'FROZEN pixel regression: '+name+'; inspect evidence before changing the governed reference');
+    if(sha!==frozenReference.sha256[name])desviadas.push({name,sha,esperado:frozenReference.sha256[name]});
+  }
+  if(desviadas.length){
+    for(const x of desviadas)
+      console.log('FROZEN_PIXEL_DIFF: '+x.name+' esperado='+x.esperado+' obtenido='+x.sha);
+    console.log('FROZEN_PIXEL_DIFF_COUNT: '+desviadas.length+'/'+requiredNames.length);
+    assert.fail('FROZEN pixel regression: '+desviadas.map(x=>x.name).join(', ')+
+      '; inspect evidence before changing the governed reference');
   }
   console.log('FROZEN_TECHNICAL_PIXEL_EQUIVALENCE_PASS: 18/18 against fixed reference; manual approval separate');
   console.log('FROZEN_VISUAL_CAPTURED_FOR_REVIEW: '+visualEvidence.length+' screenshots; manual acceptance pending');
