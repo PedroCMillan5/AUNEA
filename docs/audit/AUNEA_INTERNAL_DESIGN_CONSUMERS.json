@@ -1767,7 +1767,7 @@
       "path": "domain/tobe-model.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-PG11-REVIEW-GATE-199",
-      "lines": 185,
+      "lines": 205,
       "family": [
         "Trabajo interno / PG11"
       ],
@@ -2033,7 +2033,7 @@
       "path": "pages/tobe.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PG11-GUIDED-NAV-266",
-      "lines": 1539,
+      "lines": 1535,
       "family": [
         "Trabajo interno / PG11"
       ],
