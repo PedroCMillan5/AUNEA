@@ -1,5 +1,5 @@
 {
-  "version": 10,
+  "version": 11,
   "frozen_pages": [
     {
       "page_id": "inicio",
@@ -76,11 +76,11 @@
       "stage_id": "S01",
       "status": "FROZEN",
       "frozen_on": "2026-09-24",
-      "rule": "PG01 autorizada y congelada tras correcciones del 20/10/2026. Captura y fuente única se mantienen; DF008 (REQUIRED_90M) admite 1–3 objetivos y DF009 (OPTIONAL_90M) admite 0–3 criterios. El avance por Continuar, rail o acceso genérico comprueba la validez de la etapa y previene saltos ante datos inválidos, incluidos importados. QA dirigido de clics y opciones; ejecución integral y UAT visual del propietario pendientes. Sin modificar el snapshot visual S01 en esta corrección.",
+      "rule": "PG01 autorizada y congelada tras correcciones del 20/10/2026. Captura y fuente única se mantienen; DF008 (REQUIRED_90M) admite 1–3 objetivos y DF009 (OPTIONAL_90M) admite 0–3 criterios. El avance por Continuar, rail o acceso genérico comprueba la validez de la etapa y previene saltos ante datos inválidos, incluidos importados. QA dirigido de clics y opciones; ejecución integral y UAT visual del propietario pendientes. Sin modificar el snapshot visual S01 en esta corrección. Huella de píxel actualizada por reapertura explícita del propietario el 11/12/2026: al levantarse la pausa de la vista cliente, el botón de la barra de acciones vuelve de «Vista cliente en pausa» deshabilitado a «Abrir vista de sesión» activo, que es su estado normal. No hay ningún cambio de diseño, de captura ni de reglas en esta página. No modificar después sin nueva reapertura explícita.",
       "source_snapshot": "tests/frozen/session-s01-v1.js.snapshot",
       "gate": "AUNEA-UAT-SESSION-FINALIZED-FROZEN-020",
-      "reopened_on": "2026-10-20",
-      "reapproved_on": "2026-10-20",
+      "reopened_on": "2026-12-11",
+      "reapproved_on": "2026-12-11",
       "qa_reference": "tests/pg01-dependencies-v1.test.cjs",
       "qa_note": "862 pruebas frontend PASS. Chromium: estilos calculados 1440/1024/390, menú móvil, borrador/recarga y gates DF008/DF009. Ver STYLE_SYSTEM_AUDIT.md y tests/uat-browser-smoke.cjs. Contrato de captura protegido; revisión visual del propietario pendiente.",
       "visual_review": {
@@ -88,6 +88,18 @@
         "scope": "Estilos compartidos PG01 y distribución responsive; sin cambios de captura ni reglas.",
         "status": "REVIEW",
         "baseline_note": "Snapshot de markup actualizado por petición del propietario. La aceptación visual manual no se presume."
+      },
+      "frozen_pixel_reapproval": {
+        "authorized_by": "owner",
+        "authorized_on": "2026-12-11",
+        "reason": "Reapertura de la vista cliente: el botón de la barra de acciones deja de estar en pausa.",
+        "digests": [
+          "frozen-contexto-objetivos-1365.png",
+          "frozen-contexto-objetivos-390.png"
+        ],
+        "evidence_run": 48765837565,
+        "evidence_commit": "95a34f1b",
+        "evidence_note": "La ejecución reportó 6/18 huellas desviadas, exactamente estas tres páginas a los dos tamaños; las otras doce quedan byte a byte como estaban. Los digest provienen de Chromium de CI: en el contenedor de desarrollo difieren las 18 de 18, así que no pueden generarse en local."
       }
     },
     {
@@ -96,11 +108,23 @@
       "stage_id": "S02",
       "status": "FROZEN",
       "frozen_on": "2026-09-24",
-      "rule": "Alcance del proceso reabierto y reaprobado el 01/10/2026 para dos cambios acotados: (1) DF012/DF013 quedan como categoría canónica y detalle sólo para 'Otro' bajo DEC-070; (2) la aclaración existente de DF020 se presenta justo debajo del literal de la pregunta, sin cambiar dato, regla, requiredness ni consumidores. No modificar de nuevo sin reapertura explícita.",
+      "rule": "Alcance del proceso reabierto y reaprobado el 01/10/2026 para dos cambios acotados: (1) DF012/DF013 quedan como categoría canónica y detalle sólo para 'Otro' bajo DEC-070; (2) la aclaración existente de DF020 se presenta justo debajo del literal de la pregunta, sin cambiar dato, regla, requiredness ni consumidores. No modificar de nuevo sin reapertura explícita. Huella de píxel actualizada por reapertura explícita del propietario el 11/12/2026: al levantarse la pausa de la vista cliente, el botón de la barra de acciones vuelve de «Vista cliente en pausa» deshabilitado a «Abrir vista de sesión» activo, que es su estado normal. No hay ningún cambio de diseño, de captura ni de reglas en esta página. No modificar después sin nueva reapertura explícita.",
       "source_snapshot": "tests/frozen/session-s02-v1.js.snapshot",
       "gate": "AUNEA-UAT-SESSION-FINALIZED-FROZEN-020",
-      "reopened_on": "2026-10-01",
-      "reapproved_on": "2026-10-01"
+      "reopened_on": "2026-12-11",
+      "reapproved_on": "2026-12-11",
+      "frozen_pixel_reapproval": {
+        "authorized_by": "owner",
+        "authorized_on": "2026-12-11",
+        "reason": "Reapertura de la vista cliente: el botón de la barra de acciones deja de estar en pausa.",
+        "digests": [
+          "frozen-alcance-proceso-1365.png",
+          "frozen-alcance-proceso-390.png"
+        ],
+        "evidence_run": 48765837565,
+        "evidence_commit": "95a34f1b",
+        "evidence_note": "La ejecución reportó 6/18 huellas desviadas, exactamente estas tres páginas a los dos tamaños; las otras doce quedan byte a byte como estaban. Los digest provienen de Chromium de CI: en el contenedor de desarrollo difieren las 18 de 18, así que no pueden generarse en local."
+      }
     },
     {
       "page_id": "estado-objetivo-restricciones",
@@ -108,11 +132,23 @@
       "stage_id": "S08",
       "status": "FROZEN",
       "frozen_on": "2026-09-24",
-      "rule": "Estado objetivo y restricciones reabierto el 01/10/2026 únicamente para completar el comportamiento canónico de DF086 MULTISELECT_WITH_PRIORITY: selección 1–5 y orden top 3 visible justo debajo del control. La prioridad se guarda como detalle estructurado sin alterar answers.DF086 ni sus consumidores. Reaprobado tras QA dirigida; no modificar de nuevo sin reapertura explícita.",
+      "rule": "Estado objetivo y restricciones reabierto el 01/10/2026 únicamente para completar el comportamiento canónico de DF086 MULTISELECT_WITH_PRIORITY: selección 1–5 y orden top 3 visible justo debajo del control. La prioridad se guarda como detalle estructurado sin alterar answers.DF086 ni sus consumidores. Reaprobado tras QA dirigida; no modificar de nuevo sin reapertura explícita. Huella de píxel actualizada por reapertura explícita del propietario el 11/12/2026: al levantarse la pausa de la vista cliente, el botón de la barra de acciones vuelve de «Vista cliente en pausa» deshabilitado a «Abrir vista de sesión» activo, que es su estado normal. No hay ningún cambio de diseño, de captura ni de reglas en esta página. No modificar después sin nueva reapertura explícita.",
       "style_snapshot": "tests/frozen/session-s08-v1.css.snapshot",
       "gate": "AUNEA-UAT-SESSION-FINALIZED-FROZEN-020",
-      "reopened_on": "2026-10-01",
-      "reapproved_on": "2026-10-01"
+      "reopened_on": "2026-12-11",
+      "reapproved_on": "2026-12-11",
+      "frozen_pixel_reapproval": {
+        "authorized_by": "owner",
+        "authorized_on": "2026-12-11",
+        "reason": "Reapertura de la vista cliente: el botón de la barra de acciones deja de estar en pausa.",
+        "digests": [
+          "frozen-estado-objetivo-restricciones-1365.png",
+          "frozen-estado-objetivo-restricciones-390.png"
+        ],
+        "evidence_run": 48765837565,
+        "evidence_commit": "95a34f1b",
+        "evidence_note": "La ejecución reportó 6/18 huellas desviadas, exactamente estas tres páginas a los dos tamaños; las otras doce quedan byte a byte como estaban. Los digest provienen de Chromium de CI: en el contenedor de desarrollo difieren las 18 de 18, así que no pueden generarse en local."
+      }
     }
   ]
 }
