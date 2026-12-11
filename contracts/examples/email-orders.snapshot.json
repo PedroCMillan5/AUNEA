@@ -1,0 +1,625 @@
+{
+  "contract_version": "1.0.0",
+  "engagement": {
+    "engagement_id": "EMAIL",
+    "company_id": "CRM-EMAIL",
+    "primary_contact": {
+      "role": "Comercial / Ventas"
+    },
+    "session_objectives": [
+      {
+        "code": "UNDERSTAND"
+      },
+      {
+        "code": "REDUCE_ERRORS"
+      },
+      {
+        "code": "INTEGRATE"
+      }
+    ],
+    "success_criteria": [
+      {
+        "code": "CLARITY"
+      },
+      {
+        "code": "PRIORITIES"
+      },
+      {
+        "code": "ECONOMIC_CASE"
+      }
+    ],
+    "next_step": {
+      "action": "REQUEST_EVIDENCE",
+      "owner": "Sara Romero",
+      "due_date": "2026-10-16"
+    },
+    "internal_notes": "Escenario sintético de 310 emails de pedido al mes: 12% requiere resolver referencia o stock. El identificador del hilo original debe vincularse al mismo ticket, no generar tickets duplicados por cada respuesta."
+  },
+  "process": {
+    "name": "Alta de tickets de pedidos a partir de email",
+    "trigger": {
+      "code": "REQUEST",
+      "detail": "Email de pedido entrante al buzón comercial con referencias, cantidades y fecha solicitada."
+    },
+    "outcome": {
+      "code": "REGISTERED",
+      "detail": "Ticket de pedido registrado después de validar cliente y existencias; acuse de recepción vinculado al email original."
+    },
+    "criticality": "4",
+    "variants": [
+      {
+        "dimension": "CUSTOMER"
+      },
+      {
+        "dimension": "CASE_TYPE"
+      },
+      {
+        "dimension": "URGENCY"
+      },
+      {
+        "dimension": "STANDARD"
+      },
+      {
+        "dimension": "VIP"
+      },
+      {
+        "dimension": "URGENT"
+      }
+    ],
+    "volume": {
+      "value": 310,
+      "period": "MONTH"
+    },
+    "peak_volume": {
+      "value": 420,
+      "period": "MONTH"
+    },
+    "sla": {
+      "value": 8,
+      "unit": "H"
+    },
+    "lead_time": {
+      "value": 15,
+      "unit": "H"
+    },
+    "backlog": 44,
+    "first_time_wrong_rate": {
+      "mode": "PERCENT",
+      "value": 11
+    },
+    "master_data": [
+      {
+        "code": "MASTER_DATA"
+      },
+      {
+        "code": "RECORD"
+      }
+    ],
+    "data_quality_issues": [
+      {
+        "code": "MISSING"
+      },
+      {
+        "code": "FORMAT"
+      },
+      {
+        "code": "DUPLICATE"
+      }
+    ],
+    "future_outcomes": [
+      {
+        "code": "LESS_MANUAL",
+        "rank": 1
+      },
+      {
+        "code": "QUALITY",
+        "rank": 2
+      },
+      {
+        "code": "TRACEABILITY",
+        "rank": 3
+      },
+      {
+        "code": "CUSTOMER",
+        "rank": 4
+      }
+    ]
+  },
+  "steps": [
+    {
+      "step_id": "S01",
+      "name": "Recibir email y localizar hilo original",
+      "type": "ST02",
+      "actor": "SALES",
+      "tool": "EMAIL",
+      "channels": [
+        "EMAIL"
+      ],
+      "inputs": [
+        {
+          "code": "EMAIL"
+        }
+      ],
+      "outputs": [
+        {
+          "code": "EMAIL"
+        }
+      ],
+      "active_time": {
+        "value": 2,
+        "unit": "MIN"
+      },
+      "wait_time": {
+        "value": 0,
+        "unit": "MIN"
+      },
+      "rework_time": {
+        "value": 0,
+        "unit": "MIN"
+      },
+      "error_rate": {
+        "mode": "PERCENT",
+        "value": 0
+      },
+      "manual_actions": [
+        "SEARCH",
+        "DOWNLOAD"
+      ],
+      "automation_state": "PARTIAL",
+      "next_step_id": "S02"
+    },
+    {
+      "step_id": "S02",
+      "name": "Extraer cliente, referencias y cantidades",
+      "type": "ST02",
+      "actor": "SALES",
+      "tool": "EMAIL",
+      "channels": [
+        "EMAIL"
+      ],
+      "inputs": [
+        {
+          "code": "EMAIL"
+        },
+        {
+          "code": "PDF"
+        },
+        {
+          "code": "SHEET"
+        }
+      ],
+      "outputs": [
+        {
+          "code": "RECORD"
+        }
+      ],
+      "active_time": {
+        "value": 7,
+        "unit": "MIN"
+      },
+      "wait_time": {
+        "value": 30,
+        "unit": "MIN"
+      },
+      "rework_time": {
+        "value": 6,
+        "unit": "MIN"
+      },
+      "error_rate": {
+        "mode": "PERCENT",
+        "value": 11
+      },
+      "manual_actions": [
+        "COPY",
+        "CHECK",
+        "REKEY"
+      ],
+      "automation_state": "MANUAL",
+      "next_step_id": "S03"
+    },
+    {
+      "step_id": "S03",
+      "name": "Comprobar cliente y disponibilidad",
+      "type": "ST04",
+      "actor": "OPERATIONS",
+      "tool": "ERP",
+      "channels": [
+        "EMAIL"
+      ],
+      "inputs": [
+        {
+          "code": "RECORD"
+        },
+        {
+          "code": "MASTER_DATA"
+        }
+      ],
+      "outputs": [
+        {
+          "code": "RECORD"
+        }
+      ],
+      "active_time": {
+        "value": 6,
+        "unit": "MIN"
+      },
+      "wait_time": {
+        "value": 45,
+        "unit": "MIN"
+      },
+      "rework_time": {
+        "value": 0,
+        "unit": "MIN"
+      },
+      "error_rate": {
+        "mode": "PERCENT",
+        "value": 0
+      },
+      "manual_actions": [
+        "SEARCH",
+        "COMPARE",
+        "CHECK"
+      ],
+      "automation_state": "MANUAL",
+      "next_step_id": "S04"
+    },
+    {
+      "step_id": "S04",
+      "name": "Crear ticket único del pedido en ERP",
+      "type": "ST02",
+      "actor": "OPERATIONS",
+      "tool": "ERP",
+      "channels": [
+        "TICKET"
+      ],
+      "inputs": [
+        {
+          "code": "RECORD"
+        }
+      ],
+      "outputs": [
+        {
+          "code": "RECORD"
+        }
+      ],
+      "active_time": {
+        "value": 5,
+        "unit": "MIN"
+      },
+      "wait_time": {
+        "value": 0,
+        "unit": "MIN"
+      },
+      "rework_time": {
+        "value": 8,
+        "unit": "MIN"
+      },
+      "error_rate": {
+        "mode": "PERCENT",
+        "value": 7
+      },
+      "manual_actions": [
+        "REKEY",
+        "UPDATE_STATUS"
+      ],
+      "automation_state": "PARTIAL",
+      "next_step_id": "S05"
+    },
+    {
+      "step_id": "S05",
+      "name": "Enviar acuse con número de ticket",
+      "type": "ST02",
+      "actor": "SALES",
+      "tool": "EMAIL",
+      "channels": [
+        "EMAIL"
+      ],
+      "inputs": [
+        {
+          "code": "RECORD"
+        }
+      ],
+      "outputs": [
+        {
+          "code": "EMAIL"
+        }
+      ],
+      "active_time": {
+        "value": 3,
+        "unit": "MIN"
+      },
+      "wait_time": {
+        "value": 0,
+        "unit": "MIN"
+      },
+      "rework_time": {
+        "value": 0,
+        "unit": "MIN"
+      },
+      "error_rate": {
+        "mode": "PERCENT",
+        "value": 0
+      },
+      "manual_actions": [
+        "SEND"
+      ],
+      "automation_state": "MANUAL",
+      "next_step_id": "S06"
+    },
+    {
+      "step_id": "S06",
+      "name": "Resolver excepción de stock o referencia",
+      "type": "ST02",
+      "actor": "OPERATIONS",
+      "tool": "ERP",
+      "channels": [
+        "EMAIL",
+        "PHONE"
+      ],
+      "inputs": [
+        {
+          "code": "RECORD"
+        },
+        {
+          "code": "EMAIL"
+        }
+      ],
+      "outputs": [
+        {
+          "code": "RECORD"
+        }
+      ],
+      "active_time": {
+        "value": 8,
+        "unit": "MIN"
+      },
+      "wait_time": {
+        "value": 240,
+        "unit": "MIN"
+      },
+      "rework_time": {
+        "value": 0,
+        "unit": "MIN"
+      },
+      "error_rate": {
+        "mode": "PERCENT",
+        "value": 0
+      },
+      "manual_actions": [
+        "CHECK",
+        "CHASE",
+        "UPDATE_STATUS"
+      ],
+      "automation_state": "MANUAL",
+      "next_step_id": null
+    }
+  ],
+  "frictions": [
+    {
+      "friction_id": "F01",
+      "type": "P02",
+      "step_ids": [
+        "S02"
+      ],
+      "causes": [
+        "MISSING_INFO",
+        "DATA_QUALITY"
+      ],
+      "observable_signal": "El 11% de emails presenta referencia o cantidad ambigua y obliga a consultar al cliente.",
+      "frequency": {
+        "mode": "PERCENT",
+        "value": 11
+      },
+      "active_time_loss": {
+        "value": 6,
+        "unit": "MIN"
+      },
+      "time_accounting": {
+        "mode": "BREAKDOWN",
+        "step_id": "S02"
+      },
+      "non_time_impacts": [
+        "CUSTOMER",
+        "QUALITY"
+      ],
+      "workarounds": [
+        "EMAIL",
+        "MANUAL_CHECK"
+      ],
+      "evidence": "EV02"
+    },
+    {
+      "friction_id": "F02",
+      "type": "P03",
+      "step_ids": [
+        "S04"
+      ],
+      "causes": [
+        "NO_INTEGRATION",
+        "MANUAL_HANDOFF"
+      ],
+      "observable_signal": "Se teclean otra vez en el ticket artículos y unidades identificados previamente en el email.",
+      "frequency": {
+        "mode": "PERCENT",
+        "value": 100
+      },
+      "active_time_loss": {
+        "value": 5,
+        "unit": "MIN"
+      },
+      "time_accounting": {
+        "mode": "INCLUDED",
+        "step_id": "S04"
+      },
+      "non_time_impacts": [
+        "QUALITY",
+        "EMPLOYEE"
+      ],
+      "workarounds": [
+        "DOUBLE_ENTRY"
+      ],
+      "evidence": "EV02"
+    },
+    {
+      "friction_id": "F03",
+      "type": "P06",
+      "step_ids": [
+        "S03",
+        "S06"
+      ],
+      "causes": [
+        "EXCEPTION",
+        "NO_VISIBILITY"
+      ],
+      "observable_signal": "El 12% de pedidos queda en espera de stock o referencia, aproximadamente cuatro horas.",
+      "frequency": {
+        "mode": "PERCENT",
+        "value": 12
+      },
+      "active_time_loss": {
+        "value": 0,
+        "unit": "MIN"
+      },
+      "time_accounting": {
+        "mode": "INCLUDED",
+        "step_id": "S06"
+      },
+      "non_time_impacts": [
+        "CUSTOMER",
+        "MANAGEMENT"
+      ],
+      "workarounds": [
+        "CHASE",
+        "EMAIL"
+      ],
+      "evidence": "EV02"
+    }
+  ],
+  "risks": [
+    {
+      "risk_id": "R01",
+      "description": "Se confirma un plazo de entrega al cliente sin stock realmente verificado.",
+      "step_ids": [
+        "S03",
+        "S05",
+        "S06"
+      ],
+      "categories": [
+        "RC07"
+      ],
+      "likelihood": "3",
+      "impact": "5",
+      "controls_present": true,
+      "reversibility": "HARD",
+      "material_financial_or_compliance": true
+    },
+    {
+      "risk_id": "R02",
+      "description": "Se crea un segundo ticket al recibir una respuesta dentro del mismo hilo de pedido.",
+      "step_ids": [
+        "S01",
+        "S02",
+        "S04"
+      ],
+      "categories": [
+        "RC02"
+      ],
+      "likelihood": "4",
+      "impact": "4",
+      "controls_present": false,
+      "reversibility": "PARTIAL",
+      "material_financial_or_compliance": false
+    }
+  ],
+  "risk_profile": {
+    "sensitive_data": [
+      "PERSONAL",
+      "CONFIDENTIAL"
+    ],
+    "reversibility": {
+      "level": "PARTIAL"
+    },
+    "human_only_actions": [
+      {
+        "code": "CUSTOMER_COMMITMENT"
+      },
+      {
+        "code": "FINANCIAL_ACTION"
+      },
+      {
+        "code": "EXCEPTION"
+      }
+    ]
+  },
+  "constraints": [
+    {
+      "type": "PLATFORM"
+    },
+    {
+      "type": "SECURITY"
+    },
+    {
+      "type": "OWNERSHIP"
+    },
+    {
+      "type": "MUST_KEEP",
+      "option": "HUMAN_DECISION"
+    },
+    {
+      "type": "MUST_KEEP",
+      "option": "CUSTOMER_CHANNEL"
+    },
+    {
+      "type": "MUST_KEEP",
+      "option": "TOOL"
+    },
+    {
+      "type": "PLATFORM",
+      "option": "KEEP_EXISTING"
+    },
+    {
+      "type": "PLATFORM",
+      "option": "CRM_NATIVE"
+    },
+    {
+      "type": "SECURITY",
+      "option": "RBAC"
+    },
+    {
+      "type": "SECURITY",
+      "option": "AUDIT_LOG"
+    },
+    {
+      "type": "SECURITY",
+      "option": "ENCRYPTION"
+    },
+    {
+      "type": "CHANGE",
+      "option": "NO_DOWNTIME"
+    },
+    {
+      "type": "CHANGE",
+      "option": "TRAINING"
+    },
+    {
+      "type": "BUDGET",
+      "option": "6K_15K"
+    }
+  ],
+  "economics": {
+    "role_costs": [
+      {
+        "role": "ALL_ROLES",
+        "eur_per_hour": 23
+      }
+    ],
+    "tool_costs": [
+      {
+        "tool": "Herramienta actual",
+        "eur": 1080,
+        "period": "YEAR",
+        "attribution_basis": "Asignación sintética de 90 €/mes del módulo ERP de pedidos a este proceso; no se considera ahorro eliminable."
+      }
+    ]
+  }
+}

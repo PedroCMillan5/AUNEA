@@ -1,0 +1,619 @@
+{
+  "contract_version": "1.0.0",
+  "engagement": {
+    "engagement_id": "INTAKE",
+    "company_id": "CRM-INTAKE",
+    "primary_contact": {
+      "role": "Operaciones"
+    },
+    "session_objectives": [
+      {
+        "code": "UNDERSTAND"
+      },
+      {
+        "code": "REDESIGN"
+      },
+      {
+        "code": "INTEGRATE"
+      }
+    ],
+    "success_criteria": [
+      {
+        "code": "CLARITY"
+      },
+      {
+        "code": "PRIORITIES"
+      },
+      {
+        "code": "ROADMAP"
+      }
+    ],
+    "next_step": {
+      "action": "FOLLOWUP_MEETING",
+      "owner": "Marta Carrasco",
+      "due_date": "2026-10-15"
+    },
+    "internal_notes": "Declaración sintética: 110 peticiones por mes; una petición puede llegar por tres canales, pero debe tener un único identificador. El 25% requiere validación presupuestaria. No confundir canales con casos nuevos."
+  },
+  "process": {
+    "name": "Registro y asignación unificada de peticiones",
+    "trigger": {
+      "code": "REQUEST",
+      "detail": "Solicitud por email, llamada telefónica o formulario procedente de un área interna."
+    },
+    "outcome": {
+      "code": "REGISTERED",
+      "detail": "Se asigna un único número, se clasifica el servicio, se designa responsable y se informa al solicitante."
+    },
+    "criticality": "4",
+    "variants": [
+      {
+        "dimension": "CHANNEL"
+      },
+      {
+        "dimension": "SERVICE"
+      },
+      {
+        "dimension": "URGENCY"
+      },
+      {
+        "dimension": "STANDARD"
+      },
+      {
+        "dimension": "URGENT"
+      }
+    ],
+    "volume": {
+      "value": 110,
+      "period": "MONTH"
+    },
+    "peak_volume": {
+      "value": 145,
+      "period": "MONTH"
+    },
+    "sla": {
+      "value": 24,
+      "unit": "H"
+    },
+    "lead_time": {
+      "value": 40,
+      "unit": "H"
+    },
+    "backlog": 27,
+    "first_time_wrong_rate": {
+      "mode": "PERCENT",
+      "value": 18
+    },
+    "master_data": [
+      {
+        "code": "MASTER_DATA"
+      },
+      {
+        "code": "RECORD"
+      }
+    ],
+    "data_quality_issues": [
+      {
+        "code": "MISSING"
+      },
+      {
+        "code": "DUPLICATE"
+      },
+      {
+        "code": "OUTDATED"
+      }
+    ],
+    "future_outcomes": [
+      {
+        "code": "STANDARDIZE",
+        "rank": 1
+      },
+      {
+        "code": "FASTER",
+        "rank": 2
+      },
+      {
+        "code": "VISIBILITY",
+        "rank": 3
+      },
+      {
+        "code": "LESS_MANUAL",
+        "rank": 4
+      }
+    ]
+  },
+  "steps": [
+    {
+      "step_id": "S01",
+      "name": "Recibir solicitud desde cualquier canal",
+      "type": "ST02",
+      "actor": "OPERATIONS",
+      "tool": "EMAIL",
+      "channels": [
+        "EMAIL",
+        "PHONE",
+        "PORTAL"
+      ],
+      "inputs": [
+        {
+          "code": "EMAIL"
+        },
+        {
+          "code": "FORM"
+        },
+        {
+          "code": "TEXT"
+        }
+      ],
+      "outputs": [
+        {
+          "code": "RECORD"
+        }
+      ],
+      "active_time": {
+        "value": 6,
+        "unit": "MIN"
+      },
+      "wait_time": {
+        "value": 0,
+        "unit": "MIN"
+      },
+      "rework_time": {
+        "value": 0,
+        "unit": "MIN"
+      },
+      "error_rate": {
+        "mode": "PERCENT",
+        "value": 0
+      },
+      "manual_actions": [
+        "SEARCH",
+        "COPY",
+        "REKEY"
+      ],
+      "automation_state": "MANUAL",
+      "next_step_id": "S02"
+    },
+    {
+      "step_id": "S02",
+      "name": "Completar datos mínimos del solicitante",
+      "type": "ST02",
+      "actor": "OPERATIONS",
+      "tool": "FORM",
+      "channels": [
+        "EMAIL",
+        "PHONE"
+      ],
+      "inputs": [
+        {
+          "code": "RECORD"
+        },
+        {
+          "code": "EMAIL"
+        }
+      ],
+      "outputs": [
+        {
+          "code": "RECORD"
+        }
+      ],
+      "active_time": {
+        "value": 9,
+        "unit": "MIN"
+      },
+      "wait_time": {
+        "value": 120,
+        "unit": "MIN"
+      },
+      "rework_time": {
+        "value": 7,
+        "unit": "MIN"
+      },
+      "error_rate": {
+        "mode": "PERCENT",
+        "value": 18
+      },
+      "manual_actions": [
+        "CHASE",
+        "CHECK",
+        "REKEY"
+      ],
+      "automation_state": "MANUAL",
+      "next_step_id": "S03"
+    },
+    {
+      "step_id": "S03",
+      "name": "Clasificar tipo de servicio y ruta",
+      "type": "ST04",
+      "actor": "OPERATIONS",
+      "tool": "SPREADSHEET",
+      "channels": [
+        "EMAIL"
+      ],
+      "inputs": [
+        {
+          "code": "RECORD"
+        }
+      ],
+      "outputs": [
+        {
+          "code": "RECORD"
+        }
+      ],
+      "active_time": {
+        "value": 5,
+        "unit": "MIN"
+      },
+      "wait_time": {
+        "value": 0,
+        "unit": "MIN"
+      },
+      "rework_time": {
+        "value": 0,
+        "unit": "MIN"
+      },
+      "error_rate": {
+        "mode": "PERCENT",
+        "value": 0
+      },
+      "manual_actions": [
+        "CHECK",
+        "UPDATE_STATUS"
+      ],
+      "automation_state": "MANUAL",
+      "next_step_id": "S04"
+    },
+    {
+      "step_id": "S04",
+      "name": "Validar presupuesto excepcional",
+      "type": "ST05",
+      "actor": "MANAGER",
+      "tool": "EMAIL",
+      "channels": [
+        "EMAIL"
+      ],
+      "inputs": [
+        {
+          "code": "RECORD"
+        }
+      ],
+      "outputs": [
+        {
+          "code": "APPROVAL"
+        }
+      ],
+      "active_time": {
+        "value": 7,
+        "unit": "MIN"
+      },
+      "wait_time": {
+        "value": 480,
+        "unit": "MIN"
+      },
+      "rework_time": {
+        "value": 0,
+        "unit": "MIN"
+      },
+      "error_rate": {
+        "mode": "PERCENT",
+        "value": 0
+      },
+      "manual_actions": [
+        "CHECK",
+        "SEND"
+      ],
+      "automation_state": "MANUAL",
+      "next_step_id": "S05"
+    },
+    {
+      "step_id": "S05",
+      "name": "Crear registro único y asignar responsable",
+      "type": "ST02",
+      "actor": "OPERATIONS",
+      "tool": "PM",
+      "channels": [
+        "TICKET"
+      ],
+      "inputs": [
+        {
+          "code": "RECORD"
+        },
+        {
+          "code": "APPROVAL"
+        }
+      ],
+      "outputs": [
+        {
+          "code": "RECORD"
+        }
+      ],
+      "active_time": {
+        "value": 6,
+        "unit": "MIN"
+      },
+      "wait_time": {
+        "value": 0,
+        "unit": "MIN"
+      },
+      "rework_time": {
+        "value": 0,
+        "unit": "MIN"
+      },
+      "error_rate": {
+        "mode": "PERCENT",
+        "value": 0
+      },
+      "manual_actions": [
+        "REKEY",
+        "UPDATE_STATUS"
+      ],
+      "automation_state": "PARTIAL",
+      "next_step_id": "S06"
+    },
+    {
+      "step_id": "S06",
+      "name": "Notificar referencia y responsable al solicitante",
+      "type": "ST02",
+      "actor": "OPERATIONS",
+      "tool": "EMAIL",
+      "channels": [
+        "EMAIL"
+      ],
+      "inputs": [
+        {
+          "code": "RECORD"
+        }
+      ],
+      "outputs": [
+        {
+          "code": "EMAIL"
+        }
+      ],
+      "active_time": {
+        "value": 4,
+        "unit": "MIN"
+      },
+      "wait_time": {
+        "value": 0,
+        "unit": "MIN"
+      },
+      "rework_time": {
+        "value": 0,
+        "unit": "MIN"
+      },
+      "error_rate": {
+        "mode": "PERCENT",
+        "value": 0
+      },
+      "manual_actions": [
+        "SEND"
+      ],
+      "automation_state": "MANUAL",
+      "next_step_id": null
+    }
+  ],
+  "frictions": [
+    {
+      "friction_id": "F01",
+      "type": "P01",
+      "step_ids": [
+        "S01"
+      ],
+      "causes": [
+        "MANUAL_HANDOFF",
+        "TOOL_GAP"
+      ],
+      "observable_signal": "El mismo solicitante puede abrir tres hilos cuando reitera la petición por llamada y email.",
+      "frequency": {
+        "mode": "PERCENT",
+        "value": 35
+      },
+      "active_time_loss": {
+        "value": 4,
+        "unit": "MIN"
+      },
+      "time_accounting": {
+        "mode": "INCLUDED",
+        "step_id": "S01"
+      },
+      "non_time_impacts": [
+        "QUALITY",
+        "MANAGEMENT"
+      ],
+      "workarounds": [
+        "EMAIL",
+        "EXCEL"
+      ],
+      "evidence": "EV02"
+    },
+    {
+      "friction_id": "F02",
+      "type": "P02",
+      "step_ids": [
+        "S02"
+      ],
+      "causes": [
+        "MISSING_INFO",
+        "NO_RULE"
+      ],
+      "observable_signal": "El 18% llega sin servicio, urgencia o resultado esperado claramente definidos.",
+      "frequency": {
+        "mode": "PERCENT",
+        "value": 18
+      },
+      "active_time_loss": {
+        "value": 7,
+        "unit": "MIN"
+      },
+      "time_accounting": {
+        "mode": "BREAKDOWN",
+        "step_id": "S02"
+      },
+      "non_time_impacts": [
+        "CUSTOMER",
+        "EMPLOYEE"
+      ],
+      "workarounds": [
+        "CHASE",
+        "EMAIL"
+      ],
+      "evidence": "EV02"
+    },
+    {
+      "friction_id": "F03",
+      "type": "P04",
+      "step_ids": [
+        "S03",
+        "S05"
+      ],
+      "causes": [
+        "NO_OWNER",
+        "NO_VISIBILITY"
+      ],
+      "observable_signal": "En el 20% de peticiones se consulta por correo quién debe asumir el caso.",
+      "frequency": {
+        "mode": "PERCENT",
+        "value": 20
+      },
+      "active_time_loss": {
+        "value": 3,
+        "unit": "MIN"
+      },
+      "time_accounting": {
+        "mode": "INCLUDED",
+        "step_id": "S03"
+      },
+      "non_time_impacts": [
+        "EMPLOYEE",
+        "MANAGEMENT"
+      ],
+      "workarounds": [
+        "MEETING",
+        "EMAIL"
+      ],
+      "evidence": "EV02"
+    }
+  ],
+  "risks": [
+    {
+      "risk_id": "R01",
+      "description": "La descripción ambigua ocasiona asignación a un servicio o responsable equivocado.",
+      "step_ids": [
+        "S02",
+        "S03",
+        "S05"
+      ],
+      "categories": [
+        "RC02"
+      ],
+      "likelihood": "4",
+      "impact": "3",
+      "controls_present": false,
+      "reversibility": "REVERSIBLE",
+      "material_financial_or_compliance": false
+    },
+    {
+      "risk_id": "R02",
+      "description": "Acceso indebido a peticiones de otras áreas por permisos no segmentados.",
+      "step_ids": [
+        "S05",
+        "S06"
+      ],
+      "categories": [
+        "RC04"
+      ],
+      "likelihood": "3",
+      "impact": "4",
+      "controls_present": true,
+      "reversibility": "PARTIAL",
+      "material_financial_or_compliance": true
+    }
+  ],
+  "risk_profile": {
+    "sensitive_data": [
+      "PERSONAL",
+      "CONFIDENTIAL"
+    ],
+    "reversibility": {
+      "level": "REVERSIBLE"
+    },
+    "human_only_actions": [
+      {
+        "code": "FINAL_DECISION"
+      },
+      {
+        "code": "CUSTOMER_COMMITMENT"
+      },
+      {
+        "code": "EXCEPTION"
+      }
+    ]
+  },
+  "constraints": [
+    {
+      "type": "OWNERSHIP"
+    },
+    {
+      "type": "RESOURCE"
+    },
+    {
+      "type": "CHANGE"
+    },
+    {
+      "type": "MUST_KEEP",
+      "option": "HUMAN_DECISION"
+    },
+    {
+      "type": "MUST_KEEP",
+      "option": "CUSTOMER_CHANNEL"
+    },
+    {
+      "type": "PLATFORM",
+      "option": "KEEP_EXISTING"
+    },
+    {
+      "type": "PLATFORM",
+      "option": "MICROSOFT"
+    },
+    {
+      "type": "SECURITY",
+      "option": "RBAC"
+    },
+    {
+      "type": "SECURITY",
+      "option": "AUDIT_LOG"
+    },
+    {
+      "type": "CHANGE",
+      "option": "TRAINING"
+    },
+    {
+      "type": "CHANGE",
+      "option": "PHASED"
+    },
+    {
+      "type": "CHANGE",
+      "option": "CHAMPION"
+    },
+    {
+      "type": "BUDGET",
+      "option": "3K_6K"
+    }
+  ],
+  "economics": {
+    "role_costs": [
+      {
+        "role": "ALL_ROLES",
+        "eur_per_hour": 24
+      }
+    ],
+    "tool_costs": [
+      {
+        "tool": "Herramienta actual",
+        "eur": 720,
+        "period": "YEAR",
+        "attribution_basis": "Asignación sintética de 60 euros mensuales de la herramienta de tareas a la gestión de peticiones; no supone ahorro al automatizar."
+      }
+    ]
+  }
+}

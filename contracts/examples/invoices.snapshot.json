@@ -1,0 +1,628 @@
+{
+  "contract_version": "1.0.0",
+  "engagement": {
+    "engagement_id": "INVOICE",
+    "company_id": "CRM-INVOICE",
+    "primary_contact": {
+      "role": "Administración / Finanzas"
+    },
+    "session_objectives": [
+      {
+        "code": "UNDERSTAND"
+      },
+      {
+        "code": "REDUCE_TIME"
+      },
+      {
+        "code": "CONTROL"
+      }
+    ],
+    "success_criteria": [
+      {
+        "code": "CLARITY"
+      },
+      {
+        "code": "PRIORITIES"
+      },
+      {
+        "code": "ECONOMIC_CASE"
+      }
+    ],
+    "next_step": {
+      "action": "REQUEST_EVIDENCE",
+      "owner": "Elena Vidal",
+      "due_date": "2026-10-14"
+    },
+    "internal_notes": "Escenario sintético declarado: 160 facturas/mes; 25% requiere aprobación. La decisión financiera sigue siendo humana. Verificar facturas, pedidos, plazos y prorrateo de licencias antes de publicar cifras."
+  },
+  "process": {
+    "name": "Recepción y registro de facturas de proveedor",
+    "trigger": {
+      "code": "DOC_RECEIVED",
+      "detail": "Factura PDF recibida en buzón de proveedores."
+    },
+    "outcome": {
+      "code": "DATA_UPDATED",
+      "detail": "Se registra en ERP y archiva el documento enlazado al pedido; se conserva aprobación cuando es necesaria."
+    },
+    "criticality": "4",
+    "variants": [
+      {
+        "dimension": "AMOUNT"
+      },
+      {
+        "dimension": "CASE_TYPE"
+      },
+      {
+        "dimension": "STANDARD"
+      },
+      {
+        "dimension": "FINANCIAL"
+      }
+    ],
+    "volume": {
+      "value": 160,
+      "period": "MONTH"
+    },
+    "peak_volume": {
+      "value": 230,
+      "period": "MONTH"
+    },
+    "sla": {
+      "value": 48,
+      "unit": "H"
+    },
+    "lead_time": {
+      "value": 72,
+      "unit": "H"
+    },
+    "backlog": 38,
+    "first_time_wrong_rate": {
+      "mode": "PERCENT",
+      "value": 8
+    },
+    "master_data": [
+      {
+        "code": "MASTER_DATA"
+      },
+      {
+        "code": "RECORD"
+      }
+    ],
+    "data_quality_issues": [
+      {
+        "code": "MISSING"
+      },
+      {
+        "code": "DUPLICATE"
+      }
+    ],
+    "future_outcomes": [
+      {
+        "code": "LESS_MANUAL",
+        "rank": 1
+      },
+      {
+        "code": "TRACEABILITY",
+        "rank": 2
+      },
+      {
+        "code": "CONTROL",
+        "rank": 3
+      },
+      {
+        "code": "LESS_WAIT",
+        "rank": 4
+      }
+    ]
+  },
+  "steps": [
+    {
+      "step_id": "S01",
+      "name": "Recibir factura PDF",
+      "type": "ST02",
+      "actor": "ADMIN",
+      "tool": "EMAIL",
+      "channels": [
+        "EMAIL"
+      ],
+      "inputs": [
+        {
+          "code": "EMAIL"
+        },
+        {
+          "code": "PDF"
+        }
+      ],
+      "outputs": [
+        {
+          "code": "PDF"
+        }
+      ],
+      "active_time": {
+        "value": 3,
+        "unit": "MIN"
+      },
+      "wait_time": {
+        "value": 0,
+        "unit": "MIN"
+      },
+      "rework_time": {
+        "value": 0,
+        "unit": "MIN"
+      },
+      "error_rate": {
+        "mode": "PERCENT",
+        "value": 0
+      },
+      "manual_actions": [
+        "DOWNLOAD",
+        "RENAME"
+      ],
+      "automation_state": "PARTIAL",
+      "next_step_id": "S02"
+    },
+    {
+      "step_id": "S02",
+      "name": "Validar emisor, número, CIF e importe",
+      "type": "ST02",
+      "actor": "FINANCE",
+      "tool": "ERP",
+      "channels": [
+        "EMAIL"
+      ],
+      "inputs": [
+        {
+          "code": "PDF"
+        },
+        {
+          "code": "MASTER_DATA"
+        }
+      ],
+      "outputs": [
+        {
+          "code": "RECORD"
+        }
+      ],
+      "active_time": {
+        "value": 8,
+        "unit": "MIN"
+      },
+      "wait_time": {
+        "value": 90,
+        "unit": "MIN"
+      },
+      "rework_time": {
+        "value": 10,
+        "unit": "MIN"
+      },
+      "error_rate": {
+        "mode": "PERCENT",
+        "value": 8
+      },
+      "manual_actions": [
+        "SEARCH",
+        "CHECK",
+        "COMPARE"
+      ],
+      "automation_state": "MANUAL",
+      "next_step_id": "S03"
+    },
+    {
+      "step_id": "S03",
+      "name": "Cotejar pedido y albarán",
+      "type": "ST02",
+      "actor": "FINANCE",
+      "tool": "ERP",
+      "channels": [
+        "EMAIL"
+      ],
+      "inputs": [
+        {
+          "code": "PDF"
+        },
+        {
+          "code": "RECORD"
+        },
+        {
+          "code": "MASTER_DATA"
+        }
+      ],
+      "outputs": [
+        {
+          "code": "RECORD"
+        }
+      ],
+      "active_time": {
+        "value": 7,
+        "unit": "MIN"
+      },
+      "wait_time": {
+        "value": 60,
+        "unit": "MIN"
+      },
+      "rework_time": {
+        "value": 15,
+        "unit": "MIN"
+      },
+      "error_rate": {
+        "mode": "PERCENT",
+        "value": 6
+      },
+      "manual_actions": [
+        "SEARCH",
+        "COMPARE"
+      ],
+      "automation_state": "MANUAL",
+      "next_step_id": "S04"
+    },
+    {
+      "step_id": "S04",
+      "name": "Determinar si procede aprobación",
+      "type": "ST04",
+      "actor": "FINANCE",
+      "tool": "ERP",
+      "channels": [
+        "EMAIL"
+      ],
+      "inputs": [
+        {
+          "code": "RECORD"
+        }
+      ],
+      "outputs": [
+        {
+          "code": "APPROVAL"
+        }
+      ],
+      "active_time": {
+        "value": 2,
+        "unit": "MIN"
+      },
+      "wait_time": {
+        "value": 0,
+        "unit": "MIN"
+      },
+      "rework_time": {
+        "value": 0,
+        "unit": "MIN"
+      },
+      "error_rate": {
+        "mode": "PERCENT",
+        "value": 0
+      },
+      "manual_actions": [
+        "CHECK"
+      ],
+      "automation_state": "MANUAL",
+      "next_step_id": "S05"
+    },
+    {
+      "step_id": "S05",
+      "name": "Aprobar factura por dirección",
+      "type": "ST05",
+      "actor": "MANAGER",
+      "tool": "EMAIL",
+      "channels": [
+        "EMAIL"
+      ],
+      "inputs": [
+        {
+          "code": "PDF"
+        },
+        {
+          "code": "RECORD"
+        }
+      ],
+      "outputs": [
+        {
+          "code": "APPROVAL"
+        }
+      ],
+      "active_time": {
+        "value": 6,
+        "unit": "MIN"
+      },
+      "wait_time": {
+        "value": 720,
+        "unit": "MIN"
+      },
+      "rework_time": {
+        "value": 0,
+        "unit": "MIN"
+      },
+      "error_rate": {
+        "mode": "PERCENT",
+        "value": 0
+      },
+      "manual_actions": [
+        "CHECK",
+        "SEND"
+      ],
+      "automation_state": "MANUAL",
+      "next_step_id": "S06"
+    },
+    {
+      "step_id": "S06",
+      "name": "Registrar en ERP y archivar expediente",
+      "type": "ST02",
+      "actor": "ADMIN",
+      "tool": "ERP",
+      "channels": [
+        "EMAIL"
+      ],
+      "inputs": [
+        {
+          "code": "PDF"
+        },
+        {
+          "code": "RECORD"
+        },
+        {
+          "code": "APPROVAL"
+        }
+      ],
+      "outputs": [
+        {
+          "code": "RECORD"
+        },
+        {
+          "code": "DOC"
+        }
+      ],
+      "active_time": {
+        "value": 5,
+        "unit": "MIN"
+      },
+      "wait_time": {
+        "value": 0,
+        "unit": "MIN"
+      },
+      "rework_time": {
+        "value": 0,
+        "unit": "MIN"
+      },
+      "error_rate": {
+        "mode": "PERCENT",
+        "value": 0
+      },
+      "manual_actions": [
+        "REKEY",
+        "UPLOAD",
+        "UPDATE_STATUS"
+      ],
+      "automation_state": "PARTIAL",
+      "next_step_id": null
+    }
+  ],
+  "frictions": [
+    {
+      "friction_id": "F01",
+      "type": "P02",
+      "step_ids": [
+        "S02"
+      ],
+      "causes": [
+        "MISSING_INFO",
+        "DATA_QUALITY"
+      ],
+      "observable_signal": "El 8% llega sin pedido o CIF correcto; se devuelve al proveedor para completar.",
+      "frequency": {
+        "mode": "PERCENT",
+        "value": 8
+      },
+      "active_time_loss": {
+        "value": 10,
+        "unit": "MIN"
+      },
+      "time_accounting": {
+        "mode": "BREAKDOWN",
+        "step_id": "S02"
+      },
+      "non_time_impacts": [
+        "QUALITY",
+        "EMPLOYEE"
+      ],
+      "workarounds": [
+        "EMAIL",
+        "MANUAL_CHECK"
+      ],
+      "evidence": "EV02"
+    },
+    {
+      "friction_id": "F02",
+      "type": "P07",
+      "step_ids": [
+        "S05"
+      ],
+      "causes": [
+        "APPROVAL",
+        "NO_VISIBILITY"
+      ],
+      "observable_signal": "El 25% de las facturas queda pendiente de dirección aproximadamente 12 horas.",
+      "frequency": {
+        "mode": "PERCENT",
+        "value": 25
+      },
+      "active_time_loss": {
+        "value": 0,
+        "unit": "MIN"
+      },
+      "time_accounting": {
+        "mode": "INCLUDED",
+        "step_id": "S05"
+      },
+      "non_time_impacts": [
+        "FINANCIAL",
+        "MANAGEMENT"
+      ],
+      "workarounds": [
+        "CHASE",
+        "EMAIL"
+      ],
+      "evidence": "EV02"
+    },
+    {
+      "friction_id": "F03",
+      "type": "P03",
+      "step_ids": [
+        "S06"
+      ],
+      "causes": [
+        "NO_INTEGRATION",
+        "MANUAL_HANDOFF"
+      ],
+      "observable_signal": "Administración vuelve a teclear en el ERP número, importe y proveedor del PDF.",
+      "frequency": {
+        "mode": "PERCENT",
+        "value": 100
+      },
+      "active_time_loss": {
+        "value": 5,
+        "unit": "MIN"
+      },
+      "time_accounting": {
+        "mode": "INCLUDED",
+        "step_id": "S06"
+      },
+      "non_time_impacts": [
+        "QUALITY",
+        "EMPLOYEE"
+      ],
+      "workarounds": [
+        "DOUBLE_ENTRY"
+      ],
+      "evidence": "EV02"
+    }
+  ],
+  "risks": [
+    {
+      "risk_id": "R01",
+      "description": "Pago duplicado de la misma factura por ausencia de control de número de proveedor.",
+      "step_ids": [
+        "S02",
+        "S06"
+      ],
+      "categories": [
+        "RC06"
+      ],
+      "likelihood": "3",
+      "impact": "4",
+      "controls_present": true,
+      "reversibility": "PARTIAL",
+      "material_financial_or_compliance": true
+    },
+    {
+      "risk_id": "R02",
+      "description": "Factura por encima del umbral registrada sin la autorización exigida.",
+      "step_ids": [
+        "S04",
+        "S05"
+      ],
+      "categories": [
+        "RC05"
+      ],
+      "likelihood": "3",
+      "impact": "5",
+      "controls_present": true,
+      "reversibility": "HARD",
+      "material_financial_or_compliance": true
+    }
+  ],
+  "risk_profile": {
+    "sensitive_data": [
+      "FINANCIAL",
+      "PERSONAL",
+      "CONFIDENTIAL"
+    ],
+    "reversibility": {
+      "level": "PARTIAL"
+    },
+    "human_only_actions": [
+      {
+        "code": "FINAL_DECISION"
+      },
+      {
+        "code": "FINANCIAL_ACTION"
+      },
+      {
+        "code": "DELETE"
+      }
+    ]
+  },
+  "constraints": [
+    {
+      "type": "COMPLIANCE"
+    },
+    {
+      "type": "OWNERSHIP"
+    },
+    {
+      "type": "PLATFORM"
+    },
+    {
+      "type": "MUST_KEEP",
+      "option": "HUMAN_DECISION"
+    },
+    {
+      "type": "MUST_KEEP",
+      "option": "APPROVAL"
+    },
+    {
+      "type": "MUST_KEEP",
+      "option": "POLICY"
+    },
+    {
+      "type": "MUST_KEEP",
+      "option": "TOOL"
+    },
+    {
+      "type": "PLATFORM",
+      "option": "KEEP_EXISTING"
+    },
+    {
+      "type": "PLATFORM",
+      "option": "CRM_NATIVE"
+    },
+    {
+      "type": "SECURITY",
+      "option": "RBAC"
+    },
+    {
+      "type": "SECURITY",
+      "option": "AUDIT_LOG"
+    },
+    {
+      "type": "SECURITY",
+      "option": "MFA"
+    },
+    {
+      "type": "CHANGE",
+      "option": "TRAINING"
+    },
+    {
+      "type": "CHANGE",
+      "option": "NO_DOWNTIME"
+    },
+    {
+      "type": "BUDGET",
+      "option": "6K_15K"
+    }
+  ],
+  "economics": {
+    "role_costs": [
+      {
+        "role": "ALL_ROLES",
+        "eur_per_hour": 26
+      }
+    ],
+    "tool_costs": [
+      {
+        "tool": "Herramienta actual",
+        "eur": 960,
+        "period": "YEAR",
+        "attribution_basis": "Licencia existente del ERP: atribución simulada de 80 €/mes a la actividad de registro de facturas. Sin asumir que sea eliminable."
+      }
+    ]
+  }
+}

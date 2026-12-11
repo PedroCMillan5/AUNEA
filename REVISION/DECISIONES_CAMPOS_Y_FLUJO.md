@@ -1,6 +1,6 @@
 # AUNEA — Decisiones sobre campos y flujo de datos del diagnóstico
 
-Estado: PROPUESTA DE INGENIERÍA, pendiente de que el propietario la valide.
+Estado: APROBADO por el propietario (visto bueno). Corrección F0: DF052 pasa de FUSIONAR a QUITAR (ver contracts/README.md).
 No se ha cambiado código. El detalle campo por campo (decisión, destino y motivo) está en
 `AUNEA_revision_campos.xlsx`, hoja **Campos**, columnas P–R.
 
@@ -30,8 +30,8 @@ Reglas que aplican a todo el diagnóstico:
 |---|---|---|
 | MANTENER | 60 | Sigue siendo pregunta (15 de ellos son atributos de cada paso del mapa) |
 | CALCULADO | 15 | Lo deriva el sistema; el consultor solo confirma |
-| FUSIONAR | 11 | Se integra en otro campo |
-| QUITAR | 8 | Se elimina; lo que tenga valor pasa a fricción o evidencia posterior |
+| FUSIONAR | 10 | Se integra en otro campo |
+| QUITAR | 9 | Se elimina; lo que tenga valor pasa a fricción, riesgo o evidencia posterior |
 | MOVER A CRM | 6 | Se captura una vez en Empresa u Oportunidad |
 
 De 100 campos quedan **60 preguntas**. El tiempo estimado de preguntas a nivel de proceso
