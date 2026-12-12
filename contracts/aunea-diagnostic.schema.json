@@ -675,17 +675,20 @@
       "properties": {
         "value": {
           "type": "number",
-          "minimum": 0
+          "minimum": 0,
+          "title": "Valor"
         },
         "unit": {
           "enum": [
             "MIN",
             "H",
             "D"
-          ]
+          ],
+          "title": "Unidad"
         },
         "evidence": {
-          "$ref": "#/$defs/Evidence"
+          "$ref": "#/$defs/Evidence",
+          "title": "Evidencia"
         }
       }
     },
@@ -699,13 +702,16 @@
       "properties": {
         "value": {
           "type": "number",
-          "minimum": 0
+          "minimum": 0,
+          "title": "Valor"
         },
         "period": {
-          "$ref": "#/$defs/OS_PERIOD"
+          "$ref": "#/$defs/OS_PERIOD",
+          "title": "Periodo"
         },
         "evidence": {
-          "$ref": "#/$defs/Evidence"
+          "$ref": "#/$defs/Evidence",
+          "title": "Evidencia"
         }
       }
     },
@@ -722,30 +728,36 @@
           "enum": [
             "PERCENT",
             "COUNT"
-          ]
+          ],
+          "title": "Modo"
         },
         "value": {
           "type": "number",
-          "minimum": 0
+          "minimum": 0,
+          "title": "Valor"
         },
         "period": {
-          "$ref": "#/$defs/OS_PERIOD"
+          "$ref": "#/$defs/OS_PERIOD",
+          "title": "Periodo"
         },
         "evidence": {
-          "$ref": "#/$defs/Evidence"
+          "$ref": "#/$defs/Evidence",
+          "title": "Evidencia"
         }
       },
       "if": {
         "properties": {
           "mode": {
-            "const": "PERCENT"
+            "const": "PERCENT",
+            "title": "Modo"
           }
         }
       },
       "then": {
         "properties": {
           "value": {
-            "maximum": 100
+            "maximum": 100,
+            "title": "Valor"
           }
         }
       },
@@ -765,10 +777,12 @@
       "properties": {
         "eur": {
           "type": "number",
-          "minimum": 0
+          "minimum": 0,
+          "title": "Importe (€)"
         },
         "period": {
-          "$ref": "#/$defs/OS_PERIOD"
+          "$ref": "#/$defs/OS_PERIOD",
+          "title": "Periodo"
         },
         "mechanism": {
           "type": "string",
@@ -776,7 +790,8 @@
           "description": "Mecanismo causal de la pérdida (obligatorio en el Master)."
         },
         "evidence": {
-          "$ref": "#/$defs/Evidence"
+          "$ref": "#/$defs/Evidence",
+          "title": "Evidencia"
         }
       }
     },
@@ -788,11 +803,13 @@
       ],
       "properties": {
         "code": {
-          "type": "string"
+          "type": "string",
+          "title": "Opción"
         },
         "detail": {
           "type": "string",
-          "maxLength": 300
+          "maxLength": 300,
+          "title": "Detalle"
         }
       }
     },
@@ -802,11 +819,14 @@
       "additionalProperties": false,
       "properties": {
         "contact_id": {
-          "type": "string"
+          "type": "string",
+          "x-ref": "contacts",
+          "title": "Contacto"
         },
         "role": {
           "type": "string",
-          "maxLength": 100
+          "maxLength": 100,
+          "title": "Rol"
         }
       },
       "anyOf": [
@@ -866,11 +886,13 @@
             ],
             "properties": {
               "code": {
-                "$ref": "#/$defs/OS_SESSION_OBJECTIVE"
+                "$ref": "#/$defs/OS_SESSION_OBJECTIVE",
+                "title": "Opción"
               },
               "detail": {
                 "type": "string",
-                "maxLength": 300
+                "maxLength": 300,
+                "title": "Detalle"
               }
             }
           },
@@ -889,11 +911,13 @@
             ],
             "properties": {
               "code": {
-                "$ref": "#/$defs/OS_SUCCESS_DIMENSION"
+                "$ref": "#/$defs/OS_SUCCESS_DIMENSION",
+                "title": "Opción"
               },
               "detail": {
                 "type": "string",
-                "maxLength": 300
+                "maxLength": 300,
+                "title": "Detalle"
               }
             }
           },
@@ -909,7 +933,8 @@
           },
           "maxItems": 5,
           "x-field-id": "DF096",
-          "description": "Fricciones prioritarias para el cliente, en orden."
+          "description": "Fricciones prioritarias para el cliente, en orden.",
+          "x-ref": "frictions"
         },
         "next_step": {
           "type": "object",
@@ -919,18 +944,22 @@
           ],
           "properties": {
             "action": {
-              "$ref": "#/$defs/OS_NEXT_STEP"
+              "$ref": "#/$defs/OS_NEXT_STEP",
+              "title": "Acción"
             },
             "detail": {
               "type": "string",
-              "maxLength": 300
+              "maxLength": 300,
+              "title": "Detalle"
             },
             "owner": {
-              "type": "string"
+              "type": "string",
+              "title": "Responsable"
             },
             "due_date": {
               "type": "string",
-              "format": "date"
+              "format": "date",
+              "title": "Fecha"
             }
           },
           "x-field-id": "DF098",
@@ -968,11 +997,13 @@
           ],
           "properties": {
             "code": {
-              "$ref": "#/$defs/OS_TRIGGER_TYPE"
+              "$ref": "#/$defs/OS_TRIGGER_TYPE",
+              "title": "Opción"
             },
             "detail": {
               "type": "string",
-              "maxLength": 300
+              "maxLength": 300,
+              "title": "Detalle"
             }
           },
           "x-field-id": "DF012",
@@ -986,11 +1017,13 @@
           ],
           "properties": {
             "code": {
-              "$ref": "#/$defs/OS_OUTCOME_TYPE"
+              "$ref": "#/$defs/OS_OUTCOME_TYPE",
+              "title": "Opción"
             },
             "detail": {
               "type": "string",
-              "maxLength": 300
+              "maxLength": 300,
+              "title": "Detalle"
             }
           },
           "x-field-id": "DF013",
@@ -1002,7 +1035,8 @@
               "$ref": "#/$defs/PersonRef"
             },
             {
-              "const": "NO_CLEAR_OWNER"
+              "const": "NO_CLEAR_OWNER",
+              "title": "Sin responsable claro"
             }
           ],
           "x-field-id": "DF016",
@@ -1030,11 +1064,13 @@
                   {
                     "$ref": "#/$defs/OS_PRIORITY_CLASS"
                   }
-                ]
+                ],
+                "title": "Dimensión"
               },
               "detail": {
                 "type": "string",
-                "maxLength": 300
+                "maxLength": 300,
+                "title": "Detalle"
               }
             }
           },
@@ -1057,7 +1093,8 @@
               "$ref": "#/$defs/Duration"
             },
             {
-              "const": "NO_SLA"
+              "const": "NO_SLA",
+              "title": "No hay tiempo objetivo"
             }
           ],
           "x-field-id": "DF025",
@@ -1075,7 +1112,8 @@
               "minimum": 0
             },
             {
-              "const": "NOT_MEASURED"
+              "const": "NOT_MEASURED",
+              "title": "No se mide"
             }
           ],
           "x-field-id": "DF027",
@@ -1096,11 +1134,13 @@
             ],
             "properties": {
               "code": {
-                "$ref": "#/$defs/OS_ARTIFACT_TYPE"
+                "$ref": "#/$defs/OS_ARTIFACT_TYPE",
+                "title": "Opción"
               },
               "detail": {
                 "type": "string",
-                "maxLength": 300
+                "maxLength": 300,
+                "title": "Detalle"
               }
             }
           },
@@ -1118,17 +1158,21 @@
             ],
             "properties": {
               "code": {
-                "$ref": "#/$defs/OS_DATA_QUALITY_ISSUE"
+                "$ref": "#/$defs/OS_DATA_QUALITY_ISSUE",
+                "title": "Opción"
               },
               "detail": {
                 "type": "string",
-                "maxLength": 300
+                "maxLength": 300,
+                "title": "Detalle"
               },
               "step_ids": {
                 "type": "array",
                 "items": {
                   "type": "string"
-                }
+                },
+                "x-ref": "steps",
+                "title": "Pasos"
               }
             }
           },
@@ -1147,16 +1191,19 @@
             ],
             "properties": {
               "code": {
-                "$ref": "#/$defs/OS_FUTURE_OUTCOME"
+                "$ref": "#/$defs/OS_FUTURE_OUTCOME",
+                "title": "Opción"
               },
               "rank": {
                 "type": "integer",
                 "minimum": 1,
-                "maximum": 5
+                "maximum": 5,
+                "title": "Orden"
               },
               "detail": {
                 "type": "string",
-                "maxLength": 300
+                "maxLength": 300,
+                "title": "Detalle"
               }
             }
           },
@@ -1177,7 +1224,9 @@
       ],
       "properties": {
         "step_id": {
-          "type": "string"
+          "type": "string",
+          "x-ref": "steps",
+          "title": "Paso"
         },
         "name": {
           "type": "string",
@@ -1219,11 +1268,13 @@
             ],
             "properties": {
               "code": {
-                "$ref": "#/$defs/OS_ARTIFACT_TYPE"
+                "$ref": "#/$defs/OS_ARTIFACT_TYPE",
+                "title": "Opción"
               },
               "detail": {
                 "type": "string",
-                "maxLength": 300
+                "maxLength": 300,
+                "title": "Detalle"
               }
             }
           },
@@ -1241,11 +1292,13 @@
             ],
             "properties": {
               "code": {
-                "$ref": "#/$defs/OS_ARTIFACT_TYPE"
+                "$ref": "#/$defs/OS_ARTIFACT_TYPE",
+                "title": "Opción"
               },
               "detail": {
                 "type": "string",
-                "maxLength": 300
+                "maxLength": 300,
+                "title": "Detalle"
               }
             }
           },
@@ -1265,22 +1318,26 @@
               "enum": [
                 "ALL",
                 "PERCENT"
-              ]
+              ],
+              "title": "Modo"
             },
             "value": {
               "type": "number",
               "minimum": 0,
-              "maximum": 100
+              "maximum": 100,
+              "title": "Valor"
             },
             "condition": {
               "type": "string",
-              "maxLength": 200
+              "maxLength": 200,
+              "title": "Condición"
             }
           },
           "if": {
             "properties": {
               "mode": {
-                "const": "PERCENT"
+                "const": "PERCENT",
+                "title": "Modo"
               }
             }
           },
@@ -1293,7 +1350,8 @@
         "occurrences_per_case": {
           "type": "number",
           "minimum": 0,
-          "default": 1
+          "default": 1,
+          "title": "Veces por caso"
         },
         "active_time": {
           "$ref": "#/$defs/Duration",
@@ -1325,11 +1383,13 @@
             ],
             "properties": {
               "code": {
-                "$ref": "#/$defs/OS_DECISION_CRITERIA"
+                "$ref": "#/$defs/OS_DECISION_CRITERIA",
+                "title": "Opción"
               },
               "detail": {
                 "type": "string",
-                "maxLength": 300
+                "maxLength": 300,
+                "title": "Detalle"
               }
             }
           },
@@ -1343,7 +1403,8 @@
             "null"
           ],
           "x-field-id": "DF042",
-          "description": "Siguiente paso normal (null = último)."
+          "description": "Siguiente paso normal (null = último).",
+          "x-ref": "steps"
         },
         "exceptions": {
           "type": "array",
@@ -1355,14 +1416,18 @@
             ],
             "properties": {
               "type": {
-                "$ref": "#/$defs/OS_EXCEPTION_TYPE"
+                "$ref": "#/$defs/OS_EXCEPTION_TYPE",
+                "title": "Tipo"
               },
               "go_to_step_id": {
-                "type": "string"
+                "type": "string",
+                "x-ref": "steps",
+                "title": "Va al paso"
               },
               "detail": {
                 "type": "string",
-                "maxLength": 300
+                "maxLength": 300,
+                "title": "Detalle"
               }
             }
           },
@@ -1383,11 +1448,13 @@
           "description": "Nivel de automatización actual."
         },
         "evidence": {
-          "$ref": "#/$defs/Evidence"
+          "$ref": "#/$defs/Evidence",
+          "title": "Evidencia"
         },
         "notes": {
           "type": "string",
-          "maxLength": 300
+          "maxLength": 300,
+          "title": "Notas"
         }
       }
     },
@@ -1413,7 +1480,8 @@
         },
         "client_label": {
           "type": "string",
-          "maxLength": 100
+          "maxLength": 100,
+          "title": "Cómo lo llama el cliente"
         },
         "step_ids": {
           "type": "array",
@@ -1422,7 +1490,8 @@
             "type": "string"
           },
           "x-field-id": "DF059",
-          "description": "Pasos afectados."
+          "description": "Pasos afectados.",
+          "x-ref": "steps"
         },
         "causes": {
           "type": "array",
@@ -1435,7 +1504,8 @@
         },
         "observable_signal": {
           "type": "string",
-          "maxLength": 500
+          "maxLength": 500,
+          "title": "Señal observable"
         },
         "frequency": {
           "$ref": "#/$defs/Rate",
@@ -1448,7 +1518,8 @@
           "description": "Trabajo activo perdido por ocurrencia."
         },
         "wait_time_loss": {
-          "$ref": "#/$defs/Duration"
+          "$ref": "#/$defs/Duration",
+          "title": "Espera añadida"
         },
         "time_accounting": {
           "description": "Relación del tiempo perdido con los tiempos del paso, para no contarlo dos veces.",
@@ -1465,10 +1536,13 @@
                 "BREAKDOWN",
                 "ADDITIONAL"
               ],
-              "description": "INCLUDED: ya está en el paso. BREAKDOWN: explica parte del retrabajo del paso. ADDITIONAL: trabajo no registrado en el paso."
+              "description": "INCLUDED: ya está en el paso. BREAKDOWN: explica parte del retrabajo del paso. ADDITIONAL: trabajo no registrado en el paso.",
+              "title": "Modo"
             },
             "step_id": {
-              "type": "string"
+              "type": "string",
+              "x-ref": "steps",
+              "title": "Paso"
             }
           }
         },
@@ -1494,11 +1568,13 @@
           "description": "Cómo se compensa hoy."
         },
         "evidence": {
-          "$ref": "#/$defs/Evidence"
+          "$ref": "#/$defs/Evidence",
+          "title": "Evidencia"
         },
         "notes": {
           "type": "string",
-          "maxLength": 300
+          "maxLength": 300,
+          "title": "Notas"
         }
       }
     },
@@ -1526,7 +1602,9 @@
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "x-ref": "steps",
+          "title": "Pasos"
         },
         "categories": {
           "type": "array",
@@ -1557,11 +1635,13 @@
             ],
             "properties": {
               "code": {
-                "$ref": "#/$defs/OS_CONTROL_TYPE"
+                "$ref": "#/$defs/OS_CONTROL_TYPE",
+                "title": "Opción"
               },
               "detail": {
                 "type": "string",
-                "maxLength": 300
+                "maxLength": 300,
+                "title": "Detalle"
               }
             }
           },
@@ -1574,10 +1654,12 @@
           "description": "Si existen controles efectivos (lo usa el motor de riesgo)."
         },
         "reversibility": {
-          "$ref": "#/$defs/OS_REVERSIBILITY"
+          "$ref": "#/$defs/OS_REVERSIBILITY",
+          "title": "Reversibilidad"
         },
         "material_financial_or_compliance": {
-          "type": "boolean"
+          "type": "boolean",
+          "title": "Impacto material, financiero o de cumplimiento"
         }
       }
     },
@@ -1601,13 +1683,16 @@
           ],
           "properties": {
             "level": {
-              "$ref": "#/$defs/OS_REVERSIBILITY"
+              "$ref": "#/$defs/OS_REVERSIBILITY",
+              "title": "Nivel"
             },
             "step_ids": {
               "type": "array",
               "items": {
                 "type": "string"
-              }
+              },
+              "x-ref": "steps",
+              "title": "Pasos"
             }
           },
           "x-field-id": "DF074",
@@ -1623,17 +1708,21 @@
             ],
             "properties": {
               "code": {
-                "$ref": "#/$defs/OS_NO_AUTOMATE"
+                "$ref": "#/$defs/OS_NO_AUTOMATE",
+                "title": "Opción"
               },
               "step_ids": {
                 "type": "array",
                 "items": {
                   "type": "string"
-                }
+                },
+                "x-ref": "steps",
+                "title": "Pasos"
               },
               "detail": {
                 "type": "string",
-                "maxLength": 300
+                "maxLength": 300,
+                "title": "Detalle"
               }
             }
           },
@@ -1665,18 +1754,22 @@
             "CHANGE",
             "OTHER",
             "MUST_KEEP"
-          ]
+          ],
+          "title": "Tipo"
         },
         "option": {
           "type": "string",
-          "description": "Opción concreta según el tipo (ver allOf)."
+          "description": "Opción concreta según el tipo (ver allOf).",
+          "title": "Opción"
         },
         "detail": {
           "type": "string",
-          "maxLength": 300
+          "maxLength": 300,
+          "title": "Detalle"
         },
         "evidence": {
-          "$ref": "#/$defs/Evidence"
+          "$ref": "#/$defs/Evidence",
+          "title": "Evidencia"
         }
       },
       "allOf": [
@@ -1684,7 +1777,8 @@
           "if": {
             "properties": {
               "type": {
-                "const": "MUST_KEEP"
+                "const": "MUST_KEEP",
+                "title": "Tipo"
               }
             },
             "required": [
@@ -1694,7 +1788,8 @@
           "then": {
             "properties": {
               "option": {
-                "$ref": "#/$defs/OS_MUST_KEEP"
+                "$ref": "#/$defs/OS_MUST_KEEP",
+                "title": "Opción"
               }
             }
           }
@@ -1703,7 +1798,8 @@
           "if": {
             "properties": {
               "type": {
-                "const": "PLATFORM"
+                "const": "PLATFORM",
+                "title": "Tipo"
               }
             },
             "required": [
@@ -1713,7 +1809,8 @@
           "then": {
             "properties": {
               "option": {
-                "$ref": "#/$defs/OS_PLATFORM_PREFERENCE"
+                "$ref": "#/$defs/OS_PLATFORM_PREFERENCE",
+                "title": "Opción"
               }
             }
           }
@@ -1722,7 +1819,8 @@
           "if": {
             "properties": {
               "type": {
-                "const": "SECURITY"
+                "const": "SECURITY",
+                "title": "Tipo"
               }
             },
             "required": [
@@ -1732,7 +1830,8 @@
           "then": {
             "properties": {
               "option": {
-                "$ref": "#/$defs/OS_SECURITY_CONSTRAINT"
+                "$ref": "#/$defs/OS_SECURITY_CONSTRAINT",
+                "title": "Opción"
               }
             }
           }
@@ -1741,7 +1840,8 @@
           "if": {
             "properties": {
               "type": {
-                "const": "CHANGE"
+                "const": "CHANGE",
+                "title": "Tipo"
               }
             },
             "required": [
@@ -1751,7 +1851,8 @@
           "then": {
             "properties": {
               "option": {
-                "$ref": "#/$defs/OS_CHANGE_CONSTRAINT"
+                "$ref": "#/$defs/OS_CHANGE_CONSTRAINT",
+                "title": "Opción"
               }
             }
           }
@@ -1760,7 +1861,8 @@
           "if": {
             "properties": {
               "type": {
-                "const": "BUDGET"
+                "const": "BUDGET",
+                "title": "Tipo"
               }
             },
             "required": [
@@ -1770,7 +1872,8 @@
           "then": {
             "properties": {
               "option": {
-                "$ref": "#/$defs/OS_BUDGET_BAND"
+                "$ref": "#/$defs/OS_BUDGET_BAND",
+                "title": "Opción"
               }
             }
           }
@@ -1797,21 +1900,25 @@
                     "$ref": "#/$defs/OS_ACTOR_ROLE"
                   },
                   {
-                    "const": "ALL_ROLES"
+                    "const": "ALL_ROLES",
+                    "title": "Todos los roles (tarifa media)"
                   }
                 ],
-                "description": "ALL_ROLES = tarifa media única para todos los roles."
+                "description": "ALL_ROLES = tarifa media única para todos los roles.",
+                "title": "Rol"
               },
               "eur_per_hour": {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "title": "€ por hora"
               },
               "practical_capacity": {
                 "$ref": "#/$defs/VolumePerPeriod",
                 "description": "DF077: horas productivas por periodo (opcional)."
               },
               "evidence": {
-                "$ref": "#/$defs/Evidence"
+                "$ref": "#/$defs/Evidence",
+                "title": "Evidencia"
               }
             }
           },
@@ -1830,21 +1937,26 @@
             ],
             "properties": {
               "tool": {
-                "type": "string"
+                "type": "string",
+                "title": "Herramienta"
               },
               "eur": {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "title": "Importe (€)"
               },
               "period": {
-                "$ref": "#/$defs/OS_PERIOD"
+                "$ref": "#/$defs/OS_PERIOD",
+                "title": "Periodo"
               },
               "attribution_basis": {
                 "type": "string",
-                "maxLength": 300
+                "maxLength": 300,
+                "title": "Base de atribución"
               },
               "evidence": {
-                "$ref": "#/$defs/Evidence"
+                "$ref": "#/$defs/Evidence",
+                "title": "Evidencia"
               }
             }
           },
@@ -2016,11 +2128,13 @@
       ],
       "properties": {
         "confirmed_by": {
-          "$ref": "#/$defs/PersonRef"
+          "$ref": "#/$defs/PersonRef",
+          "title": "Confirmado por"
         },
         "confirmed_at": {
           "type": "string",
-          "format": "date-time"
+          "format": "date-time",
+          "title": "Confirmado el"
         },
         "snapshot_version": {
           "type": "integer",

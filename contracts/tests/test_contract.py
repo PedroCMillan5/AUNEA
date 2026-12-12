@@ -22,6 +22,7 @@ def test_schema_is_up_to_date_with_generator():
     before = (ROOT / "contracts/aunea-diagnostic.schema.json").read_text(encoding="utf-8")
     subprocess.run([sys.executable, str(ROOT / "contracts/tools/build_schema.py")], check=True, capture_output=True)
     assert (ROOT / "contracts/aunea-diagnostic.schema.json").read_text(encoding="utf-8") == before
+    assert (ROOT / "3_SYSTEM/frontend/data/aunea-diagnostic.schema.json").read_text(encoding="utf-8") == before
 
 
 def test_three_uat_cases_convert_and_validate(tmp_path):

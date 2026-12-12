@@ -1,0 +1,2146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aunea/contracts/aunea-diagnostic.schema.json",
+  "title": "AUNEA · Diagnóstico de proceso (DiagnosticSnapshot)",
+  "description": "Contrato único entre frontend y servicios. 60 preguntas + 15 calculados. Fuente: REVISION/DECISIONES_CAMPOS_Y_FLUJO.md. Los datos de empresa (DF002-005), la fecha de decisión (DF097) y el permiso de datos (DF099) viven en el CRM.",
+  "x-contract-version": "1.0.0",
+  "x-source-master": "AUNEA_DIAGNOSTIC_DATABASE_v0.9_DIAGNOSTIC_MASTER_V1.xlsx",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "engagement",
+    "process",
+    "steps",
+    "frictions"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "1.0.0"
+    },
+    "engagement": {
+      "$ref": "#/$defs/Engagement"
+    },
+    "process": {
+      "$ref": "#/$defs/Process"
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/Step"
+      }
+    },
+    "frictions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Friction"
+      }
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Risk"
+      }
+    },
+    "risk_profile": {
+      "$ref": "#/$defs/RiskProfile"
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Constraint"
+      }
+    },
+    "economics": {
+      "$ref": "#/$defs/Economics"
+    },
+    "confirmation": {
+      "$ref": "#/$defs/Confirmation"
+    },
+    "derived": {
+      "$ref": "#/$defs/Derived"
+    },
+    "baseline": {
+      "$ref": "#/$defs/Baseline"
+    }
+  },
+  "$defs": {
+    "OS_ACTOR_ROLE": {
+      "enum": [
+        "CUSTOMER",
+        "SALES",
+        "OPERATIONS",
+        "ADMIN",
+        "FINANCE",
+        "HR",
+        "MANAGER",
+        "IT",
+        "LEGAL",
+        "SUPPLIER",
+        "SYSTEM",
+        "OTHER"
+      ],
+      "title": "Rol / actor"
+    },
+    "OS_APPROVAL_TYPE": {
+      "enum": [
+        "MANAGER",
+        "FINANCE",
+        "LEGAL",
+        "CUSTOMER",
+        "SECURITY",
+        "MULTI",
+        "OTHER"
+      ],
+      "title": "Tipo de aprobación"
+    },
+    "OS_ARTIFACT_TYPE": {
+      "enum": [
+        "FORM",
+        "EMAIL",
+        "TEXT",
+        "PDF",
+        "DOC",
+        "SHEET",
+        "IMAGE",
+        "RECORD",
+        "MASTER_DATA",
+        "API",
+        "APPROVAL",
+        "OTHER"
+      ],
+      "title": "Tipo de información / artefacto"
+    },
+    "OS_AUTOMATION_STATE": {
+      "enum": [
+        "MANUAL",
+        "PARTIAL",
+        "AUTOMATED",
+        "UNKNOWN"
+      ],
+      "title": "Estado de automatización"
+    },
+    "OS_BUDGET_BAND": {
+      "enum": [
+        "UNKNOWN",
+        "LT1K",
+        "1K_3K",
+        "3K_6K",
+        "6K_15K",
+        "15K_30K",
+        "GT30K"
+      ],
+      "title": "Contexto presupuestario"
+    },
+    "OS_CHANGE_CONSTRAINT": {
+      "enum": [
+        "LOW_AVAILABILITY",
+        "TRAINING",
+        "RESISTANCE",
+        "PHASED",
+        "NO_DOWNTIME",
+        "CHAMPION",
+        "DOCUMENTATION",
+        "OTHER"
+      ],
+      "title": "Restricción de adopción / cambio"
+    },
+    "OS_COMM_CHANNEL": {
+      "enum": [
+        "EMAIL",
+        "TEAMS",
+        "SLACK",
+        "WHATSAPP",
+        "PHONE",
+        "PORTAL",
+        "SMS",
+        "MEETING",
+        "TICKET",
+        "OTHER"
+      ],
+      "title": "Canal de comunicación"
+    },
+    "OS_CONSTRAINT_TYPE": {
+      "enum": [
+        "BUDGET",
+        "SECURITY",
+        "PLATFORM",
+        "DEADLINE",
+        "COMPLIANCE",
+        "DATA_RESIDENCY",
+        "OWNERSHIP",
+        "RESOURCE",
+        "PROCUREMENT",
+        "CHANGE",
+        "OTHER"
+      ],
+      "title": "Tipo de restricción"
+    },
+    "OS_CONTROL_TYPE": {
+      "enum": [
+        "APPROVAL",
+        "VALIDATION",
+        "PERMISSION",
+        "SEGREGATION",
+        "LOGGING",
+        "RECONCILIATION",
+        "LIMIT",
+        "REVIEW",
+        "BACKUP",
+        "MONITORING",
+        "OTHER"
+      ],
+      "title": "Tipo de control"
+    },
+    "OS_CRITICALITY": {
+      "enum": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "title": "Criticidad del proceso"
+    },
+    "OS_DATA_QUALITY_ISSUE": {
+      "enum": [
+        "MISSING",
+        "DUPLICATE",
+        "FORMAT",
+        "DEFINITION",
+        "OUTDATED",
+        "INVALID",
+        "MASTER",
+        "OTHER"
+      ],
+      "title": "Problema de calidad de datos"
+    },
+    "OS_DECISION_CRITERIA": {
+      "enum": [
+        "THRESHOLD",
+        "CATEGORY",
+        "STATUS",
+        "DOCUMENT",
+        "RISK",
+        "AUTHORITY",
+        "EXPERT",
+        "CUSTOMER",
+        "OTHER"
+      ],
+      "title": "Tipo de criterio de decisión"
+    },
+    "OS_DEMAND_TREND": {
+      "enum": [
+        "DOWN",
+        "STABLE",
+        "UP_LT10",
+        "UP_10_25",
+        "UP_GT25",
+        "UNKNOWN"
+      ],
+      "title": "Tendencia de demanda esperada"
+    },
+    "OS_EVIDENCE_TYPE": {
+      "enum": [
+        "EV01",
+        "EV02",
+        "EV03",
+        "EV04",
+        "EV05",
+        "EV06",
+        "EV07"
+      ],
+      "title": "Tipo de evidencia"
+    },
+    "OS_EXCEPTION_TYPE": {
+      "enum": [
+        "MISSING_DATA",
+        "INVALID_DATA",
+        "SPECIAL_CUSTOMER",
+        "AMOUNT_THRESHOLD",
+        "COMPLIANCE",
+        "SYSTEM_FAILURE",
+        "DEADLINE",
+        "MANUAL_OVERRIDE",
+        "OTHER"
+      ],
+      "title": "Tipo de excepción"
+    },
+    "OS_FRICTION_CAUSE": {
+      "enum": [
+        "NO_RULE",
+        "NO_OWNER",
+        "MISSING_INFO",
+        "TOOL_GAP",
+        "NO_INTEGRATION",
+        "MANUAL_HANDOFF",
+        "APPROVAL",
+        "CAPACITY",
+        "KNOWLEDGE",
+        "DATA_QUALITY",
+        "EXCEPTION",
+        "NO_VISIBILITY",
+        "OTHER"
+      ],
+      "title": "Causa / condición"
+    },
+    "OS_FRICTION_TYPE": {
+      "enum": [
+        "P01",
+        "P02",
+        "P03",
+        "P04",
+        "P05",
+        "P06",
+        "P07",
+        "P08",
+        "P09",
+        "P10",
+        "P11",
+        "P12",
+        "P13",
+        "P14",
+        "P15",
+        "P16",
+        "P17",
+        "P18",
+        "P19",
+        "P20"
+      ],
+      "title": "Tipo de fricción"
+    },
+    "OS_FUTURE_OUTCOME": {
+      "enum": [
+        "LESS_MANUAL",
+        "FASTER",
+        "LESS_WAIT",
+        "QUALITY",
+        "TRACEABILITY",
+        "VISIBILITY",
+        "CUSTOMER",
+        "SCALE",
+        "COST",
+        "CONTROL",
+        "STANDARDIZE",
+        "OTHER"
+      ],
+      "title": "Objetivo futuro"
+    },
+    "OS_MANUAL_ACTION": {
+      "enum": [
+        "COPY",
+        "SEARCH",
+        "DOWNLOAD",
+        "UPLOAD",
+        "RENAME",
+        "FORMAT",
+        "REKEY",
+        "SEND",
+        "CHASE",
+        "CHECK",
+        "COMPARE",
+        "CREATE_DOC",
+        "UPDATE_STATUS",
+        "REPORT",
+        "OTHER"
+      ],
+      "title": "Acción manual"
+    },
+    "OS_MUST_KEEP": {
+      "enum": [
+        "POLICY",
+        "HUMAN_DECISION",
+        "TOOL",
+        "PROCESS_STEP",
+        "CUSTOMER_CHANNEL",
+        "DATA_LOCATION",
+        "VENDOR",
+        "APPROVAL",
+        "OTHER"
+      ],
+      "title": "Elemento que debe mantenerse"
+    },
+    "OS_NEXT_STEP": {
+      "enum": [
+        "SEND_SUMMARY",
+        "REQUEST_EVIDENCE",
+        "REVIEW_RESULTS",
+        "PREPARE_PROPOSAL",
+        "FOLLOWUP_MEETING",
+        "TECH_DISCOVERY",
+        "NO_ACTION",
+        "OTHER"
+      ],
+      "title": "Siguiente paso"
+    },
+    "OS_NON_TIME_IMPACT": {
+      "enum": [
+        "CUSTOMER",
+        "QUALITY",
+        "RISK",
+        "COMPLIANCE",
+        "FINANCIAL",
+        "EMPLOYEE",
+        "REPUTATION",
+        "MANAGEMENT",
+        "OTHER"
+      ],
+      "title": "Impacto no temporal"
+    },
+    "OS_NO_AUTOMATE": {
+      "enum": [
+        "FINAL_DECISION",
+        "FINANCIAL_ACTION",
+        "CUSTOMER_COMMITMENT",
+        "LEGAL",
+        "HR",
+        "DELETE",
+        "SENSITIVE_DATA",
+        "EXCEPTION",
+        "OTHER"
+      ],
+      "title": "Límite de automatización / IA"
+    },
+    "OS_OUTCOME_TYPE": {
+      "enum": [
+        "REGISTERED",
+        "APPROVED",
+        "DELIVERED",
+        "DOCUMENT",
+        "COMMUNICATED",
+        "DATA_UPDATED",
+        "PAYMENT",
+        "CLOSED",
+        "OTHER"
+      ],
+      "title": "Tipo de resultado final"
+    },
+    "OS_PERIOD": {
+      "enum": [
+        "DAY",
+        "WEEK",
+        "MONTH",
+        "QUARTER",
+        "YEAR"
+      ],
+      "title": "Periodo"
+    },
+    "OS_PLATFORM_PREFERENCE": {
+      "enum": [
+        "KEEP_EXISTING",
+        "MICROSOFT",
+        "GOOGLE",
+        "CRM_NATIVE",
+        "NO_CODE",
+        "CUSTOM",
+        "CLOUD",
+        "ON_PREM",
+        "NO_PREFERENCE",
+        "OTHER"
+      ],
+      "title": "Preferencia de plataforma"
+    },
+    "OS_PRIORITY_CLASS": {
+      "enum": [
+        "STANDARD",
+        "URGENT",
+        "VIP",
+        "REGULATORY",
+        "FINANCIAL",
+        "EXCEPTION",
+        "OTHER"
+      ],
+      "title": "Clase de servicio / prioridad"
+    },
+    "OS_REVENUE_BAND": {
+      "enum": [
+        "LT250K",
+        "250K_1M",
+        "1M_5M",
+        "5M_25M",
+        "25M_100M",
+        "GT100M",
+        "UNKNOWN"
+      ],
+      "title": "Banda de facturación"
+    },
+    "OS_REVERSIBILITY": {
+      "enum": [
+        "REVERSIBLE",
+        "PARTIAL",
+        "HARD",
+        "IRREVERSIBLE",
+        "UNKNOWN"
+      ],
+      "title": "Reversibilidad"
+    },
+    "OS_RISK_CATEGORY": {
+      "enum": [
+        "RC01",
+        "RC02",
+        "RC03",
+        "RC04",
+        "RC05",
+        "RC06",
+        "RC07",
+        "RC08",
+        "RC09",
+        "RC10",
+        "RC11",
+        "RC12"
+      ],
+      "title": "Categoría de riesgo"
+    },
+    "OS_SCALE_1_5": {
+      "enum": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "title": "Escala 1–5"
+    },
+    "OS_SEASONALITY": {
+      "enum": [
+        "NONE",
+        "PREDICTABLE",
+        "IRREGULAR",
+        "STRONG",
+        "UNKNOWN"
+      ],
+      "title": "Estacionalidad"
+    },
+    "OS_SECURITY_CONSTRAINT": {
+      "enum": [
+        "SSO",
+        "RBAC",
+        "MFA",
+        "EU_RESIDENCY",
+        "ON_PREM",
+        "NO_EXTERNAL_AI",
+        "ENCRYPTION",
+        "AUDIT_LOG",
+        "DLP",
+        "VENDOR_APPROVAL",
+        "OTHER"
+      ],
+      "title": "Restricción de seguridad"
+    },
+    "OS_SENSITIVE_DATA": {
+      "enum": [
+        "NONE",
+        "PERSONAL",
+        "SPECIAL_PERSONAL",
+        "FINANCIAL",
+        "HEALTH",
+        "EMPLOYEE",
+        "CONFIDENTIAL",
+        "REGULATED",
+        "CREDENTIAL",
+        "OTHER"
+      ],
+      "title": "Tipo de dato sensible"
+    },
+    "OS_SESSION_OBJECTIVE": {
+      "enum": [
+        "UNDERSTAND",
+        "REDUCE_TIME",
+        "REDUCE_ERRORS",
+        "VISIBILITY",
+        "AUTOMATE",
+        "REDESIGN",
+        "INTEGRATE",
+        "ECONOMICS",
+        "CONTROL",
+        "OTHER"
+      ],
+      "title": "Objetivo de la sesión"
+    },
+    "OS_STEP_TYPE": {
+      "enum": [
+        "ST01",
+        "ST02",
+        "ST03",
+        "ST04",
+        "ST05",
+        "ST06",
+        "ST07",
+        "ST08",
+        "ST09"
+      ],
+      "title": "Tipo de paso"
+    },
+    "OS_SUCCESS_DIMENSION": {
+      "enum": [
+        "CLARITY",
+        "PRIORITIES",
+        "ECONOMIC_CASE",
+        "RECOMMENDATION",
+        "ROADMAP",
+        "SCENARIOS",
+        "SCOPE",
+        "OTHER"
+      ],
+      "title": "Criterio de éxito del diagnóstico"
+    },
+    "OS_TOOL_CATEGORY": {
+      "enum": [
+        "CRM",
+        "ERP",
+        "SPREADSHEET",
+        "EMAIL",
+        "CHAT",
+        "DMS",
+        "PM",
+        "DATABASE",
+        "FORM",
+        "PORTAL",
+        "RPA",
+        "API",
+        "PHONE",
+        "PAPER",
+        "OTHER"
+      ],
+      "title": "Herramienta / sistema"
+    },
+    "OS_TRIGGER_TYPE": {
+      "enum": [
+        "REQUEST",
+        "SCHEDULE",
+        "STATUS_CHANGE",
+        "NEW_RECORD",
+        "DOC_RECEIVED",
+        "APPROVAL",
+        "SYSTEM_EVENT",
+        "INCIDENT",
+        "INTERNAL_NEED",
+        "OTHER"
+      ],
+      "title": "Tipo de inicio del proceso"
+    },
+    "OS_VARIANT_DIMENSION": {
+      "enum": [
+        "SERVICE",
+        "CUSTOMER",
+        "AMOUNT",
+        "COUNTRY",
+        "CHANNEL",
+        "CASE_TYPE",
+        "URGENCY",
+        "REGULATION",
+        "OTHER"
+      ],
+      "title": "Dimensión de variante"
+    },
+    "OS_WORKAROUND": {
+      "enum": [
+        "CHASE",
+        "EXCEL",
+        "EMAIL",
+        "EXPERT",
+        "MANUAL_CHECK",
+        "DOUBLE_ENTRY",
+        "MEETING",
+        "NO_WORKAROUND",
+        "OTHER"
+      ],
+      "title": "Workaround actual"
+    },
+    "OS_YES_NO_UNKNOWN": {
+      "enum": [
+        "YES",
+        "NO",
+        "UNKNOWN"
+      ],
+      "title": "Sí / No / No sabe"
+    },
+    "Evidence": {
+      "type": "string",
+      "description": "Tipo de evidencia del dato (OS_EVIDENCE_TYPE).",
+      "allOf": [
+        {
+          "$ref": "#/$defs/OS_EVIDENCE_TYPE"
+        }
+      ]
+    },
+    "Duration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "unit"
+      ],
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "title": "Valor"
+        },
+        "unit": {
+          "enum": [
+            "MIN",
+            "H",
+            "D"
+          ],
+          "title": "Unidad"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence",
+          "title": "Evidencia"
+        }
+      }
+    },
+    "VolumePerPeriod": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "period"
+      ],
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "title": "Valor"
+        },
+        "period": {
+          "$ref": "#/$defs/OS_PERIOD",
+          "title": "Periodo"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence",
+          "title": "Evidencia"
+        }
+      }
+    },
+    "Rate": {
+      "description": "Porcentaje (0–100) o número de casos por periodo.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "value"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "PERCENT",
+            "COUNT"
+          ],
+          "title": "Modo"
+        },
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "title": "Valor"
+        },
+        "period": {
+          "$ref": "#/$defs/OS_PERIOD",
+          "title": "Periodo"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence",
+          "title": "Evidencia"
+        }
+      },
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "PERCENT",
+            "title": "Modo"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "maximum": 100,
+            "title": "Valor"
+          }
+        }
+      },
+      "else": {
+        "required": [
+          "period"
+        ]
+      }
+    },
+    "MoneyPerPeriod": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eur",
+        "period"
+      ],
+      "properties": {
+        "eur": {
+          "type": "number",
+          "minimum": 0,
+          "title": "Importe (€)"
+        },
+        "period": {
+          "$ref": "#/$defs/OS_PERIOD",
+          "title": "Periodo"
+        },
+        "mechanism": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Mecanismo causal de la pérdida (obligatorio en el Master)."
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence",
+          "title": "Evidencia"
+        }
+      }
+    },
+    "CodedWithDetail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "title": "Opción"
+        },
+        "detail": {
+          "type": "string",
+          "maxLength": 300,
+          "title": "Detalle"
+        }
+      }
+    },
+    "PersonRef": {
+      "description": "Contacto del CRM o, si aún no se conoce, solo el rol.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contact_id": {
+          "type": "string",
+          "x-ref": "contacts",
+          "title": "Contacto"
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 100,
+          "title": "Rol"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "contact_id"
+          ]
+        },
+        {
+          "required": [
+            "role"
+          ]
+        }
+      ]
+    },
+    "Engagement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "engagement_id",
+        "company_id",
+        "primary_contact",
+        "session_objectives"
+      ],
+      "properties": {
+        "engagement_id": {
+          "type": "string"
+        },
+        "company_id": {
+          "type": "string",
+          "x-field-id": "DF001",
+          "description": "Empresa del CRM (precargada y confirmada)."
+        },
+        "opportunity_id": {
+          "type": "string"
+        },
+        "primary_contact": {
+          "$ref": "#/$defs/PersonRef",
+          "x-field-id": "DF006",
+          "description": "Interlocutor principal de la sesión."
+        },
+        "decision_makers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PersonRef"
+          },
+          "x-field-id": "DF007",
+          "description": "Quién decide o aprueba cambios e inversión."
+        },
+        "session_objectives": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code"
+            ],
+            "properties": {
+              "code": {
+                "$ref": "#/$defs/OS_SESSION_OBJECTIVE",
+                "title": "Opción"
+              },
+              "detail": {
+                "type": "string",
+                "maxLength": 300,
+                "title": "Detalle"
+              }
+            }
+          },
+          "minItems": 1,
+          "maxItems": 3,
+          "x-field-id": "DF008",
+          "description": "Qué debe resolver la sesión."
+        },
+        "success_criteria": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code"
+            ],
+            "properties": {
+              "code": {
+                "$ref": "#/$defs/OS_SUCCESS_DIMENSION",
+                "title": "Opción"
+              },
+              "detail": {
+                "type": "string",
+                "maxLength": 300,
+                "title": "Detalle"
+              }
+            }
+          },
+          "minItems": 0,
+          "maxItems": 3,
+          "x-field-id": "DF009",
+          "description": "Qué debe entregar el diagnóstico para ser útil. Se expresa contra la línea base."
+        },
+        "client_priority_friction_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 5,
+          "x-field-id": "DF096",
+          "description": "Fricciones prioritarias para el cliente, en orden.",
+          "x-ref": "frictions"
+        },
+        "next_step": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "action"
+          ],
+          "properties": {
+            "action": {
+              "$ref": "#/$defs/OS_NEXT_STEP",
+              "title": "Acción"
+            },
+            "detail": {
+              "type": "string",
+              "maxLength": 300,
+              "title": "Detalle"
+            },
+            "owner": {
+              "type": "string",
+              "title": "Responsable"
+            },
+            "due_date": {
+              "type": "string",
+              "format": "date",
+              "title": "Fecha"
+            }
+          },
+          "x-field-id": "DF098",
+          "description": "Siguiente paso acordado."
+        },
+        "internal_notes": {
+          "type": "string",
+          "x-field-id": "DF100",
+          "description": "Notas internas del consultor; no las ve el cliente."
+        }
+      }
+    },
+    "Process": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "trigger",
+        "outcome",
+        "volume"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "x-field-id": "DF011",
+          "description": "Nombre interno del proceso."
+        },
+        "trigger": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code"
+          ],
+          "properties": {
+            "code": {
+              "$ref": "#/$defs/OS_TRIGGER_TYPE",
+              "title": "Opción"
+            },
+            "detail": {
+              "type": "string",
+              "maxLength": 300,
+              "title": "Detalle"
+            }
+          },
+          "x-field-id": "DF012",
+          "description": "Evento que inicia el proceso. Es también el límite inicial del alcance (absorbe DF014)."
+        },
+        "outcome": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code"
+          ],
+          "properties": {
+            "code": {
+              "$ref": "#/$defs/OS_OUTCOME_TYPE",
+              "title": "Opción"
+            },
+            "detail": {
+              "type": "string",
+              "maxLength": 300,
+              "title": "Detalle"
+            }
+          },
+          "x-field-id": "DF013",
+          "description": "Resultado que indica que el proceso terminó bien. Es también el límite final (absorbe DF015)."
+        },
+        "owner": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/PersonRef"
+            },
+            {
+              "const": "NO_CLEAR_OWNER",
+              "title": "Sin responsable claro"
+            }
+          ],
+          "x-field-id": "DF016",
+          "description": "Responsable end-to-end."
+        },
+        "criticality": {
+          "$ref": "#/$defs/OS_CRITICALITY",
+          "x-field-id": "DF018",
+          "description": "Criticidad para el negocio (1–5)."
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "dimension"
+            ],
+            "properties": {
+              "dimension": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/OS_VARIANT_DIMENSION"
+                  },
+                  {
+                    "$ref": "#/$defs/OS_PRIORITY_CLASS"
+                  }
+                ],
+                "title": "Dimensión"
+              },
+              "detail": {
+                "type": "string",
+                "maxLength": 300,
+                "title": "Detalle"
+              }
+            }
+          },
+          "x-field-id": "DF020",
+          "description": "Variantes que cambian el recorrido (absorbe DF029, clases de servicio)."
+        },
+        "volume": {
+          "$ref": "#/$defs/VolumePerPeriod",
+          "x-field-id": "DF021+DF022",
+          "description": "Volumen habitual de casos y periodo. KPI de línea base."
+        },
+        "peak_volume": {
+          "$ref": "#/$defs/VolumePerPeriod",
+          "x-field-id": "DF023",
+          "description": "Volumen de pico, si es materialmente distinto."
+        },
+        "sla": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Duration"
+            },
+            {
+              "const": "NO_SLA",
+              "title": "No hay tiempo objetivo"
+            }
+          ],
+          "x-field-id": "DF025",
+          "description": "Tiempo objetivo del proceso."
+        },
+        "lead_time": {
+          "$ref": "#/$defs/Duration",
+          "x-field-id": "DF026",
+          "description": "Tiempo end-to-end habitual declarado. KPI de línea base. No se compara con la suma de los pasos."
+        },
+        "backlog": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "const": "NOT_MEASURED",
+              "title": "No se mide"
+            }
+          ],
+          "x-field-id": "DF027",
+          "description": "Casos en cola."
+        },
+        "first_time_wrong_rate": {
+          "$ref": "#/$defs/Rate",
+          "x-field-id": "DF028",
+          "description": "% de casos que no salen bien a la primera. KPI de línea base. Nunca se suma con la tasa de error de los pasos."
+        },
+        "master_data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code"
+            ],
+            "properties": {
+              "code": {
+                "$ref": "#/$defs/OS_ARTIFACT_TYPE",
+                "title": "Opción"
+              },
+              "detail": {
+                "type": "string",
+                "maxLength": 300,
+                "title": "Detalle"
+              }
+            }
+          },
+          "minItems": 0,
+          "x-field-id": "DF048",
+          "description": "Datos maestros o referencias clave."
+        },
+        "data_quality_issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code"
+            ],
+            "properties": {
+              "code": {
+                "$ref": "#/$defs/OS_DATA_QUALITY_ISSUE",
+                "title": "Opción"
+              },
+              "detail": {
+                "type": "string",
+                "maxLength": 300,
+                "title": "Detalle"
+              },
+              "step_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "x-ref": "steps",
+                "title": "Pasos"
+              }
+            }
+          },
+          "x-field-id": "DF055",
+          "description": "Problemas de calidad de datos (las versiones incorrectas se registran como OUTDATED o DUPLICATE)."
+        },
+        "future_outcomes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code"
+            ],
+            "properties": {
+              "code": {
+                "$ref": "#/$defs/OS_FUTURE_OUTCOME",
+                "title": "Opción"
+              },
+              "rank": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5,
+                "title": "Orden"
+              },
+              "detail": {
+                "type": "string",
+                "maxLength": 300,
+                "title": "Detalle"
+              }
+            }
+          },
+          "x-field-id": "DF086",
+          "description": "Resultados que debe conseguir el proceso futuro (KPI objetivo)."
+        }
+      }
+    },
+    "Step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step_id",
+        "name",
+        "type",
+        "actor",
+        "next_step_id"
+      ],
+      "properties": {
+        "step_id": {
+          "type": "string",
+          "x-ref": "steps",
+          "title": "Paso"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 80,
+          "x-field-id": "DF031",
+          "description": "Nombre del paso (verbo + objeto)."
+        },
+        "type": {
+          "$ref": "#/$defs/OS_STEP_TYPE",
+          "x-field-id": "DF032",
+          "description": "Tipo de paso."
+        },
+        "actor": {
+          "$ref": "#/$defs/OS_ACTOR_ROLE",
+          "x-field-id": "DF033",
+          "description": "Responsable / actor principal."
+        },
+        "tool": {
+          "$ref": "#/$defs/OS_TOOL_CATEGORY",
+          "x-field-id": "DF034",
+          "description": "Herramienta o sistema principal."
+        },
+        "channels": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OS_COMM_CHANNEL"
+          },
+          "x-field-id": "DF050",
+          "description": "Canales usados en el paso (la lista del proceso se calcula de aquí)."
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code"
+            ],
+            "properties": {
+              "code": {
+                "$ref": "#/$defs/OS_ARTIFACT_TYPE",
+                "title": "Opción"
+              },
+              "detail": {
+                "type": "string",
+                "maxLength": 300,
+                "title": "Detalle"
+              }
+            }
+          },
+          "minItems": 0,
+          "x-field-id": "DF035",
+          "description": "Entradas del paso."
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code"
+            ],
+            "properties": {
+              "code": {
+                "$ref": "#/$defs/OS_ARTIFACT_TYPE",
+                "title": "Opción"
+              },
+              "detail": {
+                "type": "string",
+                "maxLength": 300,
+                "title": "Detalle"
+              }
+            }
+          },
+          "minItems": 0,
+          "x-field-id": "DF036",
+          "description": "Salidas del paso."
+        },
+        "applies_to": {
+          "description": "Proporción de casos que pasan por este paso (modelo de pasos del Master: applies_to). Por defecto, todos.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode"
+          ],
+          "properties": {
+            "mode": {
+              "enum": [
+                "ALL",
+                "PERCENT"
+              ],
+              "title": "Modo"
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "title": "Valor"
+            },
+            "condition": {
+              "type": "string",
+              "maxLength": 200,
+              "title": "Condición"
+            }
+          },
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "PERCENT",
+                "title": "Modo"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "value"
+            ]
+          }
+        },
+        "occurrences_per_case": {
+          "type": "number",
+          "minimum": 0,
+          "default": 1,
+          "title": "Veces por caso"
+        },
+        "active_time": {
+          "$ref": "#/$defs/Duration",
+          "x-field-id": "DF037",
+          "description": "Tiempo activo por ejecución."
+        },
+        "wait_time": {
+          "$ref": "#/$defs/Duration",
+          "x-field-id": "DF038",
+          "description": "Espera asociada."
+        },
+        "rework_time": {
+          "$ref": "#/$defs/Duration",
+          "x-field-id": "DF039",
+          "description": "Retrabajo cuando el paso falla."
+        },
+        "error_rate": {
+          "$ref": "#/$defs/Rate",
+          "x-field-id": "DF040",
+          "description": "Frecuencia de error en este paso (localiza; no se suma con DF028)."
+        },
+        "decision_criteria": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code"
+            ],
+            "properties": {
+              "code": {
+                "$ref": "#/$defs/OS_DECISION_CRITERIA",
+                "title": "Opción"
+              },
+              "detail": {
+                "type": "string",
+                "maxLength": 300,
+                "title": "Detalle"
+              }
+            }
+          },
+          "minItems": 0,
+          "x-field-id": "DF041",
+          "description": "Solo en pasos de decisión."
+        },
+        "next_step_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-field-id": "DF042",
+          "description": "Siguiente paso normal (null = último).",
+          "x-ref": "steps"
+        },
+        "exceptions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "$ref": "#/$defs/OS_EXCEPTION_TYPE",
+                "title": "Tipo"
+              },
+              "go_to_step_id": {
+                "type": "string",
+                "x-ref": "steps",
+                "title": "Va al paso"
+              },
+              "detail": {
+                "type": "string",
+                "maxLength": 300,
+                "title": "Detalle"
+              }
+            }
+          },
+          "x-field-id": "DF043",
+          "description": "Qué pasa si no sigue el camino normal."
+        },
+        "manual_actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OS_MANUAL_ACTION"
+          },
+          "x-field-id": "DF044",
+          "description": "Acciones manuales. CHASE y REPORT sustituyen a DF080/DF081."
+        },
+        "automation_state": {
+          "$ref": "#/$defs/OS_AUTOMATION_STATE",
+          "x-field-id": "DF045",
+          "description": "Nivel de automatización actual."
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence",
+          "title": "Evidencia"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300,
+          "title": "Notas"
+        }
+      }
+    },
+    "Friction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "friction_id",
+        "type",
+        "step_ids",
+        "causes",
+        "observable_signal",
+        "evidence"
+      ],
+      "properties": {
+        "friction_id": {
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/OS_FRICTION_TYPE",
+          "x-field-id": "DF056",
+          "description": "Tipo de fricción (el patrón AUNEA DF057 se calcula)."
+        },
+        "client_label": {
+          "type": "string",
+          "maxLength": 100,
+          "title": "Cómo lo llama el cliente"
+        },
+        "step_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          },
+          "x-field-id": "DF059",
+          "description": "Pasos afectados.",
+          "x-ref": "steps"
+        },
+        "causes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/OS_FRICTION_CAUSE"
+          },
+          "x-field-id": "DF058",
+          "description": "Causas."
+        },
+        "observable_signal": {
+          "type": "string",
+          "maxLength": 500,
+          "title": "Señal observable"
+        },
+        "frequency": {
+          "$ref": "#/$defs/Rate",
+          "x-field-id": "DF060",
+          "description": "Frecuencia de la fricción."
+        },
+        "active_time_loss": {
+          "$ref": "#/$defs/Duration",
+          "x-field-id": "DF062",
+          "description": "Trabajo activo perdido por ocurrencia."
+        },
+        "wait_time_loss": {
+          "$ref": "#/$defs/Duration",
+          "title": "Espera añadida"
+        },
+        "time_accounting": {
+          "description": "Relación del tiempo perdido con los tiempos del paso, para no contarlo dos veces.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "step_id"
+          ],
+          "properties": {
+            "mode": {
+              "enum": [
+                "INCLUDED",
+                "BREAKDOWN",
+                "ADDITIONAL"
+              ],
+              "description": "INCLUDED: ya está en el paso. BREAKDOWN: explica parte del retrabajo del paso. ADDITIONAL: trabajo no registrado en el paso.",
+              "title": "Modo"
+            },
+            "step_id": {
+              "type": "string",
+              "x-ref": "steps",
+              "title": "Paso"
+            }
+          }
+        },
+        "direct_loss": {
+          "$ref": "#/$defs/MoneyPerPeriod",
+          "x-field-id": "DF063",
+          "description": "ÚNICO punto de captura de pérdidas directas. DF082 es su suma."
+        },
+        "non_time_impacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OS_NON_TIME_IMPACT"
+          },
+          "x-field-id": "DF064",
+          "description": "Otros impactos."
+        },
+        "workarounds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OS_WORKAROUND"
+          },
+          "x-field-id": "DF065",
+          "description": "Cómo se compensa hoy."
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence",
+          "title": "Evidencia"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300,
+          "title": "Notas"
+        }
+      }
+    },
+    "Risk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "risk_id",
+        "description",
+        "categories",
+        "likelihood",
+        "impact"
+      ],
+      "properties": {
+        "risk_id": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500,
+          "x-field-id": "DF068",
+          "description": "Riesgo concreto."
+        },
+        "step_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-ref": "steps",
+          "title": "Pasos"
+        },
+        "categories": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/OS_RISK_CATEGORY"
+          },
+          "x-field-id": "DF069",
+          "description": "Categoría."
+        },
+        "likelihood": {
+          "$ref": "#/$defs/OS_SCALE_1_5",
+          "x-field-id": "DF070",
+          "description": "Probabilidad 1–5."
+        },
+        "impact": {
+          "$ref": "#/$defs/OS_SCALE_1_5",
+          "x-field-id": "DF071",
+          "description": "Impacto 1–5."
+        },
+        "controls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code"
+            ],
+            "properties": {
+              "code": {
+                "$ref": "#/$defs/OS_CONTROL_TYPE",
+                "title": "Opción"
+              },
+              "detail": {
+                "type": "string",
+                "maxLength": 300,
+                "title": "Detalle"
+              }
+            }
+          },
+          "minItems": 0,
+          "x-field-id": "DF072",
+          "description": "Controles actuales (incluye los de versión/trazabilidad del antiguo DF052)."
+        },
+        "controls_present": {
+          "type": "boolean",
+          "description": "Si existen controles efectivos (lo usa el motor de riesgo)."
+        },
+        "reversibility": {
+          "$ref": "#/$defs/OS_REVERSIBILITY",
+          "title": "Reversibilidad"
+        },
+        "material_financial_or_compliance": {
+          "type": "boolean",
+          "title": "Impacto material, financiero o de cumplimiento"
+        }
+      }
+    },
+    "RiskProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sensitive_data": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OS_SENSITIVE_DATA"
+          },
+          "x-field-id": "DF073",
+          "description": "Datos sensibles o regulados."
+        },
+        "reversibility": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "level"
+          ],
+          "properties": {
+            "level": {
+              "$ref": "#/$defs/OS_REVERSIBILITY",
+              "title": "Nivel"
+            },
+            "step_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "x-ref": "steps",
+              "title": "Pasos"
+            }
+          },
+          "x-field-id": "DF074",
+          "description": "Reversibilidad de las acciones."
+        },
+        "human_only_actions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code"
+            ],
+            "properties": {
+              "code": {
+                "$ref": "#/$defs/OS_NO_AUTOMATE",
+                "title": "Opción"
+              },
+              "step_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "x-ref": "steps",
+                "title": "Pasos"
+              },
+              "detail": {
+                "type": "string",
+                "maxLength": 300,
+                "title": "Detalle"
+              }
+            }
+          },
+          "x-field-id": "DF075",
+          "description": "Acciones que deben seguir siendo humanas (absorbe DF088)."
+        }
+      }
+    },
+    "Constraint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "x-field-id": "DF010",
+      "description": "Lista única de restricciones. Absorbe DF087, DF089, DF090, DF091 y DF092.",
+      "properties": {
+        "type": {
+          "enum": [
+            "BUDGET",
+            "SECURITY",
+            "PLATFORM",
+            "DEADLINE",
+            "COMPLIANCE",
+            "DATA_RESIDENCY",
+            "OWNERSHIP",
+            "RESOURCE",
+            "PROCUREMENT",
+            "CHANGE",
+            "OTHER",
+            "MUST_KEEP"
+          ],
+          "title": "Tipo"
+        },
+        "option": {
+          "type": "string",
+          "description": "Opción concreta según el tipo (ver allOf).",
+          "title": "Opción"
+        },
+        "detail": {
+          "type": "string",
+          "maxLength": 300,
+          "title": "Detalle"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence",
+          "title": "Evidencia"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "MUST_KEEP",
+                "title": "Tipo"
+              }
+            },
+            "required": [
+              "option"
+            ]
+          },
+          "then": {
+            "properties": {
+              "option": {
+                "$ref": "#/$defs/OS_MUST_KEEP",
+                "title": "Opción"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "PLATFORM",
+                "title": "Tipo"
+              }
+            },
+            "required": [
+              "option"
+            ]
+          },
+          "then": {
+            "properties": {
+              "option": {
+                "$ref": "#/$defs/OS_PLATFORM_PREFERENCE",
+                "title": "Opción"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "SECURITY",
+                "title": "Tipo"
+              }
+            },
+            "required": [
+              "option"
+            ]
+          },
+          "then": {
+            "properties": {
+              "option": {
+                "$ref": "#/$defs/OS_SECURITY_CONSTRAINT",
+                "title": "Opción"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "CHANGE",
+                "title": "Tipo"
+              }
+            },
+            "required": [
+              "option"
+            ]
+          },
+          "then": {
+            "properties": {
+              "option": {
+                "$ref": "#/$defs/OS_CHANGE_CONSTRAINT",
+                "title": "Opción"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "BUDGET",
+                "title": "Tipo"
+              }
+            },
+            "required": [
+              "option"
+            ]
+          },
+          "then": {
+            "properties": {
+              "option": {
+                "$ref": "#/$defs/OS_BUDGET_BAND",
+                "title": "Opción"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Economics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "role_costs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "role",
+              "eur_per_hour"
+            ],
+            "properties": {
+              "role": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/OS_ACTOR_ROLE"
+                  },
+                  {
+                    "const": "ALL_ROLES",
+                    "title": "Todos los roles (tarifa media)"
+                  }
+                ],
+                "description": "ALL_ROLES = tarifa media única para todos los roles.",
+                "title": "Rol"
+              },
+              "eur_per_hour": {
+                "type": "number",
+                "minimum": 0,
+                "title": "€ por hora"
+              },
+              "practical_capacity": {
+                "$ref": "#/$defs/VolumePerPeriod",
+                "description": "DF077: horas productivas por periodo (opcional)."
+              },
+              "evidence": {
+                "$ref": "#/$defs/Evidence",
+                "title": "Evidencia"
+              }
+            }
+          },
+          "x-field-id": "DF076+DF077",
+          "description": "Coste por hora y capacidad práctica por rol."
+        },
+        "tool_costs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tool",
+              "eur",
+              "period"
+            ],
+            "properties": {
+              "tool": {
+                "type": "string",
+                "title": "Herramienta"
+              },
+              "eur": {
+                "type": "number",
+                "minimum": 0,
+                "title": "Importe (€)"
+              },
+              "period": {
+                "$ref": "#/$defs/OS_PERIOD",
+                "title": "Periodo"
+              },
+              "attribution_basis": {
+                "type": "string",
+                "maxLength": 300,
+                "title": "Base de atribución"
+              },
+              "evidence": {
+                "$ref": "#/$defs/Evidence",
+                "title": "Evidencia"
+              }
+            }
+          },
+          "x-field-id": "DF083",
+          "description": "Coste actual atribuible de herramientas."
+        }
+      }
+    },
+    "Derived": {
+      "description": "Lo calcula el capture-service. El frontend no lo escribe nunca.",
+      "type": "object",
+      "additionalProperties": false,
+      "readOnly": true,
+      "properties": {
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-field-id": "DF017",
+          "description": "De DF033."
+        },
+        "systems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-field-id": "DF046",
+          "description": "De DF034."
+        },
+        "data_and_documents": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-field-id": "DF047",
+          "description": "De DF035/DF036 (absorbe DF049)."
+        },
+        "channels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-field-id": "DF050",
+          "description": "De Step.channels."
+        },
+        "reentry_points": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "x-field-id": "DF051",
+          "description": "Sugerido desde entradas/salidas y REKEY/COPY; lo confirma el consultor."
+        },
+        "manual_integrations": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "x-field-id": "DF054",
+          "description": "Pasos consecutivos con sistemas distintos + copiar/reteclear."
+        },
+        "pain_patterns": {
+          "type": "object",
+          "x-field-id": "DF057",
+          "description": "Patrón AUNEA por fricción."
+        },
+        "exceptions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-field-id": "DF066",
+          "description": "De DF043."
+        },
+        "approvals": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-field-id": "DF067",
+          "description": "Pasos de aprobación + DF041."
+        },
+        "manual_minutes_per_case": {
+          "type": "number",
+          "x-field-id": "DF078",
+          "description": "Suma de tiempo activo por caso."
+        },
+        "rework_minutes_per_case": {
+          "type": "number",
+          "x-field-id": "DF079",
+          "description": "Suma de retrabajo ponderado por error."
+        },
+        "avoidable_loss_eur_year": {
+          "type": "number",
+          "x-field-id": "DF082",
+          "description": "Suma anualizada de DF063."
+        },
+        "economic_evidence_quality": {
+          "type": "string",
+          "x-field-id": "DF085",
+          "description": "Calidad de la evidencia económica."
+        },
+        "unexplained_lead_time_minutes": {
+          "type": "number",
+          "description": "DF026 menos (tiempo activo + espera) de los pasos. Hallazgo, no error."
+        },
+        "pending_information": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-field-id": "DF094",
+          "description": "Información crítica pendiente."
+        },
+        "evidence_requests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-field-id": "DF095",
+          "description": "Evidencias a pedir tras la sesión (incluye documentación e impacto en ingresos)."
+        }
+      }
+    },
+    "Baseline": {
+      "description": "Línea base congelada al confirmar el diagnóstico (DF093). Se vuelve a medir tras implantar.",
+      "type": "object",
+      "additionalProperties": false,
+      "readOnly": true,
+      "required": [
+        "frozen_at",
+        "volume",
+        "lead_time",
+        "first_time_wrong_rate",
+        "manual_minutes_per_case",
+        "avoidable_loss_eur_year"
+      ],
+      "properties": {
+        "frozen_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "volume": {
+          "$ref": "#/$defs/VolumePerPeriod"
+        },
+        "lead_time": {
+          "$ref": "#/$defs/Duration"
+        },
+        "first_time_wrong_rate": {
+          "$ref": "#/$defs/Rate"
+        },
+        "manual_minutes_per_case": {
+          "type": "number"
+        },
+        "avoidable_loss_eur_year": {
+          "type": "number"
+        }
+      }
+    },
+    "Confirmation": {
+      "x-field-id": "DF093",
+      "description": "El cliente confirma que el AS-IS y las fricciones reflejan su realidad.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "confirmed_by",
+        "confirmed_at"
+      ],
+      "properties": {
+        "confirmed_by": {
+          "$ref": "#/$defs/PersonRef",
+          "title": "Confirmado por"
+        },
+        "confirmed_at": {
+          "type": "string",
+          "format": "date-time",
+          "title": "Confirmado el"
+        },
+        "snapshot_version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

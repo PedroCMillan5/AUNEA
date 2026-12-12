@@ -59,7 +59,7 @@ test('no file in the runtime references the retired .required-dot class',()=>{
     const src=fs.readFileSync(path.join(root,f),'utf8');
     assert.doesNotMatch(src,/required-dot/,`${f} still references the retired required-dot class`);
   });
-  const cssSrc=fs.readFileSync(path.join(root,'styles.css'),'utf8');
+  const cssSrc=fs.readFileSync(path.join(root,'ui-system.css'),'utf8');
   assert.doesNotMatch(cssSrc,/\.required-dot\{/);
   assert.match(cssSrc,/\.required-mark\{/);
 });

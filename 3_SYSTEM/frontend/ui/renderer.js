@@ -20,11 +20,7 @@ function dataListId(fid){return `list_${String(fid).replace(/[^a-zA-Z0-9_-]/g,'_
 function detailInput(fid,placeholder='Detalle breve'){
   return `<input class="detail-input" data-detail-answer="${fid}" value="${attr(getAnswerDetail(fid))}" placeholder="${attr(placeholder)}">`;
 }
-function auneaSelectControl(id,opts,val,{extra='',placeholder='Selecciona…',searchable=false}={}){
-  const normalized=(opts||[]).map(x=>({value:String(x.value??''),label:String(x.label??x.value??'')}));
-  const selected=normalized.find(x=>x.value===String(val??'')),shown=selected?.label||placeholder;
-  return `<div class="canonical-aunea-select"><input type="hidden" id="${attr(id)}" value="${attr(val??'')}" ${extra}><details class="aunea-select" data-aunea-select="${attr(id)}"><summary><span>${esc(shown)}</span><i aria-hidden="true"></i></summary><div class="aunea-select-menu" role="listbox">${searchable?`<div class="aunea-select-search"><input type="search" data-aunea-select-search="${attr(id)}" placeholder="Buscar…"></div>`:''}${normalized.map(o=>`<button type="button" role="option" class="${o.value===String(val??'')?'selected':''}" data-aunea-select-option="${attr(id)}" data-value="${attr(o.value)}" data-label="${attr(o.label)}">${esc(o.label)}</button>`).join('')}</div></details></div>`;
-}
+// auneaSelectControl: hoja única de elementos (ui/elements.js).
 function canonicalSelect(fid,opts,val,extra=''){
   return auneaSelectControl(fid,opts,val,{extra:`data-answer="${fid}" ${extra}`});
 }
@@ -210,41 +206,12 @@ function renderControl(f,val,opts,e){
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function'&&!document.__auneaCanonicalDelegatedBound){
   document.__auneaCanonicalDelegatedBound=true;
   document.addEventListener('click',ev=>{
-    const option=ev.target.closest?.('[data-aunea-select-option]');
-    if(option){
-      ev.preventDefault();ev.stopPropagation();
-      const id=option.dataset.auneaSelectOption,input=document.getElementById(id),box=option.closest('details.aunea-select');
-      if(input){
-        input.value=option.dataset.value||'';
-        box?.querySelectorAll('[data-aunea-select-option]').forEach(x=>x.classList.toggle('selected',x===option));
-        const label=box?.querySelector('summary span');if(label)label.textContent=option.dataset.label||option.textContent||'';
-        if(box)box.open=false;
-        input.dispatchEvent(new Event('change',{bubbles:true}));
-      }
-      return;
-    }
     const btn=ev.target.closest?.('[data-create-contact-for-field]');
     if(!btn)return;
     ev.preventDefault();ev.stopPropagation();
     if(typeof addContactForEngagementField==='function')addContactForEngagementField(btn.dataset.createContactForField);
   });
-  document.addEventListener('input',ev=>{
-    const search=ev.target.closest?.('[data-aunea-select-search]');
-    if(!search)return;
-    const box=search.closest('details.aunea-select'),term=search.value.trim().toLocaleLowerCase('es');
-    box?.querySelectorAll('[data-aunea-select-option]').forEach(btn=>{btn.style.display=!term||String(btn.dataset.label||btn.textContent||'').toLocaleLowerCase('es').includes(term)?'':'none'});
-  });
-  document.addEventListener('toggle',ev=>{
-    const box=ev.target?.matches?.('details.aunea-select')?ev.target:null;
-    if(!box||!box.open)return;
-    document.querySelectorAll('details.aunea-select[open]').forEach(other=>{if(other!==box)other.open=false});
-    const search=box.querySelector('[data-aunea-select-search]');if(search){search.value='';box.querySelectorAll('[data-aunea-select-option]').forEach(btn=>btn.style.display='');setTimeout(()=>search.focus(),0)}
-  },true);
-  document.addEventListener('click',ev=>{
-    if(ev.target.closest?.('details.aunea-select'))return;
-    document.querySelectorAll('details.aunea-select[open]').forEach(box=>box.open=false);
-  });
-  document.addEventListener('keydown',ev=>{if(ev.key==='Escape')document.querySelectorAll('details.aunea-select[open]').forEach(box=>box.open=false)});
+  // Desplegable: listeners en ui/elements.js.
   document.addEventListener('change',ev=>{
     const el=ev.target.closest?.('[data-other-toggle]');
     if(!el)return;

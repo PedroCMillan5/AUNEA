@@ -46,8 +46,8 @@ test('AUNEA Select has exactly one renderer definition and one base visual contr
     const src=fs.readFileSync(file,'utf8');
     if(/function\s+auneaSelectControl\s*\(/.test(src))definitions.push(path.relative(root,file));
   }
-  assert.deepEqual(definitions,['ui/renderer.js'],
-    'auneaSelectControl must have one implementation in ui/renderer.js only');
+  assert.deepEqual(definitions,['ui/elements.js'],
+    'auneaSelectControl must have one implementation: the element sheet ui/elements.js');
 
   const css=fs.readFileSync(path.join(root,'ui-system.css'),'utf8');
   assert.equal((css.match(/(?:^|\n)\.aunea-select\{/g)||[]).length,1,

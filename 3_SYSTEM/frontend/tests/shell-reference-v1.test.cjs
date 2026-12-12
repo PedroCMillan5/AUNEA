@@ -3,7 +3,7 @@
 //          structure, contextual top bar, workspace/inspector split, action bar and No-Reask provenance chip.
 // SOURCE: Approved reference set 21+2 (IMG90-00-01, IMG90-00-02, IMG90-01) under DEC-056;
 //         AUNEA_SYSTEM_90MIN_UI_SPEC_REVIEW_v1 §§3,5,11,17; DEC-040/044/048/049/050/051/056/059; B03 VR-01B.
-// INPUTS: styles.css, index.html, core/state.js, pages/diagnostic-stages.js, domain/no-reask.js, Diagnostic Master runtime schema.
+// INPUTS: ui-system.css, index.html, core/state.js, pages/diagnostic-stages.js, domain/no-reask.js, Diagnostic Master runtime schema.
 // OUTPUTS: pass/fail assertions.
 // SIDE_EFFECTS: none (read-only).
 // CHANGE_RISK: MEDIUM.
@@ -13,7 +13,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.join(__dirname, '..');
-const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'ui-system.css'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const stateJs = fs.readFileSync(path.join(root, 'core/state.js'), 'utf8');
 const diagJs = fs.readFileSync(path.join(root, 'pages/diagnostic-stages.js'), 'utf8');

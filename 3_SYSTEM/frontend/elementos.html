@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<!-- Hoja única de elementos, visible (documentada en REVISION/HOJA_ELEMENTOS.md)
+     PURPOSE: Ver en una sola página todos los elementos de campo de AUNEA y sus estados. Se dibuja con el mismo
+              código (ui/elements.js) y la misma hoja de estilos (ui-system.css) que usan las pantallas: lo que
+              se ve aquí es exactamente lo que verá cada pantalla.
+     SOURCE: CATALOGO_COMPONENTES_AUNEA DS-020.
+     CHANGE_RISK: LOW. -->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AUNEA · Hoja de elementos (DS-020)</title>
+  <link rel="stylesheet" href="ui-system.css">
+  <style>
+    /* Solo la maqueta de esta página de referencia; los elementos no llevan estilos aquí. */
+    body{margin:0;background:#E6E6E6}
+    .sheet{max-width:1180px;margin:0 auto;padding:28px 24px 60px}
+    .sheet>header{margin-bottom:22px}
+    .sheet>header p{max-width:760px}
+    .sheet section{margin-bottom:18px;padding:18px 20px}
+    .sheet section h2{margin:0}.sheet .card-head{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+    .sheet .states{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 22px}
+    .sheet .state-name{font-size:var(--font-caption);color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px;margin:0 0 6px}
+    .sheet .full{grid-column:1/-1}
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <header>
+      <span class="canonical-id">DS-020 · FORM CONTROL</span>
+      <h1>Hoja de elementos de campo</h1>
+      <p>Diez tipos de elemento cubren los 60 campos del diagnóstico. Cada pantalla pide el elemento por su tipo, y el tipo
+        lo decide el contrato de datos. Ninguna pantalla define campos propios.</p>
+    </header>
+    <div id="sheet"></div>
+  </main>
+  <script src="ui/elements.js"></script>
+  <script>
+    (async () => {
+      const get = p => fetch(p, {cache: 'no-store'}).then(r => r.json());
+      const [contract, master] = await Promise.all([get('data/aunea-diagnostic.schema.json'), get('data/diagnostic-master.min.json')]);
+      uiSetCatalog(contract, master);
+      const refs = {
+        steps: [{value: 'S01', label: 'Recibir factura'}, {value: 'S02', label: 'Registrar en el ERP'}, {value: 'S03', label: 'Aprobar pago'}],
+        frictions: [{value: 'F01', label: 'Reintroducción de datos'}, {value: 'F02', label: 'Esperas de aprobación'}],
+        contacts: [{value: 'C1', label: 'Elena Vidal · Administración'}, {value: 'C2', label: 'Marcos Soto · Dirección'}]
+      };
+      // Un campo real del contrato por tipo, en sus estados. Ejemplos de valores, no datos de clientes.
+      const SHEET = [
+        ['texto', 'Step.name', [['Vacío', undefined], ['Con valor', 'Registrar la factura en el ERP'], ['Obligatorio sin rellenar', undefined, {error: 'Indica el nombre del paso'}], ['Deshabilitado', 'Registrar la factura en el ERP', {disabled: true}]]],
+        ['texto_largo', 'Friction.observable_signal', [['Con valor', 'Las facturas se teclean a mano desde el PDF y a veces se duplican.', {full: true}]]],
+        ['numero', 'Step.occurrences_per_case', [['Con valor', 2], ['Con error', 0, {error: 'Debe ser 1 o más'}]]],
+        ['cantidad', 'Process.volume', [['Volumen por periodo, con evidencia', {value: 160, period: 'MONTH', evidence: 'EV02'}], ['No disponible', 'UNKNOWN', {unknown: true}]]],
+        ['cantidad', 'Process.lead_time', [['Duración', {value: 72, unit: 'H'}]]],
+        ['cantidad', 'Process.first_time_wrong_rate', [['Tasa en %', {mode: 'PERCENT', value: 8}], ['Tasa en casos por periodo', {mode: 'COUNT', value: 12, period: 'MONTH'}]]],
+        ['cantidad', 'Process.sla', [['Con caso especial «No hay tiempo objetivo»', 'NO_SLA']]],
+        ['fecha', {id: 'ejemplo.fecha', type: 'fecha', label: 'Fecha del siguiente paso'}, [['Con valor', '2026-10-14']]],
+        ['tabla', 'Engagement.next_step', [['Grupo de una fila (siguiente paso)', {action: 'REQUEST_EVIDENCE', owner: 'Elena Vidal', due_date: '2026-10-14'}, {full: true}]]],
+        ['eleccion', 'Step.automation_state', [['Pocas opciones: botones', 'MANUAL']]],
+        ['eleccion', 'Step.tool', [['Muchas opciones: desplegable', 'ERP']]],
+        ['eleccion', 'Process.trigger', [['Con detalle', {code: 'DOC_RECEIVED', detail: 'Factura PDF por email'}]]],
+        ['eleccion_multiple', 'Friction.causes', [['Varias marcadas', ['MANUAL_HANDOFF', 'TOOL_GAP']]]],
+        ['eleccion_multiple', 'Step.inputs', [['Con detalle por opción', [{code: 'DOC', detail: 'PDF de la factura'}, {code: 'EMAIL'}]]]],
+        ['referencia', 'Process.owner', [['A un contacto del CRM', {contact_id: 'C1'}], ['Caso especial «Sin responsable claro»', 'NO_CLEAR_OWNER']]],
+        ['referencia', 'Friction.step_ids', [['A varios pasos', ['S01', 'S02']]]],
+        ['tabla', 'Economics.tool_costs', [['Filas', [{tool: 'ERP', eur: 960, period: 'YEAR'}], {full: true}]]],
+        ['calculado', 'Derived.manual_minutes_per_case', [['Calculado', 26.5], ['Aún sin datos', undefined]]]
+      ];
+      const byType = {};
+      for(const row of SHEET)(byType[row[0]] = byType[row[0]] || []).push(row);
+      document.getElementById('sheet').innerHTML = Object.entries(UI_ELEMENT_TYPES).map(([type, name]) => `
+        <section class="card"><div class="card-head"><h2>${name}</h2><span class="canonical-id">${type}</span></div>
+          <div class="card-body states">${(byType[type] || []).flatMap(([, path, states]) => states.map(([stateName, value, extra = {}]) => `
+            <div class="${extra.full ? 'full' : ''}"><p class="state-name">${stateName}</p>${uiField(typeof path === 'string' ? uiSpecFor(path, extra, refs) : {...path, ...extra}, value)}</div>`)).join('')}
+          </div></section>`).join('');
+    })();
+  </script>
+</body>
+</html>

@@ -282,7 +282,7 @@ test('DF094/DF095 (S09 system-generated checklist) never block S09 from being re
 });
 
 test('DF080/DF081 (S07, Ask_Mode CONDITIONAL_ASK, Control_UI DERIVED_OR_CONDITIONAL) render a real editable number+unit control, never the read-only "se completará automáticamente" box that made them permanently unanswerable',()=>{
-  const rendererCode=fs.readFileSync(path.join(root,'ui/renderer.js'),'utf8');
+  const rendererCode=fs.readFileSync(path.join(root,'ui/elements.js'),'utf8')+'\n'+fs.readFileSync(path.join(root,'ui/renderer.js'),'utf8');
   const ctx={console,schema:realSchema,state:{companies:[]},
     fieldOptions:id=>(realSchema.option_sets[id]||{}).options||[],
     esc:v=>String(v??''),attr:v=>String(v??''),

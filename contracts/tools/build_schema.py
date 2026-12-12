@@ -12,6 +12,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 MASTER = ROOT / "3_SYSTEM/frontend/data/diagnostic-master.min.json"
 OUT = ROOT / "contracts/aunea-diagnostic.schema.json"
+# Copia para el frontend: las pantallas sacan de aquí el tipo de elemento de cada campo (ui/elements.js).
+FRONT_OUT = ROOT / "3_SYSTEM/frontend/data/aunea-diagnostic.schema.json"
 
 master = json.loads(MASTER.read_text(encoding="utf-8"))
 OPTION_SETS = master["option_sets"]
@@ -131,7 +133,7 @@ defs["Process"] = {
         "outcome": field({"type": "object", "additionalProperties": False, "required": ["code"],
                           "properties": {"code": ref("OS_OUTCOME_TYPE"), "detail": {"type": "string", "maxLength": 300}}},
                          "DF013", "Resultado que indica que el proceso terminó bien. Es también el límite final (absorbe DF015)."),
-        "owner": field({"oneOf": [ref("PersonRef"), {"const": "NO_CLEAR_OWNER"}]}, "DF016",
+        "owner": field({"oneOf": [ref("PersonRef"), {"const": "NO_CLEAR_OWNER", "title": "Sin responsable claro"}]}, "DF016",
                        "Responsable end-to-end."),
         "criticality": field(ref("OS_CRITICALITY"), "DF018", "Criticidad para el negocio (1–5)."),
         "variants": field({"type": "array", "items": {
@@ -141,10 +143,10 @@ defs["Process"] = {
             "DF020", "Variantes que cambian el recorrido (absorbe DF029, clases de servicio)."),
         "volume": field(ref("VolumePerPeriod"), "DF021+DF022", "Volumen habitual de casos y periodo. KPI de línea base."),
         "peak_volume": field(ref("VolumePerPeriod"), "DF023", "Volumen de pico, si es materialmente distinto."),
-        "sla": field({"oneOf": [ref("Duration"), {"const": "NO_SLA"}]}, "DF025", "Tiempo objetivo del proceso."),
+        "sla": field({"oneOf": [ref("Duration"), {"const": "NO_SLA", "title": "No hay tiempo objetivo"}]}, "DF025", "Tiempo objetivo del proceso."),
         "lead_time": field(ref("Duration"), "DF026",
                            "Tiempo end-to-end habitual declarado. KPI de línea base. No se compara con la suma de los pasos."),
-        "backlog": field({"oneOf": [{"type": "integer", "minimum": 0}, {"const": "NOT_MEASURED"}]}, "DF027",
+        "backlog": field({"oneOf": [{"type": "integer", "minimum": 0}, {"const": "NOT_MEASURED", "title": "No se mide"}]}, "DF027",
                          "Casos en cola."),
         "first_time_wrong_rate": field(ref("Rate"), "DF028",
                                        "% de casos que no salen bien a la primera. KPI de línea base. Nunca se suma con la tasa de error de los pasos."),
@@ -284,7 +286,7 @@ defs["Economics"] = {
     "properties": {
         "role_costs": field({"type": "array", "items": {
             "type": "object", "additionalProperties": False, "required": ["role", "eur_per_hour"],
-            "properties": {"role": {"anyOf": [ref("OS_ACTOR_ROLE"), {"const": "ALL_ROLES"}],
+            "properties": {"role": {"anyOf": [ref("OS_ACTOR_ROLE"), {"const": "ALL_ROLES", "title": "Todos los roles (tarifa media)"}],
                                     "description": "ALL_ROLES = tarifa media única para todos los roles."},
                            "eur_per_hour": {"type": "number", "minimum": 0},
                            "practical_capacity": {**ref("VolumePerPeriod"),
@@ -377,5 +379,50 @@ schema = {
     "$defs": defs,
 }
 
-OUT.write_text(json.dumps(schema, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+# Los campos que apuntan a otro objeto lo declaran (x-ref), para que la interfaz ofrezca la lista correcta.
+REF_FIELDS = {"step_id": "steps", "step_ids": "steps", "next_step_id": "steps", "go_to_step_id": "steps",
+              "client_priority_friction_ids": "frictions", "contact_id": "contacts"}
+
+
+def mark_refs(node):
+    if isinstance(node, dict):
+        for k, v in (node.get("properties") or {}).items():
+            if k in REF_FIELDS and isinstance(v, dict):
+                v["x-ref"] = REF_FIELDS[k]
+        for v in node.values():
+            mark_refs(v)
+    elif isinstance(node, list):
+        for v in node:
+            mark_refs(v)
+
+
+# Nombre visible de las propiedades que no son un campo del Master (la interfaz no inventa etiquetas).
+TITLES = {"action": "Acción", "attribution_basis": "Base de atribución", "client_label": "Cómo lo llama el cliente",
+          "code": "Opción", "condition": "Condición", "confirmed_at": "Confirmado el", "confirmed_by": "Confirmado por",
+          "contact_id": "Contacto", "detail": "Detalle", "dimension": "Dimensión", "due_date": "Fecha", "eur": "Importe (€)",
+          "eur_per_hour": "€ por hora", "evidence": "Evidencia", "go_to_step_id": "Va al paso", "level": "Nivel",
+          "material_financial_or_compliance": "Impacto material, financiero o de cumplimiento", "mode": "Modo",
+          "notes": "Notas", "observable_signal": "Señal observable", "occurrences_per_case": "Veces por caso",
+          "option": "Opción", "owner": "Responsable", "period": "Periodo", "rank": "Orden", "reversibility": "Reversibilidad",
+          "role": "Rol", "step_id": "Paso", "step_ids": "Pasos", "tool": "Herramienta", "type": "Tipo", "unit": "Unidad",
+          "value": "Valor", "wait_time_loss": "Espera añadida"}
+
+
+def add_titles(node):
+    if isinstance(node, dict):
+        for k, v in (node.get("properties") or {}).items():
+            if isinstance(v, dict) and k in TITLES and not v.get("x-field-id") and "title" not in v:
+                v["title"] = TITLES[k]
+        for v in node.values():
+            add_titles(v)
+    elif isinstance(node, list):
+        for v in node:
+            add_titles(v)
+
+
+mark_refs(schema)
+add_titles(schema)
+TEXT = json.dumps(schema, ensure_ascii=False, indent=2) + "\n"
+OUT.write_text(TEXT, encoding="utf-8")
+FRONT_OUT.write_text(TEXT, encoding="utf-8")
 print(f"OK {OUT.relative_to(ROOT)}: {len(defs)} definiciones")

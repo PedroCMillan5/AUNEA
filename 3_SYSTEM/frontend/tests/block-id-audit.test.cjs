@@ -1,7 +1,7 @@
 // [AUNEA-UAT-BLOCK-INDEX-010] START — Repo-wide Block_ID / CODE_BLOCK_INDEX.md audit
 // PURPOSE: Scan the full vigent runtime (frontend JS/CSS/HTML, frontend tests, backend Python, build/launcher configs, CI workflows) for [AUNEA-...] START/END markers and cross-check them against CODE_BLOCK_INDEX.md, catching unbalanced markers, cross-file duplicate IDs, unindexed code IDs and orphaned index rows.
 // SOURCE: CODE_CONVENTIONS.md §5-7; PROJECT_RULES.md Rule 11.
-// INPUTS: 3_SYSTEM/frontend/**/*.js + styles.css + index.html + tests/*.test.cjs; 3_SYSTEM/backend/aunea_backend/*.py + Dockerfile + pyproject.toml; .github/workflows/*.yml; CODE_BLOCK_INDEX.md.
+// INPUTS: 3_SYSTEM/frontend/**/*.js + ui-system.css + index.html + tests/*.test.cjs; 3_SYSTEM/backend/aunea_backend/*.py + Dockerfile + pyproject.toml; .github/workflows/*.yml; CODE_BLOCK_INDEX.md.
 // OUTPUTS: pass/fail assertions with file+line diagnostics.
 // SIDE_EFFECTS: none (read-only).
 // CHANGE_RISK: HIGH.
@@ -34,7 +34,6 @@ function listFrontendJs(dir) {
 function listScanFiles() {
   const files = listFrontendJs(frontendDir);
   files.push(path.join(frontendDir, 'scripts/qa-session90-b02-b03.cjs'));
-  files.push(path.join(frontendDir, 'styles.css'));
   files.push(path.join(frontendDir, 'ui-system.css'));
   files.push(path.join(frontendDir, 'index.html'));
   const testsDir = path.join(frontendDir, 'tests');

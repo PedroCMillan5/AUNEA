@@ -168,7 +168,7 @@ test('process multiselect details use one generic conditional Otro contract',()=
 });
 
 test('selectable controls share the Acciones manuales visual contract and modal dropdowns are width-constrained',()=>{
-  const styles=fs.readFileSync(path.join(__dirname,'..','styles.css'),'utf8');
+  const styles=fs.readFileSync(path.join(__dirname,'..','ui-system.css'),'utf8');
   const ui=fs.readFileSync(path.join(__dirname,'..','ui-system.css'),'utf8');
   assert.match(styles,/\.choice label,\.segment\{/);
   assert.match(styles,/\.choice input:checked\+label,\.segment\.active\{/);
