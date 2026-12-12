@@ -1,6 +1,7 @@
 import copy
 import json
 import os
+import sys
 from pathlib import Path
 
 import pytest
@@ -8,6 +9,9 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
 
 from capture_service.main import create_app
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools/migration"))
+from importers import push_engagement  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 EXAMPLES = ROOT / "contracts/examples"
@@ -31,23 +35,5 @@ def example(name: str) -> dict:
 
 
 def load_case(client, snap: dict) -> str:
-    """Carga un caso por la API como lo haría la interfaz: sección a sección y elemento a elemento."""
-    snap = copy.deepcopy(snap)
-    eid = snap["engagement"]["engagement_id"]
-    r = client.post("/engagements", json={"engagement": snap["engagement"], "process": snap["process"]})
-    assert r.status_code == 201, r.text
-    # Los pasos se crean primero sin "siguiente paso" y después se enlazan, como en el editor del mapa.
-    for s in snap["steps"]:
-        r = client.put(f"/engagements/{eid}/steps/{s['step_id']}", json={**s, "next_step_id": None})
-        assert r.status_code == 200, r.text
-    for s in snap["steps"]:
-        assert client.put(f"/engagements/{eid}/steps/{s['step_id']}", json=s).status_code == 200
-    for coll, key in [("frictions", "friction_id"), ("risks", "risk_id")]:
-        for item in snap.get(coll, []):
-            r = client.put(f"/engagements/{eid}/{coll}/{item[key]}", json=item)
-            assert r.status_code == 200, r.text
-    for section in ("risk_profile", "economics"):
-        if section in snap:
-            assert client.put(f"/engagements/{eid}/{section}", json=snap[section]).status_code == 200
-    assert client.put(f"/engagements/{eid}/constraints", json=snap.get("constraints", [])).status_code == 200
-    return eid
+    """Carga un caso por la API como lo haría la interfaz, con la misma función que usa la migración."""
+    return push_engagement(client, copy.deepcopy(snap))

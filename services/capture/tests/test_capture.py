@@ -25,12 +25,13 @@ def test_uat_case_loads_confirms_and_freezes_baseline(client, name):
 def test_invoice_derived_values_match_hand_calculation(client):
     eid = load_case(client, example("invoices"))
     d = client.get(f"/engagements/{eid}").json()["derived"]
-    # Tiempo activo: 3 + 8 + 7 + 2 + 6 + 5 = 31 min. Ninguna fricción es ADDITIONAL.
-    assert d["manual_minutes_per_case"] == 31
+    # Tiempo activo: 3 + 8 + 7 + 2 + 6 × 25 % (la aprobación solo en el 25 % de los casos) + 5 = 26,5 min.
+    # Ninguna fricción es ADDITIONAL.
+    assert d["manual_minutes_per_case"] == 26.5
     # Retrabajo: 10 min × 8 % (S02) + 15 min × 6 % (S03) = 0,8 + 0,9 = 1,7 min.
     assert d["rework_minutes_per_case"] == 1.7
-    # 72 h = 4.320 min − (31 activo + 90 + 60 + 720 espera) = 3.419 min sin explicar.
-    assert d["unexplained_lead_time_minutes"] == 3419
+    # 72 h = 4.320 min − (26,5 activo + 90 + 60 + 720 × 25 % espera) = 4.320 − 356,5 = 3.963,5 min sin explicar.
+    assert d["unexplained_lead_time_minutes"] == 3963.5
     assert d["approvals"] == ["S05"]
     assert d["pain_patterns"] == {"F01": "P02", "F02": "P07", "F03": "P03"}
     # S06 reteclea en el ERP datos que vienen del email (S05): reintroducción + integración manual.
@@ -42,12 +43,13 @@ def test_invoice_derived_values_match_hand_calculation(client):
 
 def test_step_share_changes_explained_time(client):
     snap = example("invoices")
-    snap["steps"][4]["applies_to"] = {"mode": "PERCENT", "value": 25}   # la aprobación solo en el 25 %
+    assert snap["steps"][4]["applies_to"] == {"mode": "PERCENT", "value": 25}
+    del snap["steps"][4]["applies_to"]          # si la aprobación se aplicara a todos los casos…
     eid = load_case(client, snap)
     d = client.get(f"/engagements/{eid}").json()["derived"]
-    # S05: (6 + 720) × 0,25 = 181,5 en lugar de 726 → 4.320 − 356,5 = 3.963,5
-    assert d["unexplained_lead_time_minutes"] == 3963.5
-    assert d["manual_minutes_per_case"] == 26.5
+    # …S05 pesaría 6 + 720 completos: 4.320 − (31 + 870) = 3.419
+    assert d["unexplained_lead_time_minutes"] == 3419
+    assert d["manual_minutes_per_case"] == 31
 
 
 def test_direct_loss_is_annualized_only_with_known_calendar(client):
@@ -69,9 +71,9 @@ def test_editing_after_confirm_reopens_but_keeps_history(client):
     assert state["status"] == "DRAFT" and state["invalidated_snapshot_version"] == 1
     # La instantánea 1 sigue igual: el histórico es inmutable.
     v1 = client.get(f"/engagements/{eid}/snapshots/1").json()
-    assert v1["baseline"]["manual_minutes_per_case"] == 31
+    assert v1["baseline"]["manual_minutes_per_case"] == 26.5
     v2 = client.post(f"/engagements/{eid}/confirm", json=WHO).json()
-    assert v2["confirmation"]["snapshot_version"] == 2 and v2["baseline"]["manual_minutes_per_case"] == 35
+    assert v2["confirmation"]["snapshot_version"] == 2 and v2["baseline"]["manual_minutes_per_case"] == 30.5
     assert [s["version"] for s in client.get(f"/engagements/{eid}/snapshots").json()] == [1, 2]
 
 

@@ -1,11 +1,17 @@
 {
   "contract_version": "1.0.0",
   "engagement": {
-    "engagement_id": "EMAIL",
-    "company_id": "CRM-EMAIL",
+    "engagement_id": "UAT3-CASE-EMAIL-ENG-001",
+    "company_id": "UAT3-CASE-EMAIL-CMP-001",
+    "opportunity_id": "UAT3-CASE-EMAIL-OPP-001",
     "primary_contact": {
-      "role": "Comercial / Ventas"
+      "contact_id": "UAT3-CASE-EMAIL-CON-001"
     },
+    "decision_makers": [
+      {
+        "contact_id": "UAT3-CASE-EMAIL-CON-002"
+      }
+    ],
     "session_objectives": [
       {
         "code": "UNDERSTAND"
@@ -28,6 +34,11 @@
         "code": "ECONOMIC_CASE"
       }
     ],
+    "client_priority_friction_ids": [
+      "F01",
+      "F02",
+      "F03"
+    ],
     "next_step": {
       "action": "REQUEST_EVIDENCE",
       "owner": "Sara Romero",
@@ -44,6 +55,9 @@
     "outcome": {
       "code": "REGISTERED",
       "detail": "Ticket de pedido registrado después de validar cliente y existencias; acuse de recepción vinculado al email original."
+    },
+    "owner": {
+      "contact_id": "UAT3-CASE-EMAIL-CON-001"
     },
     "criticality": "4",
     "variants": [
@@ -161,12 +175,13 @@
         "mode": "PERCENT",
         "value": 0
       },
+      "next_step_id": "S02",
       "manual_actions": [
         "SEARCH",
         "DOWNLOAD"
       ],
       "automation_state": "PARTIAL",
-      "next_step_id": "S02"
+      "evidence": "EV02"
     },
     {
       "step_id": "S02",
@@ -209,13 +224,14 @@
         "mode": "PERCENT",
         "value": 11
       },
+      "next_step_id": "S03",
       "manual_actions": [
         "COPY",
         "CHECK",
         "REKEY"
       ],
       "automation_state": "MANUAL",
-      "next_step_id": "S03"
+      "evidence": "EV02"
     },
     {
       "step_id": "S03",
@@ -255,13 +271,30 @@
         "mode": "PERCENT",
         "value": 0
       },
+      "decision_criteria": [
+        {
+          "code": "STATUS"
+        },
+        {
+          "code": "DOCUMENT"
+        }
+      ],
+      "next_step_id": "S04",
       "manual_actions": [
         "SEARCH",
         "COMPARE",
         "CHECK"
       ],
       "automation_state": "MANUAL",
-      "next_step_id": "S04"
+      "evidence": "EV02",
+      "notes": "Stock suficiente y referencia correcta",
+      "exceptions": [
+        {
+          "type": "OTHER",
+          "go_to_step_id": "S06",
+          "detail": "Stock insuficiente o referencia de cliente inconsistente"
+        }
+      ]
     },
     {
       "step_id": "S04",
@@ -298,12 +331,13 @@
         "mode": "PERCENT",
         "value": 7
       },
+      "next_step_id": "S05",
       "manual_actions": [
         "REKEY",
         "UPDATE_STATUS"
       ],
       "automation_state": "PARTIAL",
-      "next_step_id": "S05"
+      "evidence": "EV02"
     },
     {
       "step_id": "S05",
@@ -340,11 +374,12 @@
         "mode": "PERCENT",
         "value": 0
       },
+      "next_step_id": null,
       "manual_actions": [
         "SEND"
       ],
       "automation_state": "MANUAL",
-      "next_step_id": "S06"
+      "evidence": "EV02"
     },
     {
       "step_id": "S06",
@@ -369,6 +404,10 @@
           "code": "RECORD"
         }
       ],
+      "applies_to": {
+        "mode": "PERCENT",
+        "value": 12
+      },
       "active_time": {
         "value": 8,
         "unit": "MIN"
@@ -385,13 +424,14 @@
         "mode": "PERCENT",
         "value": 0
       },
+      "next_step_id": "S04",
       "manual_actions": [
         "CHECK",
         "CHASE",
         "UPDATE_STATUS"
       ],
       "automation_state": "MANUAL",
-      "next_step_id": null
+      "evidence": "EV02"
     }
   ],
   "frictions": [
@@ -541,13 +581,22 @@
     },
     "human_only_actions": [
       {
-        "code": "CUSTOMER_COMMITMENT"
+        "code": "CUSTOMER_COMMITMENT",
+        "step_ids": [
+          "S05"
+        ]
       },
       {
-        "code": "FINANCIAL_ACTION"
+        "code": "FINANCIAL_ACTION",
+        "step_ids": [
+          "S05"
+        ]
       },
       {
-        "code": "EXCEPTION"
+        "code": "EXCEPTION",
+        "step_ids": [
+          "S05"
+        ]
       }
     ]
   },
@@ -617,8 +666,7 @@
       {
         "tool": "Herramienta actual",
         "eur": 1080,
-        "period": "YEAR",
-        "attribution_basis": "Asignación sintética de 90 €/mes del módulo ERP de pedidos a este proceso; no se considera ahorro eliminable."
+        "period": "YEAR"
       }
     ]
   }

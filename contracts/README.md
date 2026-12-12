@@ -9,13 +9,12 @@ Es el contrato único entre el frontend y los servicios. Nadie envía ni guarda 
 |---|---|
 | `aunea-diagnostic.schema.json` | El contrato (JSON Schema 2020-12). **No se edita a mano**: se genera |
 | `tools/build_schema.py` | Generador del contrato a partir de las listas de opciones del Master |
-| `tools/legacy_to_snapshot.py` | Traduce un expediente del formato actual (frontend/localStorage) al contrato e informa de todo lo que no traslada. Será la base de la importación de F1 |
-| `examples/*.snapshot.json` | Los 3 casos UAT3 (facturas, peticiones unificadas, pedidos por email) ya en el formato del contrato |
+| `examples/*.snapshot.json` | Los 3 casos UAT3 (facturas, peticiones unificadas, pedidos por email) en el formato del contrato. Se generan desde el **formato real del navegador**: `tools/migration/export_uat3_state.cjs` ejecuta la carga de casos del propio frontend y `tools/migration/state_to_snapshot.py` lo traduce |
 | `tests/test_contract.py` | 13 pruebas: el contrato es válido, está al día con el generador, los 3 casos validan, cubre exactamente los 75 campos decididos y rechaza 9 tipos de datos incorrectos |
 
 ```bash
 python contracts/tools/build_schema.py                                   # regenerar el contrato
-python contracts/tools/legacy_to_snapshot.py 3_SYSTEM/frontend/uat/cases/*.json
+node tools/migration/export_uat3_state.cjs > estado.json && python tools/migration/state_to_snapshot.py estado.json --out contracts/examples
 python -m pytest -q contracts/tests                                      # requiere jsonschema y pytest
 ```
 
@@ -27,6 +26,7 @@ Un `DiagnosticSnapshot` con los objetos del flujo de datos:
 · `confirmation` · `derived` (solo lectura, lo calcula el capture-service) · `baseline` (solo lectura, se congela al confirmar)
 
 - **75 campos del Master**: 60 preguntas y 15 calculados. Cada propiedad lleva su `x-field-id` (DF0xx) para mantener la trazabilidad con el Master.
+- **Cada paso indica a qué casos aplica** (`applies_to`: todos o un % con su condición). Los minutos de un paso que solo afecta a una parte de los casos se ponderan por esa proporción.
 - **Todas las listas de opciones** salen del Master del repositorio. Se ha comprobado que tiene los mismos 100 campos que el Master v1.2 canónico y el v1.3 en revisión de Drive. La única diferencia es la lista de opciones de DF002, que pasa al CRM.
 
 ## Criterio de salida de F0

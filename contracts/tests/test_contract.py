@@ -11,7 +11,6 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = json.loads((ROOT / "contracts/aunea-diagnostic.schema.json").read_text(encoding="utf-8"))
 VALIDATOR = jsonschema.Draft202012Validator(SCHEMA)
-CASES = sorted((ROOT / "3_SYSTEM/frontend/uat/cases").glob("*.json"))
 BASE = json.loads((ROOT / "contracts/examples/invoices.snapshot.json").read_text(encoding="utf-8"))
 
 
@@ -25,11 +24,20 @@ def test_schema_is_up_to_date_with_generator():
     assert (ROOT / "contracts/aunea-diagnostic.schema.json").read_text(encoding="utf-8") == before
 
 
-def test_three_uat_cases_convert_and_validate():
-    result = subprocess.run([sys.executable, str(ROOT / "contracts/tools/legacy_to_snapshot.py"), *map(str, CASES)],
-                            capture_output=True, text=True)
+def test_three_uat_cases_convert_and_validate(tmp_path):
+    """Los 3 casos UAT3, generados por el propio código del frontend en el formato real del navegador."""
+    state = tmp_path / "state.json"
+    state.write_text(subprocess.run(["node", str(ROOT / "tools/migration/export_uat3_state.cjs")],
+                                    capture_output=True, text=True, check=True).stdout, encoding="utf-8")
+    result = subprocess.run([sys.executable, str(ROOT / "tools/migration/state_to_snapshot.py"), str(state),
+                             "--out", str(tmp_path / "out")], capture_output=True, text=True)
     assert result.returncode == 0, result.stdout
     assert result.stdout.count("VÁLIDO") == 3
+    # Los ejemplos publicados son exactamente lo que produce la traducción.
+    for produced, example in [("UAT3-CASE-INVOICE-ENG-001", "invoices"), ("UAT3-CASE-INTAKE-ENG-001", "unified-requests"),
+                              ("UAT3-CASE-EMAIL-ENG-001", "email-orders")]:
+        assert (tmp_path / "out" / f"{produced}.snapshot.json").read_text(encoding="utf-8") == \
+            (ROOT / f"contracts/examples/{example}.snapshot.json").read_text(encoding="utf-8")
 
 
 def test_contract_covers_exactly_the_75_decided_fields():

@@ -1,11 +1,17 @@
 {
   "contract_version": "1.0.0",
   "engagement": {
-    "engagement_id": "INTAKE",
-    "company_id": "CRM-INTAKE",
+    "engagement_id": "UAT3-CASE-INTAKE-ENG-001",
+    "company_id": "UAT3-CASE-INTAKE-CMP-001",
+    "opportunity_id": "UAT3-CASE-INTAKE-OPP-001",
     "primary_contact": {
-      "role": "Operaciones"
+      "contact_id": "UAT3-CASE-INTAKE-CON-001"
     },
+    "decision_makers": [
+      {
+        "contact_id": "UAT3-CASE-INTAKE-CON-002"
+      }
+    ],
     "session_objectives": [
       {
         "code": "UNDERSTAND"
@@ -28,6 +34,11 @@
         "code": "ROADMAP"
       }
     ],
+    "client_priority_friction_ids": [
+      "F01",
+      "F02",
+      "F03"
+    ],
     "next_step": {
       "action": "FOLLOWUP_MEETING",
       "owner": "Marta Carrasco",
@@ -44,6 +55,9 @@
     "outcome": {
       "code": "REGISTERED",
       "detail": "Se asigna un único número, se clasifica el servicio, se designa responsable y se informa al solicitante."
+    },
+    "owner": {
+      "contact_id": "UAT3-CASE-INTAKE-CON-001"
     },
     "criticality": "4",
     "variants": [
@@ -166,13 +180,14 @@
         "mode": "PERCENT",
         "value": 0
       },
+      "next_step_id": "S02",
       "manual_actions": [
         "SEARCH",
         "COPY",
         "REKEY"
       ],
       "automation_state": "MANUAL",
-      "next_step_id": "S02"
+      "evidence": "EV02"
     },
     {
       "step_id": "S02",
@@ -213,13 +228,14 @@
         "mode": "PERCENT",
         "value": 18
       },
+      "next_step_id": "S03",
       "manual_actions": [
         "CHASE",
         "CHECK",
         "REKEY"
       ],
       "automation_state": "MANUAL",
-      "next_step_id": "S03"
+      "evidence": "EV02"
     },
     {
       "step_id": "S03",
@@ -256,12 +272,29 @@
         "mode": "PERCENT",
         "value": 0
       },
+      "decision_criteria": [
+        {
+          "code": "CATEGORY"
+        },
+        {
+          "code": "THRESHOLD"
+        }
+      ],
+      "next_step_id": "S04",
       "manual_actions": [
         "CHECK",
         "UPDATE_STATUS"
       ],
       "automation_state": "MANUAL",
-      "next_step_id": "S04"
+      "evidence": "EV02",
+      "notes": "La petición compromete gasto superior a 2.000 euros",
+      "exceptions": [
+        {
+          "type": "OTHER",
+          "go_to_step_id": "S05",
+          "detail": "La petición no compromete gasto superior a 2.000 euros"
+        }
+      ]
     },
     {
       "step_id": "S04",
@@ -282,6 +315,10 @@
           "code": "APPROVAL"
         }
       ],
+      "applies_to": {
+        "mode": "PERCENT",
+        "value": 25
+      },
       "active_time": {
         "value": 7,
         "unit": "MIN"
@@ -298,12 +335,24 @@
         "mode": "PERCENT",
         "value": 0
       },
+      "decision_criteria": [
+        {
+          "code": "AUTHORITY"
+        }
+      ],
+      "next_step_id": "S05",
       "manual_actions": [
         "CHECK",
         "SEND"
       ],
       "automation_state": "MANUAL",
-      "next_step_id": "S05"
+      "evidence": "EV02",
+      "exceptions": [
+        {
+          "type": "MANUAL_OVERRIDE",
+          "detail": "Aprobación denegada o no emitida: cerrar sin ejecutar la operación autorizable"
+        }
+      ]
     },
     {
       "step_id": "S05",
@@ -343,12 +392,13 @@
         "mode": "PERCENT",
         "value": 0
       },
+      "next_step_id": "S06",
       "manual_actions": [
         "REKEY",
         "UPDATE_STATUS"
       ],
       "automation_state": "PARTIAL",
-      "next_step_id": "S06"
+      "evidence": "EV02"
     },
     {
       "step_id": "S06",
@@ -385,11 +435,12 @@
         "mode": "PERCENT",
         "value": 0
       },
+      "next_step_id": null,
       "manual_actions": [
         "SEND"
       ],
       "automation_state": "MANUAL",
-      "next_step_id": null
+      "evidence": "EV02"
     }
   ],
   "frictions": [
@@ -539,13 +590,22 @@
     },
     "human_only_actions": [
       {
-        "code": "FINAL_DECISION"
+        "code": "FINAL_DECISION",
+        "step_ids": [
+          "S04"
+        ]
       },
       {
-        "code": "CUSTOMER_COMMITMENT"
+        "code": "CUSTOMER_COMMITMENT",
+        "step_ids": [
+          "S04"
+        ]
       },
       {
-        "code": "EXCEPTION"
+        "code": "EXCEPTION",
+        "step_ids": [
+          "S04"
+        ]
       }
     ]
   },
@@ -611,8 +671,7 @@
       {
         "tool": "Herramienta actual",
         "eur": 720,
-        "period": "YEAR",
-        "attribution_basis": "Asignación sintética de 60 euros mensuales de la herramienta de tareas a la gestión de peticiones; no supone ahorro al automatizar."
+        "period": "YEAR"
       }
     ]
   }
