@@ -129,14 +129,13 @@ test('stagePage no longer renders the fixed answered/100 denominator or a global
   assert.doesNotMatch(diagSrc,/stage-nav/,'the nine steps live in the rail; a second stage list in the page is the same navigation twice');
 });
 
-test('UAT-VIS-023/024: volume fields are one habitual interaction and peak volume explicitly captures cases per period without changing Field_IDs',()=>{
-  assert.match(diagFieldsCode,/function habitualVolumeBlock\(f21,f22,e\)/);
-  assert.match(diagFieldsCode,/data-number-value="\$\{f21\.Field_ID\}"/);
-  assert.match(diagFieldsCode,/data-answer="\$\{f22\.Field_ID\}"/);
-  assert.match(diagFieldsCode,/casos por/);
-  assert.match(diagFieldsCode,/function peakVolumeBlock\(f,e\)/);
-  assert.match(diagFieldsCode,/data-number-period="\$\{f\.Field_ID\}"/);
-  assert.match(diagFieldsCode,/if\(f\.Field_ID==='DF022'&&fields\.some\(x=>x\.Field_ID==='DF021'\)\)continue/);
+// UAT-VIS-023/024 tras la unificación: volumen habitual y de pico son el mismo elemento «cantidad» del contrato (casos por periodo).
+test('UAT-VIS-023/024: habitual and peak volume are the same contract quantity (cases per period) and keep their Field_IDs',()=>{
+  const contract=JSON.parse(fs.readFileSync(path.join(root,'data/aunea-diagnostic.schema.json'),'utf8'));
+  const p=contract.$defs.Process.properties;
+  assert.equal(p.volume.$ref,'#/$defs/VolumePerPeriod');assert.equal(p.volume['x-field-id'],'DF021+DF022');
+  assert.equal(p.peak_volume.$ref,'#/$defs/VolumePerPeriod');assert.equal(p.peak_volume['x-field-id'],'DF023');
+  assert.ok(!diagFieldsCode.includes('function peakVolumeBlock'),'no page-specific volume control');
 });
 
 test('state.returnTo round-trips: leaving a stage for the process map remembers it, and returning restores stageId and clears returnTo',()=>{

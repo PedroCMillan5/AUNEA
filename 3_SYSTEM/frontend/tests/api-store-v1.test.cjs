@@ -40,8 +40,9 @@ function browser(srv, store = {}){
     state: {companies: [], contacts: [], opportunities: [], interactions: []},
     localStorage: {store, getItem(k){return this.store[k] ?? null}, setItem(k, v){this.store[k] = v}},
     fetch: (u, o) => srv.fetch(u, o), setTimeout: () => 0, clearTimeout(){},
-    persistRecoverySnapshot: () => true, isClientDisplay: () => false, updateHeader(){}
+    persisted: [], isClientDisplay: () => false, updateHeader(){}
   };
+  ctx.persistRecoverySnapshot = reason => {ctx.persisted.push(reason); return true};
   ctx.toast = m => ctx.toasts.push(m);
   ctx.render = () => { ctx.renders++ };
   vm.createContext(ctx);
@@ -133,5 +134,14 @@ test('las fechas que el servidor devuelve en otro formato no provocan reenvíos'
   const b = browser(srv);
   await sync(b); srv.calls.length = 0; await sync(b);
   assert.ok(!srv.calls.some(c => c.startsWith('PUT')));
+});
+test('lo que trae el servidor se guarda por el guardado común, nunca escribiendo el estado a mano', async () => {
+  // Escribirlo a mano dejaba desfasada la base de la reconciliación y el siguiente cambio de un estudio se perdía como «conflicto».
+  const srv = fakeServer(), b = browser(srv);
+  srv.db.companies.set('CMP-9', {id: 'CMP-9', name: 'Solo en el servidor', status: 'Cliente', created_at: '2026-11-01T00:00:00Z', updated_at: '2026-11-01T00:00:00Z'});
+  await sync(b);
+  assert.equal(b.state.companies[0].id, 'CMP-9');
+  assert.ok(b.persisted.includes('crm-sync'), 'se guarda con persistRecoverySnapshot');
+  assert.equal(b.localStorage.getItem('aunea_internal_v1'), null, 'la sincronización no escribe el estado directamente');
 });
 // [AUNEA-UAT-API-STORE-010] END

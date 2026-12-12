@@ -18,8 +18,6 @@ FRONT_OUT = ROOT / "3_SYSTEM/frontend/data/aunea-diagnostic.schema.json"
 master = json.loads(MASTER.read_text(encoding="utf-8"))
 OPTION_SETS = master["option_sets"]
 
-# Tipo de restricción "Debe mantenerse" (absorbe DF087), que no existe en el Master.
-CONSTRAINT_TYPES = [o["value"] for o in OPTION_SETS["OS_CONSTRAINT_TYPE"]["options"]] + ["MUST_KEEP"]
 # Lista de opciones concreta para cada tipo de restricción (absorbe DF087, DF089, DF090, DF091, DF092).
 CONSTRAINT_OPTION_SET = {
     "MUST_KEEP": "OS_MUST_KEEP",
@@ -270,7 +268,8 @@ defs["Constraint"] = {
     "x-field-id": "DF010",
     "description": "Lista única de restricciones. Absorbe DF087, DF089, DF090, DF091 y DF092.",
     "properties": {
-        "type": {"enum": CONSTRAINT_TYPES},
+        # Las del Master con sus etiquetas, más «Debe mantenerse», que no existe en él.
+        "type": {"anyOf": [ref("OS_CONSTRAINT_TYPE"), {"const": "MUST_KEEP", "title": "Debe mantenerse"}]},
         "option": {"type": "string", "description": "Opción concreta según el tipo (ver allOf)."},
         "detail": {"type": "string", "maxLength": 300},
         "evidence": ref("Evidence"),

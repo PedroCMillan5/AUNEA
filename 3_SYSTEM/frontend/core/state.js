@@ -173,7 +173,9 @@ function updateHeader(){
         +`<span class="stage-clock">◷ ${stageWindow(i)}</span>`
       : '';
   }
-  const ss=document.getElementById('saveState');if(ss)ss.textContent=state.dirty?'Cambios sin guardar':(typeof crmSyncState!=='undefined'&&crmSyncState.online?'CRM en servidor · estudios en este navegador':'Guardado local');
+  // Texto corto para la barra superior; el detalle (los estudios aún solo en este navegador) va en el título.
+  const crmOnline=typeof crmSyncState!=='undefined'&&crmSyncState.online;
+  const ss=document.getElementById('saveState');if(ss){ss.textContent=state.dirty?'Cambios sin guardar':(crmOnline?'CRM en servidor':'Guardado local');ss.title=crmOnline?'El CRM se guarda en el servidor; los estudios, por ahora, solo en este navegador.':''}
   const bb=document.getElementById('backendBadge');if(bb){bb.className=`backend-badge ${state.backendOnline?'online':'offline'}`;bb.innerHTML=`<span></span>${state.backendOnline?`Backend ${esc(state.backendVersion||'online')}`:'Backend no conectado'}`}
   renderRailHead();
 }

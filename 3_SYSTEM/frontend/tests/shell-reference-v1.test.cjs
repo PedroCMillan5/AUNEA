@@ -2,7 +2,7 @@
 // PURPOSE: Hold the shell to the layout language the approved reference set defines — System skin, rail
 //          structure, contextual top bar, workspace/inspector split, action bar and No-Reask provenance chip.
 // SOURCE: Approved reference set 21+2 (IMG90-00-01, IMG90-00-02, IMG90-01) under DEC-056;
-//         AUNEA_SYSTEM_90MIN_UI_SPEC_REVIEW_v1 §§3,5,11,17; DEC-040/044/048/049/050/051/056/059; B03 VR-01B.
+//         AUNEA_SYSTEM_90MIN_UI_SPEC_REVIEW_v1 §§3,5,11,17; DEC-040/044/048/049/050/051/056/059; reapertura S01 2026-12-12.
 // INPUTS: ui-system.css, index.html, core/state.js, pages/diagnostic-stages.js, domain/no-reask.js, Diagnostic Master runtime schema.
 // OUTPUTS: pass/fail assertions.
 // SIDE_EFFECTS: none (read-only).
@@ -100,71 +100,22 @@ test('each stage declares the approved reference it reproduces', () => {
   assert.match(diagJs, /C90-00/); assert.match(diagJs, /C90-04/);
 });
 
-test('B02 VR-01A reproduces the twelve IMG90-01 visible fields in order', () => {
-  const labels=['Empresa','Persona de contacto','Cargo','Email','Teléfono','Sector','Tamaño de empresa','Tipo de organización','Prioridad','Canal de entrada','Resumen del contexto'];
-  let cursor=-1;
-  for(const label of labels){
-    const i=diagJs.indexOf(`pg01Field('${label}'`);
-    assert.ok(i>cursor, `${label} must exist once and after the previous IMG90-01 field`);
-    cursor=i;
-  }
-  assert.equal((diagJs.match(/pg01Field\('/g)||[]).length,11,'PG01 must define exactly eleven top-level visible fields after País is removed from the visible composition');
-  assert.match(diagJs, /stage\.Stage_ID==='S01'\?pg01ContextFields\(e\):renderStageFields\(fields,e\)/,'only PG01 gets the reference-specific composition');
+// Reapertura 2026-12-12: S01 deja la composición IMG90-01 y pide sus campos al contrato con la hoja de elementos.
+// Los datos de la empresa y del contacto se corrigen en el CRM, que es su único dueño.
+test('S01 asks only the contract fields through the element sheet and leaves company data to the CRM', () => {
+  assert.match(diagJs, /stageId==='S01'\?captureCompanyField\(e\):''/, 'the company is shown from the CRM, not asked');
+  assert.match(diagJs, /type:'calculado',label:'Empresa'/);
+  for (const gone of ['pg01Field(', 'data-pg01-company', 'data-pg01-contact', 'data-pg01-phone', 'PG01_DISCLOSURE_IDS', 'renderStageFields('])
+    assert.ok(!diagJs.includes(gone), `${gone} belongs to the retired PG01 composition`);
+  const S01 = diagnosticSchema.fields.filter(f => f.Stage_ID === 'S01').map(f => f.Field_ID);
+  assert.deepEqual(S01, ['DF001','DF002','DF003','DF004','DF005','DF006','DF007','DF008','DF009','DF010'], 'the Master still defines S01; the contract decides what is asked');
 });
-
-test('B02 owner bindings are single-owner and keep canonical S01 semantics intact', () => {
-  const pg01 = diagnosticSchema.fields.filter(f => f.Stage_ID === 'S01');
-  assert.deepEqual(pg01.map(f => f.Field_ID), ['DF001','DF002','DF003','DF004','DF005','DF006','DF007','DF008','DF009','DF010']);
-  assert.match(diagJs, /data-pg01-company="name" data-pg01-df="DF001"/);
-  assert.match(diagJs, /data-pg01-company="sector" data-pg01-df="DF002"/);
-  assert.match(diagJs, /data-pg01-company-size="1"[^>]*disabled/,'company size is derived from employeeCount, never a second editable copy');
-  assert.doesNotMatch(diagJs, /data-pg01-company="country"|País \/ alcance/,'DF005 remains canonical but is not visible on PG01');
-  assert.match(diagJs, /data-pg01-company="orgType"/);
-  assert.match(diagJs, /data-pg01-company="entryChannel"/);
-  assert.match(diagJs, /data-pg01-contact-ref="1"/);
-  for(const field of ['role','email'])assert.ok(diagJs.includes(`data-pg01-contact="${field}"`),`${field} must write to Contact`);
-  assert.match(diagJs, /data-pg01-phone="prefix"[\s\S]*data-pg01-phone="number"/,'Teléfono is the compound the reference draws');
-  assert.match(diagJs, /ct\.phone=next/,'and both boxes still write the one Contact.Teléfono field DEC-057 closes');
-  assert.match(diagJs, /data-pg01-engagement="priority"/);
-  assert.match(diagJs, /data-pg01-engagement="contextSummary"/);
-  assert.match(diagJs, /setAnswer\('DF006',el\.value\)/,'primary session contact stays the canonical Engagement participant reference');
-  assert.match(noReaskJs, /if\(fid==='DF006'&&value\)\{e\.contactIds=\[value,/);
-});
-
-test('B03 VR-01B keeps DF004 and DF007-DF010 in an always-open governed block', () => {
-  assert.match(diagJs, /PG01_DISCLOSURE_IDS=Object\.freeze\(\['DF004','DF007','DF008','DF009','DF010'\]\)/);
-  assert.match(diagJs, /<section class="pg01-disclosure pg01-disclosure-open">/,'the canonical remainder is always visible and does not inherit the boxed step-group primitive');
-  assert.match(diagJs, /stage\.Stage_ID==='S01'[\s\S]*?<div class="card stage-card">[\s\S]*?<\/div>[\s\S]*?\$\{pg01Disclosure\}/,'PG01 renders the second block outside the primary card');
-  assert.match(diagJs, /renderStageFields\(folded,e\)/,'secondary questions still use the canonical renderer, never duplicate controls');
-  assert.doesNotMatch(diagJs, /<section class="step-group pg01-disclosure/,'PG01 secondary block must be separated by a line, not rendered inside a box');
-  assert.match(diagJs, /stage\.Stage_ID==='S01'\?pg01CanonicalDisclosure\(fields,e\):''/,'the disclosure exists only on PG01');
-});
-
-test('B03 status is driven by Diagnostic Master requiredness without duplicating a required-field list', () => {
-  assert.match(diagJs, /f\.Requiredness==='REQUIRED_90M'&&questionVisible\(f,e\)&&!valuePresent\(effectiveValue\(f,e\)\)/);
-  const foldedIds=['DF004','DF007','DF008','DF009','DF010'];
-  const folded=diagnosticSchema.fields.filter(f=>f.Stage_ID==='S01'&&foldedIds.includes(f.Field_ID));
-  assert.equal(folded.length,5,'all five governed S01 remainder fields must come from the runtime Diagnostic Master');
-  assert.ok(folded.some(f=>f.Requiredness==='REQUIRED_90M'),'the current Diagnostic Master must drive at least one required folded field');
-});
-
 test('Console keeps the reference identifier without a legacy mode wrapper',()=>{assert.match(stateJs,/function pageTop\(title,subtitle,actions='',screenId=''\)/);assert.doesNotMatch(html,/ui\/mode\.js/)});
-test('C01 closes PG01 interaction detail: compound phone, canonical fold title and a real advance gate', () => {
-  // The fold carries the name the session actually uses for DF004/DF007-DF010.
-  assert.match(diagJs, /PG01_DISCLOSURE_TITLE='Objetivo, criterios y restricciones de la sesión'/);
-  // Phone parses and rejoins around the single stored string, so a round-trip never loses the prefix.
-  const parts = new Function(diagJs.match(/function phoneParts\(v\)\{[\s\S]*?\n\}/)[0] + ';return phoneParts;')();
-  const join = new Function(diagJs.match(/function phoneJoin\(prefix,number\)\{[^\n]*\}/)[0] + ';return phoneJoin;')();
-  assert.deepEqual(parts('+34 612 345 678'), { prefix: '+34', number: '612 345 678' });
-  assert.deepEqual(parts('612 345 678'), { prefix: '', number: '612 345 678' });
-  assert.equal(join('+34', '612 345 678'), '+34 612 345 678');
-  assert.equal(join('', '612 345 678'), '612 345 678');
-  // The gate reads requiredness and branch activity from the Diagnostic Master, decides nothing itself,
-  // and is wired into the Continuar button rather than living beside it.
+test('Continuar on S01 still refuses to leave a required field behind', () => {
+  // The gate reads requiredness and branch activity from the Diagnostic Master and only the fields the
+  // contract keeps; it decides nothing itself and is wired into the Continuar button.
   assert.match(diagJs, /function blockStageAdvance\(e\)/);
-  assert.match(diagJs, /f\.Stage_ID===sid&&f\.Requiredness==='REQUIRED_90M'&&questionVisible\(f,e\)&&!valuePresent\(effectiveValue\(f,e\)\)/);
-  assert.doesNotMatch(diagJs, /closest\('details\.pg01-disclosure'\)/,'the block is no longer collapsible');
+  assert.match(diagJs, /f\.Stage_ID===sid&&f\.Requiredness==='REQUIRED_90M'&&\(!kept\|\|kept\.has\(f\.Field_ID\)\)&&questionVisible\(f,e\)&&!valuePresent\(effectiveValue\(f,e\)\)/);
   const shellJs = fs.readFileSync(path.join(root, 'ui/shell.js'), 'utf8');
   assert.match(shellJs, /blockStageAdvance\(e\)\)return;if\(i<schema\.flow\.length-1\)/, 'Continuar must consult the gate before advancing');
-});
-// [AUNEA-UAT-SHELL-REFERENCE-010] END
+});// [AUNEA-UAT-SHELL-REFERENCE-010] END

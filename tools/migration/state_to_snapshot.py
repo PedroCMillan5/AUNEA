@@ -200,8 +200,8 @@ class Converter:
             },
             "process": {
                 "name": a.get("DF011") or e.get("processName"),
-                "trigger": {"code": a.get("DF012"), "detail": det.get("DF012")} if a.get("DF012") else None,
-                "outcome": {"code": a.get("DF013"), "detail": det.get("DF013")} if a.get("DF013") else None,
+                "trigger": {"code": a.get("DF012"), "detail": det.get("DF012") or a.get("DF014")} if a.get("DF012") else None,
+                "outcome": {"code": a.get("DF013"), "detail": det.get("DF013") or a.get("DF015")} if a.get("DF013") else None,
                 "owner": self.person(a.get("DF016")),
                 "criticality": a.get("DF018"),
                 "variants": [{"dimension": v} for v in (a.get("DF020") or []) + (a.get("DF029") or [])],

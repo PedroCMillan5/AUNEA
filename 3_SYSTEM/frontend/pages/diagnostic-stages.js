@@ -7,112 +7,67 @@
 // CHANGE_RISK: HIGH.
 function fieldOptions(setId){return schema?.option_sets?.[setId]?.options||[]}
 
-function diagnosticFieldMeta(f){return f.Requiredness==='REQUIRED_90M'?requiredMark():''}
-function habitualVolumeBlock(f21,f22,e){
-  const raw=effectiveValue(f21,e),value=(raw&&typeof raw==='object')?raw.value:raw,period=effectiveValue(f22,e),periods=fieldOptions(f22.Option_Set_ID||'OS_PERIOD');
-  return `<div class="field full volume-pair demand-volume-primary" data-uat="UAT-VIS-023"><label>Volumen habitual${diagnosticFieldMeta(f21)}</label><div class="compound-control volume-sentence"><input type="number" inputmode="decimal" min="0" step="any" data-number-value="${f21.Field_ID}" value="${attr(value??'')}" placeholder="120" aria-label="Volumen habitual de casos"><span class="unit-label">casos por</span>${auneaSelectControl(f22.Field_ID,periods.map(o=>({value:o.value,label:String(o.label).toLowerCase()})),period,{extra:`data-answer="${f22.Field_ID}"`,placeholder:'Selecciona periodo…'})}</div><div class="field-help">${esc(f21.Objetivo_concreto||'')} ${esc(f22.Objetivo_concreto||'')}</div></div>`;
+// [AUNEA-FE-DIAG-CAPTURE-020] START — Páginas de la sesión pedidas a la hoja de elementos
+// Cada página pide sus campos al contrato por su ruta (CAPTURE_STAGE_FIELDS) y los dibuja con uiField. Ninguna
+// pantalla define controles ni estilos propios; los datos van a e.doc (domain/capture-doc.js).
+const __captureSpecs={};
+function captureSpecs(e,stageId){
+  const refs=captureRefs(e);
+  return (CAPTURE_STAGE_FIELDS[stageId]||[]).map(path=>{
+    const spec=uiSpecFor(path,{},refs),fids=String(spec.fid||'').split('+');
+    // Aclaraciones del campo y, en DF028, el hallazgo H02: la tasa global declarada no se suma con las de cada paso.
+    spec.notes=[...fids.map(fid=>({key:'clarification',text:FIELD_CLARIFICATION_ES[fid]})),
+      ...(fids.includes('DF028')?[{key:'global-failure-review',text:globalFailureReview(e)}]:[])];
+    return (__captureSpecs[path]=spec);
+  });
 }
-function peakVolumeBlock(f,e){
-  const value=numberParts(effectiveValue(f,e)),periods=fieldOptions('OS_PERIOD');
-  return `<div class="field full volume-pair demand-volume-peak" data-uat="UAT-VIS-024"><label>${esc(f.Pregunta_o_etiqueta_ES)}${diagnosticFieldMeta(f)}</label><div class="compound-control volume-sentence"><input type="number" inputmode="decimal" min="0" step="any" data-number-value="${f.Field_ID}" value="${attr(value.value??'')}" placeholder="200" aria-label="Volumen de pico"><input type="hidden" data-number-unit="${f.Field_ID}" value="case"><span class="unit-label">casos por</span>${auneaSelectControl(`${f.Field_ID}__period`,periods.map(o=>({value:o.value,label:String(o.label).toLowerCase()})),value.period,{extra:`data-number-period="${f.Field_ID}"`,placeholder:'Selecciona periodo…'})}</div><div class="field-help">${esc(f.Objetivo_concreto||'')}</div></div>`;
+// La empresa del estudio viene del CRM: se muestra, no se pregunta. Sus datos y los del contacto se corrigen en el CRM.
+function captureCompanyField(e){
+  const co=companyById(e.companyId);
+  return uiField({...uiSpecFor('Engagement.company_id'),type:'calculado',label:'Empresa',
+    help:'Se toma de la ficha de la empresa en el CRM. Los datos de la empresa y de sus contactos se corrigen allí.'},co?.name||'');
 }
-function renderStageFields(fields,e){
-  const out=[];
-  for(let i=0;i<fields.length;i++){
-    const f=fields[i];
-    if(f.Field_ID==='DF021'){
-      const f22=fields.find(x=>x.Field_ID==='DF022');
-      if(f22){out.push(habitualVolumeBlock(f,f22,e));continue}
-    }
-    if(f.Field_ID==='DF022'&&fields.some(x=>x.Field_ID==='DF021'))continue;
-    if(f.Field_ID==='DF023'){out.push(peakVolumeBlock(f,e));continue}
-    out.push(renderQuestion(f,e));
-  }
-  return out.join('');
+function captureStageFields(e,stageId){
+  captureDoc(e);
+  return (stageId==='S01'?captureCompanyField(e):'')+captureSpecs(e,stageId).map(spec=>uiField(spec,captureGet(e,spec.id))).join('');
 }
-
-// B02 / VR-01A: IMG90-01 governs the twelve top-level visible fields of PG01. The Diagnostic Master
-// still governs S01 semantics (DF001-DF010). DEC-059 fixes the bridge: visible CRM/context fields write
-// to their single owner. B03 adds the canonical S01 remainder as progressive disclosure below them.
-// [AUNEA-FROZEN-STAGE-S01-001] START — S01 Contexto y objetivos
-const PG01_PRIORITY=Object.freeze(['Baja','Media','Alta','Crítica']);
-function pg01Prefill(source){return `<span class="prefill-chip">Prellenado desde ${esc(source)}</span>`}
-function pg01Field(label,control,help,{source='',required=true,full=false}={}){
-  const canonical=(String(control).match(/data-pg01-df="(DF\d+)"/)||[])[1]||'';
-  return `<div class="field${full?' full':''}"${canonical?` data-field="${canonical}"`:''} data-pg01-visible="${attr(label)}"><label>${esc(label)}${required?requiredMark():''}${source?pg01Prefill(source):''}</label>${control}<div class="field-help">${esc(help)}</div></div>`;
+// El campo de primer nivel que contiene el control cambiado (en una tabla, la tabla y no la celda).
+function captureFieldPath(form,target){
+  let box=target.closest?.('[data-el]');
+  while(box){const up=box.parentElement?.closest('[data-el]');if(!up||!form.contains(up))break;box=up}
+  return box?.dataset.el;
 }
-function pg01Select(options,value,attrs=''){
-  const key=(String(attrs).match(/data-pg01-df="([^"]+)"/)||String(attrs).match(/data-pg01-company="([^"]+)"/)||String(attrs).match(/data-pg01-contact-ref="([^"]+)"/)||[])[1]||'field';
-  return auneaSelectControl(`pg01_${String(key).replace(/[^a-zA-Z0-9_-]/g,'_')}`,options,value,{extra:attrs,placeholder:'Selecciona…'});
+function captureChanged(form,target){
+  const e=currentEng(),path=captureFieldPath(form,target),spec=__captureSpecs[path];
+  if(!e||!spec)return;
+  const before=JSON.stringify(captureGet(e,path)??null),value=uiReadField(form,spec);
+  if(before===JSON.stringify(value??null))return;
+  // Las mismas consecuencias que cualquier respuesta de la sesión (setAnswer): reabre las confirmaciones,
+  // marca el inicio de la Sesión 1 y descarta resultados calculados con los datos anteriores.
+  if((e.confirmedAsIs||Object.values(e.layerConfirmations||{}).some(v=>v===true))&&typeof invalidateProcessLayers==='function')invalidateProcessLayers(e,'map');
+  captureSet(e,path,value);
+  if(typeof advanceEngagementTo==='function')advanceEngagementTo(e,'Sesión 1','primera captura de la sesión');
+  invalidateDerivedState(e,`${spec.fid||path} actualizado`);
+  markDirty(`${spec.fid||path} actualizado`);
+  // Una elección cambia lo que se ve (detalle de la opción, filas): se vuelve a dibujar. Al escribir texto, no.
+  if(target.matches?.('input:not([type=hidden]):not([type=checkbox]),textarea'))refreshCaptureProgress();else render();
 }
-// IMG90-01 draws the phone as a prefix box plus a number box. DEC-057 keeps Contact.Teléfono as one
-// field, so the two boxes are a presentation of the same stored string, not a second attribute. The
-// prefix stays free text because no canonical catalogue of dialling codes exists to populate a list.
-function phoneParts(v){
-  const s=String(v??'').trim(),m=/^(\+\d{1,4})[\s-]*(.*)$/.exec(s);
-  return m?{prefix:m[1],number:m[2].trim()}:{prefix:'',number:s};
+function bindCaptureForm(){
+  const form=document.querySelector('[data-capture-form]');
+  if(form)form.addEventListener('change',ev=>captureChanged(form,ev.target));
 }
-function phoneJoin(prefix,number){return [String(prefix||'').trim(),String(number||'').trim()].filter(Boolean).join(' ')}
-function pg01PhoneCompound(value){
-  const p=phoneParts(value);
-  return `<div class="compound-control phone-compound">`
-    +`<input class="phone-prefix" data-pg01-phone="prefix" value="${attr(p.prefix)}" placeholder="+34" aria-label="Prefijo internacional">`
-    +`<input data-pg01-phone="number" value="${attr(p.number)}" placeholder="612 345 678" aria-label="Número de teléfono"></div>`;
-}
-function pg01ContextFields(e){
-  const co=companyById(e.companyId)||{};
-  const contacts=(state.contacts||[]).filter(c=>c.companyId===e.companyId&&c.status!=='Inactivo');
-  const selected=(typeof contactById==='function'?contactById(e.contactIds?.[0]):null)||contacts[0]||null;
-  e.answers=e.answers||{};
-  if(e.priority===undefined)e.priority='';
-  if(e.contextSummary===undefined)e.contextSummary='';
-  // DF003 is Company-owned. Reuse the existing master value in the Engagement snapshot so the
-  // canonical completion contract sees the same value without creating another editable size field.
-  if((e.answers.DF003===undefined||e.answers.DF003==='')&&Number.isFinite(Number(co.employeeCount))&&Number(co.employeeCount)>0)e.answers.DF003=Number(co.employeeCount);
-  const contactOpts=contacts.map(c=>({value:c.id,label:typeof contactFullName==='function'?contactFullName(c):(c.name||c.email||c.id)}));
-  const sectorOpts=fieldOptions('REF_INDUSTRY_CNAE25');
-  const orgOpts=(typeof COMPANY_ORG_TYPE!=='undefined'?COMPANY_ORG_TYPE:[]).map(v=>({value:v,label:v}));
-  const channelOpts=(typeof COMPANY_ENTRY_CHANNEL!=='undefined'?COMPANY_ENTRY_CHANNEL:[]).map(v=>({value:v,label:v}));
-  const size=typeof companySizeBand==='function'?companySizeBand(co):'—';
-  return [
-    pg01Field('Empresa',`<input data-pg01-company="name" data-pg01-df="DF001" value="${attr(co.name||'')}">`,'Empresa sobre la que se realiza el estudio. Si detectas un error, corrígelo aquí y se actualizará su ficha maestra.',{source:'Empresas'}),
-    pg01Field('Persona de contacto',pg01Select(contactOpts,selected?.id||'',`data-pg01-contact-ref="1" data-pg01-df="DF006"`),'Persona que participa como interlocutor principal en esta sesión. Solo se muestran contactos activos de la empresa.',{source:'Contactos'}),
-    pg01Field('Cargo',`<input data-pg01-contact="role" value="${attr(selected?.role||'')}">`,'Rol profesional de la persona seleccionada. Se reutiliza desde Contactos y cualquier corrección actualiza su ficha.',{source:'Contactos'}),
-    pg01Field('Email',`<input type="email" data-pg01-contact="email" value="${attr(selected?.email||'')}">`,'Correo de la persona seleccionada para seguimiento del estudio y comunicaciones posteriores.',{source:'Contactos'}),
-    pg01Field('Teléfono',pg01PhoneCompound(selected?.phone||''),'Teléfono de la persona seleccionada. Es opcional y se guarda en su ficha de Contacto.',{source:'Contactos',required:false}),
-    pg01Field('Sector',pg01Select(sectorOpts,co.sector||'',`data-pg01-company="sector" data-pg01-df="DF002"`),'Actividad económica principal de la empresa según el catálogo CNAE-2025.',{source:'Empresas'}),
-    pg01Field('Tamaño de empresa',`<input data-pg01-company-size="1" value="${attr(size==='—'?'Sin indicar':`${size} empleados`)}" disabled>`,'Tamaño derivado automáticamente del número de empleados registrado en Empresas; no se edita desde el estudio.',{source:'Empresas'}),
-    pg01Field('Tipo de organización',pg01Select(orgOpts,co.orgType||'',`data-pg01-company="orgType"`),'Tipo de organización registrado para la empresa; se reutiliza para contextualizar el diagnóstico.',{source:'Empresas'}),
-    pg01Field('Prioridad',`<div class="segmented">${PG01_PRIORITY.map(v=>`<button type="button" class="segment ${e.priority===v?'active':''}" data-pg01-engagement="priority" data-value="${attr(v)}">${esc(v)}</button>`).join('')}</div>`,'Urgencia del estudio para priorizar el trabajo y el siguiente paso; no altera por sí sola la recomendación.'),
-    pg01Field('Canal de entrada',pg01Select(channelOpts,co.entryChannel||'',`data-pg01-company="entryChannel"`),'Origen comercial de la relación con AUNEA; se conserva como dato de la empresa.',{source:'Empresas'}),
-    pg01Field('Resumen del contexto',`<textarea maxlength="500" data-pg01-engagement="contextSummary">${esc(e.contextSummary||'')}</textarea>`,'Resume por qué se abre este estudio, qué situación se quiere entender y qué motivación existe para actuar.',{full:false})
-  ].join('');
-}
-
-// B03 / VR-01B: the five canonical S01 fields not present in the principal PG01 composition stay
-// in PG01 as a second always-visible block separated only by a horizontal rule. They reuse the existing
-// renderer and preserve Diagnostic Master controls, option sets, branching, write targets and No-Reask.
-const PG01_DISCLOSURE_IDS=Object.freeze(['DF004','DF007','DF008','DF009','DF010']);
-const PG01_DISCLOSURE_TITLE='Objetivo, criterios y restricciones de la sesión';
-function pg01DisclosureFields(fields){return PG01_DISCLOSURE_IDS.map(fid=>fields.find(f=>f.Field_ID===fid)).filter(Boolean)}
-function pg01DisclosurePending(fields,e){return pg01DisclosureFields(fields).filter(f=>f.Requiredness==='REQUIRED_90M'&&questionVisible(f,e)&&!valuePresent(effectiveValue(f,e)))}
-function pg01CanonicalDisclosure(fields,e){
-  const folded=pg01DisclosureFields(fields);if(!folded.length)return '';
-  const pending=pg01DisclosurePending(fields,e);
-  const status=pending.length?`${pending.length} obligatorio${pending.length===1?'':'s'} pendiente${pending.length===1?'':'s'}`:'Completo';
-  return `<section class="pg01-disclosure pg01-disclosure-open"><div class="pg01-disclosure-head"><span>${esc(PG01_DISCLOSURE_TITLE)}</span><span class="conditional-tag">${esc(status)}</span></div><div class="form-grid">${renderStageFields(folded,e)}</div></section>`;
-}
-// [AUNEA-FROZEN-STAGE-S01-001] END
+// [AUNEA-FE-DIAG-CAPTURE-020] END
 
 // Continuar never skips a canonical obligation. Requiredness and branch activity are read from the
 // Diagnostic Master, so nothing here decides what is mandatory: it only refuses to advance and points
 // at the first field still missing, unfolding the progressive-disclosure block when it hides one.
 function stagePendingRequired(e,stageId){
   const sid=stageId||e?.stageId||'S01';
-  return (schema?.fields||[]).filter(f=>f.Stage_ID===sid&&f.Requiredness==='REQUIRED_90M'&&questionVisible(f,e)&&!valuePresent(effectiveValue(f,e)));
+  const kept=captureKeptFieldIds();
+  return (schema?.fields||[]).filter(f=>f.Stage_ID===sid&&f.Requiredness==='REQUIRED_90M'&&(!kept||kept.has(f.Field_ID))&&questionVisible(f,e)&&!valuePresent(effectiveValue(f,e)));
 }
 function focusPendingField(fid){
-  const host=document.querySelector(`.field[data-field="${fid}"]`);
+  const host=document.querySelector(`.field[data-field~="${fid}"]`);
   if(!host)return false;
   host.classList.add('field-pending');
   const control=host.querySelector('input,select,textarea,button');
@@ -120,8 +75,7 @@ function focusPendingField(fid){
   if(typeof host.scrollIntoView==='function')host.scrollIntoView({block:'center'});
   return true;
 }
-// PG01 only: the reference composition folds DF008 away, so advancing without it would hide a
-// REQUIRED_90M capture behind a closed block. Later stages keep their existing behaviour.
+// PG01 only: Continuar no deja atrás un obligatorio del contexto. Las demás etapas mantienen su comportamiento.
 function blockStageAdvance(e){
   if(!e||(e.stageId||'S01')!=='S01')return false;
   const pending=stagePendingRequired(e,'S01');
@@ -130,35 +84,6 @@ function blockStageAdvance(e){
   focusPendingField(first.Field_ID);
   toast(`Falta un campo obligatorio: ${first.Pregunta_o_etiqueta_ES||first.Field_ID}`);
   return true;
-}
-
-function bindPg01Context(){
-  document.querySelectorAll('[data-pg01-company]').forEach(el=>{const event=el.type==='hidden'?'change':'input';el.addEventListener(event,()=>{
-    const e=currentEng(),co=e&&companyById(e.companyId);if(!e||!co)return;
-    const key=el.dataset.pg01Company,fid=el.dataset.pg01Df||'';
-    if(fid){setAnswer(fid,el.value);return}
-    const before=co[key];if(String(before??'')===String(el.value??''))return;
-    co[key]=el.value;e.updatedAt=now();audit(`Empresa ${co.name}: ${key} actualizado desde PG01`);markDirty(`PG01 actualizado: ${key}`);refreshCaptureProgress();
-  })});
-  document.querySelectorAll('[data-pg01-contact]').forEach(el=>el.addEventListener('input',()=>{
-    const e=currentEng(),ct=e&&contactById(e.contactIds?.[0]);if(!e||!ct)return;
-    const key=el.dataset.pg01Contact,before=ct[key];if(String(before??'')===String(el.value??''))return;
-    ct[key]=el.value;e.updatedAt=now();audit(`Contacto ${contactFullName(ct)}: ${key} actualizado desde PG01`);markDirty(`PG01 actualizado: contacto ${key}`);refreshCaptureProgress();
-  }));
-  // Both boxes of the phone compound write the single Contact.Teléfono value.
-  document.querySelectorAll('[data-pg01-phone]').forEach(el=>el.addEventListener('input',()=>{
-    const e=currentEng(),ct=e&&contactById(e.contactIds?.[0]);if(!e||!ct)return;
-    const part=p=>document.querySelector(`[data-pg01-phone="${p}"]`)?.value||'';
-    const next=phoneJoin(part('prefix'),part('number'));
-    if(String(ct.phone??'')===next)return;
-    ct.phone=next;e.updatedAt=now();audit(`Contacto ${contactFullName(ct)}: phone actualizado desde PG01`);markDirty('PG01 actualizado: contacto phone');refreshCaptureProgress();
-  }));
-  document.querySelectorAll('[data-pg01-contact-ref]').forEach(el=>el.addEventListener('change',()=>{if(el.value)setAnswer('DF006',el.value);render()}));
-  document.querySelectorAll('[data-pg01-engagement]').forEach(el=>{
-    const key=el.dataset.pg01Engagement;
-    if(el.tagName==='BUTTON')el.onclick=()=>{const e=currentEng();if(!e)return;e[key]=el.dataset.value||'';e.updatedAt=now();markDirty(`PG01 actualizado: ${key}`);render()};
-    else el.addEventListener('input',()=>{const e=currentEng();if(!e)return;e[key]=el.value;e.updatedAt=now();markDirty(`PG01 actualizado: ${key}`);refreshCaptureProgress()});
-  });
 }
 
 // [AUNEA-FROZEN-STAGE-S02-001] START — S02 Alcance del proceso
@@ -225,28 +150,20 @@ function stagePage(){
   const asisPage={S04:processPage,S05:consultantFrictionsPage,S06:consultantRisksPage,S07:consultantImpactPage}[currentEng()?.stageId];
   if(asisPage)return asisPage();
   const e=currentEng(),stage=schema.flow.find(x=>x.Stage_ID===(e.stageId||'S01'))||schema.flow[0];
-  const fields=schema.fields.filter(f=>f.Stage_ID===stage.Stage_ID&&questionVisible(f,e));
+  const kept=captureKeptFieldIds();
+  const fields=schema.fields.filter(f=>f.Stage_ID===stage.Stage_ID&&(!kept||kept.has(f.Field_ID))&&questionVisible(f,e));
   const stageIndex=schema.flow.findIndex(x=>x.Stage_ID===stage.Stage_ID),isLastStage=stageIndex===schema.flow.length-1;
   const completion=engagementCompletion(e);
   const stageStat=completion.stage[stage.Stage_ID]||{applicable:0,answered:0,pct:100};
   const next=schema.flow[stageIndex+1];
 
-  // PG01 has the approved IMG90-01 twelve-field composition plus B03's folded canonical remainder.
-  // Every other stage remains schema-driven.
-  const stageFields=stage.Stage_ID==='S01'?pg01ContextFields(e):renderStageFields(fields,e);
-  const pg01Disclosure=stage.Stage_ID==='S01'?pg01CanonicalDisclosure(fields,e):'';
+  // Las páginas de preguntas piden sus campos a la hoja de elementos; S04–S07 tienen su propia ficha (arriba).
   const engagementArea=stage.Stage_ID==='S02'?engagementBusinessAreaBlock(e):'';
-  const main=stage.Stage_ID==='S01'
-    ? `<div class="card stage-card">
-        ${REQUIRED_LEGEND_HTML}
-        <div class="form-grid">${stageFields}</div>
-      </div>
-      ${pg01Disclosure}`
-    : `<div class="card stage-card">
-      ${fields.some(f=>f.Requiredness==='REQUIRED_90M')?REQUIRED_LEGEND_HTML:''}
-      <div class="form-grid">${engagementArea}${stageFields}</div>
-      ${stage.Stage_ID==='S04'?processPrompt(e):''}${stage.Stage_ID==='S05'?frictionPrompt(e):''}
-      ${stage.Stage_ID==='S06'?riskBuilder(e):''}${stage.Stage_ID==='S07'?economicBuilder(e):''}
+  const hasRequired=(CAPTURE_STAGE_FIELDS[stage.Stage_ID]||[]).some(p=>__captureSpecs[p]?.required||fields.some(f=>f.Requiredness==='REQUIRED_90M'&&__captureSpecs[p]?.fid?.split('+').includes(f.Field_ID)));
+  const stageFields=captureStageFields(e,stage.Stage_ID);
+  const main=`<div class="card stage-card">
+      ${hasRequired||fields.some(f=>f.Requiredness==='REQUIRED_90M')?REQUIRED_LEGEND_HTML:''}
+      <div class="form-grid" data-capture-form="${attr(stage.Stage_ID)}">${engagementArea}${stageFields}</div>
       ${isLastStage?validationSummary(e,completion):''}
     </div>`;
 
@@ -267,8 +184,6 @@ function stagePage(){
   return stageMarker+pageTop(pageTitle,pageSubtitle,'',STAGE_REFERENCE[stage.Stage_ID]||'')
     + workspace(main,inspector) + bar;
 }
-function processPrompt(e){return `<div class="notice info"><strong>Mapa AS-IS:</strong> los campos DF031–DF055 se capturan principalmente en el editor visual. Actualmente hay <b>${e.processSteps.filter(x=>x.status!=='SUPERSEDED').length}</b> pasos. <button class="btn btn-small btn-primary" data-open-process-editor="1">Abrir editor con el cliente ↗</button><button class="btn btn-small" data-goto-process="1">Abrir aquí</button></div>`}
-function frictionPrompt(e){return `<div class="notice info"><strong>Fricciones:</strong> DF056–DF065 se capturan vinculando cada fricción a uno o varios pasos. Actualmente hay <b>${e.frictions.filter(x=>x.status!=='SUPERSEDED').length}</b> fricciones. <button class="btn btn-small" data-goto-process="1">Abrir fricciones</button></div>`}
 
 // Real closing screen for the last stage (UAT-VIS-063/064/066/067): factual summary, never a proxy
 // state ("revisada"/"confirmado") that the data model does not actually have (correction #3) — only
@@ -303,7 +218,7 @@ function validationSummary(e,completion){
 const __auneaDiagFieldsBindForms=bindForms;
 bindForms=function(){
   __auneaDiagFieldsBindForms();
-  bindPg01Context();
+  bindCaptureForm();
   document.querySelectorAll('[data-engagement-business-area]').forEach(el=>el.onchange=()=>{
     const e=currentEng();if(!e)return;
     const before=e.businessAreaId||'',next=el.value||'';if(before===next)return;

@@ -29,6 +29,8 @@ function buildRuntime(storage){
    try{run(read(m.path)+'\n//# sourceURL='+m.path)}catch(e){throw Error('Runtime module '+m.path+': '+e.stack)}
  }
  run('schema=applyDiagnosticMasterV12('+JSON.stringify(JSON.parse(read('data/diagnostic-master.min.json')))+');');
+ // Igual que initCanonicalV12: la hoja de elementos necesita el contrato y el Master ya proyectado.
+ run('uiSetCatalog('+read('data/aunea-diagnostic.schema.json')+',schema);');
  return {w,dom,errors,run};
 }
 test('whole application: UAT3 click creates, navigates and restores three studies without UAT1/UAT2 or dummy confirmation',async()=>{
@@ -184,14 +186,14 @@ test('Block 2: all three cases reuse distinct DF047/DF049 projections, explain D
   assert.equal(run('Object.hasOwn(currentEng().answers,"DF047")'),false,'source view remains derived');
   // The global percentage is a declared process metric, not the arithmetic sum of step errors.
   run("currentEng().stageId='S03';render()");
-  const message=w.document.querySelector('[data-global-failure-review="DF028"]')?.textContent||'';
+  const message=w.document.querySelector('[data-el-note="global-failure-review"]')?.textContent||'';
   assert.match(message,/Tasa global declarada/);
   assert.match(message,/No se suman ni sustituyen/);
   assert.ok(message.includes(String(fixture.answers.DF028.value)),file+': preserves the actual client-declared figure');
   const globalBefore=run('JSON.stringify(currentEng().answers.DF028)');
   run("currentEng().processSteps[1].error_rate.value=9;invalidateProcessLayers(currentEng(),'map');render()");
   assert.equal(run('JSON.stringify(currentEng().answers.DF028)'),globalBefore,'a step change never fabricates a process-wide percentage');
-  assert.match(w.document.querySelector('[data-global-failure-review="DF028"]').textContent,/9 %/);
+  assert.match(w.document.querySelector('[data-el-note="global-failure-review"]').textContent,/9 %/);
   const oldCompany=row.company.name;
   run("setAnswer('DF001','Empresa verificada en la sesión')");
   assert.equal(run('state.companies.find(c=>c.id===state.engagements[0].companyId).name'),'Empresa verificada en la sesión');

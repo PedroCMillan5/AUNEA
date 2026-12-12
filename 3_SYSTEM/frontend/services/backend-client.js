@@ -56,7 +56,8 @@ checkBackend = async function(){
     state.backendOnline = true;
     state.backendVersion = hit.payload.backend_version;
     if(previousUrl !== hit.baseUrl && typeof audit === 'function') audit(`Backend local detectado en ${hit.baseUrl}`);
-    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(_err){}
+    // Por el guardado común, que reconcilia con el disco; escribir el estado a mano desfasaba la base de la reconciliación.
+    try{ if(typeof persistRecoverySnapshot==='function')persistRecoverySnapshot('backend'); else localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(_err){}
     updateHeader();
     return true;
   }

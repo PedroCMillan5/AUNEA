@@ -87,11 +87,12 @@ function uiElementType(node){
 
 // Especificación del elemento para un campo del contrato: «Process.volume», «Step.tool»…
 // `refs` da las listas de las referencias: {steps:[{value,label}], frictions:[…], contacts:[…]}.
+// «Root.constraints» es un campo de primer nivel del documento (no está dentro de ninguna sección).
 function uiSpecFor(path, extra = {}, refs = {}){
   const [defName, prop] = path.split('.');
-  const def = uiDef(defName), node = def?.properties?.[prop];
+  const def = defName === 'Root' ? uiCatalog.contract : uiDef(defName), node = def?.properties?.[prop];
   if(!node)throw new Error(`Campo desconocido en el contrato: ${path}`);
-  const fid = node['x-field-id'];
+  const fid = node['x-field-id'] || uiDef(uiRefName(node.items))?.['x-field-id'];        // o el de la lista de objetos que contiene
   const masterField = fid ? (uiCatalog.master?.fields || []).find(f => f.Field_ID === fid.split('+')[0]) : null;
   const base = def.readOnly ? {type: 'calculado', node} : uiSpecFromNode(node, refs);     // Derived y Baseline: solo lectura
   return {...base, id: path, fid, required: (def.required || []).includes(prop),
@@ -123,9 +124,19 @@ function uiSpecFromNode(original, refs = {}){
   }
   if(type === 'tabla'){
     spec.single = node.type === 'object';
-    const item = spec.single ? node : node.items, props = item?.properties || {};
+    const raw = spec.single ? node : node.items, item = uiDef(uiRefName(raw)) || raw, props = item?.properties || {};
     spec.columns = Object.entries(props).map(([key, n]) => ({...uiSpecFromNode(n, refs), key, required: (item.required || []).includes(key),
       label: n.title || n.description || key}));
+    // Columna cuyas opciones dependen de otra (if/then del contrato): «Opción» según el «Tipo» de la fila.
+    for(const rule of item?.allOf || []){
+      const [[srcKey, cond]] = Object.entries(rule.if?.properties || {x: {}});
+      for(const [key, n] of Object.entries(rule.then?.properties || {})){
+        const col = spec.columns.find(c => c.key === key);
+        if(!col || cond?.const === undefined)continue;
+        Object.assign(col, {type: 'eleccion', detail: false, dependsOn: srcKey, cases: {...col.cases, [cond.const]: uiOptionsFor(n)}});
+        col.options = col.cases[cond.const];
+      }
+    }
   }
   return spec;
 }
@@ -193,15 +204,23 @@ const UI_CONTROLS = {
       + (isPerson ? `<div class="detail-wrap"${val === '__ROLE__' ? '' : ' hidden'}>${uiInput(s.id, v?.role, {part: 'role', placeholder: 'Rol (p. ej. Responsable de cuentas a pagar)'})}</div>` : '');
   },
   tabla: (s, v) => {
-    const cell = (c, id, val) => `<div class="el el-${c.type}" data-el="${uiEsc(id)}" data-el-type="${c.type}">${UI_CONTROLS[c.type]({...c, id}, val)}</div>`;
+    const cell = (c, id, val, row = {}) => {
+      if(!c.dependsOn)return `<div class="el el-${c.type}" data-el="${uiEsc(id)}" data-el-type="${c.type}">${UI_CONTROLS[c.type]({...c, id}, val)}</div>`;
+      const options = c.cases[row[c.dependsOn]];
+      const control = options ? UI_CONTROLS.eleccion({...c, id, options}, val) : `<div class="field-help">${uiEsc(row[c.dependsOn] ? 'Sin opciones para este tipo: usa el detalle.' : 'Elige antes la columna anterior.')}</div>`;
+      return `<div class="el el-eleccion" data-el="${uiEsc(id)}" data-el-type="eleccion" data-el-depends="${uiEsc(c.dependsOn)}">${control}</div>`;
+    };
     if(s.single)return `<div class="form-grid el-group" data-el-row="0">${s.columns.map(c => `<div class="field"><label>${uiEsc(c.label)}${c.required ? '<span class="required-mark">*</span>' : ''}</label>${cell(c, `${s.id}__0__${c.key}`, (v || {})[c.key])}</div>`).join('')}</div>`;
     const rows = Array.isArray(v) ? v : [];
     const cols = s.columns || [];
     const head = cols.map(c => `<th>${uiEsc(c.label)}</th>`).join('');
-    const body = rows.map((row, i) => `<tr data-el-row="${i}">${cols.map(c => `<td>${cell(c, `${s.id}__${i}__${c.key}`, row[c.key])}</td>`).join('')}<td><button type="button" class="btn btn-small btn-outline" data-el-remove-row aria-label="Quitar fila">Quitar</button></td></tr>`).join('');
+    const body = rows.map((row, i) => `<tr data-el-row="${i}">${cols.map(c => `<td>${cell(c, `${s.id}__${i}__${c.key}`, row[c.key], row)}</td>`).join('')}<td><button type="button" class="btn btn-small btn-outline" data-el-remove-row aria-label="Quitar fila">Quitar</button></td></tr>`).join('');
     // Plantilla de fila vacía: «Añadir fila» la copia con el siguiente número, sin código propio de la pantalla.
     const template = `<template data-el-row-template><tr data-el-row="__N__">${cols.map(c => `<td>${cell(c, `${s.id}__${'__N__'}__${c.key}`, undefined)}</td>`).join('')}<td><button type="button" class="btn btn-small btn-outline" data-el-remove-row aria-label="Quitar fila">Quitar</button></td></tr></template>`;
-    return `<table class="el-table"><thead><tr>${head}<th></th></tr></thead><tbody>${body}</tbody></table>${rows.length ? '' : '<div class="field-help el-empty">Sin filas.</div>'}${template}<button type="button" class="btn btn-small" data-el-add-row>${uiEsc(s.addLabel || 'Añadir fila')}</button>`;
+    // Una plantilla por cada caso de las columnas dependientes: al cambiar el «Tipo», la celda se sustituye por la de su caso.
+    const cases = cols.filter(c => c.dependsOn).flatMap(c => ['', ...Object.keys(c.cases)].map(k =>
+      `<template data-el-case-for="${uiEsc(c.key)}" data-el-case="${uiEsc(k)}">${cell(c, `${s.id}__${'__N__'}__${c.key}`, undefined, {[c.dependsOn]: k || undefined})}</template>`)).join('');
+    return `<table class="el-table"><thead><tr>${head}<th></th></tr></thead><tbody>${body}</tbody></table>${rows.length ? '' : '<div class="field-help el-empty">Sin filas.</div>'}${template}${cases}<button type="button" class="btn btn-small" data-el-add-row>${uiEsc(s.addLabel || 'Añadir fila')}</button>`;
   },
   calculado: (s, v) => {
     const empty = v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length);
@@ -223,9 +242,11 @@ function uiField(spec, value){
   const control = `<div class="el-control"${special ? ' hidden' : ''}>${UI_CONTROLS[spec.type](spec, special ? undefined : value)}${evidence}</div>`
     + specials.map(x => `<div class="readonly-box el-special" data-el-special="${uiEsc(x.value)}"${special === x ? '' : ' hidden'}>${uiEsc(x.label)}</div>`).join('');
   const unknownBtn = specials.length ? `<div class="el-specials">${specials.map(x => `<button type="button" class="btn btn-small btn-outline el-unknown-toggle${special === x ? ' active' : ''}" data-el-special-toggle="${uiEsc(x.value)}" aria-pressed="${special === x}">${uiEsc(x.label)}</button>`).join('')}</div>` : '';
-  const help = spec.help ? `<div class="field-help">${uiEsc(spec.help)}</div>` : '';
+  const help = (spec.help ? `<div class="field-help">${uiEsc(spec.help)}</div>` : '')
+    // Notas del campo (aclaraciones y hallazgos de coherencia): las aporta la página, la hoja solo las dibuja.
+    + (spec.notes || []).filter(n => n.text).map(n => `<div class="field-help clarification-note" data-el-note="${uiEsc(n.key)}">${uiEsc(n.text)}</div>`).join('');
   const error = spec.error ? `<div class="el-error" role="alert">${uiEsc(spec.error)}</div>` : '';
-  return `<div class="${cls}" data-el="${uiEsc(spec.id)}" data-el-type="${spec.type}"${spec.disabled ? ' aria-disabled="true"' : ''}>${label}${control}${unknownBtn}${help}${error}</div>`;
+  return `<div class="${cls}" data-el="${uiEsc(spec.id)}" data-el-type="${spec.type}"${spec.fid ? ` data-field="${uiEsc(String(spec.fid).replace('+', ' '))}"` : ''}${spec.disabled ? ' aria-disabled="true"' : ''}>${label}${control}${unknownBtn}${help}${error}</div>`;
 }
 
 // ------------------------------------------------------------------ lectura del valor (forma del contrato)
@@ -272,7 +293,8 @@ function uiReadField(root, spec){
       const rows = [...box.querySelectorAll('[data-el-row]')].map(tr => {
         const row = {};
         for(const c of spec.columns){
-          const v = uiReadField(tr, {...c, id: `${spec.id}__${tr.dataset.elRow}__${c.key}`});
+          const options = c.dependsOn ? c.cases[row[c.dependsOn]] || [] : c.options;
+          const v = uiReadField(tr, {...c, options, id: `${spec.id}__${tr.dataset.elRow}__${c.key}`});
           if(v !== undefined)row[c.key] = v;
         }
         return row;
@@ -286,7 +308,20 @@ function uiReadField(root, spec){
 // ------------------------------------------------------------------ comportamiento común (delegado, una vez)
 if(typeof document !== 'undefined' && typeof document.addEventListener === 'function' && !document.__auneaElementsBound){
   document.__auneaElementsBound = true;
-  const changed = el => el.dispatchEvent(new Event('change', {bubbles: true}));
+  // Si cambia una columna de la que depende otra de la misma fila, esa celda se cambia por la plantilla de su caso.
+  const refreshDependents = input => {
+    const cellBox = input.closest('[data-el]'), tr = input.closest('tr[data-el-row]');
+    if(!cellBox || !tr)return;
+    const key = cellBox.dataset.el.split('__').pop(), table = tr.closest('[data-el-type="tabla"]');
+    tr.querySelectorAll(`[data-el-depends="${key}"]`).forEach(dep => {
+      const depKey = dep.dataset.el.split('__').pop();
+      const value = input.dataset.elSegment ?? input.value;
+      const tpl = [...table.querySelectorAll(`template[data-el-case-for="${depKey}"]`)].find(t => t.dataset.elCase === value)
+        || table.querySelector(`template[data-el-case-for="${depKey}"][data-el-case=""]`);
+      if(tpl)dep.outerHTML = tpl.innerHTML.replaceAll('__N__', tr.dataset.elRow);
+    });
+  };
+  const changed = el => {refreshDependents(el); el.dispatchEvent(new Event('change', {bubbles: true}))};
   document.addEventListener('click', ev => {
     const option = ev.target.closest?.('[data-aunea-select-option]');
     if(option){

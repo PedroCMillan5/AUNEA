@@ -157,7 +157,9 @@ async function crmSync(reason = 'save'){
         toast('Otro usuario cambió registros que tú también habías cambiado. Se han guardado tus cambios.');
       }
       if(JSON.stringify(CRM_COLLECTIONS.map(c => state[c])) !== before){
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        // Por el guardado común (reconcilia con el disco y fija la base): escribir el estado a mano dejaba la base
+        // desfasada y el siguiente cambio de un estudio se tomaba por un conflicto entre ventanas.
+        __auneaPersistBeforeApi('crm-sync');
         render();
       }
       return res;

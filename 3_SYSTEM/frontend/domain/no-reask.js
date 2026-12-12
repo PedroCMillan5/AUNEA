@@ -49,7 +49,7 @@ function globalFailureReview(e){
   const granular=steps.filter(x=>x.error_rate&&x.error_rate.value!==undefined&&x.error_rate.value!==null)
     .map(x=>({name:x.step_name||x.id,value:x.error_rate.value,mode:x.error_rate.mode||'percent'}));
   if(!granular.length)return '';
-  const globalValue=valuePresent(global)?formatContextValue({Option_Set_ID:null},global):'No declarado';
+  const globalValue=!valuePresent(global)?'No declarado':String(global?.mode||'').toLowerCase()==='percent'?`${global.value} %`:formatContextValue({Option_Set_ID:null},global);
   return 'Tasa global declarada: '+globalValue+'. Frecuencias por paso: '+granular.map(x=>x.name+' ('+x.value+(x.mode==='percent'?' %':' '+x.mode)+')').join('; ')+'. No se suman ni sustituyen: una misma incidencia puede afectar a varios pasos y las poblaciones deben verificarse.';
 }
 // [AUNEA-FE-DIAG-OWNER-053] END
@@ -233,11 +233,8 @@ function writeThroughToOwner(fid,value,e){
 // They do not alter Field_ID, Write_Target, branching or engine consumers.
 const FIELD_CLARIFICATION_ES=Object.freeze({
   DF010:'Incluye restricciones de presupuesto, seguridad, plataforma o herramientas, plazo, compliance, residencia de datos, ownership, recursos, compras o adopción. Se capturan aquí una sola vez para acotar la solución y evitar recomendaciones incompatibles con los límites conocidos.',
-  DF014:'Indica dónde empieza exactamente lo que vamos a analizar. Debe ser coherente con el evento que inicia el proceso y con el primer paso del mapa.',
-  DF015:'Indica dónde termina exactamente lo que vamos a analizar. Debe ser coherente con el resultado final esperado y con el último paso del mapa.',
   DF016:'Este es el responsable end-to-end del proceso. Puede coincidir o no con el interlocutor principal de la sesión o con quien aprueba la inversión; selecciona una persona existente o indica el rol si aún no se conoce.',
-  DF020:'A diferencia de DF029: esto son variantes que cambian la RUTA del proceso (pasos distintos), no sólo cómo se trata un caso.',
-  DF029:'A diferencia de DF020: esto son clases que cambian el TRATAMIENTO operativo o económico de un caso, sin cambiar la ruta del proceso en sí.',
+  DF020:'Incluye las variantes que cambian la RUTA del proceso (pasos distintos) y las clases de caso que solo cambian su tratamiento operativo o económico.',
   DF052:'Se refiere al método general de control de versión del proceso (¿cómo se sabe cuál es la versión correcta?), no a versionar cada documento o artefacto por separado.'
 });
 // [AUNEA-FE-DIAG-ECON-CONTEXT-054] START — Existing manual time is not an additive benefit.

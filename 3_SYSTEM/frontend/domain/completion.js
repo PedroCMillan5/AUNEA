@@ -7,6 +7,8 @@
 // CHANGE_RISK: HIGH.
 
 const COMPLETION_SKIP_FIELDS=new Set(['DF094','DF095']);
+// Solo cuentan los campos que conserva el contrato: lo quitado, fusionado o movido al CRM ya no se pide.
+function completionCounts(f){const kept=typeof captureKeptFieldIds==='function'?captureKeptFieldIds():null;return !COMPLETION_SKIP_FIELDS.has(f.Field_ID)&&(!kept||kept.has(f.Field_ID))}
 
 function completionMissingDetail(e){
   return canonicalMissingRequired(e).map(m=>{
@@ -56,7 +58,7 @@ function completionStageReviewed(s,e){
     if(s.Stage_ID==='S07')return !!x.impact;
     if(s.Stage_ID==='S09')return typeof allProcessLayersConfirmed==='function'&&allProcessLayersConfirmed(e);
   }
-  const fields=(schema?.fields||[]).filter(f=>f.Stage_ID===s.Stage_ID&&f.Requiredness==='REQUIRED_90M'&&questionVisible(f,e));
+  const fields=(schema?.fields||[]).filter(f=>f.Stage_ID===s.Stage_ID&&f.Requiredness==='REQUIRED_90M'&&completionCounts(f)&&questionVisible(f,e));
   if(fields.length)return fields.every(f=>valuePresent(effectiveValue(f,e)));
   return !!e.confirmedAsIs;
 }
@@ -65,20 +67,20 @@ function completionStageReviewed(s,e){
 function completionStageStats(e){
   const out={};
   (schema?.flow||[]).forEach(s=>{
-    const fields=(schema?.fields||[]).filter(f=>f.Stage_ID===s.Stage_ID&&!COMPLETION_SKIP_FIELDS.has(f.Field_ID)&&questionVisible(f,e));
+    const fields=(schema?.fields||[]).filter(f=>f.Stage_ID===s.Stage_ID&&completionCounts(f)&&questionVisible(f,e));
     const answered=fields.filter(f=>valuePresent(effectiveValue(f,e))).length;
     out[s.Stage_ID]={applicable:fields.length,answered,pct:fields.length?Math.round(answered/fields.length*100):100};
   });
   return out;
 }
 function completionOverallStats(e){
-  const fields=(schema?.fields||[]).filter(f=>!COMPLETION_SKIP_FIELDS.has(f.Field_ID)&&questionVisible(f,e));
+  const fields=(schema?.fields||[]).filter(f=>completionCounts(f)&&questionVisible(f,e));
   const answered=fields.filter(f=>valuePresent(effectiveValue(f,e))).length;
   return {applicable:fields.length,answered,pct:fields.length?Math.round(answered/fields.length*100):100};
 }
 
 function engagementCompletion(e){
-  const requiredFields=(schema?.fields||[]).filter(f=>f.Requiredness==='REQUIRED_90M'&&!COMPLETION_SKIP_FIELDS.has(f.Field_ID)&&questionVisible(f,e));
+  const requiredFields=(schema?.fields||[]).filter(f=>f.Requiredness==='REQUIRED_90M'&&completionCounts(f)&&questionVisible(f,e));
   const requiredComplete=requiredFields.filter(f=>valuePresent(effectiveValue(f,e))).length;
   const missing=completionMissingDetail(e);
   const engineGatesSummary=completionEngineGates(e);

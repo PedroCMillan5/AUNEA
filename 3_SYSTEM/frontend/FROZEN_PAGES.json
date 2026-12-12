@@ -69,11 +69,11 @@
       "page_id": "contexto-objetivos",
       "screen_id": "I90-01",
       "stage_id": "S01",
-      "status": "FROZEN",
+      "status": "REOPENED",
       "frozen_on": "2026-09-24",
-      "rule": "Contexto y objetivos cerrado por aprobación explícita del propietario. No modificar sin reapertura explícita.",
-      "source_snapshot": "tests/frozen/session-s01-v1.js.snapshot",
-      "gate": "AUNEA-UAT-SESSION-FINALIZED-FROZEN-020"
+      "rule": "Reabierta por el propietario para la unificación: la página pide sus campos a la hoja única de elementos y solo los aprobados en el contrato 1.0.0. Se vuelve a congelar cuando el propietario apruebe el nuevo aspecto.",
+      "gate": "AUNEA-UAT-SESSION-FINALIZED-FROZEN-020",
+      "reopened_on": "2026-12-12"
     },
     {
       "page_id": "alcance-proceso",
@@ -89,11 +89,11 @@
       "page_id": "estado-objetivo-restricciones",
       "screen_id": "I90-08",
       "stage_id": "S08",
-      "status": "FROZEN",
+      "status": "REOPENED",
       "frozen_on": "2026-09-24",
-      "rule": "Estado objetivo y restricciones cerrado tras igualar DF089 a ancho completo. No modificar sin reapertura explícita.",
-      "style_snapshot": "tests/frozen/session-s08-v1.css.snapshot",
-      "gate": "AUNEA-UAT-SESSION-FINALIZED-FROZEN-020"
+      "rule": "Reabierta por el propietario para la unificación: la página pide sus campos a la hoja única de elementos y solo los aprobados en el contrato 1.0.0. Se vuelve a congelar cuando el propietario apruebe el nuevo aspecto.",
+      "gate": "AUNEA-UAT-SESSION-FINALIZED-FROZEN-020",
+      "reopened_on": "2026-12-12"
     }
   ]
 }

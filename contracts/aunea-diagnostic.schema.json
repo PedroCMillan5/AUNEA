@@ -1741,19 +1741,14 @@
       "description": "Lista única de restricciones. Absorbe DF087, DF089, DF090, DF091 y DF092.",
       "properties": {
         "type": {
-          "enum": [
-            "BUDGET",
-            "SECURITY",
-            "PLATFORM",
-            "DEADLINE",
-            "COMPLIANCE",
-            "DATA_RESIDENCY",
-            "OWNERSHIP",
-            "RESOURCE",
-            "PROCUREMENT",
-            "CHANGE",
-            "OTHER",
-            "MUST_KEEP"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OS_CONSTRAINT_TYPE"
+            },
+            {
+              "const": "MUST_KEEP",
+              "title": "Debe mantenerse"
+            }
           ],
           "title": "Tipo"
         },

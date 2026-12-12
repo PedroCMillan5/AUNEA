@@ -50,7 +50,31 @@ Las pruebas la tienen listada por nombre: cada vez que se migra una pantalla se 
 | Estilos en línea | `domain/process.js` (8), `pages/session-display.js`, `pages/results.js`, `pages/diagnostic-stages.js` (4 cada uno), `pages/crm-companies.js` (2) |
 | 16 tamaños de letra fuera de los tokens | Mapa de sesión, flujo AS-IS, carril de cliente, insignias de riesgo |
 
+## Páginas migradas (2026-12-12)
+
+S01, S02, S03, S08 y S09 ya piden sus campos a la hoja. La lista de cada página está en `CAPTURE_STAGE_FIELDS`
+(`domain/capture-doc.js`). Ninguna de las cinco construye un control propio. Capturas en `REVISION/capturas_sesion/`.
+
+- **Dónde viven los datos:** en `e.doc`, con la forma del contrato. Un estudio antiguo se convierte una sola vez con
+  las mismas reglas que el importador de Python, y en los 3 casos el resultado es idéntico y valida contra el contrato.
+- **Formato antiguo, solo hasta F2:** `e.answers` se rehace desde `e.doc` en cada cambio, para que los motores y el
+  cálculo de lo que falta sigan funcionando. Nadie lo edita. Lo fusionado (DF014, DF015, DF029) se borra al proyectar.
+- **Lo nuevo en la hoja:**
+  - Notas de campo (aclaraciones y hallazgos, por ejemplo el aviso H02 de DF028).
+  - Columnas cuyas opciones dependen de otra columna de la fila, como «Opción» según el «Tipo» de restricción. La regla sale del contrato (`if`/`then`).
+  - Campos de primer nivel con ruta `Root.campo`.
+  - `data-field` con el código DF, para que «Continuar» pueda enfocar un obligatorio pendiente.
+- **Ya no se preguntan en la sesión:**
+  - Los datos de empresa y contacto. La empresa se muestra como «Calculado» desde el CRM y se corrige allí.
+  - La prioridad y el resumen de contexto de la PG01 antigua, que no están entre los 60 campos aprobados.
+- **Siguen igual, con sus fichas propias:** S04 a S07 (pasos, fricciones, riesgos y economía). Son el siguiente paso.
+
+Fallo corregido de F1, encontrado al probar en el navegador: la sincronización del CRM escribía el estado a mano en el
+navegador y dejaba desfasada la base de la reconciliación. El siguiente cambio de un estudio se tomaba entonces por un
+conflicto entre ventanas y no se guardaba. Ahora pasa por el guardado común, y una prueba lo comprueba.
+
 ## Siguiente paso
 
-Migrar las pantallas a la hoja, empezando por la sesión de diagnóstico (60 preguntas), y conectar los
-diagnósticos al capture-service.
+1. Fichas de paso, fricción y riesgo (S04–S06) y economía (S07) con la hoja y el documento de captura.
+2. Conectar los diagnósticos al capture-service.
+3. Volver a congelar S01 y S08 cuando el propietario apruebe su nuevo aspecto.

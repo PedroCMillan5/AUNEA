@@ -108,26 +108,23 @@ test('DERIVE_AND_CONFIRM requires an explicit confirmation and invalidates it au
   eng.processSteps[0].communication_channels.pop();
 });
 
-test('UAT contextual help for DF010/DF014/DF015/DF016 is grounded and clarifies purpose without changing semantics',()=>{
+// DF014/DF015 se fusionaron en el detalle de DF012/DF013 (contrato 1.0.0): ya no tienen aclaración propia.
+test('UAT contextual help for DF010/DF016 is grounded and clarifies purpose without changing semantics',()=>{
   const fields=[
     {Field_ID:'DF010',Pregunta_o_etiqueta_ES:'Restricciones',Objetivo_concreto:'Registrar restricciones una sola vez.',Requiredness:'CONDITIONAL_90M',Ask_Mode:'CONDITIONAL_ASK',Reask_Policy:'REUSE_AND_DRILL_ONLY',Branch_Rule_ID:'BR-BASE',Option_Set_ID:null,Validation:'0..N',Ejemplo_ES:'Seguridad; plazo'},
-    {Field_ID:'DF014',Pregunta_o_etiqueta_ES:'Límite inicial',Objetivo_concreto:'Evitar incluir actividades previas.',Requiredness:'CONDITIONAL_90M',Ask_Mode:'CONDITIONAL_ASK',Reask_Policy:'ASK_ONLY_IF_BRANCH',Branch_Rule_ID:'BR-BASE',Option_Set_ID:null,Validation:'Coherente con trigger y primer paso',Ejemplo_ES:'Empieza tras aprobación'},
-    {Field_ID:'DF015',Pregunta_o_etiqueta_ES:'Límite final',Objetivo_concreto:'Evitar incluir actividades posteriores.',Requiredness:'CONDITIONAL_90M',Ask_Mode:'CONDITIONAL_ASK',Reask_Policy:'ASK_ONLY_IF_BRANCH',Branch_Rule_ID:'BR-BASE',Option_Set_ID:null,Validation:'Coherente con outcome y último paso',Ejemplo_ES:'Termina al informar al cliente'},
     {Field_ID:'DF016',Pregunta_o_etiqueta_ES:'Responsable end-to-end',Objetivo_concreto:'Establecer accountability.',Requiredness:'CONDITIONAL_90M',Ask_Mode:'CONDITIONAL_ASK',Reask_Policy:'NO_REASK',Branch_Rule_ID:'BR-BASE',Option_Set_ID:null,Validation:'Un owner principal',Ejemplo_ES:'Directora de Operaciones'}
   ];
   for(const f of fields){const html=ctx.renderQuestion(f,eng);assert.match(html,/clarification-note/)}
   assert.match(ctx.renderQuestion(fields[0],eng),/presupuesto, seguridad, plataforma o herramientas/);
-  assert.match(ctx.renderQuestion(fields[1],eng),/evento que inicia el proceso/);
-  assert.match(ctx.renderQuestion(fields[2],eng),/resultado final esperado/);
-  assert.match(ctx.renderQuestion(fields[3],eng),/Puede coincidir o no con el interlocutor principal/);
+  assert.match(ctx.renderQuestion(fields[1],eng),/Puede coincidir o no con el interlocutor principal/);
 });
 
-test('DF020/DF029 render a UI-only disambiguation hint (route vs treatment) without touching Field_ID/Option_Set_ID/Write_Target',()=>{
-  const df020={Field_ID:'DF020',Pregunta_o_etiqueta_ES:'¿Qué variantes materiales cambian el recorrido del proceso?',Objetivo_concreto:'',Requiredness:'CONDITIONAL_90M',Ask_Mode:'CONDITIONAL_ASK',Reask_Policy:'NO_REASK',Branch_Rule_ID:'BR-BASE',Reuse_From:null,Option_Set_ID:'OS_VARIANT_DIMENSION',Validation:'',Ejemplo_ES:''};
-  const df029={Field_ID:'DF029',Pregunta_o_etiqueta_ES:'Clases de servicio o prioridad que cambian el tratamiento',Objetivo_concreto:'',Requiredness:'OPTIONAL_90M',Ask_Mode:'CONDITIONAL_ASK',Reask_Policy:'NO_REASK',Branch_Rule_ID:'BR-BASE',Reuse_From:null,Option_Set_ID:'OS_PRIORITY_CLASS',Validation:'',Ejemplo_ES:''};
-  const html020=ctx.renderQuestion(df020,eng),html029=ctx.renderQuestion(df029,eng);
+// DF029 se fusionó en DF020 (contrato 1.0.0): una sola lista de variantes, con ruta y tratamiento en la misma aclaración.
+test('DF020 now explains both kinds of variant (route and treatment) because DF029 was merged into it',()=>{
+  const df020={Field_ID:'DF020',Pregunta_o_etiqueta_ES:'¿Qué variantes materiales cambian el recorrido del proceso?',Objetivo_concreto:'',Requiredness:'CONDITIONAL_90M',Ask_Mode:'CONDITIONAL_ASK',Reask_Policy:'NO_REASK',Branch_Rule_ID:'BR-BASE',Option_Set_ID:'OS_VARIANT_DIMENSION',Control_UI:'MULTISELECT'};
+  const html020=ctx.renderQuestion(df020,eng);
   assert.match(html020,/RUTA del proceso/);
-  assert.match(html029,/TRATAMIENTO operativo/);
+  assert.match(html020,/tratamiento operativo o económico/);
 });
 
 test('DF052 clarifies it is a single process-level version-control question, never per-document (UAT-VIS-042 stays BLOQUEADO — no per-artifact cardinality exists in the canonical model)',()=>{
@@ -137,7 +134,7 @@ test('DF052 clarifies it is a single process-level version-control question, nev
   assert.match(html,/no a versionar cada documento/);
 });
 
-test('DF098 real interaction (jsdom, real runtime): action+owner+date consolidate automatically, the compound control never collapses behind a false "Tomado de" box after an unrelated render(), all 3 subfields and the consolidated value survive save/close/reopen, and none of it needs the console',async()=>{
+test('DF098 real interaction (jsdom, real runtime): the next-step element keeps action, owner and date, stays editable after an unrelated render(), and survives save/close/reopen without the console',async()=>{
   const {JSDOM,VirtualConsole}=require('jsdom');
   const {createServer}=require('node:http');
   const fsp=require('node:fs/promises');
@@ -172,68 +169,54 @@ test('DF098 real interaction (jsdom, real runtime): action+owner+date consolidat
       // was the same navigation a second time, so it is gone.
       await until(()=>d.querySelector('[data-stage-nav="S09"]'));
       w.eval("currentEng().stageId='S09';render()");
-      await until(()=>d.querySelector('[data-nextstep-action="DF098"]'));
-
-      const actionOption=d.querySelector('[data-aunea-select-option="DF098__action"]:not([data-value=""])');
-      assert.ok(actionOption,'DF098 action uses the shared AUNEA Select');
+      // Tras la unificación DF098 es el elemento del contrato Engagement.next_step: acción, detalle, responsable y fecha.
+      const cell=k=>`[data-el="Engagement.next_step__0__${k}"]`;
+      await until(()=>d.querySelector(cell('action')));
+      const actionOption=d.querySelector(`[data-aunea-select-option="Engagement.next_step__0__action__value"]:not([data-value=""])`);
+      assert.ok(actionOption,'DF098 action uses the shared AUNEA Select of the element sheet');
       actionOption.click();
-      assert.equal(w.currentEng().answers.DF098,'','sólo con la acción elegida aún faltan owner y fecha: no puede consolidar');
-      assert.ok(d.querySelector('[data-nextstep-owner="DF098"]'),'el control compuesto sigue presente tras elegir sólo la acción');
+      assert.equal(w.currentEng().doc.engagement.next_step.action,actionOption.dataset.value,'la acción es lo único obligatorio del contrato');
+      assert.ok(!w.canonicalMissingRequired(w.currentEng()).includes('DF098'),'DF098 desaparece de pendientes en cuanto hay acción');
+      assert.ok(d.querySelector(`${cell('owner')} [data-el-part="value"]`),'el elemento sigue completo tras elegir la acción');
 
-      const ownerInput=d.querySelector('[data-nextstep-owner="DF098"]');
-      ownerInput.value='Pedro';ownerInput.dispatchEvent(new w.Event('input',{bubbles:true}));
-      assert.equal(w.currentEng().answers.DF098,'','owner solo tampoco consolida sin fecha');
-
-      const dateInput=d.querySelector('[data-nextstep-date="DF098"]');
-      dateInput.value='2026-09-12';dateInput.dispatchEvent(new w.Event('change',{bubbles:true}));
+      fill(`${cell('owner')} [data-el-part="value"]`,'Pedro');
+      fill(`${cell('due_date')} [data-el-part="value"]`,'2026-09-12');
       assert.match(w.currentEng().answers.DF098,/Pedro/);
-      assert.match(w.currentEng().answers.DF098,/12\/09\/2026/,'la fecha se serializa en formato dd/mm/aaaa');
-      assert.ok(!w.canonicalMissingRequired(w.currentEng()).includes('DF098'),'DF098 debe desaparecer de Readiness en cuanto consolida');
+      assert.match(w.currentEng().answers.DF098,/12\/09\/2026/,'la proyección temporal conserva el formato dd/mm/aaaa');
 
-      // El siguiente click es un render() DELIBERADAMENTE no relacionado con DF098 (repite la misma
-      // etapa): reproduce la secuencia reportada donde el control se escondía tras "Editar aquí".
+      // Un render() no relacionado no esconde el control tras una caja «Tomado de».
       w.eval("currentEng().stageId='S09';render()");
-      await until(()=>d.querySelector('[data-nextstep-owner="DF098"]'));
-      // The question wrapper is now the shared .field primitive the references use; the invariant it
-      // guards is unchanged — DF098 must stay a real editable control, never a "Tomado de" box.
-      const df098Card=[...d.querySelectorAll('.field[data-field]')].find(c=>c.querySelector('[data-nextstep-action="DF098"]'));
-      assert.ok(df098Card,'DF098 sigue siendo un control editable real tras el render() no relacionado, nunca una caja "Tomado de"');
+      await until(()=>d.querySelector(cell('owner')));
+      const df098Card=d.querySelector('.field[data-field~="DF098"]');
+      assert.ok(df098Card,'DF098 sigue siendo un elemento editable real tras el render()');
       assert.doesNotMatch(df098Card.innerHTML,/reuse-context/);
-      assert.match(df098Card.innerHTML,/answered-badge/);
-      assert.equal(d.querySelector('[data-nextstep-owner="DF098"]').value,'Pedro');
-      assert.equal(d.querySelector('[data-nextstep-date="DF098"]').value,'2026-09-12');
+      assert.equal(d.querySelector(`${cell('owner')} [data-el-part="value"]`).value,'Pedro');
+      assert.equal(d.querySelector(`${cell('due_date')} [data-el-part="value"]`).value,'2026-09-12');
 
-      // Corregir el owner es una interacción DOM normal — nunca requiere la consola.
-      const ownerInput2=d.querySelector('[data-nextstep-owner="DF098"]');
-      ownerInput2.value='Ana';ownerInput2.dispatchEvent(new w.Event('input',{bubbles:true}));
+      // Corregir el responsable es una interacción normal — nunca requiere la consola.
+      fill(`${cell('owner')} [data-el-part="value"]`,'Ana');
       assert.match(w.currentEng().answers.DF098,/Ana/);
       assert.doesNotMatch(w.currentEng().answers.DF098,/Pedro/);
-      assert.equal(w.currentEng().answerDetails.DF098__owner,'Ana');
-      assert.equal(w.currentEng().answerDetails.DF098__date,'2026-09-12');
-      assert.ok(w.currentEng().answerDetails.DF098__action);
+      assert.equal(w.currentEng().doc.engagement.next_step.owner,'Ana');
+      assert.equal(w.currentEng().doc.engagement.next_step.due_date,'2026-09-12');
 
       click('#saveBtn');
       const engId=w.currentEng().id;
       const saved=JSON.parse(w.localStorage.getItem('aunea_internal_v1'));
       const savedEng=saved.engagements.find(x=>x.id===engId);
+      assert.equal(JSON.stringify(savedEng.doc.engagement.next_step),JSON.stringify(w.currentEng().doc.engagement.next_step));
       assert.equal(savedEng.answers.DF098,w.currentEng().answers.DF098);
-      assert.equal(savedEng.answerDetails.DF098__owner,'Ana');
-      assert.equal(savedEng.answerDetails.DF098__date,'2026-09-12');
-      assert.ok(savedEng.answerDetails.DF098__action);
 
-      // Cerrar el caso (salir a Estudios) y reabrirlo (no crear otro estudio): los valores deben
-      // recuperarse solos, sin ninguna intervención manual.
+      // Cerrar el caso (salir a Estudios) y reabrirlo: los valores se recuperan solos.
       click('#nav [data-page="inicio"]');
       click('[data-page="estudios"]');
       await until(()=>d.querySelector('[data-open-eng]'));
       click('[data-open-eng]');
-      // Stage navigation moved to the rail with the reference reconciliation: the in-page stage list
-      // was the same navigation a second time, so it is gone.
       await until(()=>d.querySelector('[data-stage-nav="S09"]'));
       w.eval("currentEng().stageId='S09';render()");
-      await until(()=>d.querySelector('[data-nextstep-owner="DF098"]'));
-      assert.equal(d.querySelector('[data-nextstep-owner="DF098"]').value,'Ana');
-      assert.equal(d.querySelector('[data-nextstep-date="DF098"]').value,'2026-09-12');
+      await until(()=>d.querySelector(cell('owner')));
+      assert.equal(d.querySelector(`${cell('owner')} [data-el-part="value"]`).value,'Ana');
+      assert.equal(d.querySelector(`${cell('due_date')} [data-el-part="value"]`).value,'2026-09-12');
       assert.deepEqual(errors,[]);
       // Deja que el autosave debounced (350ms, services/persistence.js) termine de disparar mientras
       // el documento sigue vivo — cerrar la ventana con ese timer aún pendiente lo hace fallar contra
