@@ -7,7 +7,9 @@ from pathlib import Path
 
 import jsonschema
 
-_REPO_ROOT = Path(__file__).resolve().parents[3]
+# En la imagen, CONTRACT_PATH y MASTER_PATH los fija el Dockerfile; en el repositorio, se buscan desde la raíz.
+_HERE = Path(__file__).resolve()
+_REPO_ROOT = _HERE.parents[3] if len(_HERE.parents) > 3 else _HERE.parent
 CONTRACT_PATH = Path(os.environ.get("CONTRACT_PATH", _REPO_ROOT / "contracts/aunea-diagnostic.schema.json"))
 MASTER_PATH = Path(os.environ.get("MASTER_PATH", _REPO_ROOT / "3_SYSTEM/frontend/data/diagnostic-master.min.json"))
 
