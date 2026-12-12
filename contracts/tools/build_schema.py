@@ -175,6 +175,13 @@ defs["Step"] = {
                           "Canales usados en el paso (la lista del proceso se calcula de aquí)."),
         "inputs": field(coded_list("OS_ARTIFACT_TYPE"), "DF035", "Entradas del paso."),
         "outputs": field(coded_list("OS_ARTIFACT_TYPE"), "DF036", "Salidas del paso."),
+        "applies_to": {
+            "description": "Proporción de casos que pasan por este paso (modelo de pasos del Master: applies_to). Por defecto, todos.",
+            "type": "object", "additionalProperties": False, "required": ["mode"],
+            "properties": {"mode": {"enum": ["ALL", "PERCENT"]},
+                           "value": {"type": "number", "minimum": 0, "maximum": 100},
+                           "condition": {"type": "string", "maxLength": 200}},
+            "if": {"properties": {"mode": {"const": "PERCENT"}}}, "then": {"required": ["value"]}},
         "occurrences_per_case": {"type": "number", "minimum": 0, "default": 1},
         "active_time": field(ref("Duration"), "DF037", "Tiempo activo por ejecución."),
         "wait_time": field(ref("Duration"), "DF038", "Espera asociada."),

@@ -26,7 +26,7 @@ Parte de: `DECISIONES_CAMPOS_Y_FLUJO.md` (60 preguntas, línea base, flujo de da
 5. **Comunicación REST síncrona a través de un gateway.** Sin cola de mensajes: con este volumen sería complejidad sin beneficio.
 6. **Los motores no guardan estado y son deterministas.** Reciben una instantánea del diagnóstico y devuelven resultados. Se pueden probar y versionar de forma aislada.
 7. **El contrato manda.** El Master reducido (60 preguntas + calculados) se publica como JSON Schema. Frontend y servicios validan contra él.
-8. **El CRM sigue en Airtable**, como dicen las reglas del proyecto. El servicio de CRM es una fachada sobre Airtable, no una cuarta fuente de verdad.
+8. **El CRM vive en su propio servicio** (decisión del propietario, 12/12/2026). Airtable se queda solo para el formulario de entrada de solicitudes, su clasificador y sus automatizaciones. Las solicitudes aprobadas pasan al CRM como empresa, contacto y oportunidad. Motivo: en Airtable solo había unos 30 registros reales y dos modelos de CRM incompatibles; unificar ahora cuesta poco y después costaría mucho.
 
 ## 3. Mapa de servicios
 
@@ -40,7 +40,8 @@ flowchart LR
   GW --> SOL[4 · solution-service]
   GW --> DEL[5 · deliverables-service]
 
-  CRM --- AT[(Airtable)]
+  CRM --- DB0[(PG · crm)]
+  AT[(Airtable · solicitudes)] -->|solicitud aprobada| CRM
   CAP --- DB1[(PG · capture)]
   SOL --- DB2[(PG · solution)]
   DEL --- FS[(Ficheros PDF)]
@@ -58,7 +59,8 @@ flowchart LR
 ### 1 · crm-service — quién es el cliente
 - **Datos:** Empresa, Contacto, Oportunidad, Interacción. Incluye los campos que salen de la sesión: DF002–DF005 (empresa), DF097 (oportunidad) y DF099 (empresa/contrato).
 - **API:** `GET/POST/PATCH /companies`, `/contacts`, `/opportunities`, `/interactions`.
-- **Almacenamiento:** Airtable, a través de esta fachada.
+- **Almacenamiento:** PostgreSQL (esquema `crm`). Airtable solo envía las solicitudes aprobadas.
+- **Migración única:** los 22 contactos de Red Personal, las 3 oportunidades del Pipeline y las solicitudes y clientes reales. El catálogo de productos (7) y las reglas comerciales pasan a ser datos de referencia del servicio de precios.
 - **Viene de:** `frontend/domain/company.js`, `contact.js`, `opportunity.js` e `interaction.js`, cuya validación pasa al servidor.
 
 ### 2 · capture-service — el diagnóstico (el núcleo)
@@ -148,6 +150,6 @@ Cada fase deja el sistema funcionando y tiene un criterio de salida comprobable.
 ## 7. Puntos que necesitan autorización del propietario
 
 1. **Reabrir pantallas congeladas** (Inicio, Empresas, Contactos, Interacciones, Oportunidades, Estudios, sesiones S01/S02/S08). Pasar a la API y a módulos ES cambia su código, aunque no su aspecto. Se propone sustituir los snapshots de código por tests de comportamiento y comparación visual.
-2. **Confirmar que el CRM sigue en Airtable.** Hace falta acceso a la base de Airtable para el crm-service.
+2. ~~Confirmar que el CRM sigue en Airtable.~~ **Decidido:** el CRM vive en su propio servicio; Airtable queda para el formulario de solicitudes.
 3. **Decidir la rama base.** El backend se toma de `main` (79/79 en verde). Los 25 fallos del frontend de `main` no bloquean el plan, porque el frontend se rehace como capa fina.
 4. **Dónde se despliega:** servidor propio, nube o Docker en local. Cada servicio lleva su `Dockerfile`; el backend actual ya tiene uno.

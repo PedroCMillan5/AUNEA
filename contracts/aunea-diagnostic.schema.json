@@ -1253,6 +1253,43 @@
           "x-field-id": "DF036",
           "description": "Salidas del paso."
         },
+        "applies_to": {
+          "description": "Proporción de casos que pasan por este paso (modelo de pasos del Master: applies_to). Por defecto, todos.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode"
+          ],
+          "properties": {
+            "mode": {
+              "enum": [
+                "ALL",
+                "PERCENT"
+              ]
+            },
+            "value": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "condition": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "PERCENT"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "value"
+            ]
+          }
+        },
         "occurrences_per_case": {
           "type": "number",
           "minimum": 0,

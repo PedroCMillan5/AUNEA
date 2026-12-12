@@ -1,0 +1,22 @@
+[project]
+name = "aunea-capture-service"
+version = "0.1.0"
+description = "AUNEA capture-service: expedientes de diagnóstico validados contra el contrato, calculados, confirmación y línea base"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+  "sqlalchemy>=2.0",
+  "psycopg[binary]>=3.1",
+  "jsonschema>=4.20",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8.0", "httpx>=0.27"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.setuptools]
+packages = ["capture_service"]
