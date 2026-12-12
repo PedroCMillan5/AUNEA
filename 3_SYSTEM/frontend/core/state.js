@@ -76,7 +76,7 @@ function migrateLoadedState(){
 function saveState(reason='Guardado manual'){
   if(isClientDisplay())return false;
   localStorage.setItem(STORAGE_KEY,JSON.stringify(state));state.dirty=false;
-  audit(reason);updateHeader();toast('Guardado localmente en este navegador.');
+  audit(reason);updateHeader();toast(typeof crmSyncState!=='undefined'&&crmSyncState.online?'Guardado. El CRM se envía al servidor; los estudios, por ahora, solo en este navegador.':'Guardado localmente en este navegador.');
 }
 function markDirty(reason){state.dirty=true;if(reason)audit(reason);updateHeader()}
 function audit(message){state.audit.unshift({ts:new Date().toISOString(),message});state.audit=state.audit.slice(0,250)}
@@ -173,7 +173,7 @@ function updateHeader(){
         +`<span class="stage-clock">◷ ${stageWindow(i)}</span>`
       : '';
   }
-  const ss=document.getElementById('saveState');if(ss)ss.textContent=state.dirty?'Cambios sin guardar':'Guardado local';
+  const ss=document.getElementById('saveState');if(ss)ss.textContent=state.dirty?'Cambios sin guardar':(typeof crmSyncState!=='undefined'&&crmSyncState.online?'CRM en servidor · estudios en este navegador':'Guardado local');
   const bb=document.getElementById('backendBadge');if(bb){bb.className=`backend-badge ${state.backendOnline?'online':'offline'}`;bb.innerHTML=`<span></span>${state.backendOnline?`Backend ${esc(state.backendVersion||'online')}`:'Backend no conectado'}`}
   renderRailHead();
 }

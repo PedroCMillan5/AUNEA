@@ -2,7 +2,9 @@
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, Field
 
 CompanyStatus = Literal["Cliente", "Prospecto", "Colaborador", "En pausa", "Archivada"]
 OrgType = Literal["Empresa privada", "Empresa pública", "Autónomo", "Asociación", "Sector público"]
@@ -17,8 +19,14 @@ Direction = Literal["Entrante", "Saliente", "Interna"]
 Outcome = Literal["Sin resultado aún", "Avanza", "Requiere seguimiento", "Bloqueado", "Cerrado"]
 
 
+# Mismo criterio que el formulario (input type="email"): forma válida, sin juzgar el dominio.
+Email = Annotated[str, Field(pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$", max_length=254)]
+
+
 class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    # Fecha de alta tal como la registró el negocio (p. ej. al migrar desde el navegador). Si falta, la del servidor.
+    created_at: datetime | None = None
 
 
 class DataPermission(Strict):
@@ -41,6 +49,7 @@ class CompanyIn(Strict):
     status: CompanyStatus = "Prospecto"
     entry_channel: EntryChannel | None = None
     owner: str | None = None
+    primary_contact_id: str | None = None
     data_permission: DataPermission | None = None                     # DF099
     notes: str | None = None
     external_ref: str | None = Field(default=None, description="Origen importado, p. ej. airtable:recXXXX")
@@ -51,7 +60,7 @@ class ContactIn(Strict):
     first_name: str = Field(min_length=1, max_length=100)
     last_name: str | None = None
     role: str | None = None
-    email: EmailStr | None = None
+    email: Email | None = None
     phone: str | None = None
     language: str | None = None
     country: str | None = None
@@ -90,7 +99,7 @@ class InteractionIn(Strict):
     summary: str | None = None
     outcome: Outcome = "Sin resultado aún"
     occurred_at: datetime
-    next_follow_up_at: date | None = None
+    next_follow_up_at: datetime | None = None
     evidence_ref: str | None = None
     external_ref: str | None = None
 
@@ -100,7 +109,7 @@ class IntakeRequest(Strict):
     airtable_record_id: str = Field(pattern=r"^rec[A-Za-z0-9]{14}$")
     company_name: str = Field(min_length=1)
     contact_name: str = Field(min_length=1)
-    contact_email: EmailStr | None = None
+    contact_email: Email | None = None
     process_description: str | None = None
     process_type: str | None = None
     budget: str | None = None

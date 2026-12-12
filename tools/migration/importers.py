@@ -8,7 +8,8 @@
             las solicitudes aprobadas de "Client Intake" (por defecto no: las 2 que hay parecen pruebas).
             Necesita AIRTABLE_TOKEN (token personal con lectura de esas bases).
 
-Es idempotente: cada registro lleva external_ref (local:<id> o airtable:<rec>) y lo ya importado se salta.
+Es idempotente: lo del navegador conserva su identificador (se sustituye, no se duplica); lo de Airtable lleva
+external_ref airtable:<rec> y lo ya importado se salta.
 Con --dry-run no escribe nada: traduce, valida y muestra el informe.
 
     python tools/migration/importers.py local estado.json --crm http://localhost:8001 --capture http://localhost:8002
@@ -83,16 +84,25 @@ def post_crm(crm, coll, payload, report: Report, dry_run: bool):
 
 # ------------------------------------------------------------------ local (navegador)
 def import_local(state: dict, crm, capture, dry_run=False) -> Report:
+    """Conserva los identificadores del navegador: así el frontend, al conectarse, reconoce sus registros."""
     rep = Report()
-    id_map: dict[str, str] = {}
-    for coll, fn in [("companies", lambda x: crm_company(x)), ("contacts", lambda x: crm_contact(x, id_map)),
+    id_map = {r["id"]: r["id"] for coll in ("companies", "contacts", "opportunities", "interactions")
+              for r in state.get(coll, [])}
+    for coll, fn in [("companies", crm_company), ("contacts", lambda x: crm_contact(x, id_map)),
                      ("opportunities", lambda x: crm_opportunity(x, id_map)),
                      ("interactions", lambda x: crm_interaction(x, id_map))]:
+        ok = 0
         for rec in state.get(coll, []):
-            created = post_crm(crm, coll, fn(rec), rep, dry_run)
-            if created:
-                id_map[rec["id"]] = created["id"]
-        rep.add(f"CRM · {coll}: {sum(1 for r in state.get(coll, []) if r['id'] in id_map)}/{len(state.get(coll, []))}")
+            payload = fn(rec)
+            if dry_run:
+                ok += 1
+                continue
+            r = crm.put(f"/{coll}/{rec['id']}", json=payload)
+            if r.status_code == 200:
+                ok += 1
+            else:
+                rep.add(f"   ✗ {coll} {rec['id']}: {r.status_code} {r.text[:300]}")
+        rep.add(f"CRM · {coll}: {ok}/{len(state.get(coll, []))}")
     for e in state.get("engagements", []):
         conv = Converter(e, id_map)
         snap = conv.convert()

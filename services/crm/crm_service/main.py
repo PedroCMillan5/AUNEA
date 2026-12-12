@@ -3,6 +3,7 @@
 Airtable queda solo para el formulario de solicitudes: cuando una solicitud se aprueba,
 POST /intake crea empresa + contacto + oportunidad. Es idempotente por el id de Airtable.
 """
+import re
 import os
 import uuid
 from datetime import datetime, timezone
@@ -16,6 +17,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from .models import ENTITIES, IntakeRequest
 
 SCHEMA = "crm"
+ID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{2,99}")
 PREFIX = {"companies": "CO", "contacts": "CT", "opportunities": "OP", "interactions": "IN"}
 # Referencias que se comprueban: campo → colección destino
 REFS = {"company_id": "companies", "opportunity_id": "opportunities"}
@@ -93,6 +95,8 @@ def create_app(database_url: str | None = None) -> FastAPI:
         t, _ = entity(name)
         new_id = f"{PREFIX[name]}-{uuid.uuid4().hex[:10]}"
         values = {"id": new_id, "data": data, "external_ref": data.get("external_ref")}
+        if data.get("created_at"):
+            values["created_at"] = data["created_at"]
         if name != "companies":
             values["company_id"] = data.get("company_id")
         c.execute(t.insert().values(**values))
@@ -150,6 +154,25 @@ def create_app(database_url: str | None = None) -> FastAPI:
             fail(409, f"Ya importado: {data['external_ref']}")
         check_refs(c, data)
         return insert(c, name, data)
+
+    @app.put("/{name}/{id_}")
+    def upsert(name: str, id_: str, body: dict, c=Depends(conn)):
+        """Crea o sustituye el registro con el identificador que ya usa el frontend."""
+        t, model = entity(name)
+        if not ID_PATTERN.fullmatch(id_):
+            fail(422, f"Identificador no válido: {id_}")
+        data = validated(model, body)
+        check_refs(c, data)
+        values = {"data": data, "external_ref": data.get("external_ref")}
+        if data.get("created_at"):
+            values["created_at"] = data["created_at"]
+        if name != "companies":
+            values["company_id"] = data.get("company_id")
+        if exists(c, name, id_):
+            c.execute(t.update().where(t.c.id == id_).values(**values))
+        else:
+            c.execute(t.insert().values(id=id_, **values))
+        return out(c.execute(select(t).where(t.c.id == id_)).mappings().one())
 
     @app.patch("/{name}/{id_}")
     def update(name: str, id_: str, body: dict, c=Depends(conn)):

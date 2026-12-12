@@ -25,11 +25,20 @@ services:
       DATABASE_URL: postgresql+psycopg://aunea:${POSTGRES_PASSWORD:-aunea-local}@db:5432/aunea
     depends_on: {db: {condition: service_healthy}}
 
+  # Motores de cálculo actuales (3_SYSTEM/backend). Hasta F2 el frontend los busca en localhost:8000.
+  engines:
+    build: {context: 3_SYSTEM/backend}
+    ports: ["8000:8000"]
+    volumes: [enginesdata:/data]
+
   gateway:
     image: nginx:1.27-alpine
-    volumes: ["./deploy/gateway.conf:/etc/nginx/conf.d/default.conf:ro"]
+    volumes:
+      - ./deploy/gateway.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./3_SYSTEM/frontend:/usr/share/nginx/html:ro
     ports: ["${AUNEA_PORT:-8080}:80"]
     depends_on: [crm, capture]
 
 volumes:
   pgdata:
+  enginesdata:

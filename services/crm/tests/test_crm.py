@@ -92,3 +92,25 @@ def test_intake_from_airtable_is_idempotent(client):
 def test_import_is_idempotent_by_external_ref(client):
     company(client, external_ref="airtable:recAAAAAAAAAAAAAA")
     assert client.post("/companies", json={"name": "Otra", "external_ref": "airtable:recAAAAAAAAAAAAAA"}).status_code == 409
+
+
+def test_put_keeps_frontend_id_and_replaces(client):
+    r = client.put("/companies/CMP-1727000000000-ab12c", json={"name": "Levante", "status": "Cliente"})
+    assert r.status_code == 200 and r.json()["id"] == "CMP-1727000000000-ab12c"
+    r = client.put("/contacts/CT-1", json={"company_id": "CMP-1727000000000-ab12c", "first_name": "Elena",
+                                           "email": "elena@levante.example.invalid"})
+    assert r.status_code == 200, r.text                  # dominios reservados de prueba: forma válida
+    client.put("/companies/CMP-1727000000000-ab12c", json={"name": "Levante SL", "primary_contact_id": "CT-1"})
+    got = client.get("/companies/CMP-1727000000000-ab12c").json()
+    assert got["name"] == "Levante SL" and got["status"] == "Prospecto" and got["primary_contact_id"] == "CT-1"
+    assert len(client.get("/companies").json()) == 1
+
+
+def test_put_checks_refs_and_ids(client):
+    assert client.put("/contacts/CT-2", json={"company_id": "NOPE", "first_name": "X"}).status_code == 409
+    assert client.put("/contacts/ con espacios", json={"first_name": "X"}).status_code == 422
+
+
+def test_created_at_from_source_is_kept(client):
+    client.put("/companies/CMP-9", json={"name": "Antigua", "created_at": "2026-09-30T09:00:00Z"})
+    assert client.get("/companies/CMP-9").json()["created_at"].startswith("2026-09-30T09:00:00")

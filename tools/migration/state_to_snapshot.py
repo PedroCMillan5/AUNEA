@@ -229,36 +229,35 @@ class Converter:
 
 # ---------------------------------------------------------------- CRM
 def crm_company(c):
-    return clean({"name": c.get("name"), "trade_name": c.get("tradeName"), "tax_id": c.get("taxId"),
+    return clean({"created_at": c.get("createdAt"), "name": c.get("name"), "trade_name": c.get("tradeName"), "tax_id": c.get("taxId"),
                   "sector": c.get("sector"), "employee_count": c.get("employeeCount"), "country": c.get("country"),
                   "org_type": c.get("orgType"), "website": c.get("website"), "status": c.get("status"),
                   "entry_channel": c.get("entryChannel"), "owner": c.get("owner"), "notes": c.get("notes"),
-                  "external_ref": f"local:{c['id']}"})
+                  "primary_contact_id": c.get("primaryContactId")})
 
 
 def crm_contact(c, id_map):
-    return clean({"company_id": id_map.get(c.get("companyId")), "first_name": c.get("firstName"),
+    return clean({"created_at": c.get("createdAt"), "company_id": id_map.get(c.get("companyId")), "first_name": c.get("firstName"),
                   "last_name": c.get("lastName"), "role": c.get("role"), "email": c.get("email"),
                   "phone": c.get("phone"), "language": c.get("language"), "country": c.get("country"),
-                  "status": c.get("status"), "next_action": c.get("nextAction"), "notes": c.get("notes"),
-                  "external_ref": f"local:{c['id']}"})
+                  "status": c.get("status"), "next_action": c.get("nextAction"), "notes": c.get("notes")})
 
 
 def crm_opportunity(o, id_map):
-    return clean({"company_id": id_map.get(o.get("companyId")),
+    return clean({"created_at": o.get("createdAt"), "company_id": id_map.get(o.get("companyId")),
                   "contact_ids": [id_map[x] for x in o.get("contactIds", []) if x in id_map],
                   "title": o.get("title"), "stage": o.get("stage"), "source": o.get("source"),
-                  "owner": o.get("owner"), "notes": o.get("notes"), "external_ref": f"local:{o['id']}"})
+                  "owner": o.get("owner"), "notes": o.get("notes")})
 
 
 def crm_interaction(i, id_map):
-    return clean({"company_id": id_map.get(i.get("companyId")),
+    return clean({"created_at": i.get("createdAt"), "company_id": id_map.get(i.get("companyId")),
                   "contact_ids": [id_map[x] for x in i.get("contactIds", []) if x in id_map],
                   "opportunity_id": id_map.get(i.get("opportunityId")), "engagement_id": i.get("engagementId"),
                   "type": i.get("type"), "channel": i.get("channel"), "direction": i.get("direction"),
                   "subject": i.get("subject"), "summary": i.get("summary"), "outcome": i.get("outcome"),
-                  "occurred_at": i.get("occurredAt"), "next_follow_up_at": (i.get("nextFollowUpAt") or "")[:10] or None,
-                  "evidence_ref": i.get("evidenceRef"), "external_ref": f"local:{i['id']}"})
+                  "occurred_at": i.get("occurredAt"), "next_follow_up_at": i.get("nextFollowUpAt"),
+                  "evidence_ref": i.get("evidenceRef")})
 
 
 def main(argv=None):
