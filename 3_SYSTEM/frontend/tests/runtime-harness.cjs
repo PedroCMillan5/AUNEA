@@ -11,7 +11,7 @@ const TYPES = {'.js':'text/javascript','.json':'application/json','.css':'text/c
 
 // hash: arranca una de las ventanas cliente ('#session', '#results', '#process-editor'),
 // que boot.js enruta por su cuenta en lugar del shell interno.
-async function bootRuntime({hash=''}={}){
+async function bootRuntime({hash='',reviewService=false}={}){
   const errors=[];
   const server=createServer(async(req,res)=>{
     const name=req.url==='/'?'index.html':req.url.slice(1).split('?')[0];
@@ -28,7 +28,13 @@ async function bootRuntime({hash=''}={}){
   const dom=await JSDOM.fromURL(url+hash,{resources:'usable',runScripts:'dangerously',virtualConsole,
     beforeParse(w){
       w.structuredClone=structuredClone;
-      w.fetch=(input,options)=>fetch(new URL(input,url),options);
+      // A late discovery response must not disconnect the simulated review server mid-approval.
+      w.fetch=(input,options)=>{
+        const endpoint=new URL(input,url);
+        if(reviewService&&endpoint.pathname==='/health')
+          return Promise.resolve({ok:true,json:async()=>({status:'ok',backend_version:'test'})});
+        return fetch(endpoint,options);
+      };
       w.confirm=()=>true;
       w.URL.createObjectURL=()=>'blob:uat';
       w.URL.revokeObjectURL=()=>{};

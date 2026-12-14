@@ -73,7 +73,7 @@ test('El lanzador respeta la pausa de la vista cliente con su motivo gobernado',
 });
 
 test('Abrir Modo Resultados publica y mueve el ciclo de vida por la transición real',async t=>{
-  const h=await bootRuntime();
+  const h=await bootRuntime({reviewService:true});
   t.after(()=>h.close());
   await seedCase(h);
   if(h.w.eval('CLIENT_DISPLAY_PAUSED===true'))return t.skip('vista cliente en pausa');
