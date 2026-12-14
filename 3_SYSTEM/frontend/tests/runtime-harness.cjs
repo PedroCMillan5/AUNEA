@@ -91,4 +91,23 @@ function sealSynthetic(h,reason='fixture sintético de prueba de página'){
     render();})()`);
 }
 
-module.exports={bootRuntime,seedCase,sealSynthetic};
+// Simulate the HTTP boundary only. The runtime still computes both real SHA-256 digests.
+function reviewBackend(w){
+  Object.defineProperty(w.crypto,'subtle',{value:require('node:crypto').webcrypto.subtle});
+  w.TextEncoder=TextEncoder;
+  w.eval('state.backendOnline=true');
+  const original=w.fetch;
+  let approved;
+  w.fetch=async(url,options)=>{
+    if(!String(url).includes('/v1/output-reviews/'))return original(url,options);
+    const {request}=JSON.parse(options.body);
+    if(String(url).endsWith('/approve'))approved=request;
+    if(JSON.stringify(approved)!==JSON.stringify(request))
+      return {ok:false,json:async()=>({detail:'Aprobación no registrada'})};
+    const {review_id,review_version,projection_digest,include_price}=request;
+    return {ok:true,json:async()=>({review_id,review_version,projection_digest,include_price})};
+  };
+  return ()=>{w.fetch=original};
+}
+
+module.exports={bootRuntime,seedCase,sealSynthetic,reviewBackend};

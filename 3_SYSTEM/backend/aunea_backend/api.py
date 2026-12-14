@@ -362,6 +362,37 @@ def compare(payload: ComparePayload):
 def audit_runs(engagement_id: str | None=None):
     return store.list_runs(engagement_id)
 
+# [AUNEA-BE-REVIEW-API-605] START — Explicit operator approval and read-only verification
+# PURPOSE: expose the same approval gate to Session 2 and the PDF exporter.
+# SOURCE: DEC-041/053/055. INPUTS: diagnostic and review. OUTPUTS: review reference.
+# SIDE_EFFECTS: approval appends one technical record. Verification is read-only.
+# CHANGE_RISK: HIGH.
+class ReviewPayload(BaseModel):
+    diagnostic: DiagnosticOutput
+    request: DeliverableRequest
+
+
+def _review_result(payload: ReviewPayload, *, register: bool):
+    try:
+        version = engine.check_review_source(payload.diagnostic, payload.request, register=register, required=True)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+    return {"review_id": payload.request.review_id, "review_version": version,
+            "projection_digest": payload.request.projection_digest,
+            "include_price": payload.request.include_price}
+
+
+@app.post("/v1/output-reviews/approve")
+def approve_review(payload: ReviewPayload):
+    return _review_result(payload, register=True)
+
+
+@app.post("/v1/output-reviews/verify")
+def verify_review(payload: ReviewPayload):
+    return _review_result(payload, register=False)
+# [AUNEA-BE-REVIEW-API-605] END
+
+
 @app.post("/v1/deliverables/generate")
 def generate_deliverables(payload: DeliverPayload):
     if not payload.diagnostic:

@@ -5,8 +5,10 @@
 // pasos: 4 recorta el expediente a la forma sintética de cuatro actividades que la matriz de
 //   aceptación PG12 tiene escrita; 'todos' conserva los seis pasos reales del caso, para que el
 //   mapa que se prueba sea el que ve el consultor.
-module.exports=async function setupPg11Journey({kind,backend,caso='invoices',pasos=4}){
+module.exports=async function setupPg11Journey({kind,backend,caso='invoices',pasos=4,runId=''}){
    const fixture=await (await fetch('uat/cases/'+caso+'.json')).json(),row=uat3Seed(fixture),e=row.engagement;
+   // El registro de aprobaciones persiste entre ejecuciones. Cada recorrido completo usa un estudio propio.
+   if(runId)e.id+='-'+runId;
    if(pasos===4){
      const original=e.processSteps;
      const names=kind==='invoice'?['Recibir factura','Determinar si procede aprobación','Aprobar factura','Registrar en ERP']:['Recibir mercancía','Validar entrega','Tratar incidencias','Expedir mercancía'];

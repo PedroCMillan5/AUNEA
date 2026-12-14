@@ -62,7 +62,7 @@ function rellenarTobe(){
       await page.addInitScript(url=>localStorage.setItem('aunea_internal_v1',JSON.stringify({backendUrl:url})),backend);
       await page.goto(origin+'/index.html');
       await page.waitForFunction(()=>typeof uat3Seed==='function'&&schema?.fields?.length);
-      await page.evaluate(require('./pg11-journey-fixture.cjs'),{kind:'invoice',backend,caso,pasos:'todos'});
+      await page.evaluate(require('./pg11-journey-fixture.cjs'),{kind:'invoice',backend,caso,pasos:'todos',runId:require('node:crypto').randomUUID()});
 
       // 1 · El mapa que se prueba es el del expediente, sin recortar.
       const mapa=await page.evaluate(()=>{const e=currentEng(),s=confirmedSnapshot(e);
@@ -127,11 +127,28 @@ function rellenarTobe(){
         caso+': la cotización no nombra la opción elegida «'+nombreElegido+'»');
 
       // 6 · Revisión humana, especificación del backend y decisión: el proyecto nace de ahí.
-      const revision=await page.evaluate(()=>{const e=currentEng();
-        createOutputReview(e);advanceOutputReview(e);advanceOutputReview(e);
-        const r=approvedOutputReview(e);
-        return JSON.stringify({id:r&&r.id,escenario:r&&r.sources.scenario.scenario_id});});
-      const rev=JSON.parse(revision);
+      await page.evaluate(()=>{state.activePage='revision';render()});
+      await page.locator('#createOutputReview').click();
+      await page.locator('#advanceOutputReview').click();
+      const confirmation=page.waitForResponse(r=>r.url().endsWith('/output-reviews/approve')&&r.request().method()==='POST',{timeout:8000});
+      await page.locator('#advanceOutputReview').click();
+      const approval=await confirmation;
+      assert.equal(approval.status(),200,await approval.text());
+      await page.waitForFunction(()=>approvedOutputReview(currentEng())?.approval,null,{timeout:5000});
+      const rev=await page.evaluate(()=>{const r=approvedOutputReview(currentEng());
+        return {id:r.id,escenario:r.sources.scenario.scenario_id}});
+      const repeated=await page.request.post(approval.url(),{data:approval.request().postDataJSON()});
+      assert.equal(repeated.status(),200);
+      assert.deepEqual(await repeated.json(),await approval.json());
+      await page.evaluate(()=>{state.activePage='modoresultados';render()});
+      const popup=page.waitForEvent('popup',{timeout:9000});
+      await page.locator('#openResultsMode').click();
+      const client=await popup;
+      await client.waitForSelector('.session-display-head',{timeout:5000});
+      const published=await client.evaluate(()=>readResultsProjection());
+      assert.equal(published.reviewId,rev.id);
+      assert.equal(published.businessCase.priceAuthorized,false);
+      await client.close();
       assert.ok(rev.id,caso+': la revisión humana no llega a aprobada');
 
       await page.evaluate(()=>{state.activePage='implementacion';render();});
@@ -143,7 +160,7 @@ function rellenarTobe(){
         'APPROVED_FOR_CLIENT',caso+': la especificación necesita sus dos aprobaciones humanas');
 
       const proyecto=await page.evaluate(()=>{const e=currentEng();
-        advanceEngagementTo(e,'Sesión 2','UAT tres casos');
+        if(engagementStatus(e)!=='Sesión 2')throw Error('Sesión 2 sin publicar');
         const r=recordImplementationDecision(e);render();
         return JSON.stringify({ok:r.ok,error:r.error||'',
           escenario:r.project&&r.project.scenarioRef&&r.project.scenarioRef.scenarioId,
@@ -194,6 +211,11 @@ function rellenarTobe(){
         const request=await pdfRequest,body=request.postDataJSON();
         assert.equal(body.request.review_id,prj.revision);
         assert.equal(body.request.include_price,false);
+        assert.equal(body.request.review_version,published.reviewVersion);
+        assert.equal(body.request.snapshot_version,published.snapshotVersion);
+        assert.equal(body.request.tobe_version,published.tobeVersion);
+        const changed=await page.request.post(request.url(),{data:{...body,request:{...body.request,tobe_version:body.request.tobe_version+1}}});
+        assert.equal(changed.status(),409,'La versión de diseño debe coincidir con la aprobada');
         body.request.selected_scenario.scenario_name+=' (modificado)';
         const rejected=await page.request.post(request.url(),{data:body});
         assert.equal(rejected.status(),409,'La versión modificada no puede reutilizar la revisión');
@@ -221,6 +243,20 @@ function rellenarTobe(){
           return [r?.id,r?.sources.scenario.scenario_id,again.project?.id,state.projects.length,
             projectLearning(again.project)[0].delta,confirmedSnapshot(e).version,approvedTobeForClient(e).version];});
         assert.deepEqual(restored,[prj.revision,prj.escenario,prj.id,1,null,comparacion.actual,prj.tobe]);
+        await other.waitForFunction(()=>state.backendOnline);
+        const savedView=await other.evaluate(async()=>{
+          const e=await verifyReviewedOutput(currentEng());
+          return buildResultsProjection(e);
+        });
+        assert.deepEqual(savedView,published,'La recuperación debe conservar exactamente la vista publicada');
+        const blocked=await other.evaluate(()=>{
+          const e=currentEng(),r=approvedOutputReview(e);
+          e.selectedScenarioIndex=0;
+          const result=publishResultsProjection(e);
+          return [result.ok,approvedOutputReview(e),r.publishedView.reviewId,
+            outputReviewPage().includes('Consultar revisión autorizada')];
+        });
+        assert.deepEqual(blocked,[false,null,rev.id,true],'La revisión anterior queda disponible solo para consulta');
         await fresh.close();
         console.log('FACTURAS · PDF y recuperación en segundo navegador sin duplicar proyecto · PASS');
       }

@@ -127,13 +127,14 @@ class PDFExporter:
         # SOURCE: Simulator CANONICAL PG15; no PDF may hide review/publication status.
         pack_status,pack_issues=DeliverablesEngine()._readiness(diagnostic,scenario)
         if pack_status=="READY":
-            notice="SALIDA TÉCNICA LISTA — REQUIERE APROBACIÓN EXPRESA DEL CONSULTOR"
+            notice=("RESULTADOS APROBADOS PARA CLIENTE" if request.review_id else
+                    "SALIDA TÉCNICA LISTA — REQUIERE APROBACIÓN EXPRESA DEL CONSULTOR")
         else:
             notice="BORRADOR NO AUTORIZADO PARA ENTREGA AL CLIENTE"
         story.append(Paragraph(_safe(notice),styles["h2"]))
         story.append(Paragraph(_safe("Estado del paquete: "+pack_status),styles["note"]))
         if request.review_id:
-            trace = f"Revisión {request.review_id} · AS-IS v{request.snapshot_version} · TO-BE v{request.tobe_version}"
+            trace = f"Revisión v{request.review_version} · {request.review_id} · AS-IS v{request.snapshot_version} · TO-BE v{request.tobe_version}"
             story.append(Paragraph(_safe(trace), styles["note"]))
         if pack_issues:
             story.append(Paragraph(_safe("Revisión pendiente: "+"; ".join(pack_issues)),styles["note"]))

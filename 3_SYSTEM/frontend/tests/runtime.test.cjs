@@ -300,6 +300,7 @@ test('HTTP, arranque, modos UX, CRM, navegación, pasos, fricciones y persistenc
   assert.equal(saved.recoveryMeta.productVersion,'2.0.0');
   await t.test('C07 internal review → results → decision → Project → Actuals/Outcomes',async()=>{
     // C07 is a downstream lifecycle fixture, not a second capture-completeness test.
+    w.eval('stopBackendMonitor()'); // This fixture supplies its own backend for the whole flow.
     // Give it an explicit synthetic sealed baseline so it exercises only post-diagnostic behavior.
     w.eval(`(()=>{const e=currentEng();e.confirmedAsIs=true;e.answers.DF093='YES';e.asIsConfirmedAt=now();const snap=sealConfirmedSnapshot(e,'fixture sintético C07');e.engineGates={process_design_first:'NO',existing_tool_can_close:'NO',unstructured_interpretation_need:'NO',bounded_action_space:'NO',management_visibility_need:'NO'};e.engineGateReview={snapshotVersion:snap.version,decisions:Object.fromEntries(Object.entries(e.engineGates).map(([key,answer])=>[key,{answer,basis:'CONSULTANT_ASSERTION'}]))};e.lastEngineGateFingerprint=engineGateFingerprint(e);e.lastEngineSnapshotVersion=snap.version;e.diagnosticOutput={optimal_scenario:{scenario_id:'SC-UAT',scenario_name:'Escenario UAT',economics:{annual_active_hours:12}},recommendation:{},economic_result:{},risk_result:{},pain_results:[]};state.activePage='tobe';render()})()`);
     const sealed=w.eval('JSON.stringify(confirmedSnapshot(currentEng()))');
@@ -372,7 +373,12 @@ test('HTTP, arranque, modos UX, CRM, navegación, pasos, fricciones y persistenc
     assert.match(d.querySelector('#content').textContent,/7[.\s]?000\s*€/,
       'y presenta el precio que el motor devolvió para esa opción, no el de la óptima');
     // [AUNEA-UAT-SCENARIO-CHOICE-540] END
+    const restoreBackend=require('./runtime-harness.cjs').reviewBackend(w);
+    const notices=[],previousToast=w.toast;w.toast=msg=>{notices.push(msg);previousToast(msg)};
     click('#nav [data-page="revision"]');click('#createOutputReview');click('#advanceOutputReview');click('#advanceOutputReview');
+    await until(()=>w.eval('!!approvedOutputReview(currentEng())?.approval')||notices.length);
+    w.toast=previousToast;
+    assert.ok(w.eval('!!approvedOutputReview(currentEng())?.approval'),notices.join(' | '));
     assert.equal(w.eval("approvedOutputReview(currentEng()).sources.scenario.scenario_id"),'SC-I2',
       'la revisión humana congela la opción elegida, no la óptima');
     assert.equal(w.eval('engagementStatus(currentEng())'),'Listo para resultados');
@@ -383,7 +389,11 @@ test('HTTP, arranque, modos UX, CRM, navegación, pasos, fricciones y persistenc
       assert.equal(w.eval('engagementStatus(currentEng())'),'Listo para resultados');
       // Continue this internal-only lifecycle fixture without opening/publishing a client window.
       w.eval("advanceEngagementTo(currentEng(),'Sesión 2','UAT recorrido interno, vista cliente en pausa');render()");
-    } else click('#openResultsMode');
+    } else {
+      click('#openResultsMode');
+      await until(()=>w.eval("engagementStatus(currentEng())==='Sesión 2'"));
+    }
+    restoreBackend();
     assert.equal(w.eval('engagementStatus(currentEng())'),'Sesión 2');
     const originalFetch=w.fetch;
     w.fetch=async(input,options)=>{if(String(input).includes('/v1/solution-specifications/generate')){const body=JSON.parse(options.body);assert.equal(body.request.selected_scenario.scenario_id,'SC-I2','la especificación se genera sobre la opción elegida');return {ok:true,json:async()=>({specification_id:'SPEC-UAT',engagement_id:body.engagement.engagement_id,source_scenario_id:'SC-I2',status:'BLOCKED_NOT_SYSTEM',outputs:[]})}}return originalFetch(input,options)};

@@ -1784,7 +1784,7 @@
       "path": "pages/results.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-RESULTS-VIEW-010",
-      "lines": 600,
+      "lines": 611,
       "family": [
         "Resultados / PG10"
       ],
@@ -1802,6 +1802,7 @@
         "btn-outline",
         "btn-primary",
         "card",
+        "card-pad",
         "confirmed",
         "diagnosis-finding",
         "diagnosis-finding-head",
@@ -2312,7 +2313,7 @@
       "path": "domain/output-review.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-OUTPUT-REVIEW-010",
-      "lines": 47,
+      "lines": 123,
       "family": [
         "Comparación / posterior"
       ],
@@ -2495,7 +2496,7 @@
       "path": "pages/session-display.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PAGE-SESSION-DISPLAY-010",
-      "lines": 364,
+      "lines": 415,
       "family": [
         "Sesión / PG01–PG09"
       ],
@@ -2881,7 +2882,7 @@
       "path": "services/persistence.js",
       "layer": "services",
       "blockId": "AUNEA-FE-PERSIST-050",
-      "lines": 326,
+      "lines": 328,
       "family": [
         "Transversal / engine"
       ],
@@ -2942,7 +2943,7 @@
       "path": "pages/internal-work-events.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-INTERNAL-WORK-EVENTS-381",
-      "lines": 971,
+      "lines": 982,
       "family": [
         "Trabajo interno / PG11"
       ],
@@ -4934,6 +4935,7 @@
       "runtimeConsumers": [
         "core/state.js",
         "services/schema.js",
+        "pages/results.js",
         "pages/results-official.js",
         "pages/session-display.js",
         "domain/internal-ai-pilot.js"
@@ -19314,6 +19316,7 @@
         "consumers": [
           "core/state.js",
           "services/schema.js",
+          "pages/results.js",
           "pages/results-official.js",
           "pages/session-display.js",
           "domain/internal-ai-pilot.js"
