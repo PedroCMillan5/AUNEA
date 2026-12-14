@@ -1,21 +1,21 @@
 {
  "medido": "2026-12-14",
  "suite": {
-  "total": 1117,
-  "pasan": 1117,
+  "total": 1121,
+  "pasan": 1121,
   "fallan": 0
  },
  "funciones": 950,
- "ejecutadas": 801,
- "nunca": 149,
+ "ejecutadas": 811,
+ "nunca": 139,
  "porCapa": {
   "core": {
    "si": 67,
    "no": 10
   },
   "domain": {
-   "si": 374,
-   "no": 66
+   "si": 384,
+   "no": 56
   },
   "pages": {
    "si": 228,
@@ -39,22 +39,6 @@
   {
    "funcion": "activeTimeContributors",
    "sitio": "3_SYSTEM/frontend/domain/no-reask.js:18"
-  },
-  {
-   "funcion": "addDecisionStep",
-   "sitio": "3_SYSTEM/frontend/domain/process.js:632"
-  },
-  {
-   "funcion": "addInteraction",
-   "sitio": "3_SYSTEM/frontend/domain/interaction.js:74"
-  },
-  {
-   "funcion": "addOpportunity",
-   "sitio": "3_SYSTEM/frontend/domain/opportunity.js:55"
-  },
-  {
-   "funcion": "addRisk",
-   "sitio": "3_SYSTEM/frontend/domain/risk.js:143"
   },
   {
    "funcion": "applyProcessStepSuggestion",
@@ -257,10 +241,6 @@
    "sitio": "3_SYSTEM/frontend/domain/process.js:649"
   },
   {
-   "funcion": "interactionFormBody",
-   "sitio": "3_SYSTEM/frontend/domain/interaction.js:40"
-  },
-  {
    "funcion": "interactionsOf",
    "sitio": "3_SYSTEM/frontend/domain/interaction.js:21"
   },
@@ -319,10 +299,6 @@
   {
    "funcion": "opportunitiesOf",
    "sitio": "3_SYSTEM/frontend/domain/opportunity.js:21"
-  },
-  {
-   "funcion": "opportunityFormBody",
-   "sitio": "3_SYSTEM/frontend/domain/opportunity.js:29"
   },
   {
    "funcion": "painLabelForClient",
@@ -417,18 +393,6 @@
    "sitio": "3_SYSTEM/frontend/domain/process-suggestions.js:75"
   },
   {
-   "funcion": "readInteractionForm",
-   "sitio": "3_SYSTEM/frontend/domain/interaction.js:62"
-  },
-  {
-   "funcion": "readOpportunityForm",
-   "sitio": "3_SYSTEM/frontend/domain/opportunity.js:47"
-  },
-  {
-   "funcion": "rebindInteractionCompany",
-   "sitio": "3_SYSTEM/frontend/domain/interaction.js:98"
-  },
-  {
    "funcion": "refreshPg01DisclosureValidation",
    "sitio": "3_SYSTEM/frontend/pages/diagnostic-stages.js:187"
   },
@@ -479,10 +443,6 @@
   {
    "funcion": "riskCandidateReview",
    "sitio": "3_SYSTEM/frontend/domain/risk.js:46"
-  },
-  {
-   "funcion": "riskDropdown",
-   "sitio": "3_SYSTEM/frontend/domain/risk.js:13"
   },
   {
    "funcion": "riskRelatedFrictions",
@@ -641,10 +601,14 @@
   "addCompany",
   "addContact",
   "addContactForEngagementField",
+  "addDecisionStep",
   "addEconomic",
+  "addInteraction",
   "addMultipleSteps",
+  "addOpportunity",
   "addProjectActual",
   "addProjectOutcome",
+  "addRisk",
   "advanceEngagementTo",
   "advanceOutputReview",
   "advanceSpecification",
@@ -971,6 +935,7 @@
   "interactionActionMenu",
   "interactionFilterControl",
   "interactionFilterRow",
+  "interactionFormBody",
   "interactionPagination",
   "interactionRow",
   "interactionsPage",
@@ -1075,6 +1040,7 @@
   "opportunityActionMenu",
   "opportunityFilterControl",
   "opportunityFilterRow",
+  "opportunityFormBody",
   "opportunityPagination",
   "opportunityRow",
   "opportunityStageClass",
@@ -1176,11 +1142,14 @@
   "reactivateContact",
   "readCompanyForm",
   "readContactForm",
+  "readInteractionForm",
+  "readOpportunityForm",
   "readProcessEditorLease",
   "readResultsProjection",
   "readSessionSnapshot",
   "readableAuditMessage",
   "reaskState",
+  "rebindInteractionCompany",
   "recommendationPage",
   "reconcileLoadedUat3InvoiceFlow",
   "reconcileRecoveryWithDisk",
@@ -1226,6 +1195,7 @@
   "reviewSources",
   "riskBranchSignal",
   "riskDerivedSourceGaps",
+  "riskDropdown",
   "riskIncompleteFields",
   "runAsisAnalysis",
   "s03ServiceTimeComparisonHtml",
