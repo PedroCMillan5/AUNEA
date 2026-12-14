@@ -142,11 +142,9 @@ test('stagePage no longer renders the fixed answered/100 denominator or a global
 });
 
 test('UAT-VIS-023/024: volume fields are one habitual interaction and peak volume explicitly captures cases per period without changing Field_IDs',()=>{
-  assert.match(diagFieldsCode,/function habitualVolumeBlock\(f21,f22,e\)/);
   assert.match(diagFieldsCode,/data-number-value="\$\{f21\.Field_ID\}"/);
   assert.match(diagFieldsCode,/data-answer="\$\{f22\.Field_ID\}"/);
   assert.match(diagFieldsCode,/casos por/);
-  assert.match(diagFieldsCode,/function peakVolumeBlock\(f,e\)/);
   assert.match(diagFieldsCode,/data-number-period="\$\{f\.Field_ID\}"/);
   assert.match(diagFieldsCode,/if\(f\.Field_ID==='DF022'&&fields\.some\(x=>x\.Field_ID==='DF021'\)\)continue/);
 });

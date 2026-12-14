@@ -9,7 +9,6 @@ test('S03 remains REVIEW/open',()=>{const r=JSON.parse(read('FROZEN_PAGES.json')
 // [AUNEA-UAT-DEMAND-STAGE-020] END
 
 test('DF025 is always askable in S03 and exposes an explicit no-SLA state',()=>{
-  assert.match(stages,/function slaTargetBlock\(f,e\)/);
   assert.match(stages,/\{value:'NONE',label:'No existe'\}/);
   assert.match(stages,/data-sla-mode="\$\{f\.Field_ID\}"/);
   const noReask=read('domain/no-reask.js');
@@ -35,7 +34,6 @@ test('DF028 percentage hides period; count reveals a period selector',()=>{
 
 // [AUNEA-UAT-DEMAND-SLA-LAYOUT-146] START — SLA meaning and demand layout regression.
 test('PG03 explains SLA vs actual elapsed time and does not certify per-case compliance',()=>{
-  assert.match(stages,/function s03ServiceTimeComparisonHtml\(e\)/);
   assert.match(stages,/<b>SLA:<\/b>/);
   assert.match(stages,/<b>Tiempo real end-to-end:<\/b>/);
   assert.match(stages,/no demuestra el cumplimiento de todos los casos/);

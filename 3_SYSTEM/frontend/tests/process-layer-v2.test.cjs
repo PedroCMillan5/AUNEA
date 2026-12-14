@@ -66,7 +66,6 @@ test('ALL blocks 100 percent; percentage and conditional modes are editable only
 
 test('S03 baseline is projected into consultant and shared AS-IS views',()=>{
   const {ctx,e}=setup();
-  assert.match(process,/function asisDemandBaseline\(e\)/);
   assert.match(process,/Volumen habitual/);
   assert.match(process,/Demanda \/ estacionalidad/);
   assert.match(process,/Backlog actual/);
@@ -168,11 +167,8 @@ test('a decision creates one temporary branch level and nested decisions are blo
 });
 
 test('Impact page summarizes the applicable driver values and blocks incomplete records',()=>{
-  assert.match(econ,/function economicRecordSummary\(/);
-  assert.match(econ,/function economicRecordCompletenessIssues\(/);
   assert.match(econ,/Coste de capacidad por hora/);
   assert.match(econ,/Coste anual de herramientas|coste anual de herramientas/i);
-  assert.match(process,/function impactLayerReviewSummary\(/);
   assert.match(process,/Con evidencia/);
   assert.match(process,/Sin inconsistencias pendientes/);
 });

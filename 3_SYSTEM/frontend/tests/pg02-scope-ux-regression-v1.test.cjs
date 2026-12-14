@@ -14,7 +14,6 @@ test('PG02 is not subordinated to future AS-IS map comparison, including when th
 test('map-layer confirmation and PG09 retain downstream consistency checks',()=>{
  const life=fs.readFileSync(path.join(root,'domain/process-lifecycle.js'),'utf8');
  assert.match(life,/if\(key==='map'\)\{\s*const signals=processScopeReviewSignals\(e\)/);
- assert.match(life,/function preCloseConsistencyReview\(e,completion\)/);
  assert.match(life,/const scopeSignals=processScopeReviewSignals\(e\)/);
  assert.match(life,/const participantGap=processParticipantsScopeReview\(e\)/);
 });

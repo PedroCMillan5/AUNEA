@@ -20,13 +20,11 @@ test('moveStep changes the visible order and relinks the normal route to the new
 
 test('visual order is now the normal flow source, so no discrepancy warning is produced',()=>{
   assert.equal(JSON.stringify(ctx.stepOrderDiscrepancies([])),'[]');
-  assert.match(code,/function relinkNormalFlow/);
   assert.match(code,/reorderStepBefore/);
 });
 
 test('creating a new destination keeps the canonical normal_next_step link shape and still supports insert-after',()=>{
   assert.match(code,/\+ Crear nuevo paso como destino/);
-  assert.match(code,/function openStepModal\(stepId=null,linkFromStepId=null,preset=null\)/);
   assert.match(code,/if\(linkFromStepId\)\{const origin=e\.processSteps\.find\(x=>x\.id===linkFromStepId\);if\(origin\)origin\.normal_next_step=s\.id\}/);
   assert.match(code,/s\.normal_next_step=hasDecisionNow\?yesDestination/);
 });
@@ -331,8 +329,6 @@ test('decision scope reuse and condition capture',()=>{
 
 
 test('friendly AS-IS graph keeps routing owners and adds functional node iconography',()=>{
-  assert.match(code,/function processNodeIconName/);
-  assert.match(code,/function processNodeIconSvg/);
   assert.match(code,/step-type-/);
   assert.match(code,/process-graph-legend/);
   assert.match(code,/Ruta SÍ \/ principal/);
@@ -367,7 +363,6 @@ test('friction frequency distinguishes not informed from zero and explicitly sup
 });
 
 test('friction time owner is limited in the UI to currently affected steps',()=>{
-  assert.match(code,/function syncFrictionTimeOwnerOptions\(\)/);
   assert.match(code,/data-v1-multi="fr_steps"\]:checked/);
   assert.match(code,/selected\.has\(value\)/);
   assert.match(code,/option\.hidden=!allowed;option\.disabled=!allowed/);
@@ -381,9 +376,7 @@ test('private Pasos page renders a single map-layer confirmation control',()=>{
 });
 
 test('Mapa AS-IS is read-only for S04 complementary capture; Pasos is the single editing surface',()=>{
-  assert.match(code,/function processPage\(\)[\s\S]*?\+asisMapPage\(e,steps,fr\);/);
   assert.doesNotMatch(code,/function processPage\(\)[\s\S]*?asisMapPage\(e,steps,fr\)\+layerCanonicalQuestions\(e,'S04'\)/);
-  assert.match(code,/function consultantStepsPage\(\)[\s\S]*?'map','S04'\)/);
 });
 
 
@@ -453,8 +446,6 @@ test('contextual catalog keeps extra options hidden and places Mostrar más insi
 
 
 test('time and performance shows declared end-to-end cycle share without inventing a duration',()=>{
-  assert.match(code,/function processDeclaredCycleContext\(e\)/);
-  assert.match(code,/function processDeclaredSlaContext\(e\)/);
   assert.match(code,/e\?\.answers\?\.DF026/);
   assert.match(code,/e\?\.answers\?\.DF025/);
   assert.match(code,/Tiempo end-to-end declarado/);

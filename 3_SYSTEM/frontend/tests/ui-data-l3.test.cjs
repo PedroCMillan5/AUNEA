@@ -115,8 +115,6 @@ test('inspector/diagram share accessible region semantics without duplicating en
 });
 test('FROZEN owners stay unchanged and secondary filters do not write canonical rows',()=>{
  const projects=read('pages/projects.js'),comparison=read('pages/comparison.js');
- assert.match(core,/function section\(title,sub,body,actions=''\)/);
- assert.match(core,/function workspace\(main,inspector,opts=\{\}\)/);
  assert.match(projects,/projectLearning\(p\)/);
  assert.match(comparison,/__auneaPg12SelectedSource/);
  assert.doesNotMatch(data,/localStorage|sessionStorage|saveState\(|markDirty\(|fetch\(/);

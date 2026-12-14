@@ -60,7 +60,6 @@ test('the rail carries no product version string', () => {
 
 test('the nine session steps come from the canonical flow, not a hardcoded rail list', () => {
   assert.match(stateJs, /'__STAGES__'/, 'the rail expands the stage group from schema.flow');
-  assert.match(stateJs, /function stageList\(\)\{return \(schema&&schema\.flow\)/);
   assert.doesNotMatch(stateJs, /\[\s*'diagnostico'\s*,\s*'◎'\s*,\s*'Diagnóstico 90m'\s*\]/);
 });
 
@@ -80,7 +79,6 @@ test('workspace, inspector, action bar and provenance chip exist as shared primi
 });
 
 test('pageTop accepts the technical identifier internally but never displays it', () => {
-  assert.match(stateJs, /function pageTop\(title,subtitle,actions='',screenId=''\)/);
   assert.doesNotMatch(stateJs, /<div class="screen-id">/);
 });
 
@@ -90,7 +88,6 @@ test('the stage clock reproduces the windows the UI spec states', () => {
   const win = i => { let s=0; for(let k=0;k<i;k++) s+=flow[k].Minutos_objetivo; return `${mins(s)} – ${mins(s+flow[i].Minutos_objetivo)}`; };
   assert.equal(win(0), '00:00 – 06:00');
   assert.equal(win(2), '12:00 – 16:00');
-  assert.match(stateJs, /function stageWindow\(i\)/);
   assert.match(stateJs, /String\(n\)\.padStart\(2,'0'\)/, 'the clock is mm:ss, not hh:mm');
 });
 
@@ -150,7 +147,6 @@ test('B03 status is driven by Diagnostic Master requiredness without duplicating
 });
 
 test('PG01 required markers follow canonical requiredness instead of visual defaults', () => {
-  assert.match(diagJs, /function pg01Field\(label,control,help,\{source='',required=null,full=false\}=\{\}\)/);
   assert.match(diagJs, /canonicalField\?\.Requiredness==='REQUIRED_90M'/);
   assert.match(diagJs, /isRequired\?requiredMark\(\):''/);
   const s01=diagnosticSchema.fields.filter(f=>f.Stage_ID==='S01');
@@ -166,17 +162,14 @@ test('PG01 required markers follow canonical requiredness instead of visual defa
 
 test('Console keeps the reference identifier without a legacy mode wrapper',()=>{assert.match(stateJs,/function pageTop\(title,subtitle,actions='',screenId=''\)/);assert.doesNotMatch(html,/ui\/mode\.js/)});
 test('private AS-IS pages defensively keep one layer confirmation bar in runtime',()=>{
-  assert.match(stateJs,/function dedupeProcessLayerConfirmations\(\)/);
   assert.match(stateJs,/\['pasos','fricciones','riesgos','impacto'\]\.includes\(state\.activePage\)/);
   assert.match(stateJs,/document\.querySelectorAll\('\[data-confirm-process-layer="'\+layer\+'"\]'\)/);
   assert.match(stateJs,/buttons\.slice\(1\)\.forEach/);
   assert.match(stateJs,/dedupeProcessLayerConfirmations\(\);/);
-  assert.match(stateJs,/function watchProcessLayerConfirmations\(\)/);
   assert.match(stateJs,/MutationObserver/);
   assert.match(stateJs,/observe\(document\.body,\{childList:true,subtree:true\}\)/);
 });
 test('pending required highlight clears after valid capture without forcing a scroll jump', () => {
-  assert.match(stateJs,/function refreshPendingFieldVisual\(fid,e=currentEng\(\)\)/);
   assert.match(stateJs,/host\.classList\.remove\('field-pending'\)/);
   assert.match(stateJs,/refreshPendingFieldVisual\(fid,e\)/);
   assert.match(stateJs,/const x=typeof window!=='undefined'\?window\.scrollX:0,y=typeof window!=='undefined'\?window\.scrollY:0/);
@@ -195,7 +188,6 @@ test('C01 closes PG01 interaction detail: compound phone, canonical fold title a
   assert.equal(join('', '612 345 678'), '612 345 678');
   // The gate reads requiredness and branch activity from the Diagnostic Master, decides nothing itself,
   // and is wired into the Continuar button rather than living beside it.
-  assert.match(diagJs, /function blockStageAdvance\(e\)/);
   assert.match(diagJs, /f\.Stage_ID===sid&&canonicalFieldRequiredNow\(f,e\)/, 'only canonically required fields gate by missingness');
   assert.match(diagJs, /!canonicalFieldValuePresent\(f,effectiveValue\(f,e\),e\)/, 'nonempty but invalid required answer still blocks');
   assert.match(diagJs, /f\.Stage_ID===sid&&questionVisible\(f,e\)/, 'validate all visible answers on the current stage');

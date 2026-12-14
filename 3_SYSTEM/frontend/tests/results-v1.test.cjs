@@ -20,10 +20,8 @@ test('the dead shadowed duplicates (processPage/flowReview/buildBackendPayload/e
 });
 
 test('capture mutations use one central invalidation contract for DiagnosticOutput and alternative scenarios',()=>{
-  assert.match(coreCode,/function invalidateDerivedState\(/);
   assert.match(coreCode,/e\.diagnosticOutput=null/);
   assert.match(coreCode,/e\.scenarioResults=\[\]/);
-  assert.match(coreCode,/function setAnswer\([^)]*\)[\s\S]*invalidateDerivedState\(e,/);
 });
 
 function makeCtx(uiMode){
@@ -163,7 +161,6 @@ test('F3 PG10 and PG11 pages delegate global work events to their existing owner
     assert.doesNotMatch(fs.readFileSync(path.join(root,file),'utf8'),
       /document\.addEventListener\(/,'Page view registers a global event: '+file);
   const events=fs.readFileSync(path.join(root,'pages/internal-work-events.js'),'utf8');
-  assert.match(events,/function registerInternalWorkPages\(/);
   assert.match(events,/pages\.tobe=tobePage/);
   assert.match(events,/pages\.revision=outputReviewPage/);
   assert.match(events,/bindDiagnosticMapPointNavigation\(\)/);

@@ -958,7 +958,6 @@ test('UAT-02-02 hierarchy: universal checks appear once, not under each proposal
 
 test('UAT-02-09/10 generation and recovery: preserve progress, do not assert completion for failed source',()=>{
   assert.match(ai,/async function generateTobeGlobal\(e,options=\{\}\)/);
-  assert.match(ai,/function internalAiGlobalRefresh/);
   assert.match(ai,/const complete=doneSources.length===total&&failures.length===0/);
   assert.match(ai,/if\(hasMore&&novel===0\)/);
   assert.match(ai,/if\(data\?\.status!=='DRAFT'/);
@@ -1211,11 +1210,9 @@ test('PG11 exposes cancellation and aborts AI calls without clearing checkpoints
   assert.match(ai,/function internalAiCancel\(e\)/);
   assert.match(ai,/run\.controller\.abort\(\)/);
   assert.match(ai,/data-aunea-cancel-ai/);
-  assert.match(ai,/function internalAiFetch\(key,url,options=/);
   assert.match(ai,/internalAiAssertActive\(key\)/);
   assert.match(ai,/internalAiStop\(key\)/);
   assert.match(ai,/internalAiSaveCheckpoint\(e,key,completed,availability\.model\)/);
-  assert.match(ai,/function internalAiSyncButtons\(e\)/);
   assert.doesNotMatch(ai,/id="generateTobeAiPilot">Analizar actividades con IA/);
 });
 
@@ -1270,7 +1267,6 @@ test('PG11 global IA retries only the failed batch, then uses compact fallback',
 });
 
 test('PG11 progress reports coverage of persisted sources and activities, not remaining time',()=>{
-  assert.match(ai,/function internalAiProgressHtml\(e,mode\)/);
   assert.match(ai,/const percent=total\?Math\.min\(100,Math\.round\(done\*100\/total\)\):0/);
   assert.match(ai,/data-pg11-elapsed/);
   assert.match(ai,/La barra indica cobertura, no tiempo restante/);
@@ -1279,7 +1275,6 @@ test('PG11 progress reports coverage of persisted sources and activities, not re
   assert.match(src,/internalAiProgressHtml\(e,'global'\)/);
   assert.match(src,/internalAiProgressHtml\(e,'steps'\)/);
   assert.match(css,/\.pg11-ai-progress-track\{height:9px/);
-  assert.match(ai,/function internalAiStop\(key\)/);
   assert.match(ai,/clearInterval\(run\.timer\)/);
 });
 

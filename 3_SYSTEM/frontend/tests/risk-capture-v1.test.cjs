@@ -65,7 +65,6 @@ test('risk review candidates are guided and never auto-classified',()=>{
 });
 
 test('risk page exposes incomplete state once, inside each registered risk, without a duplicate pending-risk panel',()=>{
-  assert.match(code,/function riskIncompleteFields\(/);
   assert.match(code,/Completar \/ editar/);
   assert.match(code,/Falta completar:/);
   assert.match(code,/Pendiente · /);

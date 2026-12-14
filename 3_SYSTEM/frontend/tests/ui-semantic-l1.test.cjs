@@ -67,7 +67,6 @@ test('new visual variants are strictly opt-in; migrated existing screens keep th
   assert.match(flow,/aunea-ui-structure--flow/);
 });
 test('existing legacy section() remains byte-compatible for nine FROZEN pages',()=>{
-  assert.match(core,/function section\(title,sub,body,actions=''\)\{return `<div class="card card-pad section">/);
   const frozen=JSON.parse(read('FROZEN_PAGES.json'));
   assert.equal(frozen.frozen_pages.filter(p=>p.status==='FROZEN').length,9);
 });

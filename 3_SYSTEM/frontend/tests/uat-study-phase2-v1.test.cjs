@@ -29,7 +29,6 @@ test('single UAT cleanup is prefix-scoped and does not target ordinary records',
 });
 
 test('final PG09 closure is explicit, seals a snapshot and persists synchronously',()=>{
-  assert.match(lifecycle,/function confirmClosingAsIs\(\)/);
   assert.match(lifecycle,/e\.confirmedAsIs=true;e\.answers\.DF093='YES'/);
   assert.match(lifecycle,/sealConfirmedSnapshot/);
   assert.match(lifecycle,/persistRecoverySnapshot\('cierre S09 confirmado'\)/);

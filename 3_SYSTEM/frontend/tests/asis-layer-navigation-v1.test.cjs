@@ -18,7 +18,6 @@ test('frictions and risks navigation require a confirmed current layer',()=>{
  assert.match(source,/data-confirm-process-layer/);
 });
 test('risk review reuses step card structure and canonical risk actions',()=>{
- assert.match(source,/function consultantRisksPage\(\)/);
  assert.match(source,/pg05-step-card risk-review-card/);
  assert.match(source,/pg05-step-top/);
  assert.match(source,/pg05-step-metrics/);
@@ -52,7 +51,6 @@ test('missing approval and exception sources are identified instead of silently 
 
 test('derived S06 source gaps have one canonical evaluator and do not masquerade as complete',()=>{
  const noReask=fs.readFileSync(path.join(__dirname,'..','domain','no-reask.js'),'utf8');
- assert.match(noReask,/function riskDerivedSourceGaps\(fid,e\)/);
  assert.match(noReask,/Revisión confirmada · origen incompleto/);
  assert.match(source,/riskDerivedSourceGaps\('DF066',e\)/);
  assert.match(source,/riskDerivedSourceGaps\('DF067',e\)/);

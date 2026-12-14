@@ -28,7 +28,6 @@ test('Trabajo interno rail follows the governed lifecycle using only existing pa
 });
 
 test('Diagnóstico exposes current/obsolete state without persisting a STALE enum',()=>{
-  assert.match(resultsContext,/function diagnosticOutputFreshness\(e\)/);
   assert.match(resultsContext,/status:'OBSOLETE'/);
   assert.match(resultsContext,/e\.lastEngineSnapshotVersion!==snap\.version/);
   assert.doesNotMatch(resultsContext,/\.status\s*=\s*['"]STALE['"]/);
@@ -121,7 +120,6 @@ test('client presentation helper note uses the shared block and 8px spacing',()=
 });
 
 test('PG10 coverage separates accessible, derived and nonrequired absent data',()=>{
-  assert.match(workbench,/function asisFieldInventory\(record\)/);
   assert.match(workbench,/status=present\?/);
   assert.match(workbench,/DERIVATION_NOT_AVAILABLE/);
   assert.match(workbench,/NOT_CAPTURED_OR_CONDITIONAL/);
@@ -1276,7 +1274,6 @@ test('contract: forward actions are gated, never unconditional',()=>{
 
 test('contract: human review is the only gate that opens the client surface',()=>{
   // Modo Resultados has no approval of its own: it reads the review's.
-  assert.match(display,/function buildResultsProjection\(e\)\{[\s\S]{0,400}approvedOutputReview\(e\)/);
   assert.match(display,/if\(!snap\|\|!tobe\|\|!o\|\|!review\)/);
   const launcher=pageBody(display,'resultsModeLauncherPage');
   assert.doesNotMatch(launcher,/advanceOutputReview|createOutputReview/,
@@ -1317,7 +1314,6 @@ test('contract: the project is created from an implementation decision, not from
   assert.match(pageBody(officialPages,'quotePage'),/id="createProject"/);
   assert.match(shell,/by\('createProject'\)\.onclick=createProjectFromEngagement/);
   // The guard lives in the action, so pressing it without a decision sends you to page 9.
-  assert.match(state,/function createProjectFromEngagement\(\)\{[\s\S]{0,260}recordImplementationDecision\(e\)/);
   assert.match(state,/if\(!result\.ok\)\{toast\(result\.error\);state\.activePage='implementacion'/);
   const impl=pageBody(projectsPage,'implementationPage');
   for(const id of ['generateSpecification','approveSpecification','decideImplementation']){

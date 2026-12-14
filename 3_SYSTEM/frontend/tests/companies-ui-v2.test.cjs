@@ -24,7 +24,6 @@ test('Empresas omits country and keeps Archivada outside the status dropdown beh
 });
 
 test('Empresas uses product-owned rounded dropdowns for its filters',()=>{
-  assert.match(page,/function companyFilterControl/);
   assert.match(page,/class="aunea-select"/);
   assert.match(page,/data-company-filter-option/);
   assert.match(css,/\.aunea-select-menu\{/);

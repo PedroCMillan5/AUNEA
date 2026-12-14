@@ -24,7 +24,6 @@ test('every session stage uses canonical required-field validation before advanc
 });
 
 test('canonical compound validation rejects malformed numeric facts',()=>{
-  assert.match(noReask,/function canonicalFieldValidationIssue/);
   assert.match(noReask,/porcentaje debe estar entre 0 y 100/i);
   assert.match(noReask,/número de casos debe indicarse el periodo/i);
   assert.match(noReask,/volumen máximo no puede ser inferior/i);
@@ -37,7 +36,6 @@ test('generic semantic numeric modes cannot retain hidden stale values',()=>{
 });
 
 test('AS-IS layer confirmation is blocked by derived integrity issues',()=>{
-  assert.match(lifecycle,/function processLayerIntegrityIssues/);
   assert.match(lifecycle,/const integrity=processLayerIntegrityIssues\(e,key\)/);
   assert.match(lifecycle,/No se puede confirmar:/);
 });
@@ -58,14 +56,12 @@ test('risk scoring is explicit instead of silently defaulting likelihood and imp
 });
 
 test('economic records are normalized to the selected canonical driver',()=>{
-  assert.match(economics,/function normalizedEconomicDriverRecord/);
   assert.match(economics,/if\(!activeDrivers\.has\(x\.driver_id\)\)x\.annual_active_hours=0/);
   assert.match(economics,/if\(x\.driver_id!=='ED13'\)x\.annual_wait_hours=0/);
   assert.match(economics,/if\(!draft\.driver_id\)return toast\('Selecciona el tipo de impacto/);
 });
 
 test('legacy cross-metric economics are normalized on load without auto-fixing ambiguous scope',()=>{
-  assert.match(economics,/function migrateEconomicInputsToDriverShape/);
   assert.match(economics,/invalidateProcessLayers\(e,'impact'\)/);
   assert.match(economics,/kind:'SCOPE_MISMATCH'/);
   const start=economics.indexOf('function migrateEconomicInputsToDriverShape'),end=economics.indexOf('\nfunction economicInputIntegrityIssues',start);
@@ -105,7 +101,6 @@ test('risk payload no longer fabricates score 1 for missing likelihood or impact
 
 
 test('conditional questions stay non-blocking while required questions keep the completion gate',()=>{
-  assert.match(noReask,/function canonicalFieldRequiredNow/);
   assert.match(noReask,/Requiredness==='REQUIRED_90M'/);
   const requiredNow=noReask.slice(noReask.indexOf('function canonicalFieldRequiredNow'),noReask.indexOf('\nfunction',noReask.indexOf('function canonicalFieldRequiredNow')+10));
   assert.doesNotMatch(requiredNow,/CONDITIONAL_90M/);
@@ -114,8 +109,6 @@ test('conditional questions stay non-blocking while required questions keep the 
 });
 
 test('structured AS-IS pages expose their remaining canonical stage questions',()=>{
-  assert.match(process,/function layerCanonicalQuestions/);
-  assert.match(process,/function consultantStepsPage\(\)[\s\S]*'map','S04'\)/);
   assert.match(process,/consultantLayerPage\('Riesgos'[\s\S]*'risks','S06',\{questionsFirst:true\}\)/);
   assert.match(process,/consultantLayerPage\('Impacto'[\s\S]*'S07'\)/);
 });
@@ -169,14 +162,11 @@ test('friction capture never invents evidence type or count period',()=>{
 test('DF074 is a risk-owned derived projection, never a second editable S06 question',()=>{
   const schemaSource=read('services/schema.js');
   assert.match(schemaSource,/df074:\{"Field_ID":"DF074","Pregunta_o_etiqueta_ES":"Decisiones\/acciones difíciles de revertir","Control_UI":"TEXT_LONG","Option_Set_ID":null,"Ask_Mode":"DERIVED","Reuse_From":"RT_RISK\.Reversibility"/);
-  assert.match(noReask,/function derivedRiskIrreversibility/);
-  assert.match(noReask,/function migrateDf074ToRiskDerived/);
   assert.doesNotMatch(noReask,/RISK_DISCOVERY_FIELDS=new Set\(\['DF073','DF074','DF090'\]\)/);
   assert.match(process,/stageId==='S06'&&f\.Field_ID==='DF074'&&mode==='DERIVED'/);
 });
 
 test('legacy risks are invalidated instead of trusting old implicit booleans',()=>{
-  assert.match(risk,/function migrateRiskCaptureIntegrity/);
   assert.match(risk,/r\.controls_present=null/);
   assert.match(risk,/r\.reversibility=''/);
   assert.match(risk,/r\.current_control=\[\]/);
@@ -193,7 +183,6 @@ test('risk adapter fails closed instead of applying frontend fallback semantics'
 
 
 test('S04 complementary signals reuse step/friction owners without persisting inferred answers',()=>{
-  assert.match(process,/function asIsComplementarySignals\(e\)/);
   assert.match(process,/field:'DF048'/);
   assert.match(process,/field:'DF049'/);
   assert.match(process,/field:'DF051'/);

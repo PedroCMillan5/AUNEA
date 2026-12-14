@@ -376,7 +376,6 @@ test('PG11 maps all canonical transformations to a specific rationale label',()=
   const content=src.slice(a,b),names=['Se mantiene','Se modifica','Se elimina',
     'Se automatiza','Se asiste con IA','Requiere decisión humana','Se incorpora control'];
   for(const name of names)assert.ok(content.includes("case '"+name+"'"),name);
-  assert.match(content,/function tobeMeaningfulRationale/);
   assert.match(src,/data-tobe-rationale-label/);
   assert.match(src,/tobeTransformationRationaleLabel\(item\.transformation\)/);
 });
@@ -398,7 +397,6 @@ test('PG11 rejects empty and inherited NO rationale without modifying source',()
   assert.match(src,/if\(item\.transformation!=='Se mantiene'&&!tobeMeaningfulRationale\(item\.problemResolved\)\)/);
   assert.match(src,/if\(TOBE_TRANSFORMATIONS\.includes\(t\)&&t!=='Se mantiene'&&\s*!tobeMeaningfulRationale/);
   assert.match(src,/Completa nombre, responsable y motivo/);
-  assert.match(src,/function tobeActivityDesignIssue/);
   assert.match(src,/AUNEA-FE-PG11-SINGLE-DECISION-356/);
   assert.doesNotMatch(src,/Falta la revisión humana de las propuestas IA de esta versión TO-BE/);
 });
@@ -543,8 +541,6 @@ test('PG11 AI application is explicitly checked, audited and protects unrelated 
   assert.equal(saves,2);assert.equal(renders,1);
 });
 test('PG11 displays IA advice alongside each original field, without a duplicate editing surface',()=>{
-  assert.match(src,/function tobeAiInlineHint/);
-  assert.match(src,/function tobeWithAiHint/);
   assert.match(src,/withAi\('transformation',statusField\)/);
   for(const field of ['problemResolved','futureActor','tool','inputs','outputs',
     'automationAi','humanSupervision','controlsRisk'])

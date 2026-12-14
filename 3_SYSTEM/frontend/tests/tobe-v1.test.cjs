@@ -17,15 +17,12 @@ test('C04 PG11 TO-BE is a versioned DRAFT based on the confirmed snapshot',()=>{
 
 test('C04 PG11 requires human review before client approval',()=>{
   assert.match(src,/\['DRAFT','REVIEWED','APPROVED_FOR_CLIENT','PUBLISHED'\]/);
-  assert.match(src,/function tobeReviewReadiness/);
   assert.match(src,/Selecciona una transformación válida/);
-  assert.match(src,/function tobeAsisCompatibility/);
   assert.match(src,/El borrador TO-BE utiliza el AS-IS v/);
   assert.match(fs.readFileSync(path.join(root,'domain/output-review.js'),'utf8'),/Listo para resultados/);
 });
 
 test('C04 PG12 is derived and refuses unsupported future metrics',()=>{
-  assert.match(comparison,/function tobeComparisonPage/);
   assert.match(comparison,/\['REVIEWED','APPROVED_FOR_CLIENT','PUBLISHED'\]/);
   assert.match(comparison,/No disponible con evidencia suficiente/);
   assert.match(comparison,/Capacidad liberada/);

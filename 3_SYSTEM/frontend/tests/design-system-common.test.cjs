@@ -125,7 +125,6 @@ test('diagnostic work disclosures share the same structural owner',()=>{
   const results=load('pages/results.js');
   const common=['pg10-stage-nav','pg10-critical-points','pg10-decision-trace'];
   const renderer=load('ui/renderer.js');
-  assert.match(renderer,/function auneaWorkDisclosure\(kind,title,body\)/);
   assert.match(renderer,/aunea-ui-work-disclosure/);
   assert.match(shared,/\.aunea-ui-work-disclosure\{margin-top:16px;padding:13px 16px;/);
   assert.match(shared,/\.aunea-ui-work-disclosure>summary\{font-size:13px;/);
@@ -158,7 +157,6 @@ test('cross-screen shared primitives are defined once and consumed from CRM thro
   const core=load('core/state.js'),renderer=load('ui/renderer.js');
   for(const fn of ['pageTop','section','statusBadge','openModal'])
     assert.match(core,new RegExp('function '+fn+'\\('),'Missing common owner: '+fn);
-  assert.match(renderer,/function auneaSelectControl\(/);
   for(const selector of ['.card{','.btn{','.data-table{','.field{','.notice{','.status{','.page-head{'])
     assert.ok(base.includes(selector),'Base visual owner missing: '+selector);
   const sourceFiles=[

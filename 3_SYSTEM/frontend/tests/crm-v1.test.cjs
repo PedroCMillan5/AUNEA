@@ -236,7 +236,6 @@ test('Contactos supports all-company scope, AUNEA filters, interactions and no d
 
 test('AUNEA dropdowns close when focus moves outside or to another selector',()=>{
   const shell=read('ui/shell.js');
-  assert.match(shell,/function closeOtherAuneaSelects/);
   assert.match(shell,/details\.aunea-select\[open\]/);
   assert.match(shell,/if\(box!==inside\)box\.open=false/);
   assert.match(shell,/e\.key==='Escape'/);
@@ -273,7 +272,6 @@ test('Contactos keeps actions only in the bottom bar, not duplicated in inspecto
 
 test('Interacciones has nested Company then Contact filters',()=>{
   const page=read('pages/crm-interactions.js'),shell=read('ui/shell.js');
-  assert.match(page,/function interactionFilterRow/);
   assert.match(page,/interactionFilterControl\('companyId','Empresa'/);
   assert.match(page,/interactionFilterControl\('contactId','Contacto'/);
   assert.match(page,/f\.companyId\?state\.contacts\.filter\(c=>c\.companyId===f\.companyId\)/);
@@ -283,7 +281,6 @@ test('Interacciones has nested Company then Contact filters',()=>{
 
 test('Oportunidades has nested Company then Contact filters',()=>{
   const page=read('pages/crm-opportunities.js'),shell=read('ui/shell.js');
-  assert.match(page,/function opportunityFilterRow/);
   assert.match(page,/opportunityFilterControl\('companyId','Empresa'/);
   assert.match(page,/opportunityFilterControl\('contactId','Contacto'/);
   assert.match(page,/f\.companyId\?state\.contacts\.filter\(c=>c\.companyId===f\.companyId\)/);

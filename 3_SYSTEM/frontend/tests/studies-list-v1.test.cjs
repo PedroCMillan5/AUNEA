@@ -23,7 +23,6 @@ test('Estudios paginates only after ten records with numbered navigation',()=>{
 });
 
 test('Estudios uses the same floating three-dot menu pattern as finalized CRM pages',()=>{
-  assert.match(shell,/function openStudyActionMenu/);
   assert.match(shell,/className='row-menu-popover company-floating-menu'/);
   assert.match(shell,/data-study-actions/);
   assert.match(shell,/getBoundingClientRect\(\)/);

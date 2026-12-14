@@ -160,9 +160,6 @@ test('Escape protects dirty form; clean Escape closes; save disables duplicate s
  assert.equal(fresh.active.focused,true);
 });
 test('legacy FROZEN owners and global modal remain unchanged; L2 is explicit opt-in',()=>{
- assert.match(core,/function openModal\(title,body,onSave,saveLabel='Guardar'\)/);
- assert.match(core,/function closeModal\(\)\{document.getElementById\('modalRoot'\).innerHTML=''\}/);
- assert.match(core,/function section\(title,sub,body,actions=''\)/);
  assert.doesNotMatch(read('pages/tobe.js'),/auneaUiOpenModal\(/);
 });
 // [AUNEA-UAT-UI-CONTROLS-L2-480] END

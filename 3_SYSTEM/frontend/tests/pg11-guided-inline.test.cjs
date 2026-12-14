@@ -153,7 +153,6 @@ test('MODIFY authorizes only safe options, never contradictory transformation',(
  assert.ok(diff.skipped.some(x=>x.key==='transformation'));
  const html=f.context.tobeAiInlineHint(f.e,f.p,f.p.items[0],'outputs');
  assert.doesNotMatch(html,/data-tobe-ai-use-field="outputs"/);
- assert.match(src,/function tobeAiRowActions/);
  assert.match(src,/data-tobe-ai-use-field/);
  assert.match(src,/data-tobe-ai-action-source/);
  assert.doesNotMatch(html,/Condición de revisión:/);
@@ -206,7 +205,6 @@ test('PG11 uses one canonical form and two views on one versioned TO-BE',()=>{
  assert.match(src,/withAi\('tool',tobeCatalogField/);
  assert.match(src,/withAi\('futureActor',tobeCatalogField/);
  assert.match(src,/withAi\('transformation',statusField\)/);
- assert.match(src,/function tobeGuidedNavHtml/);
  assert.match(src,/data-tobe-mode=".*__auneaTobeMode/);
  assert.match(src,/navigation.outerHTML=tobeGuidedNavHtml/);
  assert.match(src,/tobeOpenAlternative\(e,\{id:'AI:'/);

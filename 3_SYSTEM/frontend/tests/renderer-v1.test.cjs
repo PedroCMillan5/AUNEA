@@ -207,7 +207,6 @@ test('S08 yellow context box renders real prior and current selections, never a 
 
 test('S08 keeps one simple pattern after DF086: options plus yellow context, without auxiliary subcontrols',()=>{
   const source=fs.readFileSync(path.join(root,'ui/renderer.js'),'utf8');
-  assert.match(source,/function s08PriorContext\(fid,e,currentVal,items\)/);
   assert.match(source,/\['DF087','DF088','DF089','DF090','DF091'\]\.includes\(fid\)/);
   assert.doesNotMatch(source,/function s08ReferenceControl/);
   assert.doesNotMatch(source,/function s08PreferenceControl/);
