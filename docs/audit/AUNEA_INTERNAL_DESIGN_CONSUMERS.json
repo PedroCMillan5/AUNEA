@@ -7,7 +7,7 @@
     "No move backend calculations or data owners"
   ],
   "metrics": {
-    "modules": 50,
+    "modules": 51,
     "cssClasses": 1144,
     "classesCrossFile": 107,
     "repeatedSelectorContextGroups": 138,
@@ -723,6 +723,7 @@
             "pages/projects.js",
             "ui/shell.js",
             "services/persistence.js",
+            "services/study-sync.js",
             "uat/visible.js",
             "pages/internal-work-events.js",
             "domain/internal-ai-pilot.js",
@@ -756,6 +757,7 @@
             "domain/process.js",
             "pages/projects.js",
             "ui/shell.js",
+            "services/study-sync.js",
             "uat/visible.js",
             "domain/internal-ai-pilot.js",
             "pages/tobe-global.js"
@@ -889,6 +891,7 @@
             "pages/crm-contacts.js",
             "pages/session-display.js",
             "services/persistence.js",
+            "services/study-sync.js",
             "uat/visible.js",
             "pages/internal-work-events.js",
             "domain/internal-ai-pilot.js",
@@ -2899,6 +2902,23 @@
       ]
     },
     {
+      "path": "services/study-sync.js",
+      "layer": "services",
+      "blockId": "AUNEA-FE-STUDY-SYNC-608",
+      "lines": 414,
+      "family": [],
+      "view": false,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "active",
+        "btn",
+        "btn-primary",
+        "on",
+        "status",
+        "tab"
+      ]
+    },
+    {
       "path": "uat/visible.js",
       "layer": "uat",
       "blockId": "AUNEA-FE-UAT-VISIBLE-055",
@@ -3184,6 +3204,7 @@
         "domain/economics.js",
         "domain/process-lifecycle.js",
         "domain/process.js",
+        "services/study-sync.js",
         "domain/internal-ai-pilot.js"
       ],
       "frozenRisk": true,
@@ -4682,6 +4703,7 @@
         "pages/projects.js",
         "ui/shell.js",
         "services/persistence.js",
+        "services/study-sync.js",
         "uat/visible.js",
         "pages/internal-work-events.js",
         "domain/internal-ai-pilot.js",
@@ -4773,6 +4795,7 @@
         "domain/process.js",
         "pages/projects.js",
         "ui/shell.js",
+        "services/study-sync.js",
         "uat/visible.js",
         "domain/internal-ai-pilot.js",
         "pages/tobe-global.js"
@@ -8752,6 +8775,7 @@
         "pages/session-display.js",
         "domain/process.js",
         "ui/shell.js",
+        "services/study-sync.js",
         "pages/internal-work-events.js",
         "domain/internal-ai-pilot.js",
         "pages/tobe-global.js"
@@ -13459,6 +13483,7 @@
         "pages/crm-contacts.js",
         "pages/session-display.js",
         "services/persistence.js",
+        "services/study-sync.js",
         "uat/visible.js",
         "pages/internal-work-events.js",
         "domain/internal-ai-pilot.js",
@@ -13682,7 +13707,8 @@
         "domain/process-lifecycle.js",
         "pages/crm-companies.js",
         "services/engine-adapter.js",
-        "services/persistence.js"
+        "services/persistence.js",
+        "services/study-sync.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -18972,6 +18998,7 @@
           "domain/economics.js",
           "domain/process-lifecycle.js",
           "domain/process.js",
+          "services/study-sync.js",
           "domain/internal-ai-pilot.js"
         ],
         "status": "FROZEN_PROTECTED",
@@ -19169,6 +19196,7 @@
           "pages/projects.js",
           "ui/shell.js",
           "services/persistence.js",
+          "services/study-sync.js",
           "uat/visible.js",
           "pages/internal-work-events.js",
           "domain/internal-ai-pilot.js",
@@ -19238,6 +19266,7 @@
           "domain/process.js",
           "pages/projects.js",
           "ui/shell.js",
+          "services/study-sync.js",
           "uat/visible.js",
           "domain/internal-ai-pilot.js",
           "pages/tobe-global.js"
@@ -20439,6 +20468,7 @@
           "pages/session-display.js",
           "domain/process.js",
           "ui/shell.js",
+          "services/study-sync.js",
           "pages/internal-work-events.js",
           "domain/internal-ai-pilot.js",
           "pages/tobe-global.js"
@@ -20838,7 +20868,8 @@
           "domain/process-lifecycle.js",
           "pages/crm-companies.js",
           "services/engine-adapter.js",
-          "services/persistence.js"
+          "services/persistence.js",
+          "services/study-sync.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
