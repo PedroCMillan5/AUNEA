@@ -290,7 +290,11 @@ test('The entire snapshot-to-results boundary invalidates review, client output 
  assert.match(local.diagnosisEngineDecisionTraceHtml(e),/cinco respuestas técnicas/);
  const reviewInputs=local.reviewSources(e);
  assert.ok(reviewInputs,'the current PG10 output can enter the consultant review stage');
- e.outputReviews=[{status:'APPROVED_FOR_CLIENT',fingerprint:JSON.stringify(reviewInputs)}];
+ // Una revision real SIEMPRE lleva sus fuentes: createOutputReview hace
+ // {fingerprint:reviewFingerprint(sources), sources:frozenCopy(sources)}. Desde 4a0e4cb9
+ // approvedOutputReview exige que las dos cosas cuadren, asi que un registro sin
+ // sources es un expediente que el producto no puede generar. 2026-12-14.
+ e.outputReviews=[{status:'APPROVED_FOR_CLIENT',sources:reviewInputs,fingerprint:JSON.stringify(reviewInputs)}];
  assert.ok(local.approvedOutputReview(e),'the reviewed result can become client-eligible');
  e.engineGates.management_visibility_need='YES';
  assert.equal(local.currentDiagnosticOutput(e),null);

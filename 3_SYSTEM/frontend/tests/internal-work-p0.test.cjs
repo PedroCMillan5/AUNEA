@@ -8,6 +8,14 @@ const sharedNoticeSource=fs.readFileSync(path.join(root,'ui/renderer.js'),'utf8'
   .match(/function auneaNoticeMessage\(tone,message\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(sharedNoticeSource,'PG10 test must load real common notice renderer');
 const resultsContext=fs.readFileSync(path.join(root,'domain/result-context.js'),'utf8');
+// economicDriverUi dice que campos tiene cada driver economico. Desde 4a0e4cb9 los ceros
+// solo se anuncian para los campos que ESE driver tiene de verdad (antes se anunciaban
+// siempre, asi que ED12 declaraba «Trabajo declarado: 0 h/año» sin tener horas). Se carga la
+// regla real en vez de un doble escrito a mano. 2026-12-14.
+const economicsContext=require('node:vm').createContext({console});
+require('node:vm').runInContext(fs.readFileSync(path.join(root,'domain/economics.js'),'utf8'),economicsContext);
+const realEconomicDriverUi=require('node:vm').runInContext('economicDriverUi',economicsContext);
+assert.equal(typeof realEconomicDriverUi,'function','PG10 test must load the real economic driver shape');
 const comparison=fs.readFileSync(path.join(root,'pages/comparison.js'),'utf8');
 const workbench=fs.readFileSync(path.join(root,'domain/analysis-workbench.js'),'utf8');
 const state=fs.readFileSync(path.join(root,'core/state.js'),'utf8');
@@ -33,14 +41,31 @@ test('Diagnóstico exposes current/obsolete state without persisting a STALE enu
   assert.doesNotMatch(resultsContext,/\.status\s*=\s*['"]STALE['"]/);
 });
 
+const consumerBody=fn=>{
+  const start=results.indexOf('function '+fn);
+  assert.ok(start>=0,'no existe la funcion '+fn);
+  const end=results.indexOf('\nfunction ',start+10);
+  return results.slice(start,end<0?results.length:end);
+};
+
 test('all downstream diagnostic consumers use the current snapshot output',()=>{
-  for(const fn of ['recommendationPage','scenariosPage','createScenario','downloadQuotePdf','quotePage']){
-    const start=results.indexOf('function '+fn);
-    const end=results.indexOf('\nfunction ',start+10);
-    const body=results.slice(start,end<0?results.length:end);
+  // Las superficies INTERNAS trabajan contra el diagnostico vigente.
+  for(const fn of ['recommendationPage','scenariosPage','createScenario','quotePage']){
+    const body=consumerBody(fn);
     assert.match(body,/currentDiagnosticOutput\(e\)/,fn);
     assert.doesNotMatch(body,/const o=e\.diagnosticOutput/,fn);
   }
+  // El PDF no es una superficie interna: es un ENTREGABLE DE CLIENTE. El contrato
+  // (docs/TRABAJO_INTERNO_CONTRATO_PAGINAS.md: «Revision humana ... Exposicion al cliente»)
+  // dice que lo que ve el cliente lo gobierna esa puerta, no el diagnostico vivo. Desde
+  // 4a0e4cb9 se construye con las fuentes que se aprobaron, y approvedOutputReview ya exige
+  // por dentro que sigan cuadrando con el diagnostico vigente: si el diagnostico cambia, la
+  // aprobacion se cae y el PDF no se genera. Exigir aqui la llamada literal a
+  // currentDiagnosticOutput fijaba la forma anterior. 2026-12-14.
+  const pdf=consumerBody('downloadQuotePdf');
+  assert.match(pdf,/approvedOutputReview\(/,'el entregable de cliente pasa por la puerta de revision');
+  assert.match(pdf,/review\.sources/,'el entregable se construye con las fuentes aprobadas');
+  assert.doesNotMatch(pdf,/const o=e\.diagnosticOutput/,'el entregable no lee el expediente en crudo');
 });
 
 test('Diagnóstico copy is conservative and keeps waiting separate',()=>{
@@ -1118,11 +1143,11 @@ test('PG10 explains monetary limits and risk triggers with existing source attri
 test('PG10 economic baseline shows one summary, readable roles, separate impacts and one auditable detail',()=>{
   const from=results.indexOf('function diagnosisEconomicsHtml(');
   const to=results.indexOf('function diagnosisRisksHtml(');
-  const fn=new Function('eur','esc','num','engineLabel','evidenceTypeBackend','labelFrom','econDriverLabel',
+  const fn=new Function('eur','esc','num','engineLabel','evidenceTypeBackend','labelFrom','econDriverLabel','economicDriverUi',
     results.slice(from,to)+'\nreturn diagnosisEconomicsHtml;')(
       x=>Number(x).toLocaleString('es-ES',{maximumFractionDigits:2})+' €',
       String,x=>Number(x).toLocaleString('es-ES',{maximumFractionDigits:2}),
-      (key,value)=>value,(x)=>x,(_,x)=>x,x=>x);
+      (key,value)=>value,(x)=>x,(_,x)=>x,x=>x,realEconomicDriverUi);
   const source={frictions:[{id:'F2',client_label:'Falta de visibilidad',evidence_type:'HYPOTHESIS'}],economicInputs:[
     {driver_id:'ED01',role_or_resource:'ADMIN',capacity_cost_rate_eur_hour:32,evidence_type:'HYPOTHESIS'},
     {driver_id:'ED01',role_or_resource:'MANAGER',capacity_cost_rate_eur_hour:40,evidence_type:'HYPOTHESIS'},
