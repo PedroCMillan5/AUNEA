@@ -6,6 +6,31 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const src=require('./pg11-source.cjs')();
+
+// La regla de «este paso se bifurca» se carga del fichero real, no se escribe a mano.
+// Antes este fichero declaraba processDecisionStep:s=>s.step_type==='ST04', que deja fuera
+// las APROBACIONES (ST05) y por eso no podia detectar que el mapa del TO-BE les escondia el
+// boton «Ruta NO». domain/process.js ejecuta codigo al cargar (listeners de ventana), asi
+// que se carga en un contexto permisivo: lo que importa es que processDecisionStep sea la
+// funcion de produccion. normalizeArray es una utilidad de core/state.js y se suministra
+// igual que esc/attr/labelFrom; no es la regla bajo prueba. 2026-12-14.
+function realProcessDecisionStep(){
+  const ctxBase={console,String,Array,Object,Set,Map,JSON,Number,Boolean,Math,
+    window:{addEventListener(){},removeEventListener(){}},
+    document:{addEventListener(){},getElementById:()=>null,querySelector:()=>null},
+    normalizeArray:v=>Array.isArray(v)?v:(v===null||v===undefined||v===''?[]:[v])};
+  const ctx=new Proxy(ctxBase,{has:()=>true,
+    get(t,k){return k in t?t[k]:(typeof k==='string'?()=>undefined:undefined)}});
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../domain/process.js'),'utf8'),ctx);
+  const fn=ctx.processDecisionStep;
+  assert.equal(typeof fn,'function','must load the real processDecisionStep');
+  assert.equal(fn({step_type:'ST05'}),true,'an approval branches: it may not be authorised');
+  assert.equal(fn({step_type:'ST04'}),true,'a decision branches');
+  assert.equal(fn({step_type:'ST02'}),false,'a plain task does not branch');
+  return fn;
+}
+const processDecisionStepReal=realProcessDecisionStep();
 const block=src.match(/\/\/ \[AUNEA-FE-PG11-FUTURE-FLOW-228\] START[\s\S]*?\/\/ \[AUNEA-FE-PG11-FUTURE-FLOW-228\] END/)?.[0];
 if(!block)throw Error('Missing future-flow owner contract');
 function harness(source){
@@ -22,7 +47,7 @@ function harness(source){
    tobeEditable:p=>p.status==='DRAFT',
    tobeSourceSteps:()=>snapshot.processSteps,
    confirmedSnapshot:()=>snapshot,
-   processDecisionStep:s=>s.step_type==='ST04',
+   processDecisionStep:processDecisionStepReal,
    TOBE_TRANSFORMATIONS:['Se mantiene','Se modifica','Se elimina','Se automatiza',
      'Se asiste con IA','Requiere decisión humana','Se incorpora control']
  };
@@ -185,7 +210,12 @@ test('four-activity source preserves conditional approval and catches disconnect
   {id:'P2',step_name:'Determinar si procede aprobación',step_type:'ST04',
    decision_criteria:['APPROVAL'],_details:{decision_criteria:'Criterio humano declarado'},
    normal_next_step:'P3',exception_path:{destination_step:'P4'}},
-  {id:'P3',step_name:'Aprobar solicitud',step_type:'ST05',normal_next_step:'P4'},
+  // Una aprobacion confirmada declara sus DOS rutas: processLayerIntegrityIssues no deja
+  // cerrar el AS-IS sin decir que pasa cuando no se aprueba. Antes este fixture tenia solo
+  // la salida principal, un expediente que PG09 ya no puede confirmar, y pasaba porque el
+  // doble local de processDecisionStep no contaba las aprobaciones. 2026-12-14.
+  {id:'P3',step_name:'Aprobar solicitud',step_type:'ST05',normal_next_step:'P4',
+   exception_path:{destination_step:'P1'}},
   {id:'P4',step_name:'Registrar resultado',step_type:'ST02',normal_next_step:'__END__'}
  ];
  const h=harness(source),immutable=JSON.stringify(h.snapshot);

@@ -719,7 +719,13 @@ function tobeCanvasHtml(e,p){
         '</b><span>Conexión pendiente</span></div>';
     }else if(item){
       const id=attr(step.id),isSelected=tobeFlowItemId(selected)===String(step.id),
-        decision=String(step.step_type)==='ST04';
+        // Una APROBACION tambien se bifurca: puede no autorizarse. Comparar el tipo a mano
+        // dejaba sin boton «Ruta NO» a las aprobaciones heredadas del AS-IS (llegan como
+        // ST05 porque tobeFutureSteps hace {...source}), mientras el panel de rutas de al
+        // lado si las pedia, porque usa processDecisionStep. El mapa pasa a usar la misma
+        // regla que el panel: ST04, ST05 y cualquier paso con criterios declarados.
+        // Las actividades añadidas traen su step_type ya resuelto (ST04 o ST02). 2026-12-14.
+        decision=processDecisionStep(step);
       content='<button type="button" class="graph-flow-step tobe-graph-node'+
         (isSelected?' is-selected':'')+
         '" data-tobe-select="'+id+'" draggable="false" aria-pressed="'+String(isSelected)+
