@@ -15,14 +15,15 @@ from .deliverable_models import DeliverableRequest
 from .solution_models import SolutionSpecificationRequest, SolutionSpecification
 from .system_builder_models import SystemBuilderRequest
 from .orchestrator import Orchestrator
+from .design import ReviewedDesign
+from .execution import ImplementationDecision
 from .registry import rule_bundle_version, load_registry
 from .store import SQLiteStore
 from .study_versions import register_study_routes
 from .uat import run_canonical_uat
-from .session_time import TimeProjectionRequest, TimeReconciliationRequest, project_session_time, reconcile_session_time
-from .input_coverage import relational_integrity_issues
-from .intervention_projection import InterventionProjectionRequest, project_interventions_review
-from .intervention_reconciliation import InterventionReconciliationRequest, reconcile_interventions_review
+from .session_time import TimeProjectionRequest, TimeReconciliationRequest
+from .intervention_projection import InterventionProjectionRequest
+from .intervention_reconciliation import InterventionReconciliationRequest
 from .internal_ai import PilotAIRequest, PilotAIStepRequest, PilotAIConsolidationRequest, validate_pilot_source
 from .internal_ai_provider import status as internal_ai_status, propose as propose_internal_tobe, ProviderUnavailable
 
@@ -37,7 +38,7 @@ app.add_middleware(
 )
 store = SQLiteStore(os.environ.get("AUNEA_DB_PATH","aunea_runtime.db"))
 engine = Orchestrator(store=store)
-register_study_routes(app, store)
+register_study_routes(app, store.versions)
 
 class ComparePayload(BaseModel):
     engagement: EngagementInput
@@ -89,9 +90,8 @@ def tobe_alternatives_status(request: FastAPIRequest, response: Response):
 def tobe_activity_alternatives(payload: PilotAIStepRequest, request: FastAPIRequest):
     if request.client is None or request.client.host not in ("127.0.0.1", "::1", "testclient"):
         raise HTTPException(403, "Análisis de actividades limitado a acceso local.")
-    from .tobe_optimization import activity_alternatives
     try:
-        return activity_alternatives(payload.request, payload.source_step_id)
+        return engine.design.alternatives(payload)
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
 # [AUNEA-BE-PG11-ALTERNATIVES-API-331] END
@@ -219,12 +219,12 @@ def registry_status():
 # This projection explains captured AS-IS workload, not future recovery or cash savings.
 @app.post("/v1/diagnostic/time-projection")
 def diagnostic_time_projection(payload: TimeProjectionRequest):
-    return project_session_time(payload)
+    return engine.diagnostics.project_time(payload)
 
 # DEC-074: display-only reconstruction, with explicit non-comparability warnings.
 @app.post("/v1/diagnostic/time-reconciliation")
 def diagnostic_time_reconciliation(payload: TimeReconciliationRequest):
-    return reconcile_session_time(payload)
+    return engine.diagnostics.reconcile_time(payload)
 # [AUNEA-BE-SESSION-TIME-API-070] END
 
 # [AUNEA-UAT-API-010] START — Visible isolated UAT endpoint
@@ -249,12 +249,12 @@ async def save_copy(request: FastAPIRequest):
         data.extend(chunk)
     if len(data) <= 28:
         raise HTTPException(422, "Copia incompleta.")
-    return {"locator": store.save_recovery_copy(bytes(data))}
+    return {"locator": engine.studies.backup(bytes(data))}
 
 
 @app.get("/v1/recovery/copies/{locator}")
 def read_copy(locator: str):
-    data = store.recovery_copy(locator) if len(locator) == 64 else None
+    data = engine.studies.restore(locator)
     if data is None:
         raise HTTPException(404, "No se encontró la copia en este servidor.")
     return Response(data, media_type="application/octet-stream", headers={"Cache-Control": "no-store"})
@@ -262,36 +262,36 @@ def read_copy(locator: str):
 
 @app.put("/v1/engagements/{engagement_id}")
 def save_engagement(engagement_id: str, payload: EngagementInput):
-    if engagement_id != payload.engagement_id: raise HTTPException(400,"engagement_id mismatch")
-    store.save_engagement(payload)
+    try:
+        engine.studies.capture(engagement_id, payload)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
     return {"status":"saved","engagement_id":engagement_id}
 
 @app.get("/v1/engagements/{engagement_id}")
 def get_engagement(engagement_id: str):
-    item=store.get_engagement(engagement_id)
+    item=engine.studies.get(engagement_id)
     if not item: raise HTTPException(404,"engagement not found")
     return item
 
 @app.post("/v1/diagnostic/pain-candidates")
 def diagnostic_pain_candidates(payload: EngagementInput):
-    return engine.pain_candidates.run(payload)
+    return engine.diagnostics.pain_candidates(payload)
 
 @app.post("/v1/diagnostic/risk-candidates")
 def diagnostic_risk_candidates(payload: EngagementInput):
-    return engine.risk_candidates.run(payload)
+    return engine.diagnostics.risk_candidates(payload)
 
 @app.post("/v1/diagnostic/coverage")
 def diagnostic_coverage(payload: EngagementInput):
-    coverage=engine.coverage.run(payload)
-    integrity=relational_integrity_issues(payload)
-    return {"coverage":coverage,"integrity_issues":integrity}
+    return engine.diagnostics.assess_coverage(payload)
 
 # [AUNEA-BE-ASIS-ANALYSIS-API-152] START — Baseline before solution selection
 # Uses the same canonical EngagementInput, with no invented five-gate answers.
 @app.post("/v1/diagnostic/asis-analysis")
 def asis_analysis(payload: EngagementInput):
     try:
-        return engine.analyze_asis(payload)
+        return engine.diagnostics.analyze_asis(payload)
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
 # [AUNEA-BE-ASIS-ANALYSIS-API-152] END
@@ -304,7 +304,7 @@ def asis_analysis(payload: EngagementInput):
 # CHANGE_RISK: HIGH.
 @app.post("/v1/diagnostic/interventions/review")
 def review_interventions(payload: InterventionProjectionRequest):
-    return project_interventions_review(payload)
+    return engine.design.preview(payload)
 # [AUNEA-BE-INTERVENTION-API-155] END
 
 # [AUNEA-BE-INTERVENTION-RECONCILE-API-156] START — Review-only attribution endpoint
@@ -318,11 +318,8 @@ def review_interventions(payload: InterventionProjectionRequest):
 def reconcile_interventions(payload: InterventionReconciliationRequest):
     # [AUNEA-BE-INTERVENTION-RECONCILE-API-156] Derived arithmetic can overflow
     # even when every supplied float is finite; reject before FastAPI JSON encoding.
-    from json import dumps
     try:
-        result = reconcile_interventions_review(payload)
-        dumps(result, allow_nan=False)
-        return result
+        return engine.design.reconcile(payload)
     except (ArithmeticError, ValueError) as exc:
         raise HTTPException(422, "Los valores de la conciliación producen un resultado numérico no finito") from exc
 # [AUNEA-BE-INTERVENTION-RECONCILE-API-156] END
@@ -330,24 +327,24 @@ def reconcile_interventions(payload: InterventionReconciliationRequest):
 @app.post("/v1/diagnose")
 def diagnose(payload: EngagementInput):
     try:
-        return engine.diagnose(payload)
+        return engine.diagnostics.diagnose(payload)
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
 
 @app.post("/v1/engagements/{engagement_id}/diagnose")
 def diagnose_saved(engagement_id: str):
-    item=store.get_engagement(engagement_id)
+    item=engine.studies.get(engagement_id)
     if not item: raise HTTPException(404,"engagement not found")
     try:
-        return engine.diagnose(item)
+        return engine.diagnostics.diagnose(item)
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
 
 def saved_diagnostic(engagement_id):
     try:
-        return engine.current_saved_output(engagement_id)
+        return engine.studies.current_saved_output(engagement_id)
     except ValueError as exc:
-        raise HTTPException(409 if store.latest_output(engagement_id) else 404, str(exc)) from exc
+        raise HTTPException(409 if engine.studies.has_output(engagement_id) else 404, str(exc)) from exc
 
 @app.get("/v1/engagements/{engagement_id}/diagnostic/latest")
 def latest_diagnostic(engagement_id: str):
@@ -356,7 +353,7 @@ def latest_diagnostic(engagement_id: str):
 @app.post("/v1/scenarios/compare")
 def compare(payload: ComparePayload):
     try:
-        optimal, compared = engine.compare(payload.engagement,payload.scenario,payload.diagnostic)
+        optimal, compared = engine.diagnostics.compare(payload.engagement,payload.scenario,payload.diagnostic)
     except ValueError as exc:
         raise HTTPException(409, str(exc))
     return {"optimal":optimal.optimal_scenario,"compared":compared,"recommendation":optimal.recommendation,"input_snapshot_hash":optimal.input_snapshot_hash,"rule_bundle_version":optimal.rule_bundle_version}
@@ -373,11 +370,12 @@ def audit_runs(engagement_id: str | None=None):
 class ReviewPayload(BaseModel):
     diagnostic: DiagnosticOutput
     request: DeliverableRequest
+    design: ReviewedDesign | None = None
 
 
 def _review_result(payload: ReviewPayload, *, register: bool):
     try:
-        version = engine.check_review_source(payload.diagnostic, payload.request, register=register, required=True)
+        version = engine.publication.check_review_source(payload.diagnostic, payload.request, register=register, required=True, design=payload.design)
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
     return {"review_id": payload.request.review_id, "review_version": version,
@@ -402,16 +400,16 @@ def generate_deliverables(payload: DeliverPayload):
         raise HTTPException(400,"diagnostic payload required")
     diagnostic = DiagnosticOutput.model_validate(payload.diagnostic)
     try:
-        return engine.generate_deliverables(diagnostic, payload.request)
+        return engine.publication.generate_deliverables(diagnostic, payload.request)
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
 
 @app.post("/v1/engagements/{engagement_id}/deliverables/generate")
 def generate_saved_deliverables(engagement_id: str, request: DeliverableRequest | None = Body(default=None)):
     try:
-        return engine.generate_deliverables_for_saved(engagement_id, request or DeliverableRequest())
+        return engine.publication.generate_deliverables_for_saved(engagement_id, request or DeliverableRequest())
     except ValueError as exc:
-        raise HTTPException(409 if store.latest_output(engagement_id) else 404, str(exc))
+        raise HTTPException(409 if engine.studies.has_output(engagement_id) else 404, str(exc))
 
 # [AUNEA-BE-DELIVERABLES-PDF-API-010] START — Real PDF download endpoints
 # Same DEC-041 contract as the JSON deliverables endpoints above: consumes an already-computed
@@ -422,7 +420,7 @@ def generate_deliverables_pdf(payload: DeliverPayload):
         raise HTTPException(400, "diagnostic payload required")
     diagnostic = DiagnosticOutput.model_validate(payload.diagnostic)
     try:
-        pdf_bytes = engine.export_deliverable_pdf(diagnostic, payload.request)
+        pdf_bytes = engine.publication.export_deliverable_pdf(diagnostic, payload.request)
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
     filename = f"AUNEA_{diagnostic.engagement_id}.pdf"
@@ -431,9 +429,9 @@ def generate_deliverables_pdf(payload: DeliverPayload):
 @app.post("/v1/engagements/{engagement_id}/deliverables/pdf")
 def generate_saved_deliverables_pdf(engagement_id: str, request: DeliverableRequest | None = Body(default=None)):
     try:
-        pdf_bytes = engine.export_deliverable_pdf_for_saved(engagement_id, request or DeliverableRequest())
+        pdf_bytes = engine.publication.export_deliverable_pdf_for_saved(engagement_id, request or DeliverableRequest())
     except ValueError as exc:
-        raise HTTPException(409 if store.latest_output(engagement_id) else 404, str(exc))
+        raise HTTPException(409 if engine.studies.has_output(engagement_id) else 404, str(exc))
     filename = f"AUNEA_{engagement_id}.pdf"
     return Response(content=pdf_bytes, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{filename}"'})
 # [AUNEA-BE-DELIVERABLES-PDF-API-010] END
@@ -442,20 +440,31 @@ class SolutionSpecPayload(BaseModel):
     engagement: EngagementInput
     diagnostic: DiagnosticOutput
     request: SolutionSpecificationRequest = Field(default_factory=SolutionSpecificationRequest)
+    review: DeliverableRequest | None = None
+    design: ReviewedDesign | None = None
 
 @app.post("/v1/solution-specifications/generate")
 def generate_solution_specification(payload: SolutionSpecPayload):
     try:
-        return engine.generate_solution_specification(payload.engagement, payload.diagnostic, payload.request)
+        return engine.execution.prepare(payload.engagement, payload.diagnostic, payload.request,
+                                        payload.review, payload.design)
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
 
 @app.post("/v1/engagements/{engagement_id}/solution-specifications/generate")
 def generate_saved_solution_specification(engagement_id: str, request: SolutionSpecificationRequest | None = Body(default=None)):
     try:
-        return engine.generate_solution_specification_for_saved(engagement_id, request or SolutionSpecificationRequest())
+        return engine.execution.generate_solution_specification_for_saved(engagement_id, request or SolutionSpecificationRequest())
     except ValueError as exc:
-        raise HTTPException(409 if store.latest_output(engagement_id) else 404, str(exc))
+        raise HTTPException(409 if engine.studies.has_output(engagement_id) else 404, str(exc))
+
+@app.post("/v1/engagements/{engagement_id}/implementation-decisions")
+def implement(engagement_id: str, payload: ImplementationDecision):
+    try:
+        return engine.execution.implement(engagement_id, payload)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+
 
 class SystemBuilderPayload(BaseModel):
     specification: SolutionSpecification
@@ -463,9 +472,9 @@ class SystemBuilderPayload(BaseModel):
 
 @app.post("/v1/system-builder/plan")
 def generate_system_build_plan(payload: SystemBuilderPayload):
-    return engine.generate_system_build_plan(payload.specification, payload.request)
+    return engine.execution.generate_system_build_plan(payload.specification, payload.request)
 
 @app.post("/v1/system-builder/package")
 def generate_system_build_package(payload: SystemBuilderPayload):
-    return engine.generate_system_build_package(payload.specification, payload.request)
+    return engine.execution.generate_system_build_package(payload.specification, payload.request)
 # [AUNEA-BE-API-CORE-010] END

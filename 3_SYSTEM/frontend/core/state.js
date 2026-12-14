@@ -731,7 +731,19 @@ function newStudy(){
   bindNewStudyNestedSelectors();
 }
 
-function createProjectFromEngagement(){const e=currentEng();if(!e)return;const result=recordImplementationDecision(e);if(!result.ok){toast(result.error);state.activePage='implementacion';render();return}state.activePage='proyectos';render();toast(result.existing?'Este estudio ya tiene un proyecto vinculado.':'Proyecto creado con referencias a las versiones aprobadas.')}
+async function createProjectFromEngagement(){
+  const e=currentEng();if(!e)return;
+  const button=document.getElementById('decideImplementation');
+  if(button)button.disabled=true;
+  try{
+    const result=await confirmImplementation(e);
+    if(!result.ok){toast(result.error);state.activePage='implementacion';render();return}
+    state.activePage='proyectos';render();
+    toast(result.existing?'Este estudio ya tiene un proyecto vinculado.':'Proyecto creado con referencias a las versiones aprobadas.');
+  }catch(error){
+    toast(error instanceof TypeError?'Sin confirmación del servidor. Vuelve a intentar la misma decisión.':error.message);
+  }finally{if(button)button.disabled=false}
+}
 
 function openModal(title,body,onSave,saveLabel='Guardar'){const legend=body.includes('required-mark')?REQUIRED_LEGEND_HTML:'';document.getElementById('modalRoot').innerHTML=`<div class="modal-backdrop"><div class="modal"><div class="modal-head"><h2>${esc(title)}</h2><button class="icon-btn" id="modalClose">×</button></div><div class="modal-body">${legend}${body}</div><div class="modal-foot"><button class="btn" id="modalCancel">Cancelar</button><button class="btn btn-primary" id="modalSave">${esc(saveLabel)}</button></div></div></div>`;document.getElementById('modalClose').onclick=closeModal;document.getElementById('modalCancel').onclick=closeModal;document.getElementById('modalSave').onclick=onSave}
 function closeModal(){document.getElementById('modalRoot').innerHTML=''}

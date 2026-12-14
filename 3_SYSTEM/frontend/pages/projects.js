@@ -18,15 +18,9 @@ function projectOutcomeModal(projectId){auneaUiOpenModal('Registrar resultado me
 function currentSpecification(e){const review=approvedOutputReview(e);return [...(e?.solutionSpecifications||[])].reverse().find(s=>s.sourceReviewId===review?.id)||null}
 async function generateProjectSpecification(e,targetPlatform=''){
   const review=approvedOutputReview(e);if(!review)return toast('Aprueba primero los resultados de esta versión.');
-  const sourceId=review.id,tobe=approvedTobeForClient(e);
   try{
-    const request={selected_scenario:review.sources.scenario,target_platform:targetPlatform||null,notes:[`Propuesta TO-BE aprobada v${tobe.version}; AS-IS v${tobe.sourceSnapshotVersion}`,...tobeIntegrationProjection(e,tobe).items.map(i=>`${i.step}: ${i.transformation}. ${[i.problemResolved,i.futureActor,i.tool,i.automationAi,i.humanSupervision,i.controlsRisk].filter(Boolean).join(' · ')}`)]};
-    const response=await fetch(`${state.backendUrl}/v1/solution-specifications/generate`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({engagement:buildBackendPayload(e),diagnostic:review.sources.output,request})});
-    if(!response.ok)throw new Error(await response.text());const data=await response.json();
-    if(approvedOutputReview(e)?.id!==sourceId)throw new Error('Los resultados cambiaron durante la generación; vuelve a generar la especificación.');
-    if(!data.specification_id||data.engagement_id!==e.id||data.source_scenario_id!==review.sources.scenario.scenario_id)throw new Error('La especificación no coincide con el estudio y escenario aprobados.');
-    const history=e.solutionSpecifications||(e.solutionSpecifications=[]);
-    history.push({id:id('SPEC'),version:history.length+1,sourceReviewId:review.id,status:'DRAFT',createdAt:now(),data:frozenCopy(data)});markDirty('Especificación del backend recibida como borrador');render();
+    await requestProjectSpecification(e,review,targetPlatform);
+    render();
   }catch(err){toast('No se pudo generar la especificación: '+err.message)}
 }
 function advanceSpecification(e){const s=currentSpecification(e);if(!specificationMatchesReview(e,s,approvedOutputReview(e))||s.data.status==='BLOCKED_SCENARIO')return false;const next={DRAFT:'REVIEWED',REVIEWED:'APPROVED_FOR_CLIENT'}[s.status];if(!next)return false;s.status=next;s.reviewedAt=now();markDirty('Revisión humana de especificación: '+next);return true}

@@ -176,3 +176,35 @@ function migrateCompaniesToCrmRecord(companies) {
   return changed;
 }
 // [AUNEA-FE-CRM-COMPANY-010] END
+
+// [AUNEA-FE-CRM-LINKS-615] START — S1 · Relaciones del estudio
+// SOURCE: DEC-050/055. INPUTS: CRM y estudio. OUTPUTS: registros vinculados o referencias.
+// SIDE_EFFECTS: none. CHANGE_RISK: HIGH.
+function crmStudyRecords(source,e,projects){
+  const id=e.id;
+  const companies=source.companies.filter(x=>x.id===e.companyId);
+  const opportunities=source.opportunities.filter(x=>x.id===e.opportunityId);
+  const interactions=source.interactions.filter(x=>x.engagementId===id||
+      (!x.engagementId&&e.opportunityId&&x.opportunityId===e.opportunityId));
+  const ids=new Set([companies[0]?.primaryContactId,...[e,...projects,...opportunities,...interactions]
+      .flatMap(x=>[x.contactId,...(x.contactIds||[])])].filter(Boolean));
+  const contacts=source.contacts.filter(x=>ids.has(x.id));
+  return {companies,contacts,opportunities,interactions};
+}
+function validateStudyCRM(e,{companies,contacts,opportunities,interactions,projects}){
+  const contactIds=new Set(contacts.map(x=>x.id));
+  if(companies.length!==1||e.companyId!==companies[0].id||
+      opportunities.some(x=>x.id!==e.opportunityId)||(e.opportunityId&&!opportunities.length)||
+      interactions.some(x=>x.engagementId?x.engagementId!==e.id:!e.opportunityId||x.opportunityId!==e.opportunityId)||
+      [...contacts,...interactions,...opportunities,...projects].some(x=>x.companyId&&x.companyId!==e.companyId)||
+      [e,...interactions,...opportunities,...projects].some(x=>[x.contactId,...(x.contactIds||[])].some(id=>id&&!contactIds.has(id)))||
+      (companies[0].primaryContactId&&!contactIds.has(companies[0].primaryContactId)))
+      throw Error('Faltan vínculos del estudio con el CRM o el proyecto. Revisa las referencias antes de continuar.');
+}
+function crmStudyReferences(e,snapshot){
+  const companyId=snapshot.company?.id||e.companyId;
+  const contacts=(snapshot.contacts||[]).map(c=>c.id);
+  if(!companyId||companyId!==e.companyId)throw Error('La empresa no coincide con la captura confirmada.');
+  return {company_id:companyId,contact_ids:contacts,opportunity_id:e.opportunityId||null};
+}
+// [AUNEA-FE-CRM-LINKS-615] END

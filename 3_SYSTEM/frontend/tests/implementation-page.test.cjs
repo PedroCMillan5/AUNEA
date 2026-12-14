@@ -87,14 +87,17 @@ test('La decisión exige especificación aprobada y lo dice mientras falte',asyn
 });
 
 test('El proyecto referencia el escenario de la revisión aprobada, no el óptimo',async t=>{
-  const h=await bootRuntime();
+  const h=await bootRuntime({reviewService:true});
   t.after(()=>h.close());
   await seedCase(h);
   sealSynthetic(h);
   // Se elige la opción asistida ANTES de crear la revisión: es la revisión la que fija la referencia.
   prepararHastaRevision(h,{elegir:true});
+  const {reviewBackend,decisionBackend}=require('./runtime-harness.cjs');
+  reviewBackend(h.w);decisionBackend(h.w);
+  await h.w.eval(`(async()=>{const e=currentEng();
+    createOutputReview(e);advanceOutputReview(e);await approveReviewedOutput(e,false)})()`);
   h.w.eval(`(()=>{const e=currentEng();
-    createOutputReview(e);advanceOutputReview(e);advanceOutputReview(e);
     const review=approvedOutputReview(e);
     e.solutionSpecifications=[{id:'SPEC-UAT',version:1,sourceReviewId:review.id,
       status:'APPROVED_FOR_CLIENT',createdAt:now(),

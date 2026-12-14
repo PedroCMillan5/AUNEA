@@ -397,7 +397,10 @@ test('HTTP, arranque, modos UX, CRM, navegación, pasos, fricciones y persistenc
     assert.equal(w.eval('engagementStatus(currentEng())'),'Sesión 2');
     const originalFetch=w.fetch;
     w.fetch=async(input,options)=>{if(String(input).includes('/v1/solution-specifications/generate')){const body=JSON.parse(options.body);assert.equal(body.request.selected_scenario.scenario_id,'SC-I2','la especificación se genera sobre la opción elegida');return {ok:true,json:async()=>({specification_id:'SPEC-UAT',engagement_id:body.engagement.engagement_id,source_scenario_id:'SC-I2',status:'BLOCKED_NOT_SYSTEM',outputs:[]})}}return originalFetch(input,options)};
+    require('./runtime-harness.cjs').decisionBackend(w);
     click('#nav [data-page="implementacion"]');click('#generateSpecification');await until(()=>d.querySelector('#approveSpecification'));click('#approveSpecification');click('#approveSpecification');click('#decideImplementation');
+    await until(()=>w.eval('state.projects.length')===1);
+    assert.equal(w.eval('state.projects[0].id'),'PRJ-DOM');
     assert.equal(w.eval('state.projects.length'),1);assert.equal(w.eval('engagementStatus(currentEng())'),'Cerrado');
     assert.equal(w.eval('state.projects[0].scenarioRef.scenarioId'),'SC-I2',
       'el proyecto referencia la opción que se eligió en Escenarios');

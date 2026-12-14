@@ -7,6 +7,14 @@
 // CHANGE_RISK: HIGH.
 const AUNEA_DEFAULT_PROJECT_OWNER=Object.freeze({id:'pedro-carrasco',name:'Pedro Carrasco',role:'Consultor'});
 function projectById(projectId){return state.projects.find(p=>p.id===projectId)||null}
+function validateStudyProjects(e,projects){
+  const p=projects[0];
+  if(projects.length>1||projects.some(x=>x.engagementId!==e.id)||(e.projectId&&e.projectId!==p?.id))
+    throw Error('Revisa el vínculo del estudio con el proyecto.');
+    if(p?.scenarioRef&&!e.outputReviews?.some(r=>r.id===p.scenarioRef.reviewId&&
+        r.sources?.scenario?.scenario_id===p.scenarioRef.scenarioId))
+      throw Error('El proyecto no corresponde a una revisión del estudio.');
+}
 function projectSource(p){const e=state.engagements.find(e=>e.id===p.engagementId);return {engagement:e,review:e?.outputReviews?.find(r=>r.id===p.scenarioRef?.reviewId),tobe:e?.tobeProposals?.find(t=>t.version===p.tobeRef?.version),spec:e?.solutionSpecifications?.find(s=>s.id===p.solutionSpecificationRef?.id)}}
 function specificationMatchesReview(e,s,review){
   const data=s?.data;
@@ -27,11 +35,61 @@ function projectDecisionReadiness(e){
   if(spec.data.status==='BLOCKED_SCENARIO'||review.sources.scenario.status==='BLOCKED')return {ok:false,error:'El backend ha bloqueado este escenario para implementación.'};
   return {ok:true,review,tobe,spec};
 }
-function recordImplementationDecision(e){
+function specificationRequest(e,review,targetPlatform){
+  return {selected_scenario:review.sources.scenario,target_platform:targetPlatform||null,
+    notes:specificationNotes(e,review.sources.design)};
+}
+async function requestProjectSpecification(e,review,targetPlatform){
+  await checkReviewIntegrity(review);
+  const command={engagement:buildBackendPayload(e),diagnostic:review.sources.output,
+    request:specificationRequest(e,review,targetPlatform),review:reviewRequest(review),
+    design:await reviewedDesignReference(e,review)};
+  const data=await postExecutionCommand(e.id,'/v1/solution-specifications/generate',command);
+  const live=currentEng();
+  if(approvedOutputReview(live)?.id!==review.id)throw Error('Los resultados cambiaron. Vuelve a generar la especificación.');
+  if(!data.specification_id||data.engagement_id!==e.id||data.source_scenario_id!==review.sources.scenario.scenario_id)
+    throw Error('La especificación no coincide con el estudio y escenario aprobados.');
+  const history=live.solutionSpecifications||(live.solutionSpecifications=[]);
+  history.push({id:id('SPEC'),version:history.length+1,sourceReviewId:review.id,status:'DRAFT',createdAt:now(),data:frozenCopy(data)});
+  markDirty('Especificación del backend recibida como borrador');
+}
+
+// Persist the explicit decision before projecting it into the browser. The same receipt is
+// returned after a lost response. An existing project from an earlier version stays readable.
+async function confirmImplementation(e){
+  if(state.projects.some(p=>p.engagementId===e.id))return recordImplementationDecision(e);
+  const ready=projectDecisionReadiness(e);
+  if(!ready.ok)return ready;
+  const {review,spec}=ready;
+  await checkReviewIntegrity(review);
+  const command={decision:'IMPLEMENT',stage:engagementStatus(e),review:reviewRequest(review),
+    design:await reviewedDesignReference(e,review),request:specificationRequest(e,review,spec.data.deployment?.target_platform),
+    specification:spec.data,specification_ref:spec.id,specification_version:spec.version,specification_status:spec.status};
+  const receipt=await postExecutionCommand(e.id,'/v1/engagements/'+encodeURIComponent(e.id)+'/implementation-decisions',command);
+  const live=currentEng(),existing=state.projects.find(p=>p.engagementId===e.id);
+  if(!receipt.project_id||!receipt.decided_at||receipt.engagement_id!==e.id||receipt.review_id!==review.id||
+      (existing&&existing.id!==receipt.project_id))
+    throw Error('La decisión recibida no corresponde al proyecto de este estudio.');
+  if(!existing){
+    const current=projectDecisionReadiness(live);
+    if(!current.ok||current.review.id!==review.id||current.spec.id!==spec.id||
+        current.spec.version!==spec.version||JSON.stringify(current.spec.data)!==JSON.stringify(command.specification))
+      throw Error('Cambió la revisión o la especificación. Recupera el estudio antes de continuar.');
+  }
+  const result=recordImplementationDecision(live,receipt);
+  if(result.ok&&!result.existing&&!saveState('Decisión de implementación registrada'))
+    throw Error('Decisión registrada en el servidor. No se pudo guardar la copia local. Vuelve a guardar el estudio.');
+  return result;
+}
+function recordImplementationDecision(e,receipt=null){
   const existing=state.projects.find(p=>p.engagementId===e?.id);if(existing)return {ok:true,project:existing,existing:true};
   const ready=projectDecisionReadiness(e);if(!ready.ok)return ready;
   const {review,tobe,spec}=ready;
-  const p={id:id('PRJ'),engagementId:e.id,companyId:e.companyId,contactIds:[...(e.contactIds||[])],businessAreaId:e.businessAreaId||'',auneaOwner:{...AUNEA_DEFAULT_PROJECT_OWNER},name:confirmedSnapshot(e)?.answers?.DF011||e.title,status:'Preparación',scenarioRef:{reviewId:review.id,scenarioId:review.sources.scenario.scenario_id},tobeRef:{version:tobe.version,snapshotVersion:tobe.sourceSnapshotVersion},solutionSpecificationRef:{id:spec.id,version:spec.version},actuals:[],outcomes:[],decision:{type:'IMPLEMENT',at:now()},createdAt:now(),updatedAt:now()};
+  if(review.approval&&(!receipt||receipt.review_id!==review.id||receipt.engagement_id!==e.id||!receipt.project_id))
+    return {ok:false,error:'El servidor debe confirmar la decisión de implementación.'};
+  const snapshot=review.sources.snapshot||{};
+  const p={id:receipt?.project_id||id('PRJ'),engagementId:e.id,companyId:snapshot.company?.id||e.companyId,
+    contactIds:snapshot.contacts?.map(c=>c.id)||[...(e.contactIds||[])],businessAreaId:snapshot.businessAreaId??e.businessAreaId??'',auneaOwner:{...AUNEA_DEFAULT_PROJECT_OWNER},name:confirmedSnapshot(e)?.answers?.DF011||e.title,status:'Preparación',scenarioRef:{reviewId:review.id,scenarioId:review.sources.scenario.scenario_id},tobeRef:{version:tobe.version,snapshotVersion:tobe.sourceSnapshotVersion},solutionSpecificationRef:{id:spec.id,version:spec.version},actuals:[],outcomes:[],decision:{type:'IMPLEMENT',at:receipt?.decided_at||now()},createdAt:receipt?.decided_at||now(),updatedAt:now()};
   if(!advanceEngagementTo(e,'Cerrado','decisión de implementación'))return {ok:false,error:'El estudio ya no está en sesión de resultados.'};
   state.projects.unshift(p);e.projectId=p.id;markDirty('Decisión de implementación registrada; proyecto vinculado');return {ok:true,project:p};
 }

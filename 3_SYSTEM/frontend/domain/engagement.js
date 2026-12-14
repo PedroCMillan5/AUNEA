@@ -197,6 +197,13 @@ function engagementOfRecord(e) {
   };
 }
 
+// Only identifiers cross this boundary. Do not copy the full CRM into a decision.
+function studyReferences(e,snapshot){
+  if(!snapshot||snapshot.engagementId!==e?.id||confirmedSnapshot(e)?.version!==snapshot.version)
+    throw Error('La captura del estudio cambió. Vuelve a abrir la revisión.');
+  return {engagement_id:e.id,crm:crmStudyReferences(e,snapshot),source_snapshot_version:snapshot.version};
+}
+
 // Existing local storage is upgraded in place; history is never discarded (DEC-055).
 function migrateEngagementsToLifecycle(list = state.engagements) {
   let moved = 0;

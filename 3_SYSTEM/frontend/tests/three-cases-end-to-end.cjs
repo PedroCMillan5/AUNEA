@@ -159,9 +159,16 @@ function rellenarTobe(){
       assert.equal(await page.evaluate(()=>currentSpecification(currentEng()).status),
         'APPROVED_FOR_CLIENT',caso+': la especificación necesita sus dos aprobaciones humanas');
 
+      assert.equal(await page.evaluate(()=>engagementStatus(currentEng())),'Sesión 2');
+      const confirmationProject=page.waitForResponse(r=>r.url().endsWith('/implementation-decisions')&&
+        r.request().method()==='POST',{timeout:10000});
+      await page.locator('#decideImplementation').click();
+      const decision=await confirmationProject;
+      assert.equal(decision.status(),200,await decision.text());
+      const receipt=await decision.json();
+      await page.waitForFunction(id=>state.projects.some(p=>p.id===id),receipt.project_id,{timeout:8000});
       const proyecto=await page.evaluate(()=>{const e=currentEng();
-        if(engagementStatus(e)!=='Sesión 2')throw Error('Sesión 2 sin publicar');
-        const r=recordImplementationDecision(e);render();
+        const r=recordImplementationDecision(e);
         return JSON.stringify({ok:r.ok,error:r.error||'',
           escenario:r.project&&r.project.scenarioRef&&r.project.scenarioRef.scenarioId,
           revision:r.project&&r.project.scenarioRef&&r.project.scenarioRef.reviewId,
@@ -170,6 +177,20 @@ function rellenarTobe(){
           id:r.project&&r.project.id,
           estudio:engagementStatus(e)});});
       const prj=JSON.parse(proyecto);
+      assert.equal(prj.id,receipt.project_id);
+      if(caso==='invoices'){
+        const data=decision.request().postDataJSON();
+        const retry=await page.request.post(decision.url(),{data});
+        assert.equal(retry.status(),200);
+        assert.deepEqual(await retry.json(),receipt,'Un reintento debe recuperar el proyecto original');
+        const wrong=structuredClone(data);
+        wrong.design.crm.company_id+='-otra';
+        assert.equal((await page.request.post(decision.url(),{data:wrong})).status(),409);
+        const changed=structuredClone(data);
+        changed.specification.objective='Cambio posterior a la aprobación';
+        assert.equal((await page.request.post(decision.url(),{data:changed})).status(),409);
+        console.log('FACTURAS · decisión única y rechazo de referencias y especificación ajenas · PASS');
+      }
       assert.equal(prj.ok,true,caso+': la decisión de implementación falla: '+prj.error);
       assert.equal(prj.escenario,rev.escenario,
         caso+': el proyecto referencia un escenario distinto del elegido');
@@ -300,6 +321,11 @@ function rellenarTobe(){
         assert.deepEqual(after,[prj.id,rev.id,1,8,2,1,1,published]);
         const prior=await page.request.post(approval.url(),{headers:oldWriter,data:approval.request().postDataJSON()});
         assert.equal(prior.status(),409,'La anterior sesión no puede registrar una aprobación');
+        const replay=await page.request.post(decision.url(),{headers:oldWriter,data:decision.request().postDataJSON()});
+        assert.equal(replay.status(),409,'La sesión anterior no puede confirmar la decisión');
+        const owner=await target.evaluate(()=>studySync.writerHeaders(currentEng().id));
+        const active=await target.request.post(decision.url(),{headers:owner,data:decision.request().postDataJSON()});
+        assert.deepEqual(await active.json(),receipt,'La nueva sesión recupera la misma decisión');
         assert.equal(await page.evaluate(addCost),true);
         await page.waitForFunction(()=>studySync.summary(currentEng().id)==='Revisar versión',null,{timeout:8000});
         assert.equal(await target.evaluate(addCost),true);

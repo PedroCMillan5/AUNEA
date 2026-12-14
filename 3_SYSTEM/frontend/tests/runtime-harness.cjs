@@ -116,4 +116,18 @@ function reviewBackend(w){
   return ()=>{w.fetch=original};
 }
 
-module.exports={bootRuntime,seedCase,sealSynthetic,reviewBackend};
+// The isolated DOM has no HTTP server for project commands. Keep the actual UI transition.
+function decisionBackend(w){
+  const original=w.fetch;
+  w.fetch=async(url,options)=>{
+    if(!String(url).endsWith('/implementation-decisions'))return original(url,options);
+    const command=JSON.parse(options.body);
+    if(command.stage!=='Sesión 2'||command.decision!=='IMPLEMENT'||
+      command.specification_status!=='APPROVED_FOR_CLIENT'||!command.review.review_id)
+      return {ok:false,json:async()=>({detail:'Decisión incompleta'})};
+    return {ok:true,json:async()=>({project_id:'PRJ-DOM',review_id:command.review.review_id,
+      engagement_id:command.design.engagement_id,decided_at:new Date().toISOString()})};
+  };
+  return ()=>{w.fetch=original};
+}
+module.exports={bootRuntime,seedCase,sealSynthetic,reviewBackend,decisionBackend};

@@ -1,0 +1,184 @@
+from __future__ import annotations
+from typing import Any, Protocol
+from .models import ECONOMIC_CONTRACT_VERSION, EngagementInput, DiagnosticOutput, ScenarioRequest, ScenarioResult
+from .session_time import TimeProjectionRequest, project_session_time, reconcile_session_time, numeric_time_consistency, estimate_process_labor_capacity
+from .engines import EngineContext, PainEngine, EconomicsEngine, RiskEngine, RiskCandidateEngine, RecommendationEngine, PricingEngine, ScenarioComparator
+from .input_coverage import InputCoverageEngine, relational_integrity_issues
+from .pain_candidates import PainCandidateEngine
+from .registry import rule_bundle_version
+from .utils import stable_hash
+
+# [AUNEA-BE-ORCH-DIAG-010] START — Deterministic diagnostic orchestration
+# PURPOSE: Execute Pain → Economics → Risk → Recommendation → Pricing → Scenario in the fixed,
+# deterministic order; compare governed alternatives against an explicit immutable DiagnosticOutput snapshot.
+# SOURCE: DEC-034; DEC-041; runtime contracts.
+# INPUTS: EngagementInput; ScenarioRequest; optional explicit DiagnosticOutput for compare().
+# OUTPUTS: DiagnosticOutput; (DiagnosticOutput, ScenarioResult) tuple for compare().
+# SIDE_EFFECTS: audit/store writes when a SQLiteStore is configured.
+# CHANGE_RISK: CRITICAL.
+class DiagnosticRepository(Protocol):
+    def latest_output(self, engagement_id: str) -> DiagnosticOutput | None: ...
+    def save_output(self, out: DiagnosticOutput, source: EngagementInput) -> None: ...
+    def save_scenario(self, base: DiagnosticOutput, scenario: ScenarioResult) -> None: ...
+
+
+class Diagnostics:
+    project_time = staticmethod(project_session_time)
+    reconcile_time = staticmethod(reconcile_session_time)
+
+    def __init__(self, store: DiagnosticRepository | None, record_run):
+        self.store = store
+        self._run = record_run
+        self.coverage = InputCoverageEngine()
+        self.pain_candidates = PainCandidateEngine().run
+        self.risk_candidates = RiskCandidateEngine().run
+        self.pain = PainEngine()
+        self.econ = EconomicsEngine()
+        self.risk = RiskEngine()
+        self.rec = RecommendationEngine()
+        self.price = PricingEngine()
+        self.scenario = ScenarioComparator(self.price, self.risk)
+
+    def assess_coverage(self, engagement: EngagementInput):
+        return {"coverage": self.coverage.run(engagement),
+                "integrity_issues": relational_integrity_issues(engagement)}
+
+    def _time_projection_with_comparison(self, request: TimeProjectionRequest, answers: dict[str, Any], economic_inputs: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+        # [AUNEA-BE-ASIS-TIME-COMPARISON-171] START — Derive read-only numeric comparison from sealed DF026.
+        # SOURCE: DEC-074 and existing ±25% AS-IS review trigger; no elapsed reconciliation or changes to DF026.
+        projection = project_session_time(request)
+        declared = answers.get("DF026")
+        if isinstance(declared, dict):
+            value, unit = declared.get("value"), str(declared.get("unit") or "min").lower()
+        else:
+            value, unit = declared, "min"
+        try:
+            amount = float(value) if value is not None and not isinstance(value, bool) else None
+        except (ValueError, TypeError):
+            amount = None
+        factors = {"min": 1, "minute": 1, "minutes": 1, "h": 60, "hour": 60, "hours": 60,
+                   "day": 1440, "days": 1440}
+        minutes = amount * factors[unit] if amount is not None and unit in factors else None
+        projection["numeric_comparison"] = numeric_time_consistency(projection, minutes)
+        projection["process_labor_capacity"] = estimate_process_labor_capacity(projection, request.steps, economic_inputs or [])
+        return projection
+        # [AUNEA-BE-ASIS-TIME-COMPARISON-171] END
+
+    # [AUNEA-BE-ASIS-ANALYSIS-152] START — Source-only PG10 analysis without sales decisions
+    # SOURCE: Diagnostic Master v1.2 / MAP_QUESTION_ENGINE_INPUT; DEC-034/052; Simulator PG10.
+    # No Recommendation, Pricing, optimal scenario, synthetic gates, mutation or store writes.
+    def analyze_asis(self, engagement: EngagementInput) -> dict[str, Any]:
+        source=engagement.model_dump()
+        integrity=relational_integrity_issues(engagement)
+        coverage=self.coverage.run(engagement)
+        facts=engagement.questionnaire_answers
+        has_source=bool(engagement.evidence or engagement.pain_signals or engagement.pains
+            or engagement.economics or engagement.risks
+            or (isinstance(facts.get("_process_steps"),list) and facts["_process_steps"])
+            or any(str(k).startswith("DF") and v is not None and v != "" and v != [] and v != {}
+                for k,v in facts.items()))
+        out: dict[str, Any]={
+            "status":"INPUT_GAPS" if integrity or coverage.status=="BLOCKED" or not has_source else "ANALYZED",
+            "engagement_id":engagement.engagement_id,
+            "input_snapshot_hash":stable_hash(source),
+            "rule_bundle_version":rule_bundle_version(),
+            "integrity_issues":integrity,
+            "input_coverage":coverage.model_dump(),
+            "pain_results":[],
+            "economic_result":None,
+            "risk_result":None,
+            "process_time_projection":None,
+            "diagnostic_type":"ASIS_ONLY",
+            "requires_solution_review":True,
+        }
+        # An invalid source is never silently accepted to manufacture findings.
+        if not has_source:
+            out["source_warnings"]=["No existen hechos del AS-IS suficientes para iniciar un análisis."]
+        if integrity or coverage.status=="BLOCKED" or not has_source:
+            return out
+        ctx=EngineContext(engagement)
+        out["pain_results"]=[p.model_dump() for p in self.pain.run(ctx)]
+        out["economic_result"]=self.econ.run(ctx,coverage).model_dump()
+        out["risk_result"]=self.risk.run(ctx,coverage).model_dump()
+        answers=engagement.questionnaire_answers
+        steps=answers.get("_process_steps")
+        frictions=answers.get("_frictions")
+        if isinstance(steps,list) and steps:
+            raw_volume=answers.get("DF021")
+            volume=raw_volume.get("value") if isinstance(raw_volume,dict) else raw_volume
+            if isinstance(volume,bool) or not isinstance(volume,(float,int)):
+                volume=None
+            request=TimeProjectionRequest(
+                volume=volume,period=answers.get("DF022"),
+                steps=steps,frictions=frictions if isinstance(frictions,list) else []
+            )
+            out["process_time_projection"]=self._time_projection_with_comparison(request, answers, [x.model_dump() for x in engagement.economics])
+        return out
+    # [AUNEA-BE-ASIS-ANALYSIS-152] END
+
+    def diagnose(self, engagement: EngagementInput) -> DiagnosticOutput:
+        integrity=relational_integrity_issues(engagement)
+        if integrity:
+            raise ValueError("Revisión de trazabilidad requerida: " + " ".join(integrity))
+        coverage=self.coverage.run(engagement)
+        self._run(engagement.engagement_id,"InputCoverageEngine", engagement.model_dump(), coverage.model_dump())
+        if coverage.status == "BLOCKED":
+            raise ValueError("Cobertura diagnóstica incompleta. Inputs críticos pendientes: " + ", ".join(coverage.blocking_gaps))
+        ctx=EngineContext(engagement)
+        pain=self.pain.run(ctx); self._run(engagement.engagement_id,"PainEngine", engagement.model_dump(), [x.model_dump() for x in pain])
+        econ=self.econ.run(ctx,coverage); self._run(engagement.engagement_id,"EconomicsEngine", {"engagement":engagement.model_dump(),"coverage":coverage.model_dump()}, econ.model_dump())
+        risk=self.risk.run(ctx,coverage); self._run(engagement.engagement_id,"RiskEngine", {"engagement":engagement.model_dump(),"coverage":coverage.model_dump()}, risk.model_dump())
+        rec=self.rec.run(ctx,pain,risk,coverage); self._run(engagement.engagement_id,"RecommendationEngine", {"engagement":engagement.model_dump(),"coverage":coverage.model_dump(),"pain":[x.model_dump() for x in pain],"risk":risk.model_dump()}, rec.model_dump())
+        quote=self.price.run(ctx,rec,risk); self._run(engagement.engagement_id,"ProductPricingEngine", rec.model_dump(), quote.model_dump())
+        optimal=self.scenario.create(ctx,pain,econ,risk,rec,quote); self._run(engagement.engagement_id,"ScenarioComparator", rec.model_dump(), optimal.model_dump())
+        # [AUNEA-BE-ORCH-PROCESS-TIME-090] START — Proyección AS-IS ya gobernada, separada de Economics.
+        # SOURCE: Diagnostic Master RULE_ECON_ANNUALIZE; DEC-034/041/068; Simulator PG10–PG15.
+        # Reuses the exact captured process owner carried in questionnaire_answers; no new questions,
+        # no future-state assumptions, no mutation of economic inputs or scenario arithmetic.
+        answers=engagement.questionnaire_answers
+        steps=answers.get("_process_steps")
+        frictions=answers.get("_frictions")
+        process_time=None
+        if isinstance(steps,list) and steps:
+            raw_volume=answers.get("DF021")
+            volume=raw_volume.get("value") if isinstance(raw_volume,dict) else raw_volume
+            if isinstance(volume,bool) or not isinstance(volume,(float,int)):
+                volume=None
+            projection_input=TimeProjectionRequest(
+                volume=volume,period=answers.get("DF022"),
+                steps=steps,frictions=frictions if isinstance(frictions,list) else []
+            )
+            process_time=self._time_projection_with_comparison(projection_input, answers, [x.model_dump() for x in engagement.economics])
+            self._run(engagement.engagement_id,"SessionTimeProjection",projection_input.model_dump(),process_time)
+        # [AUNEA-BE-ORCH-PROCESS-TIME-090] END
+        result=DiagnosticOutput(engagement_id=engagement.engagement_id,rule_bundle_version=rule_bundle_version(),input_snapshot_hash=stable_hash(engagement.model_dump()),input_coverage=coverage,pain_results=pain,economic_result=econ,risk_result=risk,recommendation=rec,quote=quote,optimal_scenario=optimal,process_time_projection=process_time)
+        if self.store: self.store.save_output(result, engagement)
+        return result
+
+    def compare(self, engagement: EngagementInput, request: ScenarioRequest, base: DiagnosticOutput | None = None) -> tuple[DiagnosticOutput, ScenarioResult]:
+        # Legacy/internal callers may omit base and obtain a fresh deterministic diagnostic. External API
+        # callers pass the already-shown DiagnosticOutput so an alternative can never silently shift the
+        # optimal baseline. The hash + rule-bundle checks make stale inputs explicit.
+        if base is None:
+            base=self.diagnose(engagement)
+        else:
+            expected_hash=stable_hash(engagement.model_dump())
+            if base.engagement_id != engagement.engagement_id:
+                raise ValueError("diagnostic engagement does not match scenario engagement")
+            if base.input_snapshot_hash != expected_hash:
+                raise ValueError("diagnostic snapshot is stale for the current engagement input")
+            if base.rule_bundle_version != rule_bundle_version():
+                raise ValueError("diagnostic rule bundle is stale")
+        if base.economic_result.contract_version != ECONOMIC_CONTRACT_VERSION:
+            raise ValueError("El cálculo económico ha cambiado. Vuelve a calcular el diagnóstico.")
+        if self.store:
+            saved = self.store.latest_output(engagement.engagement_id)
+            if saved is not None and saved != base:
+                raise ValueError("El diagnóstico de origen cambió. Vuelve a calcular antes de comparar.")
+        ctx=EngineContext(engagement)
+        compared=self.scenario.create(ctx,base.pain_results,base.economic_result,base.risk_result,base.recommendation,base.quote,request,base.optimal_scenario)
+        self._run(engagement.engagement_id,"ScenarioComparator.Override", {"scenario":request.model_dump(),"base_input_snapshot_hash":base.input_snapshot_hash,"base_rule_bundle_version":base.rule_bundle_version}, compared.model_dump())
+        if self.store:
+            self.store.save_scenario(base, compared)
+        return base, compared
+    # [AUNEA-BE-ORCH-DIAG-010] END

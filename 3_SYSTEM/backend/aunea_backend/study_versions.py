@@ -9,6 +9,7 @@ from hmac import compare_digest
 import re
 from typing import Literal
 
+from fastapi.concurrency import run_in_threadpool
 from fastapi import FastAPI, HTTPException, Request, Response
 
 SCHEMA = """
@@ -51,7 +52,51 @@ def _check_access(row, access):
         raise HTTPException(404, "No se encontró el estudio con esta clave.")
 
 
-def register_study_routes(app: FastAPI, store):
+class SQLiteStudyVersions:
+    """Single-writer storage adapter. No HTTP requests or responses enter a transaction."""
+    def __init__(self, connect):
+        self.connect = connect
+
+    def read(self, locator, access, revision, writer):
+        with self.connect() as con:
+            con.execute("BEGIN")
+            row = current(con, locator)
+            _check_access(row, access)
+            target = row["revision"] if revision is None else revision
+            if not 1 <= target <= row["revision"]:
+                raise HTTPException(404, "Versión no disponible.")
+            version = con.execute("SELECT ciphertext FROM study_versions WHERE locator=? AND revision=?",
+                                  (locator, target)).fetchone()
+            if not version:
+                raise HTTPException(404, "Versión no disponible.")
+            owner = compare_digest(row["writer_hash"], writer)
+            return version[0], target, owner
+
+    def append(self, locator, access, base, mode, writer, data):
+        with self.connect() as con:
+            con.execute("BEGIN IMMEDIATE")
+            row = current(con, locator)
+            if row:
+                if mode == "create" and not compare_digest(row["access_hash"], access):
+                    raise HTTPException(409, "El estudio ya está vinculado. Usa su clave original.")
+                _check_access(row, access)
+                owner = compare_digest(row["writer_hash"], writer)
+                # Repeating the exact encrypted write after a lost response is idempotent.
+                if owner and row["revision"] == base+1:
+                    prior = con.execute("SELECT ciphertext FROM study_versions WHERE locator=? AND revision=?",
+                                        (locator, base+1)).fetchone()
+                    if prior and prior[0] == data:
+                        return base + 1
+                if mode == "create" or row["revision"] != base or (mode == "save" and not owner):
+                    raise HTTPException(409, _CONFLICT)
+            elif mode != "create" or base != 0:
+                raise HTTPException(409, _CONFLICT)
+            con.execute("""INSERT INTO study_versions(locator,revision,access_hash,writer_hash,ciphertext)
+                           VALUES(?,?,?,?,?)""", (locator,base+1,access,writer,data))
+        return base + 1
+
+
+def register_study_routes(app: FastAPI, versions):
     @app.middleware("http")
     async def writer_context(request: Request, call_next):
         token = _writer.set(request.headers.get("x-aunea-writer", ""))
@@ -63,21 +108,10 @@ def register_study_routes(app: FastAPI, store):
     @app.get("/v1/study-versions/{locator}")
     def read_version(locator: str, request: Request, revision: int | None = None):
         access = _authorize(request, locator)
-        with store._connect() as con:
-            con.execute("BEGIN")
-            row = current(con, locator)
-            _check_access(row, access)
-            target = row["revision"] if revision is None else revision
-            if not 1 <= target <= row["revision"]:
-                raise HTTPException(404, "Versión no disponible.")
-            version = con.execute("SELECT ciphertext FROM study_versions WHERE locator=? AND revision=?",
-                                  (locator, target)).fetchone()
-            if not version:
-                raise HTTPException(404, "Versión no disponible.")
-            owner = compare_digest(row["writer_hash"], digest(_writer.get()))
-            return Response(version[0], media_type="application/octet-stream", headers={
-                "Cache-Control":"no-store", "X-Aunea-Revision":str(target),
-                "X-Aunea-Owner":"yes" if owner else "no"})
+        data, target, owner = versions.read(locator, access, revision, digest(_writer.get()))
+        return Response(data, media_type="application/octet-stream", headers={
+            "Cache-Control":"no-store", "X-Aunea-Revision":str(target),
+            "X-Aunea-Owner":"yes" if owner else "no"})
 
     @app.put("/v1/study-versions/{locator}")
     async def write_version(locator: str, request: Request, base: int,
@@ -95,25 +129,6 @@ def register_study_routes(app: FastAPI, store):
             data.extend(part)
         if len(data) <= 28 or base < 0:
             raise HTTPException(422, "Versión incompleta.")
-        with store._connect() as con:
-            con.execute("BEGIN IMMEDIATE")
-            row = current(con, locator)
-            if row:
-                if mode == "create" and not compare_digest(row["access_hash"], access):
-                    raise HTTPException(409, "El estudio ya está vinculado. Usa su clave original.")
-                _check_access(row, access)
-                owner = compare_digest(row["writer_hash"], writer)
-                # Repeating the exact encrypted write after a lost response is idempotent.
-                if owner and row["revision"] == base+1:
-                    prior = con.execute("SELECT ciphertext FROM study_versions WHERE locator=? AND revision=?",
-                                        (locator, base+1)).fetchone()
-                    if prior and prior[0] == data:
-                        return {"revision":base+1}
-                if mode == "create" or row["revision"] != base or (mode == "save" and not owner):
-                    raise HTTPException(409, _CONFLICT)
-            elif mode != "create" or base != 0:
-                raise HTTPException(409, _CONFLICT)
-            con.execute("""INSERT INTO study_versions(locator,revision,access_hash,writer_hash,ciphertext)
-                           VALUES(?,?,?,?,?)""", (locator,base+1,access,writer,data))
-        return {"revision":base+1}
+        revision = await run_in_threadpool(versions.append, locator, access, base, mode, writer, bytes(data))
+        return {"revision":revision}
 # [AUNEA-BE-STUDY-SYNC-607] END

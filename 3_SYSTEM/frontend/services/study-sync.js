@@ -28,14 +28,8 @@ const studySync=(()=>{
   function recordsFor(source,id){
     const e=source.engagements.find(x=>x.id===id);
     if(!e)fail('Selecciona el estudio que quieres vincular.');
-    const companies=source.companies.filter(x=>x.id===e.companyId);
     const projects=source.projects.filter(x=>x.engagementId===id);
-    const opportunities=source.opportunities.filter(x=>x.id===e.opportunityId);
-    const interactions=source.interactions.filter(x=>x.engagementId===id||
-      (!x.engagementId&&e.opportunityId&&x.opportunityId===e.opportunityId));
-    const ids=new Set([companies[0]?.primaryContactId,...[e,...projects,...opportunities,...interactions]
-      .flatMap(x=>[x.contactId,...(x.contactIds||[])])].filter(Boolean));
-    const contacts=source.contacts.filter(x=>ids.has(x.id));
+    const {companies,contacts,opportunities,interactions}=crmStudyRecords(source,e,projects);
     const records=recoveryClone({companies,contacts,opportunities,interactions,engagements:[e],projects});
     delete records.engagements[0].processTab;
     return validate(records);
@@ -46,19 +40,10 @@ const studySync=(()=>{
       if(!recoveryIds(rows)||new Set(rows.map(r=>r.id)).size!==rows.length)
         fail('Hay referencias duplicadas o registros incompletos. Se conserva la copia local.');
     }
-    const {companies,engagements,projects,contacts,interactions,opportunities}=records;
-    const e=engagements[0],p=projects[0],contactIds=new Set(contacts.map(x=>x.id));
-    if(engagements.length!==1||companies.length!==1||!e.id||e.companyId!==companies[0].id||
-      projects.length>1||projects.some(x=>x.engagementId!==e.id)|| (e.projectId&&e.projectId!==p?.id)||
-      opportunities.some(x=>x.id!==e.opportunityId)||(e.opportunityId&&!opportunities.length)||
-      interactions.some(x=>x.engagementId?x.engagementId!==e.id:!e.opportunityId||x.opportunityId!==e.opportunityId)||
-      [...contacts,...interactions,...opportunities,...projects].some(x=>x.companyId&&x.companyId!==e.companyId)||
-      [e,...interactions,...opportunities,...projects].some(x=>[x.contactId,...(x.contactIds||[])].some(id=>id&&!contactIds.has(id)))||
-      (companies[0].primaryContactId&&!contactIds.has(companies[0].primaryContactId)))
-      fail('Faltan vínculos del estudio con el CRM o el proyecto. Revisa las referencias antes de continuar.');
-    if(p?.scenarioRef&&!e.outputReviews?.some(r=>r.id===p.scenarioRef.reviewId&&
-        r.sources?.scenario?.scenario_id===p.scenarioRef.scenarioId))
-      fail('El proyecto no corresponde a una revisión del estudio.');
+    const {engagements,projects}=records,e=engagements[0];
+    if(engagements.length!==1||!e.id)fail('Revisa la identificación del estudio.');
+    validateStudyCRM(e,records);
+    validateStudyProjects(e,projects);
     return records;
   }
   // Protected aggregates (snapshot, review, decision) move as units. Never splice two histories.

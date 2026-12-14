@@ -202,3 +202,18 @@ function advanceTobeStatus(e){
   return true;
 }
 // [AUNEA-FE-PG11-REVIEW-GATE-199] END
+
+// [AUNEA-FE-DESIGN-LINK-616] START — S4 · Diseño consumido por publicación y ejecución
+// SOURCE: DEC-041/054/075. INPUTS: captura y diseño. OUTPUTS: versión y proyección de notas.
+// SIDE_EFFECTS: none. CHANGE_RISK: HIGH.
+async function reviewedDesignReference(e,review){
+  const {snapshot,design}=review.sources;
+  const ref=studyReferences(e,snapshot);
+  if(design.sourceSnapshotVersion!==ref.source_snapshot_version||design.version!==review.sources.tobeVersion)
+    throw Error('La versión del diseño no coincide con la captura aprobada.');
+  return {...ref,version:design.version,notes_digest:await reviewDigest(specificationNotes(e,design))};
+}
+function specificationNotes(e,tobe){
+  return [`Propuesta TO-BE aprobada v${tobe.version}; AS-IS v${tobe.sourceSnapshotVersion}`,...tobeIntegrationProjection(e,tobe).items.map(i=>`${i.step}: ${i.transformation}. ${[i.problemResolved,i.futureActor,i.tool,i.automationAi,i.humanSupervision,i.controlsRisk].filter(Boolean).join(' · ')}`)];
+}
+// [AUNEA-FE-DESIGN-LINK-616] END

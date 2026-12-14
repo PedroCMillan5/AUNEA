@@ -97,3 +97,17 @@ function startBackendMonitor(intervalMs=5000){
   }
 }
 // [AUNEA-FE-BACKEND-DISCOVERY-060] END
+
+// [AUNEA-FE-EXECUTION-HTTP-617] START — S6 · Transport for explicit consultant actions
+// SOURCE: DEC-041/054/055. INPUTS: study command. OUTPUTS: specification or decision receipt.
+// SIDE_EFFECTS: HTTP. CHANGE_RISK: HIGH.
+async function postExecutionCommand(engagementId,path,payload){
+  const url=state.backendUrl;
+  const headers={'Content-Type':'application/json',...studySync.writerHeaders(engagementId)};
+  const response=await fetch(url+path,{method:'POST',headers,redirect:'error',body:JSON.stringify(payload)});
+  const result=await response.json();
+  if(!response.ok)throw Error(typeof result.detail==='string'?result.detail:'El servidor no pudo confirmar los datos del proyecto.');
+  if(url!==state.backendUrl||currentEng()?.id!==engagementId)throw Error('Cambió el estudio o el servidor durante la operación.');
+  return result;
+}
+// [AUNEA-FE-EXECUTION-HTTP-617] END

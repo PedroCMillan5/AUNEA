@@ -77,7 +77,8 @@ async function reviewOperation(operation,review){
   const url=state.backendUrl,request=reviewRequest(review);
   if(!state.backendOnline)throw Error('Conecta el servidor para comprobar la revisión.');
   const response=await fetch(url+'/v1/output-reviews/'+operation,{method:'POST',
-    headers:{'Content-Type':'application/json',...(typeof studySync!=='undefined'?studySync.writerHeaders(review.sources.output.engagement_id):{})},redirect:'error',body:JSON.stringify({diagnostic:review.sources.output,request})});
+    headers:{'Content-Type':'application/json',...(typeof studySync!=='undefined'?studySync.writerHeaders(review.sources.output.engagement_id):{})},redirect:'error',body:JSON.stringify({
+      diagnostic:review.sources.output,request,design:await reviewedDesignReference(currentEng(),review)})});
   const result=await response.json();
   if(!response.ok)throw Error(typeof result.detail==='string'?result.detail:'El servidor no pudo comprobar la revisión.');
   if(url!==state.backendUrl||result.review_id!==request.review_id||result.review_version!==request.review_version||

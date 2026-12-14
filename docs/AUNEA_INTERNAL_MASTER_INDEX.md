@@ -131,3 +131,7 @@ QA dirigida: regresiones PG11/TO-BE y consumidores 175 PASS; backend de alternat
 ## 14/12/2026 · AUNEA Internal · Fase 3 · REVIEW
 
 [Recuperación y conciliación de un expediente](AUNEA_INTERNAL_FASE3_20261214.md). Vinculación voluntaria, respaldo local previo, versiones cifradas y toma explícita de la edición en otro navegador. Se mantienen los identificadores, las revisiones aprobadas y el proyecto. El servidor protege las escrituras del estudio vinculado. Sin cambios de responsabilidad en DEC-055.
+
+## 14/12/2026 · AUNEA Internal · Fase 4 · REVIEW
+
+[Separación interna y decisión de implementación](AUNEA_INTERNAL_FASE4_20261214.md). El backend mantiene un despliegue y contratos internos para CRM, estudios, diagnóstico, diseño, publicación y ejecución. El servidor devuelve la misma referencia si se repite una decisión de implementación. Se mantienen el circuito de aprobación, la recuperación cifrada y DEC-055.
