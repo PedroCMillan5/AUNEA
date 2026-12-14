@@ -1005,7 +1005,7 @@
       "path": "core/state.js",
       "layer": "core",
       "blockId": "AUNEA-FE-CORE-STATE-020",
-      "lines": 813,
+      "lines": 825,
       "family": [
         "CRM / PG00"
       ],
@@ -1095,7 +1095,7 @@
       "path": "services/backend-client.js",
       "layer": "services",
       "blockId": "AUNEA-FE-BACKEND-DISCOVERY-060",
-      "lines": 100,
+      "lines": 114,
       "family": [
         "Transversal / engine"
       ],
@@ -1388,7 +1388,7 @@
       "path": "domain/company.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-CRM-COMPANY-010",
-      "lines": 179,
+      "lines": 211,
       "family": [
         "CRM / PG00"
       ],
@@ -1478,7 +1478,7 @@
       "path": "domain/engagement.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-ENG-LIFECYCLE-010",
-      "lines": 213,
+      "lines": 220,
       "family": [
         "CRM / PG00"
       ],
@@ -1486,6 +1486,7 @@
       "inlineStyleAttributes": 0,
       "referencedCssClasses": [
         "confirmed",
+        "full",
         "on",
         "status"
       ]
@@ -1772,7 +1773,7 @@
       "path": "domain/tobe-model.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-PG11-REVIEW-GATE-199",
-      "lines": 205,
+      "lines": 220,
       "family": [
         "Trabajo interno / PG11"
       ],
@@ -2316,7 +2317,7 @@
       "path": "domain/output-review.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-OUTPUT-REVIEW-010",
-      "lines": 123,
+      "lines": 124,
       "family": [
         "Comparación / posterior"
       ],
@@ -2808,7 +2809,7 @@
       "path": "domain/project.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-PROJECT-LINK-010",
-      "lines": 70,
+      "lines": 128,
       "family": [
         "Comparación / posterior"
       ],
@@ -2820,7 +2821,7 @@
       "path": "pages/projects.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PAGE-PROJECTS-010",
-      "lines": 53,
+      "lines": 47,
       "family": [
         "Comparación / posterior"
       ],
@@ -2905,7 +2906,7 @@
       "path": "services/study-sync.js",
       "layer": "services",
       "blockId": "AUNEA-FE-STUDY-SYNC-608",
-      "lines": 414,
+      "lines": 399,
       "family": [],
       "view": false,
       "inlineStyleAttributes": 0,
@@ -7415,6 +7416,7 @@
         "domain/contact.js",
         "domain/interaction.js",
         "domain/opportunity.js",
+        "domain/engagement.js",
         "domain/risk.js",
         "domain/economics.js",
         "domain/analysis-workbench.js",
@@ -19968,6 +19970,7 @@
           "domain/contact.js",
           "domain/interaction.js",
           "domain/opportunity.js",
+          "domain/engagement.js",
           "domain/risk.js",
           "domain/economics.js",
           "domain/analysis-workbench.js",
