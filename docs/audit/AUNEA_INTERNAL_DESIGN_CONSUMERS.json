@@ -1,6 +1,6 @@
 {
   "status": "STATIC_DESIGN_INVENTORY",
-  "scope": "46 runtime JS files, 2 CSS, 9 FROZEN pages; read-only and heuristic",
+  "scope": "51 runtime JS files, 2 CSS, 9 FROZEN pages; read-only and heuristic",
   "restrictions": [
     "No modify FROZEN",
     "No infer dead CSS from static absence",
