@@ -80,7 +80,7 @@ function libraryHtml(){const products=schema.tables.REF_PRODUCT||[],levels=schem
 // manual: mismo snapshot, misma comprobación de coherencia, un solo cliente HTTP.
 async function requestScenario(e,o,scenario){
   const version=e.lastEngineSnapshotVersion;
-  const r=await fetch(`${state.backendUrl}/v1/scenarios/compare`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({engagement:buildBackendPayload(e),diagnostic:o,scenario})});
+  const r=await fetch(`${state.backendUrl}/v1/scenarios/compare`,{method:'POST',headers:{'Content-Type':'application/json',...(typeof studySync!=='undefined'?studySync.writerHeaders(e.id):{})},redirect:'error',body:JSON.stringify({engagement:buildBackendPayload(e),diagnostic:o,scenario})});
   if(r.status===409)throw new Error('El diagnóstico ya no coincide con los inputs actuales. Recalcula antes de comparar.');
   if(!r.ok)throw new Error(await r.text());
   const j=await r.json();

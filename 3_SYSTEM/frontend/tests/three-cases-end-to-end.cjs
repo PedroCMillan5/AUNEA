@@ -180,7 +180,7 @@ function rellenarTobe(){
 
       // 7 · Ejecución real y resultados medidos: la comparación da su desviación.
       const aprendizaje=await page.evaluate(id=>{
-        const actual=addProjectActual(id,{phase:'Implantación',hours:10,cost:0});
+        const actual=addProjectActual(id,{phase:'Implantación',hours:10,cost:0,evidence:'Registro sintético de implantación'});
         // El resultado medido exige periodo y evidencia: el dominio no acepta un número suelto.
         const medido=addProjectOutcome(id,{field:PROJECT_OUTCOME_FIELDS[0][0],value:8,
           period:'2026',evidence:'Medición sintética de UAT, no cliente real'});
@@ -188,6 +188,7 @@ function rellenarTobe(){
         return JSON.stringify({actual:actual&&actual.ok,medido:medido.ok,
           error:medido.error||'',filas:projectLearning(projectById(id))});},prj.id);
       const medicion=JSON.parse(aprendizaje);
+      assert.equal(medicion.actual,true,caso+' · ejecución real');
       assert.equal(medicion.medido,true,caso+': no se registra el resultado medido: '+medicion.error);
       assert.ok(medicion.filas.length>=1,caso+': no hay comparación estimado/real');
       assert.equal(medicion.filas[0].value,8);
@@ -258,6 +259,53 @@ function rellenarTobe(){
         });
         assert.deepEqual(blocked,[false,null,rev.id,true],'La revisión anterior queda disponible solo para consulta');
         await fresh.close();
+
+        // Phase 3 uses the same invoice and a single study key across subsequent revisions.
+        const backup=page.waitForEvent('download',{timeout:8000});
+        await page.locator('#backupStudy').click();
+        const exported=JSON.parse(fs.readFileSync(await (await backup).path(),'utf8'));
+        assert.equal(exported.state.engagements.length,1);
+        assert.equal(exported.state.projects[0].id,prj.id);
+        const ticket=page.waitForEvent('download',{timeout:8000});
+        await page.locator('#startStudySync').click();
+        const file=await (await ticket).path();
+        const oldWriter=await page.evaluate(()=>studySync.writerHeaders(currentEng().id));
+        assert.ok(oldWriter['X-Aunea-Writer']);
+        const addCost=()=>{const p=state.projects[0];
+          const added=addProjectActual(p.id,{phase:'Entrega',hours:2,evidence:'Registro sintético'});
+          return added.ok&&saveState('Entrega de prueba')};
+        assert.equal(await page.evaluate(addCost),true);
+        await page.waitForFunction(()=>studySync.summary(currentEng().id)==='Sincronizado · v2',null,{timeout:8000});
+        const nextContext=await browser.newContext(),target=await nextContext.newPage();
+        await target.addInitScript(url=>{
+          if(!localStorage.getItem('aunea_internal_v1'))
+            localStorage.setItem('aunea_internal_v1',JSON.stringify({backendUrl:url}));
+        },backend);
+        await target.goto(origin+'/index.html');
+        await target.waitForFunction(url=>state.backendOnline&&state.backendUrl===url&&schema?.fields?.length,backend);
+        await target.evaluate(()=>{state.activePage='admin';render()});
+        const select=target.waitForEvent('filechooser');
+        await target.locator('#openStudyKey').click();
+        await (await select).setFiles(file);
+        await target.locator('#takeStudySync').waitFor({state:'visible',timeout:8000});
+        assert.equal(await target.evaluate(()=>state.engagements.length),0,'La vista previa no importa datos');
+        await target.locator('#takeStudySync').click();
+        await target.waitForFunction(()=>state.projects.length===1,null,{timeout:8000});
+        await target.reload();
+        await target.waitForFunction(()=>state.backendOnline&&schema?.fields?.length);
+        const after=await target.evaluate(async()=>{
+          const e=await verifyReviewedOutput(currentEng()),p=recordImplementationDecision(e).project;
+          return [p.id,approvedOutputReview(e).id,state.projects.length,p.outcomes[0].value,
+            p.actuals.at(-1).hours,state.opportunities.length,state.interactions.length,buildResultsProjection(e)]});
+        assert.deepEqual(after,[prj.id,rev.id,1,8,2,1,1,published]);
+        const prior=await page.request.post(approval.url(),{headers:oldWriter,data:approval.request().postDataJSON()});
+        assert.equal(prior.status(),409,'La anterior sesión no puede registrar una aprobación');
+        assert.equal(await page.evaluate(addCost),true);
+        await page.waitForFunction(()=>studySync.summary(currentEng().id)==='Revisar versión',null,{timeout:8000});
+        assert.equal(await target.evaluate(addCost),true);
+        await target.waitForFunction(()=>studySync.summary(currentEng().id)==='Sincronizado · v4',null,{timeout:8000});
+        await nextContext.close();
+        console.log('FACTURAS · traslado cifrado, guardado automático y exclusión de la sesión anterior · PASS');
         console.log('FACTURAS · PDF y recuperación en segundo navegador sin duplicar proyecto · PASS');
       }
 

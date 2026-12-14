@@ -137,6 +137,7 @@ function persistRecoverySnapshot(reason='recovery',options={}){
           localStorage.removeItem(RESULTS_DISPLAY_KEY);
       }
     }
+    if(typeof studySync!=='undefined')studySync.saved();
     if(typeof publishSessionSnapshot==='function')publishSessionSnapshot(currentEng());
     updateHeader();
     return true;
@@ -274,6 +275,7 @@ async function loadRecoveryCopy(file){
   try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next))}
   catch{throw Error('No hay espacio local suficiente para recuperar esta copia.')}
   clearTimeout(__auneaRecoveryTimer);
+  if(typeof studySync!=='undefined')studySync.detach(next);
   state=next;__auneaSyncedState=recoveryClone(next);
   render();
   return 'Copia recuperada. Estudios recuperados · '+state.engagements.length;
@@ -316,6 +318,7 @@ function importStateBackup(){
       if(parsed.format&&![RECOVERY_FORMAT_VERSION,LEGACY_RECOVERY_FORMAT_VERSION].includes(parsed.format))throw new Error('Formato de backup no reconocido');
       const recovered=normalizeRecoveredState(raw);
       if(!confirm(`Restaurar backup con ${recovered.companies.length} empresas y ${recovered.engagements.length} estudios?`))return;
+      if(typeof studySync!=='undefined')studySync.detach(recovered);
       state=recovered;__auneaSyncedState=recoveryClone(normalizeRecoveredState(JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')));if(!persistRecoverySnapshot('import'))return;audit('Backup JSON restaurado');render();toast('Backup restaurado correctamente.');
     }catch(err){toast('No se pudo restaurar el backup: '+err.message)}
   };

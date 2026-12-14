@@ -127,3 +127,7 @@ QA dirigida: regresiones PG11/TO-BE y consumidores 175 PASS; backend de alternat
 ## 14/12/2026 · AUNEA Internal · Fase 2 · REVIEW
 
 [Contrato de revisión de Sesión 2 y PDF](AUNEA_INTERNAL_FASE2_20261214.md). El servidor registra la aprobación vinculada al estudio, al escenario y al permiso de precio. La consola conserva la vista aprobada para consulta histórica. Las revisiones anteriores al registro requieren nueva aprobación antes de compartirse. La corrección de pruebas de fase 1 ya está integrada en la base de esta entrega.
+
+## 14/12/2026 · AUNEA Internal · Fase 3 · REVIEW
+
+[Recuperación y conciliación de un expediente](AUNEA_INTERNAL_FASE3_20261214.md). Vinculación voluntaria, respaldo local previo, versiones cifradas y toma explícita de la edición en otro navegador. Se mantienen los identificadores, las revisiones aprobadas y el proyecto. El servidor protege las escrituras del estudio vinculado. Sin cambios de responsabilidad en DEC-055.

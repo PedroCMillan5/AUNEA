@@ -4,6 +4,8 @@
 
 | Block_ID | Archivo | Responsabilidad | Fuente | Inputs | Outputs | Efectos | Riesgo | Regresión | Estado |
 |---|---|---|---|---|---|---|---|---|
+| AUNEA-BE-STUDY-SYNC-607 | 3_SYSTEM/backend/aunea_backend/study_versions.py | Versiones cifradas y exclusión de escrituras obsoletas por estudio | DEC-041/050/054/055 | Expediente cifrado y versión de partida | Versión confirmada | SQLite y HTTP | HIGH | three-cases-end-to-end.cjs | REVIEW |
+| AUNEA-FE-STUDY-SYNC-608 | 3_SYSTEM/frontend/services/study-sync.js | Migración individual, conciliación y entrega de la edición | DEC-041/050/054/055 | Estudio y referencias | Copia cifrada y estado de guardado | HTTP y almacenamiento local | HIGH | three-cases-end-to-end.cjs | REVIEW |
 | AUNEA-BE-REVIEW-604 | 3_SYSTEM/backend/aunea_backend/store.py | Registro inmutable de aprobaciones por estudio y versión | DEC-041/053/055 | Referencias y huella | Versión vigente | SQLite | HIGH | test_store.py, three-cases-end-to-end.cjs | REVIEW |
 | AUNEA-BE-REVIEW-API-605 | 3_SYSTEM/backend/aunea_backend/api.py | Aprobación y verificación de la revisión | DEC-041/053/055 | Diagnóstico y solicitud | Referencia validada | HTTP y SQLite | HIGH | three-cases-end-to-end.cjs | REVIEW |
 | AUNEA-FE-REVIEW-SYNC-606 | 3_SYSTEM/frontend/domain/output-review.js | Vincular Sesión 2 y PDF a la autorización del consultor | DEC-041/053/055 | Fuentes selladas y permiso de precio | Revisión registrada | HTTP | HIGH | three-cases-end-to-end.cjs | REVIEW |

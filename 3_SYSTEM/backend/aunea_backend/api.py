@@ -17,6 +17,7 @@ from .system_builder_models import SystemBuilderRequest
 from .orchestrator import Orchestrator
 from .registry import rule_bundle_version, load_registry
 from .store import SQLiteStore
+from .study_versions import register_study_routes
 from .uat import run_canonical_uat
 from .session_time import TimeProjectionRequest, TimeReconciliationRequest, project_session_time, reconcile_session_time
 from .input_coverage import relational_integrity_issues
@@ -31,10 +32,12 @@ app.add_middleware(
     allow_origin_regex=r"^(https?://(localhost|127\.0\.0\.1)(:\d+)?|https://[A-Za-z0-9.-]+\.app\.github\.dev)$",
     allow_credentials=False,
     allow_methods=["GET","POST","PUT","OPTIONS"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type","Authorization","X-Aunea-Writer"],
+    expose_headers=["X-Aunea-Revision","X-Aunea-Owner"],
 )
 store = SQLiteStore(os.environ.get("AUNEA_DB_PATH","aunea_runtime.db"))
 engine = Orchestrator(store=store)
+register_study_routes(app, store)
 
 class ComparePayload(BaseModel):
     engagement: EngagementInput

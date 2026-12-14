@@ -309,7 +309,7 @@ function updateHeader(){
         +`<span class="stage-clock">◷ ${stageWindow(i)}</span>`
       : '';
   }
-  const ss=document.getElementById('saveState');if(ss)ss.textContent=saveStateFailure?'Error al guardar':state.dirty?'Cambios sin guardar':'Guardado local';
+  const ss=document.getElementById('saveState');if(ss)ss.textContent=saveStateFailure?'Error al guardar':state.dirty?'Cambios sin guardar':(typeof studySync!=='undefined'&&studySync.summary(e?.id))||'Guardado local';
   if(typeof refreshFieldSaveIcons==='function')refreshFieldSaveIcons();
   const bb=document.getElementById('backendBadge');if(bb){bb.className=`backend-badge ${state.backendOnline?'online':'offline'}`;bb.innerHTML=`<span></span>${state.backendOnline?`Backend ${esc(state.backendVersion||'online')}`:'Backend no conectado'}`}
   renderRailHead();

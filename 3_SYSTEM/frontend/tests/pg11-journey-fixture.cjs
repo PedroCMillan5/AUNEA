@@ -27,6 +27,11 @@ module.exports=async function setupPg11Journey({kind,backend,caso='invoices',pas
    // sus riesgos contra sus propios pasos, y rehacerlos aquí inventaría un proceso distinto.
    e.answers.DF093='YES';
    e.confirmedAsIs=true;e.confirmedSnapshots=[];e.tobeProposals=[];
+   if(runId){
+     row.interaction.engagementId=e.id;
+     state.opportunities.push(row.opportunity);
+     state.interactions.push(row.interaction);
+   }
    state.companies.push(row.company);state.contacts.push(...row.contacts);state.engagements.push(e);state.activeEngagementId=e.id;
    // Normalize synthetic legacy fields before sealing; reload must not invalidate this UAT snapshot.
    migrateLoadedState();e.confirmedAsIs=true;e.answers.DF093='YES';

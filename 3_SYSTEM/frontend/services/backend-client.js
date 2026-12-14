@@ -66,6 +66,7 @@ checkBackend = async function(){
   if(hit){
     state.backendUrl = hit.baseUrl;
     state.backendOnline = true;
+    if(typeof studySync!=='undefined')studySync.connected();
     state.backendVersion = hit.payload.backend_version;
     if(previousUrl !== hit.baseUrl && typeof audit === 'function') audit(`Backend local detectado en ${hit.baseUrl}`);
     // Backend health is transient UI state. Never rewrite the complete shared diagnostic

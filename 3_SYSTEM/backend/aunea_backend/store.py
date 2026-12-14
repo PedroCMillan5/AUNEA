@@ -10,6 +10,7 @@ import json, sqlite3
 import secrets
 from pathlib import Path
 from typing import Any
+from .study_versions import SCHEMA as STUDY_SCHEMA, require_writer
 from .models import EngagementInput, DiagnosticOutput, ScenarioResult
 
 class SQLiteStore:
@@ -25,7 +26,7 @@ class SQLiteStore:
 
     def _init(self):
         with self._connect() as con:
-            con.executescript('''
+            con.executescript(STUDY_SCHEMA + '''
             CREATE TABLE IF NOT EXISTS engagements (
               engagement_id TEXT PRIMARY KEY,
               payload_json TEXT NOT NULL,
@@ -83,6 +84,8 @@ class SQLiteStore:
 
     def save_engagement(self, value: EngagementInput):
         with self._connect() as con:
+            con.execute("BEGIN IMMEDIATE")
+            require_writer(con, value.engagement_id)
             self._write_input(con, value)
 
     def get_engagement(self, engagement_id: str) -> EngagementInput | None:
@@ -93,6 +96,8 @@ class SQLiteStore:
     def save_output(self, out: DiagnosticOutput, source: EngagementInput | None = None):
         payload=json.dumps(out.model_dump(mode="json"),ensure_ascii=False,sort_keys=True)
         with self._connect() as con:
+            con.execute("BEGIN IMMEDIATE")
+            require_writer(con, out.engagement_id)
             if source is not None:
                 con.execute("""INSERT OR IGNORE INTO diagnostic_revisions
                     (engagement_id,input_hash,rule_bundle_version,economic_version,source_json,output_json)
@@ -105,6 +110,8 @@ class SQLiteStore:
 
     def save_scenario(self, base: DiagnosticOutput, scenario: ScenarioResult):
         with self._connect() as con:
+            con.execute("BEGIN IMMEDIATE")
+            require_writer(con, base.engagement_id)
             con.execute("INSERT OR REPLACE INTO scenario_outputs VALUES (?,?,?,?,?)",
                         (base.engagement_id, base.input_snapshot_hash, base.rule_bundle_version,
                          scenario.scenario_id, scenario.model_dump_json()))
@@ -138,6 +145,8 @@ class SQLiteStore:
         with self._connect() as con:
             con.execute("BEGIN IMMEDIATE" if register else "BEGIN")
             key = diagnostic.engagement_id
+            if register:
+                require_writer(con, key)
             latest = con.execute("""SELECT output_json FROM diagnostic_outputs
                 WHERE engagement_id=? ORDER BY created_at DESC, rowid DESC LIMIT 1""", (key,)).fetchone()
             if not latest or DiagnosticOutput.model_validate_json(latest[0]) != diagnostic:
