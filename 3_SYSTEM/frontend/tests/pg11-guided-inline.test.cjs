@@ -266,7 +266,7 @@ test('PG11 03.3 keeps all nine fields inside four operational design sections',(
  const end=src.indexOf('function createNextTobeVersion',start);
  const content=src.slice(start,end);
  for(const label of ['Transformación y propósito','Funcionamiento futuro',
-   'Recursos y datos de ejecución','tobeFutureTimeReviewHtml(item,sourceStep)'])
+   'Recursos y datos de ejecución','tobeFutureTimeReviewHtml(item,sourceStep,editable)'])
    assert.ok(content.includes(label),label);
  for(const key of ['transformation','problemResolved','automationAi','humanSupervision',
    'controlsRisk','futureActor','tool','inputs','outputs'])

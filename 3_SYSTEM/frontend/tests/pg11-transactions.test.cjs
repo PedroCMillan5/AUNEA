@@ -15,7 +15,7 @@ for(const name of ['invoice','logistics'])test('PG11 source â†’ backend rules â†
    latestTobe:e=>e.tobeProposals.at(-1),confirmedSnapshot:()=>snapshot,tobeEditable:p=>p.status==='DRAFT',
    processDecisionStep:s=>s.step_type==='ST04',now:()=>new Date().toISOString(),markDirty(){},
    saveState:()=>{if(fail)return false;disk=JSON.stringify(e);return true;}};
- vm.createContext(ctx);vm.runInContext(block('AUNEA-FE-PG11-FUTURE-FLOW-228')+'\n'+block('AUNEA-FE-PG11-TRANSACTION-332')+'\n'+block('AUNEA-FE-PG11-INTEGRATION-PROJECTION-341'),ctx);
+ vm.createContext(ctx);vm.runInContext(block('AUNEA-FE-PG11-TIME-COMPARISON-600')+'\n'+block('AUNEA-FE-PG11-FUTURE-FLOW-228')+'\n'+block('AUNEA-FE-PG11-TRANSACTION-332')+'\n'+block('AUNEA-FE-PG11-INTEGRATION-PROJECTION-341'),ctx);
  let p=ctx.latestTobe(e);p.flow=ctx.tobeFlowOwner(e,p);const immutable=JSON.stringify(snapshot);
  const preview=candidate=>({engagementId:e.id,version:p.version,before:ctx.tobeDesignState(p),
    candidate,conditionsAcknowledged:true,keepFindingsAcknowledged:true,

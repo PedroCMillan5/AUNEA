@@ -5,6 +5,8 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'..');
 const code=fs.readFileSync(path.join(root,'pages/comparison.js'),'utf8');
+const timing=fs.readFileSync(path.join(root,'domain/tobe-model.js'),'utf8')
+  .match(/\/\/ \[AUNEA-FE-PG11-TIME-COMPARISON-600\] START[\s\S]*?\/\/ \[AUNEA-FE-PG11-TIME-COMPARISON-600\] END/)[0];
 const process=fs.readFileSync(path.join(root,'domain/process.js'),'utf8');
 // Load the real shared semantic owner in the isolated PG12 runtime harness.
 const semanticCore=fs.readFileSync(path.join(root,'core/state.js'),'utf8');
@@ -100,7 +102,7 @@ function harness(){
     auneaEmptyState:()=>'<p>Esperando revisión</p>',
     state:{activePage:'comparacion'}
   };
-  const api=vm.runInNewContext(semanticBlock+'\n'+regionBlock+'\n'+disclosureBlock+'\n'+modeBlock+'\n'+dataBlock+'\n'+code+
+  const api=vm.runInNewContext(semanticBlock+'\n'+regionBlock+'\n'+disclosureBlock+'\n'+modeBlock+'\n'+dataBlock+'\n'+timing+'\n'+code+
     ';({pg12OverlayModel,pg12OverlayHtml,pg12ComparisonCounters,pg12CountAuditHtml,pg12OriginalSignals,tobeComparisonPage})',context);
   return {api,proposal,engagement,nativeCalls,context};
 }
@@ -121,7 +123,11 @@ test('PG12 renders exactly one map with three layer modes and no split view',()=
   assert.equal((html.match(/data-aunea-ui-level="section"/g)||[]).length,3);
   assert.equal((html.match(/data-aunea-ui-level="subsection"/g)||[]).length,1);
   assert.match(html,/data-aunea-ui-level="block"/);
-  assert.equal((html.match(/data-aunea-ui-level="datum"/g)||[]).length,6);
+  const fields=['Responsable AS-IS','Responsable TO-BE','Herramienta AS-IS','Herramienta TO-BE',
+    'Entradas TO-BE','Salidas TO-BE','Trabajo activo AS-IS por ejecución','Trabajo activo TO-BE estimado',
+    'Diferencia por ejecución','Supuesto del consultor'];
+  assert.equal((html.match(/data-aunea-ui-level="datum"/g)||[]).length,fields.length);
+  for(const label of fields)assert.ok(html.includes(label),label);
   assert.doesNotMatch(html,/data-tobe-select/);
 });
 test('PG12 retains original SÍ/NO routes and the read-only future route layer',()=>{

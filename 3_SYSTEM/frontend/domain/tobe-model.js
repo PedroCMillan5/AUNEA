@@ -43,6 +43,7 @@ function tobeActivityDesignIssue(item){
     return 'Describe el control y el riesgo que atiende en '+name+'.';
   if(item.transformation==='Requiere decisión humana'&&!tobeMeaningfulDesignValue(item.humanSupervision))
     return 'Define qué debe decidir la persona responsable en '+name+'.';
+  if(tobeTimeNeedsSource(item))return 'Explica el supuesto del tiempo futuro de '+name+'.';
   return null;
 }
 // [AUNEA-FE-PG11-SINGLE-DECISION-356] END
@@ -68,7 +69,7 @@ function tobeRequiredFields(item){
   if(TOBE_AI_TRANSFORMATIONS.includes(t))out.push('automationAi','humanSupervision');
   if(t==='Requiere decisión humana'&&!out.includes('humanSupervision'))out.push('humanSupervision');
   // El supuesto sólo se exige si hay un tiempo futuro escrito: no es obligatorio de entrada.
-  if(String(item?.futureTime||'').trim())out.push('futureTimeAssumption');
+  if(String(item?.futureTime??'').trim())out.push('futureTimeAssumption');
   return Object.freeze(out);
 }
 // [AUNEA-FE-PG11-REQUIRED-FIELDS-590] END
@@ -82,14 +83,43 @@ function tobeRequiredFields(item){
 // SIDE_EFFECTS: ninguno. No estima, no monetiza, no toca el expediente.
 function tobeFutureTimeComparison(item,sourceStep){
   const v=sourceStep?.active_time, baseline=Number(v);
-  const hasBaseline=v!==null&&v!==undefined&&v!==''&&Number.isFinite(baseline)&&baseline>=0;
-  const escrito=String(item?.futureTime||'').trim();
+  const hasBaseline=(typeof v==='number'||(typeof v==='string'&&v.trim()!==''))&&
+    Number.isFinite(baseline)&&baseline>=0;
+  const escrito=String(item?.futureTime??'').trim();
   const m=escrito.match(/^(\d+(?:[.,]\d+)?)\s*(?:min|mins|minuto|minutos)$/i);
   const future=m?Number(m[1].replace(',','.')):NaN;
   const comparable=hasBaseline&&Number.isFinite(future)&&future>=0;
   return {hasBaseline,baseline:hasBaseline?baseline:null,escrito,
     future:Number.isFinite(future)?future:null,comparable,
     delta:comparable?baseline-future:null};
+}
+function tobeTimeNeedsSource(item){
+  return !!String(item?.futureTime??'').trim()&&!String(item?.futureTimeAssumption||'').trim();
+}
+// A typed number inherits the unit printed on the control. Never rewrite a legacy value on load.
+function tobeMinutesInput(value){
+  const text=String(value??'').trim();
+  return /^\d+(?:[.,]\d+)?$/.test(text)?text+' min':text;
+}
+// PG11 and PG12 present the same hypothesis per execution. No inference from graph changes.
+function tobeDocumentedTime(item,sourceStep){
+  const c=tobeFutureTimeComparison(item,item.isAddition?null:sourceStep);
+  const assumption=String(item.futureTimeAssumption||'').trim();
+  const removed=item.transformation==='Se elimina';
+  const reason=removed?'Actividad retirada':!c.escrito?'Sin estimación':
+    c.future===null?'Revisa la duración en minutos':!assumption?'Falta justificar el tiempo futuro':
+    item.isAddition?'Actividad nueva':!c.hasBaseline?'Sin tiempo activo de origen':'';
+  return {baseline:c.baseline,estimated:removed||!assumption?null:c.future,
+    delta:reason?null:c.delta,reason,assumption,raw:c.escrito};
+}
+function tobeTimeLabels(item,sourceStep){
+  const t=tobeDocumentedTime(item,sourceStep);
+  const minutes=n=>n.toLocaleString('es-ES',{maximumFractionDigits:8})+' min';
+  return {current:t.baseline===null?'Sin referencia':minutes(t.baseline),
+    future:t.estimated===null?t.reason:minutes(t.estimated),
+    change:t.delta===null?t.reason:t.delta===0?'Sin cambio':
+      minutes(Math.abs(t.delta))+(t.delta>0?' menos':' más'),
+    comparable:t.delta!==null,assumption:t.assumption,raw:t.raw};
 }
 // [AUNEA-FE-PG11-TIME-COMPARISON-600] END
 
@@ -136,7 +166,7 @@ function tobeReviewBlockers(e,p){
     if(item.transformation!=='Se mantiene'&&!tobeMeaningfulRationale(item.problemResolved))
       {add(id,name,'Completa «'+tobeTransformationRationaleLabel(item.transformation)+
         '» en '+name+' con una justificación concreta; «NO» no es suficiente.');continue}
-    if(String(item.futureTime||'').trim()&&!String(item.futureTimeAssumption||'').trim())
+    if(tobeTimeNeedsSource(item))
       {add(id,name,'El tiempo futuro de '+name+' requiere un supuesto trazable.');continue}
     if(item.transformation!=='Se elimina'&&['inputs','outputs'].some(k=>
       selectedOtherMissingDetail(fieldOptions('OS_ARTIFACT_TYPE'),

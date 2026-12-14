@@ -31,6 +31,7 @@ function realProcessDecisionStep(){
   return fn;
 }
 const processDecisionStepReal=realProcessDecisionStep();
+const timeBlock=src.match(/\/\/ \[AUNEA-FE-PG11-TIME-COMPARISON-600\] START[\s\S]*?\/\/ \[AUNEA-FE-PG11-TIME-COMPARISON-600\] END/)[0];
 const block=src.match(/\/\/ \[AUNEA-FE-PG11-FUTURE-FLOW-228\] START[\s\S]*?\/\/ \[AUNEA-FE-PG11-FUTURE-FLOW-228\] END/)?.[0];
 if(!block)throw Error('Missing future-flow owner contract');
 function harness(source){
@@ -55,7 +56,7 @@ function harness(source){
  const renderer=fs.readFileSync(path.join(__dirname,'../ui/renderer.js'),'utf8');
  const shared=renderer.match(/\/\/ \[AUNEA-FE-GLOBAL-DISCLOSURE-450\] START[\s\S]*?\/\/ \[AUNEA-FE-GLOBAL-DISCLOSURE-450\] END/)?.[0];
  assert.ok(shared,'Shared disclosure owner must exist');
- vm.runInContext(shared+'\n'+block,sandbox);
+ vm.runInContext(shared+'\n'+timeBlock+'\n'+block,sandbox);
  const run=(name,...args)=>sandbox[name](e,p,...args);
  return {e,p,snapshot,run};
 }
@@ -431,7 +432,7 @@ test('PG11 rejects empty and inherited NO rationale without modifying source',()
   assert.doesNotMatch(src,/Falta la revisión humana de las propuestas IA de esta versión TO-BE/);
 });
 test('PG11 review rejects P4 NO rationale but never depends on whole-IA acceptance',()=>{
-  const functionNames=['tobeMeaningfulRationale','tobeTransformationRationaleLabel','tobeMeaningfulDesignValue','tobeReviewBlockers','tobeReviewReadiness'];
+  const functionNames=['tobeMeaningfulRationale','tobeTransformationRationaleLabel','tobeMeaningfulDesignValue','tobeTimeNeedsSource','tobeReviewBlockers','tobeReviewReadiness'];
   const code=functionNames.map(name=>{
     const first=src.indexOf('function '+name+'('),end=src.indexOf('\n}\n',first);
     assert.ok(first>=0&&end>first,name);

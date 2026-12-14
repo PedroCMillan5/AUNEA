@@ -326,6 +326,7 @@ function registerInternalWorkPages(){
     if(!panel&&!button)return;
     const e=currentEng(),p=latestTobe(e);
     if(!e||!p||typeof tobeReviewBlockers!=='function')return;
+    if(document.getElementById('tobeDesignGroup05'))refreshTobeTimeReview(e,p);
     const blockers=tobeReviewBlockers(e,p),count=blockers.length;
     if(panel){
       if(typeof tobeBlockersMarkup==='function')panel.innerHTML=tobeBlockersMarkup(blockers);

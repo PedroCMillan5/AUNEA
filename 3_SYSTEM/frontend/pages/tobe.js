@@ -3,7 +3,10 @@ function saveTobeFromDom(e){
   const beforeFields=p.aiDraft?.proposal?JSON.parse(JSON.stringify(p.items)):null;
   document.querySelectorAll('[data-tobe-item]').forEach(el=>{
     const item=[...p.items,...tobeAddedSteps(p)].find(x=>x.id===el.dataset.tobeItem);
-    if(item)item[el.dataset.tobeField]=el.value;
+    if(item){
+      const key=el.dataset.tobeField;
+      item[key]=key==='futureTime'&&el.value!==el.defaultValue?tobeMinutesInput(el.value):el.value;
+    }
   });
   document.querySelectorAll('[data-tobe-catalog-item]').forEach(box=>{
     const item=[...p.items,...tobeAddedSteps(p)].find(x=>String(x.id)===box.dataset.tobeCatalogItem);
@@ -217,8 +220,8 @@ const TOBE_FIELD_HELP={
  automationAi:'Distingue qué se automatiza con reglas y qué requiere IA, si corresponde.',
  humanSupervision:'Indica quién valida, autoriza o atiende excepciones y en qué momento.',
  controlsRisk:'Describe los riesgos aplicables, controles previstos y pruebas de cumplimiento.',
- futureTime:'Introduce un tiempo futuro con unidad únicamente si está sustentado por un supuesto.',
- futureTimeAssumption:'Explica la fuente, condiciones y límites del tiempo futuro propuesto.'
+ futureTime:'Escribe los minutos de trabajo previstos para una ejecución. Deja el campo vacío si careces de una estimación.',
+ futureTimeAssumption:'Si indicas un tiempo, explica qué cambia y en qué observación o supuesto te basas.'
 };
 // [AUNEA-FE-PG11-TRANSFORMATION-UX-258] START
 // Same persisted field in every state; only its visible label, guidance and
@@ -803,39 +806,47 @@ function tobeIntegrationProjection(e,p){
 // [AUNEA-FE-PG11-INTEGRATION-PROJECTION-341] END
 
 
-// [AUNEA-FE-PG11-TIME-REVIEW-352] START — read-only comparison with evidence.
-function tobeFutureTimeReviewHtml(item,sourceStep){
-  // El calculo es de dominio: tobeFutureTimeComparison. Aqui solo se pinta.
-  const c=tobeFutureTimeComparison(item,sourceStep);
-  const {hasBaseline,baseline,future,comparable}=c, previous=c.escrito;
-  const round=n=>String(Math.round(n*100)/100);
-  let comparison='<p><b>Estimación futura:</b> aún no puede calcularse con evidencia suficiente. '+
-    'No tienes que inventar una duración: la reducción debe derivarse de una intervención concreta '+
-    'y de parámetros de ejecución verificables antes de estimar escenarios.</p>';
-  if(comparable){
-    const delta=c.delta;
-    comparison='<p><b>Tiempo futuro ya registrado:</b> '+esc(round(future))+' min por ejecución. '+
-      '<b>Diferencia calculada:</b> '+esc(round(Math.abs(delta)))+' min '+
-      (delta>=0?'menos':'más')+' por ejecución. No constituye un ahorro validado.</p>'+
-      '<p><b>Supuesto guardado:</b> '+esc(item.futureTimeAssumption||
-      'Sin evidencia documentada para acreditar la estimación.')+'</p>';
-  }else if(previous){
-    comparison+='<p><b>Valor anterior preservado:</b> '+esc(previous)+
-      '. No es comparable hasta documentar la unidad y el supuesto.</p>';
-  }
-  return auneaUiDisclosureStart({id:'tobeDesignGroup05',sourceId:item.sourceStepId,variant:'group',
+// [AUNEA-FE-PG11-TIME-REVIEW-352] START — Tiempo activo estimado por ejecución.
+// SOURCE: Simulator §§36–37, DEC-050/075. INPUTS: pinned step and versioned TO-BE fields.
+// OUTPUTS: editable draft only, comparable hypothesis. SIDE_EFFECTS: existing autosave. RISK: MEDIUM.
+function tobeTimeSummary(t){
+  return t.comparable?'Actual '+t.current+' · Propuesto '+t.future+' · '+t.change:
+    t.change==='Sin estimación'?'Opcional · Actual '+t.current:t.change;
+}
+function tobeFutureTimeReviewHtml(item,sourceStep,editable){
+  const t=tobeTimeLabels(item,sourceStep);
+  const fields=editable?'<div class="form-grid tobe-design-fields">'+
+    tobeField(item,'futureTime','Trabajo activo futuro (min por ejecución)',item.futureTime)+
+    tobeField(item,'futureTimeAssumption','Supuesto y fuente',item.futureTimeAssumption,'textarea')+
+    '</div>':'<div class="tobe-time-readout"><p>Tiempo registrado · '+esc(t.raw||'Sin estimación')+
+      '</p><p>Supuesto · '+esc(t.assumption||'Sin documentar')+'</p></div>';
+  return auneaUiDisclosureStart({id:'tobeDesignGroup05',sourceId:tobeFlowItemId(item),variant:'group',
       className:'tobe-design-time tobe-design-group',number:'05',title:'Tiempo futuro y estimación',
-      description:'Cálculo con datos comparables, no captura manual',
-      // Grupo 05: el tiempo futuro no es obligatorio de entrada y su supuesto sólo se exige si
-      // se escribe un tiempo. Empieza plegado salvo que sea justo lo que falta.
-      open:auneaUiDisclosureOpen('tobeDesignGroup05',item.sourceStepId,
+      description:tobeTimeSummary(t),
+      open:auneaUiDisclosureOpen('tobeDesignGroup05',tobeFlowItemId(item),
         TOBE_FIELD_GROUP[tobePendingFieldKey(item)]==='05')})+
-    '<div class="tobe-time-readout">'+
-      '<p><b>Trabajo activo AS-IS:</b> '+(hasBaseline?esc(round(baseline))+' min por ejecución':
-        'Sin tiempo de referencia comparable.')+'</p>'+
-      comparison+
-      '<p class="field-help">La espera no se suma al trabajo activo y la capacidad liberada no equivale a ahorro de caja.</p>'+
-    '</div>'+auneaUiDisclosureEnd();
+    '<p class="field-help">Trabajo activo AS-IS · '+esc(t.current)+
+    ' por ejecución. Se excluye la espera. La diferencia es una hipótesis de tiempo.</p>'+
+    fields+auneaUiDisclosureEnd();
+}
+// Only replace the summary and the conditional mark. Keep focus and the typed value intact.
+function refreshTobeTimeReview(e,p){
+  const group=document.getElementById('tobeDesignGroup05');
+  if(!group||!tobeEditable(p))return;
+  const item=tobeFlowItem(e,p,group.dataset.sourceStepId);
+  if(!item)return;
+  const step=tobeProposalSourceSteps(e,p).find(s=>String(s.id)===String(item.sourceStepId));
+  const summary=group.querySelector('.aunea-ui-disclosure__description');
+  if(summary)summary.textContent=tobeTimeSummary(tobeTimeLabels(item,step));
+  const input=group.querySelector('[data-tobe-field="futureTimeAssumption"]');
+  if(!input)return;
+  const required=tobeFieldRequired(item,'futureTimeAssumption'),field=input.closest('.field');
+  input.setAttribute('aria-required',String(required));
+  if(required)field.dataset.tobeRequired='1';
+  else delete field.dataset.tobeRequired;
+  const mark=field.querySelector('.tobe-required-mark');
+  if(required&&!mark)field.querySelector('label').insertAdjacentHTML('beforeend',tobeRequiredMark(item,'futureTimeAssumption'));
+  if(!required&&mark)mark.remove();
 }
 // [AUNEA-FE-PG11-TIME-REVIEW-352] END
 // [AUNEA-FE-PG11-UNIFIED-DECISIONS-357] START
@@ -1077,7 +1088,7 @@ function tobeInspectorHtml(e,p){
       auneaUiDisclosureEnd()+
       tobeDecisionReadoutHtml(e,p,item)+
       tobeOptimizationPanelHtml(e,p,item)+
-      tobeFutureTimeReviewHtml(item,sourceStep)+
+      tobeFutureTimeReviewHtml(item,sourceStep,editable)+
       '<div class="tobe-guided-field-actions">'+
         (editable?'<button type="button" class="btn btn-outline" data-tobe-guided-save="1">Guardar borrador</button>':'')+
         '<button type="button" class="btn btn-outline" data-tobe-guided-check="1">Comprobar requisitos</button>'+

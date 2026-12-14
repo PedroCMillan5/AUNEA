@@ -203,6 +203,7 @@ function tobeComparisonDetail(e,p,sourceId){
     original=(source?.processSteps||[]).find(s=>String(s.id)===String(item?.sourceStepId)),
     name=item?tobeFlowItemName(item):'';
   if(!item)return '<p class="tobe-muted">Selecciona una actividad del mapa para ver el cambio y su evidencia.</p>';
+  const time=tobeTimeLabels(item,original);
   const removed=item.transformation==='Se elimina',added=!!item.isAddition,
     label=added?'Actividad nueva':removed?'Actividad retirada':'Actividad transformada',
     sourceName=original?.step_name||item.sourceStepName||'Sin correspondencia',
@@ -221,6 +222,10 @@ function tobeComparisonDetail(e,p,sourceId){
     '<dl class="pg12-before-after">'+
       initial('Responsable AS-IS',originalOwner)+initial('Responsable TO-BE',removed?'Actividad eliminada':owner)+
       initial('Herramienta AS-IS',originalTool)+initial('Herramienta TO-BE',removed?'Actividad eliminada':tool)+
+      initial('Trabajo activo AS-IS por ejecución',time.current)+
+      initial('Trabajo activo TO-BE estimado',time.future)+
+      initial('Diferencia por ejecución',time.change)+
+      initial('Supuesto del consultor',time.assumption||'Sin documentar')+
       initial('Entradas TO-BE',removed?'No aplica':tobeArtifactDisplay(item.inputs,item._details?.inputs))+
       initial('Salidas TO-BE',removed?'No aplica':tobeArtifactDisplay(item.outputs,item._details?.outputs))+
       '</dl>'+
@@ -259,12 +264,14 @@ function tobeComparisonPage(){
     selector='<nav class="pg12-view-selector" aria-label="Capas del mapa">'+options.map(([value,label])=>
       auneaUiModeButton('data-pg12-view',value,label,__auneaPg12View===value)
     ).join('')+'</nav>';
+  const originals=new Map(source.processSteps.filter(s=>s.status!=='SUPERSEDED').map(s=>[String(s.id),s]));
   const rows=items.map(item=>{
+    const time=tobeTimeLabels(item,originals.get(String(item.sourceStepId)));
     const name=tobeFlowItemName(item);
     const button='<button type="button" class="btn btn-outline btn-small" data-pg12-source="'+
       attr(tobeFlowItemId(item))+'">'+esc(name)+'</button>';
     return auneaUiTableRow([button,item.isAddition?'No existía':item.sourceStepName||name,
-      item.transformation||'Pendiente',
+      item.transformation||'Pendiente',time.current,time.future,time.change,
       motivoDeDisenyo(item,'No disponible con evidencia suficiente')],[0]);
   }).join('');
   const diagnostic=currentDiagnosticOutput(e),pt=diagnostic?.process_time_projection||null;
@@ -296,14 +303,14 @@ function tobeComparisonPage(){
       auneaUiStructureStart('section',{className:'aunea-ui-work-surface pg12-secondary'})+
         auneaUiDisclosureStart({variant:'legacy',className:'pg12-changes-disclosure',
          title:'02 · Listado de cambios ('+items.length+' actividades)'})+
-        '<p class="aunea-ui-section-caption">Vista textual secundaria; las decisiones originales y futuras se consultan seleccionando una actividad.</p>'+
+        '<p class="aunea-ui-section-caption">Tiempos de trabajo activo por ejecución. Selecciona la actividad para ver el supuesto y los controles. Los tiempos de rutas alternativas no se suman.</p>'+
         auneaUiTableSearch('pg12ChangesTable','Buscar actividad en el listado',__auneaPg12TableQuery)+
-        auneaUiDataTable(['Actividad','Origen','Transformación','Problema que resuelve'],rows,
+        auneaUiDataTable(['Actividad','Origen','Transformación','Actual','Propuesto','Diferencia','Problema que resuelve'],rows,
           {id:'pg12ChangesTable'})+auneaUiDisclosureEnd()+
       auneaUiStructureEnd('section')+
       auneaUiStructureStart('section',{className:'aunea-ui-work-surface pg12-secondary'})+'<header><span class="tobe-eyebrow">03 · MÉTRICAS COMPARABLES</span>'+
         '<h2 class="aunea-ui-section-title">Impactos documentados</h2>'+
-        '<p class="aunea-ui-section-caption">Valores procedentes del backend. Sin atribuir beneficios futuros no validados.</p></header>'+
+        '<p class="aunea-ui-section-caption">El diagnóstico aporta los tiempos anuales actuales. Las diferencias por ejecución no determinan por sí solas el ahorro anual.</p></header>'+
         metrics+auneaUiStructureEnd('section')+'</main>';
 }
 // [AUNEA-FE-PG12-OVERLAY-VIEW-470] END

@@ -47,6 +47,19 @@ async function main(){
     });
     assert.equal(before.status,'DRAFT');
     assert.equal(before.steps,4);
+    // Edit the actual PG11 controls. The synthetic first step takes three active minutes.
+    const group=page.locator('#tobeDesignGroup05');
+    await group.locator('summary').click();
+    const minutes=group.locator('[data-tobe-field="futureTime"]');
+    const assumption=group.locator('[data-tobe-field="futureTimeAssumption"]');
+    await minutes.fill('1,5');
+    await page.waitForFunction(()=>document.querySelector('#tobeDesignGroup05 summary')
+      ?.textContent.includes('Falta justificar'));
+    assert.equal(await minutes.evaluate(el=>document.activeElement===el),true);
+    await assumption.fill('Hipótesis de lectura automática con revisión manual');
+    await page.waitForFunction(()=>document.querySelector('#tobeDesignGroup05 summary')
+      ?.textContent.includes('1,5 min menos'));
+    await page.locator('#saveTobe').click();
     await json(page,()=>{state.activePage='comparacion';render();});
     assert.match(await page.locator('#content').innerText(),/TO-BE revisado requerido/,
       'DRAFT must not be accessible in PG12');
@@ -79,6 +92,10 @@ async function main(){
     assert.equal(await page.locator('.pg12-native-map .process-graph-board').count(),1);
     assert.equal(await page.locator('.pg12-native-map .process-graph-cell').count(),6,
       'Canonical map has start, four real steps and end');
+    const detail=page.locator('#pg12SelectedDetail');
+    assert.match(await detail.innerText(),/1,5 min menos/);
+    assert.match(await detail.innerText(),/Hipótesis de lectura automática con revisión manual/);
+    assert.match(await page.locator('#pg12ChangesTable tbody tr').first().textContent(),/1,5 min menos/);
     const buttons=await json(page,()=>[...document.querySelectorAll('.pg12-view-selector [data-pg12-view]')]
       .map(b=>({mode:b.dataset.pg12View,align:getComputedStyle(b).alignItems,
         justify:getComputedStyle(b).justifyContent,

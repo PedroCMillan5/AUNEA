@@ -53,3 +53,16 @@ test('no estima, no monetiza y no toca el expediente', ()=>{
     ['baseline','comparable','delta','escrito','future','hasBaseline'],
     'no devuelve euros ni ahorro: eso no es suyo');
 });
+
+test('PG11 y PG12 solo comparan hipótesis justificadas por ejecución',()=>{
+  const item={futureTime:ctx.tobeMinutesInput('1,5'),futureTimeAssumption:'Ensayo local'};
+  const compare=(patch={},step={active_time:3,wait_time:120})=>ctx.tobeDocumentedTime({...item,...patch},step);
+  assert.equal(compare().delta,1.5);
+  assert.equal(compare({futureTime:'0 min'}).delta,3);
+  assert.equal(compare({futureTime:'4 min'}).delta,-1);
+  assert.equal(compare({futureTime:'3 min'}).delta,0);
+  for(const patch of [{futureTimeAssumption:' '},{isAddition:true},{transformation:'Se elimina'},{futureTime:'dos horas'}])
+    assert.equal(compare(patch).delta,null);
+  assert.equal(compare({},{active_time:' '}).delta,null);
+  assert.equal(compare({isAddition:true}).estimated,1.5);
+});

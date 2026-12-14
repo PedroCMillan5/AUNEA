@@ -181,7 +181,7 @@ function tobeFlowIntegrity(e,p){
       return 'Describe el problema u oportunidad diagnosticada que justifica la actividad '+tobeFlowItemName(added)+'.';
     if(!String(added.futureActor||'').trim())
       return 'Indica responsable futuro de '+tobeFlowItemName(added)+'.';
-    if(String(added.futureTime||'').trim()&&!String(added.futureTimeAssumption||'').trim())
+    if(tobeTimeNeedsSource(added))
       return 'El tiempo futuro de '+tobeFlowItemName(added)+' requiere un supuesto explícito.';
   }
   const outgoing=new Map();

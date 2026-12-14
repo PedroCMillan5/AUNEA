@@ -52,6 +52,7 @@ function harness(blockers){
     tobeEditable:()=>true,
     saveTobeFromDom:e=>{saves.push(e);return true},
     markDirty:message=>dirty.push(message),
+    tobeMaybeAdvanceActivity(){},
     tobeReviewBlockers:()=>pending,
     tobeBlockersMarkup:list=>list.length?'<ul>'+list.map(b=>'<li>'+b.name+'</li>').join('')+'</ul>':''
   };
