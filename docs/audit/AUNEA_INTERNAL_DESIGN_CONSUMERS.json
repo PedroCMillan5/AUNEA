@@ -722,6 +722,7 @@
             "domain/process.js",
             "pages/projects.js",
             "ui/shell.js",
+            "services/persistence.js",
             "uat/visible.js",
             "pages/internal-work-events.js",
             "domain/internal-ai-pilot.js",
@@ -887,6 +888,7 @@
             "pages/tobe-review.js",
             "pages/crm-contacts.js",
             "pages/session-display.js",
+            "services/persistence.js",
             "uat/visible.js",
             "pages/internal-work-events.js",
             "domain/internal-ai-pilot.js",
@@ -1752,7 +1754,7 @@
       "path": "domain/result-context.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-RESULT-CONTEXT-368",
-      "lines": 21,
+      "lines": 26,
       "family": [
         "Resultados / PG10"
       ],
@@ -1782,7 +1784,7 @@
       "path": "pages/results.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-RESULTS-VIEW-010",
-      "lines": 596,
+      "lines": 600,
       "family": [
         "Resultados / PG10"
       ],
@@ -1880,7 +1882,7 @@
       "path": "pages/results-analysis.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PG10-ANALYSIS-UX-166",
-      "lines": 188,
+      "lines": 190,
       "family": [
         "Resultados / PG10"
       ],
@@ -1922,7 +1924,7 @@
       "path": "pages/results-official.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-RESULTS-OFFICIAL-PAGES-410",
-      "lines": 236,
+      "lines": 269,
       "family": [
         "Resultados / PG10"
       ],
@@ -2310,7 +2312,7 @@
       "path": "domain/output-review.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-OUTPUT-REVIEW-010",
-      "lines": 38,
+      "lines": 47,
       "family": [
         "Comparación / posterior"
       ],
@@ -2493,7 +2495,7 @@
       "path": "pages/session-display.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PAGE-SESSION-DISPLAY-010",
-      "lines": 355,
+      "lines": 364,
       "family": [
         "Sesión / PG01–PG09"
       ],
@@ -2759,7 +2761,7 @@
       "path": "services/engine-adapter.js",
       "layer": "services",
       "blockId": "AUNEA-FE-ENGINE-ADAPTER-020",
-      "lines": 481,
+      "lines": 483,
       "family": [
         "Transversal / engine"
       ],
@@ -2802,7 +2804,7 @@
       "path": "domain/project.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-PROJECT-LINK-010",
-      "lines": 51,
+      "lines": 70,
       "family": [
         "Comparación / posterior"
       ],
@@ -2833,7 +2835,7 @@
       "path": "ui/shell.js",
       "layer": "ui",
       "blockId": "AUNEA-FE-SHELL-NAV-010",
-      "lines": 260,
+      "lines": 261,
       "family": [
         "CRM / PG00",
         "Transversal / engine"
@@ -2879,17 +2881,19 @@
       "path": "services/persistence.js",
       "layer": "services",
       "blockId": "AUNEA-FE-PERSIST-050",
-      "lines": 218,
+      "lines": 326,
       "family": [
         "Transversal / engine"
       ],
       "view": false,
       "inlineStyleAttributes": 0,
       "referencedCssClasses": [
+        "btn",
         "complete",
         "modal",
         "open",
         "selected",
+        "status",
         "tab"
       ]
     },
@@ -4676,6 +4680,7 @@
         "domain/process.js",
         "pages/projects.js",
         "ui/shell.js",
+        "services/persistence.js",
         "uat/visible.js",
         "pages/internal-work-events.js",
         "domain/internal-ai-pilot.js",
@@ -13451,6 +13456,7 @@
         "pages/tobe-review.js",
         "pages/crm-contacts.js",
         "pages/session-display.js",
+        "services/persistence.js",
         "uat/visible.js",
         "pages/internal-work-events.js",
         "domain/internal-ai-pilot.js",
@@ -19160,6 +19166,7 @@
           "domain/process.js",
           "pages/projects.js",
           "ui/shell.js",
+          "services/persistence.js",
           "uat/visible.js",
           "pages/internal-work-events.js",
           "domain/internal-ai-pilot.js",
