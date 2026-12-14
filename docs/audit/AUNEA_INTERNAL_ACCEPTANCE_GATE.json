@@ -1,10 +1,10 @@
 {
-  "source_head": "0522b2d269517b193a4b845503f6bf3b60398dba",
-  "generated_at": "2026-12-14T15:56:29.382066+00:00",
+  "source_head": "afc9b66dc436fbf475c81c367f7a3730f01d702c",
+  "generated_at": "2026-12-14T15:59:25.731931+00:00",
   "checks": {
     "backend_pytest": "success",
     "frontend_node": "failure",
-    "chromium_ua": "success"
+    "chromium_ua": "failure"
   },
   "overall": "FAIL_OR_BLOCKED",
   "scope": "Automated GitHub Actions checks; does not replace manual Windows/browser visual acceptance."
