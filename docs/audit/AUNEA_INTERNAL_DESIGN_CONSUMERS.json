@@ -1773,7 +1773,7 @@
       "path": "domain/tobe-model.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-PG11-REVIEW-GATE-199",
-      "lines": 220,
+      "lines": 250,
       "family": [
         "Trabajo interno / PG11"
       ],
@@ -2040,7 +2040,7 @@
       "path": "pages/tobe.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PG11-GUIDED-NAV-266",
-      "lines": 1541,
+      "lines": 1552,
       "family": [
         "Trabajo interno / PG11"
       ],
@@ -2271,7 +2271,7 @@
       "path": "pages/comparison.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PG12-OVERLAY-VIEW-470",
-      "lines": 418,
+      "lines": 425,
       "family": [
         "Comparación / posterior"
       ],
@@ -2964,7 +2964,7 @@
       "path": "pages/internal-work-events.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-INTERNAL-WORK-EVENTS-381",
-      "lines": 982,
+      "lines": 983,
       "family": [
         "Trabajo interno / PG11"
       ],
