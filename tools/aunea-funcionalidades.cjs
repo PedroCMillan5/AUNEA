@@ -23,6 +23,16 @@ const RAMA=require('node:child_process')
 const sEstado=leer(path.join(FE,'core/state.js'));
 const etiqueta=new Map(), rail=new Map();
 const RAILES=[...sEstado.matchAll(/const (\w+_NAV) = (\[[\s\S]*?\]);/g)];
+
+// La medicion de ejecucion real, de tools/aunea-cobertura.cjs. No se deriva de buscar el nombre
+// de la funcion en las pruebas: eso miente (addCompany no aparece en ninguna y si esta cubierta,
+// porque runtime.test.cjs pulsa el boton y comprueba el resultado).
+const RUTA_COB=path.join(RAIZ,'docs/aunea-cobertura.json');
+if(!fs.existsSync(RUTA_COB)){
+  console.error('Falta docs/aunea-cobertura.json. Pasa antes: node tools/aunea-cobertura.cjs');
+  process.exit(1);
+}
+const EJECUTADAS=new Set(JSON.parse(fs.readFileSync(RUTA_COB,'utf8')).ejecutadasLista||[]);
 for(const [,nombreRail,cuerpo] of RAILES)
   for(const [,ruta,,txt] of cuerpo.matchAll(/\['([a-z]+)','(.)','([^']+)'\]/g)){
     etiqueta.set(ruta,txt);
@@ -117,9 +127,11 @@ const CATALOGO=[
                 'Sesión 1 · captura de proceso','Sesión 1 · captura vinculada a paso']},
  {n:'Dibujar el mapa del proceso mientras se habla',
   necesita:'pasos capturados',produce:'el mapa AS-IS con sus bifurcaciones',
+  funciones:['openStepModal','addMultipleSteps','addDecisionStep','removeStepFromFlow','moveStep'],
   rutas:['proceso','pasos']},
  {n:'Anotar fricciones, riesgos e impacto sobre cada paso',
   necesita:'pasos capturados',produce:'hallazgos ligados a su paso',
+  funciones:['openFrictionModal','supersedeFriction','addRisk','deleteRisk'],
   rutas:['fricciones','riesgos','impacto']},
  {n:'No volver a preguntar lo ya respondido',
   necesita:'respuestas previas del expediente',produce:'campos rellenados y marcados como reutilizados',
@@ -311,6 +323,20 @@ function ejecuta(f){
   return [...new Set(items)].join('<br>')||'—';
 }
 
+// Si alguien se daria cuenta de que esta funcionalidad se rompe. Sale de EJECUTAR la suite.
+// Se mide lo mismo que dice la columna «Lo ejecuta»: las funciones nombradas mas la que pinta
+// cada ruta. Mirar solo f.funciones decia «no medible» en filas que si tienen codigo de
+// frontend, y eso tapaba que addRisk no se ejecuta nunca.
+function protegida(f){
+  const fns=[...new Set([...(f.funciones||[]),
+    ...(f.rutas||[]).map(r=>pagina.get(r)).filter(Boolean)])];
+  if(!fns.length)return (f.endpoints||[]).length?'no medible aqui — backend':'—';
+  const sin=fns.filter(x=>!EJECUTADAS.has(x));
+  if(!sin.length)return 'si';
+  if(sin.length===fns.length)return '**no** — nada la ejecuta';
+  return 'parcial — sin red '+sin.map(x=>'`'+x+'`').join(', ');
+}
+
 const filas=CATALOGO.filter(x=>x.n).map(f=>({...f,estado:estadoDe(f)}));
 const cuenta=e=>filas.filter(x=>x.estado[0]===e).length;
 
@@ -322,14 +348,26 @@ D+='El **nombre**, el «que necesita» y el «que produce» los he escrito yo le
 D+='**Donde se usa**, **lo ejecuta** y el **estado** se derivan del codigo en cada pasada, y el\n';
 D+='generador se niega a escribir nada si una ruta, un endpoint o una transicion del ciclo de\n';
 D+='vida se queda sin asignar: asi no puede haber funcionalidades invisibles.\n\n';
+D+='**Protegida** dice si alguien se daria cuenta de que esto se rompe. No sale de buscar el\n';
+D+='nombre de la funcion en las pruebas, que miente: `addCompany` no aparece en ninguna y sin\n';
+D+='embargo esta cubierta, porque una prueba pulsa el boton y comprueba el resultado. Sale de\n';
+D+='EJECUTAR la suite entera con un contador en cada funcion del producto\n';
+D+='(`tools/aunea-cobertura.cjs`). «No medible aqui» es lo que vive solo en el backend.\n\n';
 D+='**Sin puerta** quiere decir que el motor sabe hacerlo y ninguna pantalla lo ofrece: esta\n';
 D+='construido y no se puede usar.\n\n';
 
 for(const x of CATALOGO){
-  if(x.g){D+=`\n## ${x.g}\n\n| Funcionalidad | Que necesita | Que produce | Donde se usa | Lo ejecuta | Estado |\n|---|---|---|---|---|---|\n`;continue;}
+  if(x.g){D+=`\n## ${x.g}\n\n| Funcionalidad | Que necesita | Que produce | Donde se usa | Lo ejecuta | Estado | Protegida |\n|---|---|---|---|---|---|---|\n`;continue;}
   const f=filas.find(y=>y.n===x.n),[e,por]=f.estado;
   const marca=e==='completa'?'completa':e==='parcial'?`**a medias** — ${por}`:`**sin puerta** — ${por}`;
-  D+=`| **${f.n}** | ${f.necesita} | ${f.produce} | ${donde(f)} | ${ejecuta(f)} | ${marca} |\n`;
+  D+=`| **${f.n}** | ${f.necesita} | ${f.produce} | ${donde(f)} | ${ejecuta(f)} | ${marca} | ${protegida(f)} |\n`;
+}
+
+D+='\n## Lo que se puede romper sin que nadie se entere\n\n';
+{
+  const sinRed=filas.map(f=>[f,protegida(f)]).filter(([,p])=>p.startsWith('parcial')||p.startsWith('**no**'));
+  D+=`${sinRed.length} de ${filas.length} funcionalidades tienen algun trozo que la suite no ejecuta nunca.\n\n`;
+  for(const [f,p] of sinRed)D+=`- **${f.n}** — ${p.replace('parcial — sin red ','sin red: ').replace('**no** — ','')}\n`;
 }
 
 D+='\n## Lo que hay que hacer, salido de la columna de estado\n\n';

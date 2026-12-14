@@ -10,31 +10,36 @@
  "nunca": 149,
  "porCapa": {
   "core": {
-   "si": 66,
-   "no": 11
+   "si": 67,
+   "no": 10
   },
   "domain": {
-   "si": 375,
-   "no": 65
+   "si": 374,
+   "no": 66
   },
   "pages": {
-   "si": 230,
-   "no": 45
+   "si": 228,
+   "no": 47
   },
   "services": {
    "si": 35,
    "no": 10
   },
   "ui": {
-   "si": 84,
-   "no": 11
+   "si": 85,
+   "no": 10
   },
   "uat": {
-   "si": 11,
-   "no": 7
+   "si": 12,
+   "no": 6
   }
  },
+ "sinInstrumentar": [],
  "nuncaEjecutadas": [
+  {
+   "funcion": "activeTimeContributors",
+   "sitio": "3_SYSTEM/frontend/domain/no-reask.js:18"
+  },
   {
    "funcion": "addDecisionStep",
    "sitio": "3_SYSTEM/frontend/domain/process.js:632"
@@ -90,10 +95,6 @@
   {
    "funcion": "bindNewStudyNestedSelectors",
    "sitio": "3_SYSTEM/frontend/core/state.js:701"
-  },
-  {
-   "funcion": "bindProcessDropdownDelegation",
-   "sitio": "3_SYSTEM/frontend/domain/process.js:147"
   },
   {
    "funcion": "blankDecisionDestination",
@@ -240,10 +241,6 @@
    "sitio": "3_SYSTEM/frontend/core/state.js:503"
   },
   {
-   "funcion": "homePage",
-   "sitio": "3_SYSTEM/frontend/ui/shell.js:90"
-  },
-  {
    "funcion": "importStateBackup",
    "sitio": "3_SYSTEM/frontend/services/persistence.js:200"
   },
@@ -276,10 +273,6 @@
    "sitio": "3_SYSTEM/frontend/domain/process-lifecycle.js:473"
   },
   {
-   "funcion": "loadState",
-   "sitio": "3_SYSTEM/frontend/core/state.js:68"
-  },
-  {
    "funcion": "loadUat3",
    "sitio": "3_SYSTEM/frontend/uat/endtoend-cases.js:127"
   },
@@ -294,10 +287,6 @@
   {
    "funcion": "openCompanyActionMenu",
    "sitio": "3_SYSTEM/frontend/pages/crm-companies.js:60"
-  },
-  {
-   "funcion": "openEngineGateReview",
-   "sitio": "3_SYSTEM/frontend/services/engine-adapter.js:243"
   },
   {
    "funcion": "openInteractionActionMenu",
@@ -484,6 +473,10 @@
    "sitio": "3_SYSTEM/frontend/domain/risk.js:83"
   },
   {
+   "funcion": "riskBuilder",
+   "sitio": "3_SYSTEM/frontend/domain/risk.js:119"
+  },
+  {
    "funcion": "riskCandidateReview",
    "sitio": "3_SYSTEM/frontend/domain/risk.js:46"
   },
@@ -500,8 +493,8 @@
    "sitio": "3_SYSTEM/frontend/domain/risk.js:75"
   },
   {
-   "funcion": "runAsisAnalysis",
-   "sitio": "3_SYSTEM/frontend/domain/analysis-workbench.js:66"
+   "funcion": "runDiagnosis",
+   "sitio": "3_SYSTEM/frontend/services/engine-adapter.js:430"
   },
   {
    "funcion": "saveDuplicateEntryDraftRows",
@@ -530,10 +523,6 @@
   {
    "funcion": "showSessionStepDetails",
    "sitio": "3_SYSTEM/frontend/pages/session-display.js:63"
-  },
-  {
-   "funcion": "singleUatPage",
-   "sitio": "3_SYSTEM/frontend/uat/visible.js:98"
   },
   {
    "funcion": "stepMetric",
@@ -588,6 +577,14 @@
    "sitio": "3_SYSTEM/frontend/domain/tobe-transactions.js:570"
   },
   {
+   "funcion": "tobeArtifactDisplay",
+   "sitio": "3_SYSTEM/frontend/pages/tobe.js:116"
+  },
+  {
+   "funcion": "tobeCandidateFingerprint",
+   "sitio": "3_SYSTEM/frontend/pages/tobe.js:498"
+  },
+  {
    "funcion": "tobeComparisonDetail",
    "sitio": "3_SYSTEM/frontend/pages/comparison.js:201"
   },
@@ -628,6 +625,10 @@
    "sitio": "3_SYSTEM/frontend/pages/diagnostic-stages.js:416"
   },
   {
+   "funcion": "waitTimeContributors",
+   "sitio": "3_SYSTEM/frontend/domain/no-reask.js:22"
+  },
+  {
    "funcion": "writeProcessEditorLease",
    "sitio": "3_SYSTEM/frontend/domain/process-lifecycle.js:546"
   }
@@ -637,7 +638,6 @@
   "actionLabel",
   "activeFrictions",
   "activeSteps",
-  "activeTimeContributors",
   "addCompany",
   "addContact",
   "addContactForEngagementField",
@@ -728,6 +728,7 @@
   "bindNoReask",
   "bindPg01Context",
   "bindProcessAppliesControl",
+  "bindProcessDropdownDelegation",
   "bindProcessStepSuggestions",
   "bindProcessTimeShares",
   "bindProjectPages",
@@ -959,6 +960,7 @@
   "hasConfirmedSnapshot",
   "helpContent",
   "helpIconHtml",
+  "homePage",
   "id",
   "impactLayerReviewSummary",
   "impactoCliente",
@@ -1029,6 +1031,7 @@
   "linkedStepMulti",
   "linkedStepSingle",
   "loadSingleUat",
+  "loadState",
   "markDirty",
   "mergeReviewCandidateEvidence",
   "migrateCompaniesToCrmRecord",
@@ -1062,6 +1065,7 @@
   "num",
   "numberCompound",
   "numberParts",
+  "openEngineGateReview",
   "openFrictionModal",
   "openModal",
   "openResultsMode",
@@ -1221,10 +1225,9 @@
   "reviewFingerprint",
   "reviewSources",
   "riskBranchSignal",
-  "riskBuilder",
   "riskDerivedSourceGaps",
   "riskIncompleteFields",
-  "runDiagnosis",
+  "runAsisAnalysis",
   "s03ServiceTimeComparisonHtml",
   "s08PriorContext",
   "s08Recommendation",
@@ -1253,6 +1256,7 @@
   "setPrimaryContact",
   "singleUatAudit",
   "singleUatEngagement",
+  "singleUatPage",
   "slaTargetBlock",
   "snapshotFingerprint",
   "solutionOptionCatalogue",
@@ -1312,7 +1316,6 @@
   "tobeAlternativePendingHtml",
   "tobeAlternativesHtml",
   "tobeApplyAiReviewedFields",
-  "tobeArtifactDisplay",
   "tobeArtifactField",
   "tobeArtifactValues",
   "tobeAsisCompatibility",
@@ -1320,7 +1323,6 @@
   "tobeAssistantHtml",
   "tobeAssistantLive",
   "tobeBlockersMarkup",
-  "tobeCandidateFingerprint",
   "tobeCanvasHtml",
   "tobeCatalogField",
   "tobeCoherenceFindings",
@@ -1427,7 +1429,6 @@
   "visibleInteractions",
   "visibleOpportunities",
   "visibleSessionStageIndex",
-  "waitTimeContributors",
   "watchProcessLayerConfirmations",
   "workbenchContinuityHtml",
   "workbenchContinuityModel",

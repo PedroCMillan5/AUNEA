@@ -16,6 +16,7 @@ const CAPAS=['core','domain','pages','services','ui','uat'];
 const TMP=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'aunea-cobertura-'));
 const FICH_FUNCIONES=path.join(TMP,'producto.txt');
 const FICH_VISTAS=path.join(TMP,'vistas.txt');
+const FICH_INSTR=path.join(TMP,'instrumentadas.txt');
 
 // 1 · Todas las funciones del producto, con su fichero y su linea.
 const donde=new Map();
@@ -35,6 +36,7 @@ try{
     cwd:FE,maxBuffer:1<<28,encoding:'utf8',
     env:{...process.env,
       AUNEA_COBERTURA_SALIDA:FICH_VISTAS,
+      AUNEA_COBERTURA_INSTRUMENTADAS:FICH_INSTR,
       AUNEA_COBERTURA_FUNCIONES:FICH_FUNCIONES,
       NODE_OPTIONS:`--require=${path.join(__dirname,'aunea-cobertura-precarga.cjs')}`}});
 }catch(e){resumen=(e.stdout||'')+(e.stderr||'');}
@@ -45,6 +47,12 @@ const total=lee('tests'),pasan=lee('pass'),fallan=lee('fail');
 // 3 · Cruce.
 const ejecutadas=new Set(fs.existsSync(FICH_VISTAS)
   ? fs.readFileSync(FICH_VISTAS,'utf8').split('\n').filter(Boolean) : []);
+// Si una funcion no se llego a instrumentar nunca, decir que «no se ejecuta» seria mentira.
+const instrumentadas=new Set(fs.existsSync(FICH_INSTR)
+  ? fs.readFileSync(FICH_INSTR,'utf8').split('\n').filter(Boolean) : []);
+const sinInstrumentar=[...donde.keys()].filter(k=>!instrumentadas.has(k));
+if(sinInstrumentar.length)
+  console.log(`AVISO: ${sinInstrumentar.length} funciones no se instrumentaron nunca; de esas no se puede afirmar nada.`);
 const vivas=[...donde.keys()].filter(k=>ejecutadas.has(k)).sort();
 const muertas=[...donde.keys()].filter(k=>!ejecutadas.has(k)).sort();
 
@@ -67,6 +75,7 @@ const salida={medido:new Date().toISOString().slice(0,10),
   suite:{total,pasan,fallan},
   funciones:donde.size,ejecutadas:vivas.length,nunca:muertas.length,
   porCapa:Object.fromEntries(porCapa),
+  sinInstrumentar,
   nuncaEjecutadas:muertas.map(fn=>({funcion:fn,sitio:donde.get(fn)})),
   ejecutadasLista:vivas};
 const destino=process.argv.includes('--json')
