@@ -104,7 +104,11 @@ async function main(){
     fs.mkdirSync(evidence,{recursive:true});
     for(const mode of ['actual','proposed','comparison']){
       await page.locator('.pg12-view-selector [data-pg12-view="'+mode+'"]').click();
-      await page.waitForFunction(mode=>document.querySelector('.pg12-native-map .process-graph-board')?.dataset.pg12Mode===mode,mode);
+      // The board is replaced synchronously, but its SVG paths are painted on the next frame.
+      await page.waitForFunction(mode=>{
+        const board=document.querySelector('.pg12-native-map .process-graph-board');
+        return board?.dataset.pg12Mode===mode&&!!board.querySelector('.process-graph-lines path.graph-path');
+      },mode,{timeout:5000});
       const m=await measure();
       assert.equal(m.cards,1,'one map in '+mode);
       assert.equal(m.nodeCount,6,'same original nodes in '+mode);

@@ -127,7 +127,7 @@ const ownershipTriage={method:'STATIC_OWNER_RESOLUTION_PENDING_MANUAL_VISUAL_APP
   permittedStatuses,crossFileClasses,repeatedSelectorContexts,counts};
 
 const result={
-  status:'STATIC_DESIGN_INVENTORY',scope:'46 runtime JS files, 2 CSS, 9 FROZEN pages; read-only and heuristic',
+  status:'STATIC_DESIGN_INVENTORY',scope:`${modules.length} runtime JS files, 2 CSS, ${frozen.length} FROZEN pages; read-only and heuristic`,
   restrictions:['No modify FROZEN','No infer dead CSS from static absence','No move backend calculations or data owners'],
   metrics:{modules:modules.length,cssClasses:css.length,classesCrossFile:css.filter(x=>x.ownerFiles.length>1).length,
     repeatedSelectorContextGroups:duplicatedSelectors.length,

@@ -193,7 +193,9 @@ test('design inventory covers every manifest source and all documented DS catego
     assert.ok(catalog[id],'Missing governed design category '+id);
     assert.ok(Array.isArray(catalog[id].selector),'Missing CSS candidate list '+id);
   }
-  assert.equal(manifest.length,50);
+  const scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);
+  assert.deepEqual(manifest.map(m=>m.path),scripts,'Cover every script in actual load order');
+  assert.ok(manifest.some(m=>m.path==='services/study-sync.js'&&m.block_id==='AUNEA-FE-STUDY-SYNC-608'));
 });
 
 
@@ -224,7 +226,10 @@ test('all active runtime modules obey the F1 shared-style anti-regression baseli
     if(original.frozenRisk)assert.equal(item.status,'FROZEN_PROTECTED',
       'A FROZEN consumer may not be silently reclassified');
   }
-  assert.equal(inventory.metrics.modules,50,'Cover the complete current manifest');
+  const manifest=JSON.parse(load('module-manifest.json')).modules;
+  assert.equal(inventory.metrics.modules,manifest.length,'Cover the complete current manifest');
+  assert.deepEqual(inventory.modules.map(m=>[m.path,m.layer,m.blockId]),
+    manifest.map(m=>[m.path,m.layer,m.block_id]),'Inventory must cover each module exactly once');
   assert.equal(inventory.frozen.length,9,'Approved frozen boundary remains intact');
   assert.equal(inventory.metrics.documentedComponents,20);
   for(const key of ['classesCrossFile','repeatedSelectorContextGroups','inlineStyleAttributes'])
