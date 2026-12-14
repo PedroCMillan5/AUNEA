@@ -269,6 +269,9 @@ Este apéndice es de uso interno y no forma parte de la versión cliente."""
             reasons=" ".join(issues) if issues else "Revisión técnica pendiente."
             warning=("**DOCUMENTO DE TRABAJO — NO AUTORIZADO PARA ENTREGA AL CLIENTE**\n"
                      +f"Estado del paquete: {status}. {reasons}\n\n")
+        elif request.review_id:
+            warning=(f"**RESULTADOS APROBADOS PARA CLIENTE · REVISIÓN v{request.review_version}**\n"
+                     f"AS-IS v{request.snapshot_version} · TO-BE v{request.tobe_version}\n\n")
         else:
             warning=("**SALIDA TÉCNICA LISTA — REQUIERE APROBACIÓN EXPRESA DEL CONSULTOR "
                      "ANTES DE PUBLICAR O ENTREGAR AL CLIENTE**\n\n")

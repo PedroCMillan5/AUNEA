@@ -78,12 +78,16 @@ test('Abrir Modo Resultados publica y mueve el ciclo de vida por la transición 
   await seedCase(h);
   if(h.w.eval('CLIENT_DISPLAY_PAUSED===true'))return t.skip('vista cliente en pausa');
   sealSynthetic(h);publicar(h);
+  require('./runtime-harness.cjs').reviewBackend(h.w);
+  await h.w.eval(`(async()=>{const e=currentEng();createOutputReview(e,true);advanceOutputReview(e);
+    await approveReviewedOutput(e,false)})()`);
   assert.equal(h.w.eval('engagementStatus(currentEng())'),'Listo para resultados');
   // La ventana del cliente no se puede abrir en el DOM de prueba; lo que se comprueba es que
   // openResultsMode publica y avanza el estudio, que es lo que la pausa dejaba sin recorrer.
   h.w.eval('window.open=()=>({closed:false})');
   h.open('modoresultados');
   h.click('#openResultsMode');
+  await h.until(()=>h.w.eval("engagementStatus(currentEng())==='Sesión 2'"));
   assert.equal(h.w.eval('engagementStatus(currentEng())'),'Sesión 2',
     'abrir la vista de cliente es la transición que inicia la Sesión 2');
   assert.ok(h.w.eval('!!readResultsProjection()'),'abrir publica la proyección');

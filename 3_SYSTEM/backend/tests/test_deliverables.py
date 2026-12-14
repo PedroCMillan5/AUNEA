@@ -50,3 +50,36 @@ def test_deliverables_with_override_scenario():
     optimal,compared=orch.compare(engagement,ScenarioRequest(scenario_name="Lower scope",functional_level_id="N1",ai_level_id="I0"),diagnostic)
     pack=orch.generate_deliverables(optimal,DeliverableRequest(selected_scenario=compared,client_name="Northstar"))
     assert pack.selected_scenario_id==compared.scenario_id
+
+
+def test_approval_is_immutable_idempotent_and_bound_to_price_and_version(tmp_path):
+    import pytest
+    from aunea_backend.store import SQLiteStore
+
+    path = tmp_path / "reviews.sqlite"
+    engine = Orchestrator(store=SQLiteStore(path))
+    diagnostic = engine.diagnose(fixture_engagement())
+    request = DeliverableRequest(
+        selected_scenario=diagnostic.optimal_scenario, review_id="REV-1", review_version=1,
+        source_digest="a"*64, projection_digest="b"*64, snapshot_version=1, tobe_version=1)
+    with pytest.raises(ValueError):
+        engine.generate_deliverables(diagnostic, request)
+    assert engine.check_review_source(diagnostic, request, register=True) == 1
+    engine = Orchestrator(store=SQLiteStore(path))
+    assert engine.check_review_source(diagnostic, request, register=True) == 1
+    for changes in ({"include_price":True}, {"review_id":"OTHER"}, {"tobe_version":2},
+                    {"client_name":"Other"}, {"projection_digest":"c"*64}, {"include_internal_appendix":True}):
+        with pytest.raises(ValueError):
+            engine.generate_deliverables(diagnostic, request.model_copy(update=changes))
+    with pytest.raises(ValueError):
+        engine.check_review_source(diagnostic, request.model_copy(update={"include_price":True}), register=True)
+    pack = engine.generate_deliverables(diagnostic, request)
+    assert "Sin precio autorizado" in pack.artifacts[0].content
+    priced = request.model_copy(update={"review_id":"REV-2","review_version":2,
+                                        "include_price":True,"projection_digest":"d"*64})
+    assert engine.check_review_source(diagnostic, priced, register=True) == 2
+    assert "Sin precio autorizado" not in engine.generate_deliverables(diagnostic, priced).artifacts[0].content
+    with pytest.raises(ValueError):
+        engine.export_deliverable_pdf(diagnostic, request)
+    with pytest.raises(ValueError):
+        engine.check_review_source(diagnostic, request, register=True)

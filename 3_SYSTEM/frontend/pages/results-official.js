@@ -237,19 +237,19 @@ async function downloadQuotePdf(){
   const e=currentEng(),review=approvedOutputReview(e);
   if(!review)return toast('Aprueba los resultados en Revisión humana antes de generar un entregable para cliente.');
   if(!state.backendOnline)return toast('Conecta el backend para generar el PDF.');
-  const snap=confirmedSnapshot(e),source=review.sources;
-  const request={selected_scenario:source.scenario,review_id:review.id,
-    snapshot_version:source.snapshotVersion,tobe_version:source.tobeVersion,
-    include_price:reviewPriceAuthorized(review),include_internal_appendix:false,
-    client_name:snap.company?.name||'',process_name:snap.answers?.DF011||e.title||'',next_step:snap.answers?.DF098||''};
+  const source=review.sources;
+  if(!review.approval||!buildResultsProjection(e))return toast('La versión aprobada ha cambiado. Revisa los resultados antes de generar el PDF.');
+  const request=reviewRequest(review);
   const btn=document.getElementById('printQuote');
   if(btn){btn.disabled=true;btn.textContent='Generando…'}
   try{
+    await checkReviewIntegrity(review);
     const response=await fetch(state.backendUrl+'/v1/deliverables/pdf',{method:'POST',
       headers:{'Content-Type':'application/json'},body:JSON.stringify({diagnostic:source.output,request})});
     if(!response.ok)throw new Error((await response.json()).detail||'Revisa el diagnóstico y la opción seleccionada.');
     const blob=await response.blob(),live=approvedOutputReview(currentEng());
-    if(live?.id!==review.id||reviewPriceAuthorized(live)!==request.include_price)
+    if(live?.id!==review.id||reviewPriceAuthorized(live)!==request.include_price||
+        !buildResultsProjection(currentEng())||JSON.stringify(reviewRequest(live))!==JSON.stringify(request))
       throw new Error('La revisión cambió durante la generación. Vuelve a generar el documento.');
     const url=URL.createObjectURL(blob),a=document.createElement('a');
     const raw=[request.client_name||'Cliente',request.process_name||'Diagnostico'].join('_')

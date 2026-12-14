@@ -921,7 +921,18 @@ function registerInternalWorkPages(){
     originalPostBind();
     const e=currentEng(),by=id=>document.getElementById(id);
     if(by('createOutputReview'))by('createOutputReview').onclick=()=>{createOutputReview(e);render()};
-    if(by('advanceOutputReview'))by('advanceOutputReview').onclick=()=>{advanceOutputReview(e,!!by('authorizeResultsPrice')?.checked);render()};
+    if(by('renewOutputReview'))by('renewOutputReview').onclick=()=>{createOutputReview(currentEng(),true);render()};
+    if(by('advanceOutputReview'))by('advanceOutputReview').onclick=async ev=>{
+      const button=ev.currentTarget,owner=currentEng(),r=currentOutputReview(owner);
+      if(!r||r.id!==button.dataset.reviewId)return toast('La revisión cambió. Vuelve a abrirla.');
+      button.disabled=true;
+      try{
+        if(r.status==='REVIEWED')await approveReviewedOutput(owner,!!by('authorizeResultsPrice')?.checked);
+        else advanceOutputReview(owner);
+        render();
+      }catch(err){toast(err.message)}
+      finally{button.disabled=false}
+    };
     if(by('analyzeAsisOnly'))by('analyzeAsisOnly').onclick=()=>runAsisAnalysis(e);
     bindDiagnosticMapPointNavigation();
     document.querySelectorAll('[data-draft-conditional-scenario]').forEach(x=>x.onclick=()=>createScenario(Number(x.dataset.draftConditionalScenario)));

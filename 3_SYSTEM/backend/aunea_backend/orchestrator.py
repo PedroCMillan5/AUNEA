@@ -196,18 +196,29 @@ class Orchestrator:
     # OUTPUTS: DeliverablePack / SolutionSpecification / SystemBuildPlan / SystemBuildPackage.
     # SIDE_EFFECTS: audit/store writes when a SQLiteStore is configured; raises ValueError if a *_for_saved() call has no store or no saved record.
     # CHANGE_RISK: HIGH.
-    def check_review_source(self, diagnostic: DiagnosticOutput, request: DeliverableRequest | None):
+    def check_review_source(self, diagnostic: DiagnosticOutput, request: DeliverableRequest | None,
+                            *, register=False, required=False):
         # Without a review only an unpriced technical draft may be generated.
-        if not request or not (request.review_id or request.include_price):
+        if not (required or register or (request and any((
+                request.review_id, request.include_price, request.review_version, request.source_digest,
+                request.projection_digest, request.snapshot_version, request.tobe_version)))):
             return
-        if not (request.review_id and request.snapshot_version and request.tobe_version
-                and request.selected_scenario and self.store):
+        if not (request and request.review_id and request.review_version and request.source_digest
+                and request.projection_digest and request.snapshot_version and request.tobe_version
+                and request.selected_scenario and self.store and not request.include_internal_appendix):
             raise ValueError("Faltan las referencias de la revisión aprobada.")
         saved = self.current_saved_output(diagnostic.engagement_id)
         if diagnostic != saved or not self.store.matches_scenario(saved, request.selected_scenario):
             raise ValueError("La revisión no coincide con el diagnóstico o escenario guardado.")
         if request.include_price and not request.price_authorized(request.selected_scenario):
             raise ValueError("La cotización todavía no permite mostrar el precio.")
+
+        # Hash the normalized request, including the selected scenario, text and price permission.
+        # The stored diagnostic supplies the official snapshot and rules; no engines run here.
+        fingerprint = stable_hash({"input": saved.input_snapshot_hash, "rules": saved.rule_bundle_version,
+                                   "request": request.model_dump(mode="json")})
+        return self.store.check_approval(saved, request.review_id, request.review_version,
+                                         fingerprint, register=register)
 
     def generate_deliverables(self, diagnostic: DiagnosticOutput, request: DeliverableRequest | None = None) -> DeliverablePack:
         self.check_review_source(diagnostic, request)

@@ -131,7 +131,9 @@ function persistRecoverySnapshot(reason='recovery',options={}){
       if(published){
         let ref;
         try{ref=JSON.parse(published)?.reviewId}catch{ref=null}
-        if(!ref||!state.engagements.some(e=>approvedOutputReview(e)?.id===ref))
+        const owner=ref&&state.engagements.find(e=>e.outputReviews?.some(r=>r.id===ref));
+        const active=owner&&approvedOutputReview(owner);
+        if(!active||active.id!==ref||JSON.stringify(active.publishedView)!==published)
           localStorage.removeItem(RESULTS_DISPLAY_KEY);
       }
     }

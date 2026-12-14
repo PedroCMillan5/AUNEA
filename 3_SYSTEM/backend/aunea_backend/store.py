@@ -52,6 +52,11 @@ class SQLiteStore:
               payload_json TEXT NOT NULL,
               PRIMARY KEY (engagement_id,input_hash,rule_bundle_version,scenario_id)
             );
+            CREATE TABLE IF NOT EXISTS output_approvals (
+              engagement_id TEXT NOT NULL, review_id TEXT NOT NULL, version INTEGER NOT NULL,
+              fingerprint TEXT NOT NULL, approved_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+              PRIMARY KEY (engagement_id,review_id), UNIQUE(engagement_id,version)
+            );
             CREATE TABLE IF NOT EXISTS recovery_copies (
               locator TEXT PRIMARY KEY,
               ciphertext BLOB NOT NULL,
@@ -123,6 +128,35 @@ class SQLiteStore:
             row=con.execute('''SELECT output_json FROM diagnostic_outputs
               WHERE engagement_id=? ORDER BY created_at DESC, rowid DESC LIMIT 1''',(engagement_id,)).fetchone()
         return DiagnosticOutput.model_validate_json(row['output_json']) if row else None
+
+    # [AUNEA-BE-REVIEW-604] START — Immutable review register
+    # PURPOSE: serialize approvals, reject stale revisions and allow identical retries.
+    # SOURCE: DEC-041/053/055. INPUTS: technical references and SHA-256 digest.
+    # OUTPUTS: active review version. SIDE_EFFECTS: append to SQLite on approval only.
+    # CHANGE_RISK: HIGH.
+    def check_approval(self, diagnostic, review_id, version, fingerprint, *, register=False):
+        with self._connect() as con:
+            con.execute("BEGIN IMMEDIATE" if register else "BEGIN")
+            key = diagnostic.engagement_id
+            latest = con.execute("""SELECT output_json FROM diagnostic_outputs
+                WHERE engagement_id=? ORDER BY created_at DESC, rowid DESC LIMIT 1""", (key,)).fetchone()
+            if not latest or DiagnosticOutput.model_validate_json(latest[0]) != diagnostic:
+                raise ValueError("El diagnóstico cambió durante la revisión.")
+            previous = con.execute("""SELECT review_id,version,fingerprint FROM output_approvals
+                WHERE engagement_id=? ORDER BY version DESC LIMIT 1""", (key,)).fetchone()
+            if previous and tuple(previous) == (review_id, version, fingerprint):
+                return version
+            if not register:
+                raise ValueError("La revisión o el permiso de precio no coincide con la última aprobación.")
+            if previous and version <= previous["version"]:
+                raise ValueError("Existe otra aprobación de esta versión o una posterior. Recupera el estudio vigente.")
+            try:
+                con.execute("""INSERT INTO output_approvals(engagement_id,review_id,version,fingerprint)
+                    VALUES(?,?,?,?)""", (key,review_id,version,fingerprint))
+            except sqlite3.IntegrityError as exc:
+                raise ValueError("La revisión ya está cerrada. Crea una nueva versión.") from exc
+            return version
+    # [AUNEA-BE-REVIEW-604] END
 
     def add_run(self, engagement_id: str | None, engine: str, input_hash: str, output_hash: str, status: str="COMPLETED"):
         with self._connect() as con:

@@ -18,7 +18,10 @@ class DeliverableRequest(BaseModel):
     # Client-facing deliverables are clean by default. Internal trace is explicit opt-in only.
     include_internal_appendix: bool = False
     # DEC-041/055: approval references from the internal consultant console.
-    review_id: str | None = None
+    review_id: str | None = Field(default=None, min_length=1, max_length=160)
+    review_version: int | None = Field(default=None, ge=1)
+    source_digest: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
+    projection_digest: str | None = Field(default=None, pattern=r"^[a-f0-9]{64}$")
     snapshot_version: int | None = Field(default=None, ge=1)
     tobe_version: int | None = Field(default=None, ge=1)
     include_price: StrictBool = False

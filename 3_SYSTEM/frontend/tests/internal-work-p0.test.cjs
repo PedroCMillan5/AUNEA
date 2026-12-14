@@ -1305,7 +1305,7 @@ test('contract: human review is the only gate that opens the client surface',()=
     'the client launcher must not be able to approve anything itself');
   // Whoever approves also decides, explicitly, whether the price may be shown.
   assert.match(fs.readFileSync(path.join(root,'pages/internal-work-events.js'),'utf8'),
-    /advanceOutputReview\(e,!!by\('authorizeResultsPrice'\)\?\.checked\)/);
+    /await approveReviewedOutput\(owner,!!by\('authorizeResultsPrice'\)\?\.checked\)/);
 });
 
 test('contract: the recommendation page reads results and never edits them',()=>{

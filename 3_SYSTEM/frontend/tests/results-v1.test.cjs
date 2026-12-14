@@ -75,6 +75,16 @@ test('downloadQuotePdf requests a client-safe PDF and never window.print()',asyn
   const approved={id:'REV-1',version:1,includePrice:false,sources:{output:ctx.__eng.diagnosticOutput,
     scenario:ctx.__eng.diagnosticOutput.optimal_scenario,snapshotVersion:1,tobeVersion:2}};
   ctx.confirmedSnapshot=()=>({company:{name:'ACME'},answers:ctx.__eng.answers});
+  vm.runInContext(fs.readFileSync(path.join(root,'domain/output-review.js'),'utf8'),ctx);
+  approved.sources.snapshot=ctx.confirmedSnapshot();
+  approved.sources.company=approved.sources.snapshot.company.name;
+  approved.sources.process=approved.sources.snapshot.answers.DF011;
+  ctx.crypto=require('node:crypto').webcrypto;
+  ctx.TextEncoder=TextEncoder;
+  approved.authorizedView={reviewId:approved.id};
+  approved.approval={source_digest:await ctx.reviewDigest(approved.sources),
+    projection_digest:await ctx.reviewDigest(approved.authorizedView)};
+  ctx.buildResultsProjection=()=>({});
   ctx.approvedOutputReview=()=>approved;
   ctx.reviewPriceAuthorized=r=>r.includePrice;
   let fetchArgs=null;const fakeBlob={__isBlob:true};ctx.fetch=async(url,opts)=>{fetchArgs={url,opts};return {ok:true,blob:async()=>fakeBlob}};

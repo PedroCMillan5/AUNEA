@@ -263,22 +263,47 @@ function clientProcessImpact(o){
   }:null};
 }
 function buildResultsProjection(e){
-  const snap=typeof confirmedSnapshot==='function'?confirmedSnapshot(e):null,tobe=approvedTobeForClient(e),review=approvedOutputReview(e),o=review?.sources.output;if(!snap||!tobe||!o||!review)return null;
-  const rec=o.recommendation||{},econ=o.economic_result||{},risk=o.risk_result||{},scenarios=[o.optimal_scenario,...(e.scenarioResults||[])].filter(Boolean),selected=review.sources.scenario,showPrice=reviewPriceAuthorized(review);
+  const snap=confirmedSnapshot(e),tobe=approvedTobeForClient(e),review=approvedOutputReview(e),o=review?.sources.output;
+  if(!snap||!tobe||!o||!review)return null;
+  const content=reviewClientContent(e,review);
+  if(review.approval&&JSON.stringify(content)!==JSON.stringify(review.authorizedView))return null;
+  // A separately approved specification is an annex. Freeze it at first publication.
   const spec=typeof approvedSpecification==='function'?approvedSpecification(e,review):null;
-  return {version:1,reviewId:review.id,snapshotVersion:review.sources.snapshotVersion,tobeVersion:review.sources.tobeVersion,solutionSpecification:spec?{version:spec.version,objective:spec.data.objective||'',outputs:spec.data.outputs||[]}:null,publishedAt:now(),company:snap.company?.name||companyById(e.companyId)?.name||'',process:snap.answers?.DF011||e.title||'',asis:{steps:(snap.processSteps||[]).filter(x=>x.status!=='SUPERSEDED').map((s,i)=>({n:i+1,name:s.name||s.step_name||`Paso ${i+1}`,actor:labelFrom('OS_ACTOR_ROLE',s.actor)||'',tool:labelFrom('OS_TOOL_CATEGORY',s.tool)||''})),frictions:(snap.frictions||[]).filter(x=>x.status!=='SUPERSEDED').map(f=>({label:labelFrom('OS_FRICTION_TYPE',f.friction_type)||'Fricción',signal:f.observable_signal||''})),risks:(snap.risks||[]).map(r=>({label:labelFrom('OS_RISK_CATEGORY',r.category)||r.category||'Riesgo',description:r.description||''}))},findings:(o.pain_results||[]).filter(x=>x.state==='CONFIRMED').map(p=>({label:painLabelForClient(p),confidence:p.confidence?engineLabel('confidence',p.confidence):''})),impact:{activeHours:econ.annual_active_hours??null,waitHours:econ.annual_wait_hours??null,capacityValue:econ.capacity_value_eur_annual??null,directLoss:econ.direct_loss_eur_annual??null,residualRisk:risk.residual_level?engineLabel('risk_level',risk.residual_level):null,...clientProcessImpact(o)},tobe:clientSafeTobeLabels(tobeIntegrationProjection(e,tobe)),recommendation:{action:actionLabel(rec.action_id),functionalLevel:funcLevelLabel(rec.functional_level_id),aiLevel:aiLevelLabel(rec.ai_level_id)},businessCase:selected?{scenario:clientScenarioName(e,selected),oneOff:showPrice?(selected.quote?.one_off_eur??null):null,recurring:showPrice?(selected.quote?.recurring_monthly_eur??null):null,tco12:showPrice?(selected.quote?.tco_12m_eur??null):null,priceAuthorized:showPrice}:null,nextStep:snap.answers?.DF098||''};
+  const annex=spec?{version:spec.version,objective:spec.data.objective||'',outputs:spec.data.outputs||[]}:null;
+  if(review.publishedView){
+    const {publishedAt,solutionSpecification,...previous}=review.publishedView;
+    if(JSON.stringify(previous)!==JSON.stringify(content))return null;
+    if(solutionSpecification&&JSON.stringify(solutionSpecification)!==JSON.stringify(annex))return null;
+    return review.publishedView;
+  }
+  return {...content,solutionSpecification:annex};
+}
+function reviewClientContent(e,review){
+  const {snapshot:snap,design:tobe,output:o,scenario:selected}=review.sources;
+  const rec=o.recommendation||{},econ=o.economic_result||{},risk=o.risk_result||{},showPrice=reviewPriceAuthorized(review);
+  return {version:2,reviewId:review.id,reviewVersion:review.version,snapshotVersion:review.sources.snapshotVersion,tobeVersion:review.sources.tobeVersion,company:review.sources.company,process:review.sources.process,asis:{steps:(snap.processSteps||[]).filter(x=>x.status!=='SUPERSEDED').map((s,i)=>({n:i+1,name:s.name||s.step_name||`Paso ${i+1}`,actor:labelFrom('OS_ACTOR_ROLE',s.actor)||'',tool:labelFrom('OS_TOOL_CATEGORY',s.tool)||''})),frictions:(snap.frictions||[]).filter(x=>x.status!=='SUPERSEDED').map(f=>({label:labelFrom('OS_FRICTION_TYPE',f.friction_type)||'Fricción',signal:f.observable_signal||''})),risks:(snap.risks||[]).map(r=>({label:labelFrom('OS_RISK_CATEGORY',r.category)||r.category||'Riesgo',description:r.description||''}))},findings:(o.pain_results||[]).filter(x=>x.state==='CONFIRMED').map(p=>({label:painLabelForClient(p),confidence:p.confidence?engineLabel('confidence',p.confidence):''})),impact:{activeHours:econ.annual_active_hours??null,waitHours:econ.annual_wait_hours??null,capacityValue:econ.capacity_value_eur_annual??null,directLoss:econ.direct_loss_eur_annual??null,residualRisk:risk.residual_level?engineLabel('risk_level',risk.residual_level):null,...clientProcessImpact(o)},tobe:clientSafeTobeLabels(tobeIntegrationProjection(e,tobe)),recommendation:{action:actionLabel(rec.action_id),functionalLevel:funcLevelLabel(rec.functional_level_id),aiLevel:aiLevelLabel(rec.ai_level_id)},businessCase:selected?{scenario:clientScenarioName(e,selected),oneOff:showPrice?(selected.quote?.one_off_eur??null):null,recurring:showPrice?(selected.quote?.recurring_monthly_eur??null):null,tco12:showPrice?(selected.quote?.tco_12m_eur??null):null,priceAuthorized:showPrice}:null,nextStep:snap.answers?.DF098||''};
 }
 function publishResultsProjection(e){
   const projection=buildResultsProjection(e);
   if(!projection)return {ok:false,error:'Falta snapshot confirmado, TO-BE aprobado o diagnóstico oficial con revisión aprobada para el escenario vigente.'};
   const review=approvedOutputReview(e);
-  try{localStorage.setItem(RESULTS_DISPLAY_KEY,JSON.stringify(projection))}
+  const view=review.publishedView||frozenCopy({...projection,publishedAt:now()});
+  try{localStorage.setItem(RESULTS_DISPLAY_KEY,JSON.stringify(view))}
   catch{return {ok:false,error:'No se pudo guardar la vista de resultados en este navegador.'}}
   review.status='PUBLISHED';
-  review.publishedAt=review.publishedAt||projection.publishedAt;
-  return {ok:true,projection};
+  review.publishedAt=view.publishedAt;
+  review.publishedView=view;
+  return {ok:true,projection:view};
 }
-function readResultsProjection(){try{return JSON.parse(localStorage.getItem(RESULTS_DISPLAY_KEY)||'null')}catch{return null}}
+function readResultsProjection(){
+  try{
+    const p=JSON.parse(localStorage.getItem(RESULTS_DISPLAY_KEY)||'null');
+    if(p?.version!==2||!p.reviewId||!p.reviewVersion||!p.publishedAt)return null;
+    const c=p.businessCase;
+    if(c&&c.priceAuthorized!==true&&[c.oneOff,c.recurring,c.tco12].some(x=>x!=null))return null;
+    return p;
+  }catch{return null}
+}
 function resultsMoney(v){return v===null||v===undefined?'No disponible':Number(v).toLocaleString('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0})}
 // La ventana de cliente (#results) no carga el Diagnostic Master, así que labelFrom allí
 // devuelve el código crudo: el cliente leía «ADMIN» en la columna actual y «Administración»
@@ -338,9 +363,9 @@ function impactoCliente(p){
     .map(x=>'<p class="ins-note">'+esc(x)+'</p>').join('');
   return '<div class="grid g3 aunea-ui-mt-12">'+bloques.join('')+'</div>'+notas;
 }
-function resultsModePage(){
-  const p=readResultsProjection();if(!p)return `<div class="empty session-idle"><h2>Resultados todavía no publicados</h2><p>El consultor debe aprobar y compartir los resultados desde AUNEA Internal.</p></div>`;
-  const head=`<div class="session-display-head"><div><div class="screen-id">MODO RESULTADOS · SESIÓN 2</div><h1>${esc(p.process||'Resultados')}</h1><p class="subtitle">${esc(p.company||'')}</p></div><div class="session-sync"><span class="badge ok">Publicado ${esc(formatDateEs(p.publishedAt))}</span></div></div>`;
+function resultsModePage(p=readResultsProjection(),historical=false){
+  if(!p)return `<div class="empty session-idle"><h2>Resultados todavía no publicados</h2><p>El consultor debe aprobar y compartir los resultados desde AUNEA Internal.</p></div>`;
+  const head=`<div class="session-display-head"><div><div class="screen-id">MODO RESULTADOS · SESIÓN 2 · REVISIÓN ${esc(p.reviewVersion)} · AS-IS v${esc(p.snapshotVersion)} · TO-BE v${esc(p.tobeVersion)}</div><h1>${esc(p.process||'Resultados')}</h1><p class="subtitle">${esc(p.company||'')}</p></div><div class="session-sync"><span class="badge ok">${historical?'Histórico':'Publicado'} ${esc(formatDateEs(p.publishedAt))}</span></div></div>`;
   const asis=`<div class="flow-canvas"><div class="flow-track">${(p.asis.steps||[]).map((s,i)=>`${i?'<div class="flow-connector"></div>':''}<div class="flow-step confirmed"><h4>${s.n}. ${esc(s.name)}</h4><p>${esc([s.actor,s.tool].filter(Boolean).join(' · ')||'—')}</p></div>`).join('')}</div></div>`;
   const findings=(p.findings||[]).map(x=>`<div class="result-item"><b>${esc(x.label)}</b><p>${x.confidence?`Confianza: ${esc(x.confidence)}`:''}</p></div>`).join('')||'<div class="empty"><p>Sin hallazgos adicionales publicados.</p></div>';
   const frictions=(p.asis.frictions||[]).map(x=>`<div class="result-item"><b>${esc(x.label)}</b>${x.signal?`<p>${esc(x.signal)}</p>`:''}</div>`).join('');
@@ -357,7 +382,33 @@ function resultsModePage(){
 }
 function renderResultsMode(){const host=document.getElementById('content');if(host)host.innerHTML=resultsModePage()}
 function bootResultsMode(){removeConsoleChrome();document.body.classList.add('session-display');renderResultsMode();window.addEventListener('storage',ev=>{if(ev.key===RESULTS_DISPLAY_KEY)renderResultsMode()})}
-function openResultsMode(){if(CLIENT_DISPLAY_PAUSED)return toast(CLIENT_DISPLAY_PAUSE_REASON);const e=currentEng();if(!['Listo para resultados','Sesión 2','Cerrado'].includes(engagementStatus(e)))return toast('Aprueba los resultados antes de iniciar la segunda sesión.');const res=publishResultsProjection(e);if(!res.ok)return toast(res.error);advanceEngagementTo(e,'Sesión 2','apertura de Modo Resultados');saveState('Modo Resultados publicado para Session 2');const w=window.open(`${location.pathname}#results`,'aunea_results_mode');if(!w)toast('El navegador ha bloqueado la ventana. Permite ventanas emergentes para mostrar resultados.')}
+async function openResultsMode(){
+  if(CLIENT_DISPLAY_PAUSED)return toast(CLIENT_DISPLAY_PAUSE_REASON);
+  const target=currentEng();
+  if(!['Listo para resultados','Sesión 2','Cerrado'].includes(engagementStatus(target)))
+    return toast('Aprueba los resultados antes de iniciar la segunda sesión.');
+  const button=document.getElementById('openResultsMode');
+  if(button)button.disabled=true;
+  try{
+    const e=await verifyReviewedOutput(target);
+    const review=approvedOutputReview(e),previous=localStorage.getItem(RESULTS_DISPLAY_KEY);
+    const before={status:review.status,publishedAt:review.publishedAt,publishedView:review.publishedView};
+    const res=publishResultsProjection(e);
+    if(!res.ok)return toast(res.error);
+    const priorStage={status:e.status,lifecycleLog:e.lifecycleLog,updatedAt:e.updatedAt};
+    advanceEngagementTo(e,'Sesión 2','apertura de Modo Resultados');
+    if(!saveState('Modo Resultados publicado para Session 2')){
+      Object.assign(e,priorStage);
+      Object.assign(review,before);
+      if(previous)localStorage.setItem(RESULTS_DISPLAY_KEY,previous);
+      else localStorage.removeItem(RESULTS_DISPLAY_KEY);
+      return toast('No se pudo guardar la publicación. Se conserva la vista anterior.');
+    }
+    const w=window.open(`${location.pathname}#results`,'aunea_results_mode');
+    if(!w)toast('El navegador ha bloqueado la ventana. Permite ventanas emergentes para mostrar resultados.');
+  }catch(err){toast(err.message)}
+  finally{if(button)button.disabled=false}
+}
 function resultsModeLauncherPage(){if(CLIENT_DISPLAY_PAUSED)return pageTop('Modo Resultados','Acceso temporalmente bloqueado durante la revisión del flujo.')+section('Vista cliente en pausa',esc(CLIENT_DISPLAY_PAUSE_REASON),'');const e=currentEng(),ready=!!buildResultsProjection(e);return pageTop('Modo Resultados','Superficie separada y de sólo lectura para la segunda sesión con cliente.',ready?'<button class="btn btn-primary" id="openResultsMode">Abrir Modo Resultados</button>':'<button class="btn" data-page="revision">Revisar resultados</button>')+section('Aprobación y publicación','La vista cliente sólo consume snapshot confirmado + outputs aprobados.',`<div class="notice ${ready?'good':'warn'}">${ready?'Listo para Sesión 2. No se recalculará nada al abrir la vista.':'Falta snapshot confirmado, TO-BE aprobado o revisión humana de resultados.'}</div>`)}
 function registerResultsModeLauncher(){if(typeof pages==='undefined'||registerResultsModeLauncher.done)return;registerResultsModeLauncher.done=true;pages.modoresultados=resultsModeLauncherPage;const originalPostBind=postBind;postBind=function(){originalPostBind();const b=document.getElementById('openResultsMode');if(b)b.onclick=openResultsMode}}
 // [AUNEA-FE-PAGE-SESSION-DISPLAY-010] END

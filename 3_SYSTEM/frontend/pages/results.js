@@ -587,13 +587,24 @@ function bindDiagnosticMapPointNavigation(){
 // __AUNEA_INTERNAL_WORK_EVENTS_MODULE__
 function outputReviewPage(){
   const e=currentEng(),r=currentOutputReview(e),sources=reviewSources(e);
-  if(!sources)return pageTop('Revisión humana','Confirma el AS-IS, calcula el diagnóstico y aprueba el TO-BE de esa versión antes de revisar resultados.');
+  const last=[...(e?.outputReviews||[])].reverse().find(x=>x.authorizedView&&x.approval);
+  const history=last?`<details class="card card-pad"><summary>Consultar revisión autorizada v${esc(last.version)} · Solo lectura</summary>
+    <p>Esta copia conserva lo aprobado. Consultarla no publica resultados ni cambia la alternativa seleccionada.</p>
+    ${resultsModePage(last.publishedView||{...last.authorizedView,publishedAt:last.approvedAt},true)}</details>`:'';
+  if(!sources)return pageTop('Revisión humana','Confirma el AS-IS, calcula el diagnóstico y aprueba el TO-BE de esa versión antes de revisar resultados.')+history;
   const priceReady=reviewPriceAuthorized({sources,includePrice:true});
   const priceControl=priceReady
     ?'<label><input type="checkbox" id="authorizeResultsPrice"> Autorizar el precio en la vista cliente y el PDF</label>'
     :'<p>Precio oculto hasta que la cotización esté lista.</p>';
   const labels={DRAFT:'Borrador',REVIEWED:'Revisado',APPROVED_FOR_CLIENT:'Aprobado para cliente',PUBLISHED:'Publicado'};
-  const actions=!r?'<button class="btn btn-primary" id="createOutputReview">Crear revisión</button>':r.status==='DRAFT'?'<button class="btn btn-primary" id="advanceOutputReview">Marcar como revisado</button>':r.status==='REVIEWED'?'<button class="btn btn-primary" id="advanceOutputReview">Aprobar resultados para cliente</button>':'<button class="btn" data-page="modoresultados">Presentar resultados</button>';
-  return pageTop('Revisión humana',r?`Versión ${r.version} · ${labels[r.status]}`:'Revisión pendiente',actions)+auneaUiLegacySection('Fuentes de la devolución',`AS-IS v${sources.snapshotVersion} · TO-BE v${sources.tobeVersion}. Cambiar las fuentes exige una nueva revisión.`,scenarioBody(sources.scenario))+auneaUiLegacySection('Contenido que se aprueba','Revisa hallazgos, riesgos, impacto, recomendación y escenario antes de autorizar su presentación.',`<button class="btn" data-page="resultados">Revisar diagnóstico</button><button class="btn" data-page="comparacion">Revisar comparación</button><button class="btn" data-page="escenarios">Revisar escenarios</button>${r?.status==='REVIEWED'?priceControl:''}`);
+  const actions=!r?'<button class="btn btn-primary" id="createOutputReview">Crear revisión</button>':
+    ['DRAFT','REVIEWED'].includes(r.status)?
+      `<button class="btn btn-primary" id="advanceOutputReview" data-review-id="${attr(r.id)}">${r.status==='DRAFT'?'Marcar como revisado':'Aprobar resultados para cliente'}</button>`:
+      '<button class="btn" id="renewOutputReview">Nueva revisión</button>'+
+      (buildResultsProjection(e)?'<button class="btn btn-primary" data-page="modoresultados">Presentar resultados</button>':'');
+  const notice=r?.approval?(buildResultsProjection(e)?
+    `<p>Revisión v${esc(r.version)} · ${reviewPriceAuthorized(r)?'Precio autorizado':'Precio oculto'} en Sesión 2 y PDF.</p>`:
+    '<p class="notice warn">Los resultados ya no coinciden con la aprobación. Crea una nueva revisión antes de compartirlos.</p>'):'';
+  return pageTop('Revisión humana',r?`Versión ${r.version} · ${labels[r.status]}`:'Revisión pendiente',actions)+auneaUiLegacySection('Fuentes de la devolución',`AS-IS v${sources.snapshotVersion} · TO-BE v${sources.tobeVersion}. Cambiar las fuentes exige una nueva revisión.`,scenarioBody(sources.scenario))+auneaUiLegacySection('Contenido que se aprueba','Revisa hallazgos, riesgos, impacto, recomendación y escenario antes de autorizar su presentación.',`<button class="btn" data-page="resultados">Revisar diagnóstico</button><button class="btn" data-page="comparacion">Revisar comparación</button><button class="btn" data-page="escenarios">Revisar escenarios</button>${r?.status==='REVIEWED'?priceControl:''}`)+notice+history;
 }
 // [AUNEA-FE-RESULTS-VIEW-010] END
