@@ -33,11 +33,15 @@ test('a configured activity is counted from the actual TO-BE, not old IA approva
   tobeMeaningfulRationale:x=>!!String(x||'').trim()&&String(x)!=='NO',
   tobeArtifactValues:x=>({resolved:x||[]})};
  vm.createContext(context);
- vm.runInContext(pick('tobeMeaningfulDesignValue')+'\n'+pick('tobeActivityDesignIssue')+'\n'+pick('tobeActivityDecisionRecorded'),context);
+ vm.runInContext(pick('tobeTimeNeedsSource')+'\n'+pick('tobeMeaningfulDesignValue')+'\n'+pick('tobeActivityDesignIssue')+'\n'+pick('tobeActivityDecisionRecorded'),context);
  const item={sourceStepId:'S1',sourceStepName:'Recibir factura',
   transformation:'Se modifica',problemResolved:'Trazabilidad de recepción',
   futureActor:'Administración',tool:'Correo',inputs:['PDF'],outputs:['RECORD'],
   controlsRisk:'Conservar la referencia y verificar duplicados'};
+ assert.equal(context.tobeActivityDecisionRecorded(null,{},item),true);
+ item.futureTime='1,5 min';
+ assert.equal(context.tobeActivityDecisionRecorded(null,{},item),false);
+ item.futureTimeAssumption='Hipótesis de lectura automática con revisión manual';
  assert.equal(context.tobeActivityDecisionRecorded(null,{},item),true);
  item.controlsRisk='';
  assert.equal(context.tobeActivityDecisionRecorded(null,{},item),false);
