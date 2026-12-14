@@ -1092,7 +1092,7 @@
       "path": "services/backend-client.js",
       "layer": "services",
       "blockId": "AUNEA-FE-BACKEND-DISCOVERY-060",
-      "lines": 99,
+      "lines": 100,
       "family": [
         "Transversal / engine"
       ],
@@ -2882,7 +2882,7 @@
       "path": "services/persistence.js",
       "layer": "services",
       "blockId": "AUNEA-FE-PERSIST-050",
-      "lines": 328,
+      "lines": 331,
       "family": [
         "Transversal / engine"
       ],
