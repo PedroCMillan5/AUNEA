@@ -1,0 +1,1438 @@
+{
+ "medido": "2026-12-14",
+ "suite": {
+  "total": 1117,
+  "pasan": 1117,
+  "fallan": 0
+ },
+ "funciones": 950,
+ "ejecutadas": 801,
+ "nunca": 149,
+ "porCapa": {
+  "core": {
+   "si": 66,
+   "no": 11
+  },
+  "domain": {
+   "si": 375,
+   "no": 65
+  },
+  "pages": {
+   "si": 230,
+   "no": 45
+  },
+  "services": {
+   "si": 35,
+   "no": 10
+  },
+  "ui": {
+   "si": 84,
+   "no": 11
+  },
+  "uat": {
+   "si": 11,
+   "no": 7
+  }
+ },
+ "nuncaEjecutadas": [
+  {
+   "funcion": "addDecisionStep",
+   "sitio": "3_SYSTEM/frontend/domain/process.js:632"
+  },
+  {
+   "funcion": "addInteraction",
+   "sitio": "3_SYSTEM/frontend/domain/interaction.js:74"
+  },
+  {
+   "funcion": "addOpportunity",
+   "sitio": "3_SYSTEM/frontend/domain/opportunity.js:55"
+  },
+  {
+   "funcion": "addRisk",
+   "sitio": "3_SYSTEM/frontend/domain/risk.js:143"
+  },
+  {
+   "funcion": "applyProcessStepSuggestion",
+   "sitio": "3_SYSTEM/frontend/domain/process-suggestions.js:88"
+  },
+  {
+   "funcion": "applyTobeAiPilot",
+   "sitio": "3_SYSTEM/frontend/domain/internal-ai-pilot.js:1460"
+  },
+  {
+   "funcion": "archiveCompany",
+   "sitio": "3_SYSTEM/frontend/domain/company.js:148"
+  },
+  {
+   "funcion": "asisTemporalBarContent",
+   "sitio": "3_SYSTEM/frontend/domain/process.js:1134"
+  },
+  {
+   "funcion": "asisTemporalMinutes",
+   "sitio": "3_SYSTEM/frontend/domain/process.js:1131"
+  },
+  {
+   "funcion": "auneaUiDatum",
+   "sitio": "3_SYSTEM/frontend/core/state.js:546"
+  },
+  {
+   "funcion": "auneaUiFeedbackMessage",
+   "sitio": "3_SYSTEM/frontend/ui/renderer.js:829"
+  },
+  {
+   "funcion": "auneaUiFilterTable",
+   "sitio": "3_SYSTEM/frontend/ui/renderer.js:894"
+  },
+  {
+   "funcion": "auneaUiTableSearch",
+   "sitio": "3_SYSTEM/frontend/ui/renderer.js:884"
+  },
+  {
+   "funcion": "bindNewStudyNestedSelectors",
+   "sitio": "3_SYSTEM/frontend/core/state.js:701"
+  },
+  {
+   "funcion": "bindProcessDropdownDelegation",
+   "sitio": "3_SYSTEM/frontend/domain/process.js:147"
+  },
+  {
+   "funcion": "blankDecisionDestination",
+   "sitio": "3_SYSTEM/frontend/domain/process.js:264"
+  },
+  {
+   "funcion": "bootPausedClientDisplay",
+   "sitio": "3_SYSTEM/frontend/pages/session-display.js:17"
+  },
+  {
+   "funcion": "buildPainCandidatePayload",
+   "sitio": "3_SYSTEM/frontend/services/engine-adapter.js:325"
+  },
+  {
+   "funcion": "buildRiskCandidatePayload",
+   "sitio": "3_SYSTEM/frontend/services/engine-adapter.js:348"
+  },
+  {
+   "funcion": "clearUat3",
+   "sitio": "3_SYSTEM/frontend/uat/endtoend-cases.js:108"
+  },
+  {
+   "funcion": "closeOpportunity",
+   "sitio": "3_SYSTEM/frontend/domain/opportunity.js:76"
+  },
+  {
+   "funcion": "closeProcessEditorWindow",
+   "sitio": "3_SYSTEM/frontend/domain/process-lifecycle.js:625"
+  },
+  {
+   "funcion": "closeSessionStepDetails",
+   "sitio": "3_SYSTEM/frontend/pages/session-display.js:86"
+  },
+  {
+   "funcion": "companyHistoryMarkup",
+   "sitio": "3_SYSTEM/frontend/pages/crm-companies.js:52"
+  },
+  {
+   "funcion": "companyHistoryPopup",
+   "sitio": "3_SYSTEM/frontend/pages/crm-companies.js:57"
+  },
+  {
+   "funcion": "companyNotesPopup",
+   "sitio": "3_SYSTEM/frontend/pages/crm-companies.js:56"
+  },
+  {
+   "funcion": "comparable",
+   "sitio": "3_SYSTEM/frontend/pages/comparison.js:4"
+  },
+  {
+   "funcion": "contactsOfCompany",
+   "sitio": "3_SYSTEM/frontend/domain/contact.js:27"
+  },
+  {
+   "funcion": "createNextTobeVersion",
+   "sitio": "3_SYSTEM/frontend/pages/tobe.js:1155"
+  },
+  {
+   "funcion": "createStudyFromOpportunity",
+   "sitio": "3_SYSTEM/frontend/domain/opportunity.js:86"
+  },
+  {
+   "funcion": "dataListId",
+   "sitio": "3_SYSTEM/frontend/ui/renderer.js:19"
+  },
+  {
+   "funcion": "deleteEconomic",
+   "sitio": "3_SYSTEM/frontend/domain/economics.js:559"
+  },
+  {
+   "funcion": "deleteInteraction",
+   "sitio": "3_SYSTEM/frontend/domain/interaction.js:108"
+  },
+  {
+   "funcion": "deleteRisk",
+   "sitio": "3_SYSTEM/frontend/domain/risk.js:222"
+  },
+  {
+   "funcion": "diagnosisProcessStepTimelineHtml",
+   "sitio": "3_SYSTEM/frontend/pages/results.js:111"
+  },
+  {
+   "funcion": "diagnosisRecommendationHtml",
+   "sitio": "3_SYSTEM/frontend/pages/results.js:273"
+  },
+  {
+   "funcion": "diagnosticCoveragePreflight",
+   "sitio": "3_SYSTEM/frontend/services/engine-adapter.js:371"
+  },
+  {
+   "funcion": "downloadProjectSpecification",
+   "sitio": "3_SYSTEM/frontend/pages/projects.js:43"
+  },
+  {
+   "funcion": "duplicateEntrySuggestedDraft",
+   "sitio": "3_SYSTEM/frontend/ui/renderer.js:212"
+  },
+  {
+   "funcion": "economicMetricShape",
+   "sitio": "3_SYSTEM/frontend/domain/economics.js:138"
+  },
+  {
+   "funcion": "economicReviewCandidates",
+   "sitio": "3_SYSTEM/frontend/domain/economics.js:224"
+  },
+  {
+   "funcion": "editCompany",
+   "sitio": "3_SYSTEM/frontend/domain/company.js:136"
+  },
+  {
+   "funcion": "editContact",
+   "sitio": "3_SYSTEM/frontend/domain/contact.js:151"
+  },
+  {
+   "funcion": "editInteraction",
+   "sitio": "3_SYSTEM/frontend/domain/interaction.js:86"
+  },
+  {
+   "funcion": "editOpportunity",
+   "sitio": "3_SYSTEM/frontend/domain/opportunity.js:65"
+  },
+  {
+   "funcion": "exportStateBackup",
+   "sitio": "3_SYSTEM/frontend/services/persistence.js:194"
+  },
+  {
+   "funcion": "fetchPainCandidates",
+   "sitio": "3_SYSTEM/frontend/services/engine-adapter.js:340"
+  },
+  {
+   "funcion": "fetchRiskCandidates",
+   "sitio": "3_SYSTEM/frontend/services/engine-adapter.js:363"
+  },
+  {
+   "funcion": "flowReview",
+   "sitio": "3_SYSTEM/frontend/domain/process.js:1818"
+  },
+  {
+   "funcion": "frictionPrompt",
+   "sitio": "3_SYSTEM/frontend/pages/diagnostic-stages.js:388"
+  },
+  {
+   "funcion": "goToProcessFromStage",
+   "sitio": "3_SYSTEM/frontend/core/state.js:503"
+  },
+  {
+   "funcion": "homePage",
+   "sitio": "3_SYSTEM/frontend/ui/shell.js:90"
+  },
+  {
+   "funcion": "importStateBackup",
+   "sitio": "3_SYSTEM/frontend/services/persistence.js:200"
+  },
+  {
+   "funcion": "inferGateSuggestion",
+   "sitio": "3_SYSTEM/frontend/services/engine-adapter.js:197"
+  },
+  {
+   "funcion": "inspectorAction",
+   "sitio": "3_SYSTEM/frontend/pages/crm-companies.js:86"
+  },
+  {
+   "funcion": "instantiateValidatedCase",
+   "sitio": "3_SYSTEM/frontend/domain/process.js:649"
+  },
+  {
+   "funcion": "interactionFormBody",
+   "sitio": "3_SYSTEM/frontend/domain/interaction.js:40"
+  },
+  {
+   "funcion": "interactionsOf",
+   "sitio": "3_SYSTEM/frontend/domain/interaction.js:21"
+  },
+  {
+   "funcion": "internalAiCancel",
+   "sitio": "3_SYSTEM/frontend/domain/internal-ai-pilot.js:94"
+  },
+  {
+   "funcion": "invalidateAsIsClosure",
+   "sitio": "3_SYSTEM/frontend/domain/process-lifecycle.js:473"
+  },
+  {
+   "funcion": "loadState",
+   "sitio": "3_SYSTEM/frontend/core/state.js:68"
+  },
+  {
+   "funcion": "loadUat3",
+   "sitio": "3_SYSTEM/frontend/uat/endtoend-cases.js:127"
+  },
+  {
+   "funcion": "motivoDeDisenyo",
+   "sitio": "3_SYSTEM/frontend/pages/comparison.js:8"
+  },
+  {
+   "funcion": "newStudy",
+   "sitio": "3_SYSTEM/frontend/core/state.js:715"
+  },
+  {
+   "funcion": "openCompanyActionMenu",
+   "sitio": "3_SYSTEM/frontend/pages/crm-companies.js:60"
+  },
+  {
+   "funcion": "openEngineGateReview",
+   "sitio": "3_SYSTEM/frontend/services/engine-adapter.js:243"
+  },
+  {
+   "funcion": "openInteractionActionMenu",
+   "sitio": "3_SYSTEM/frontend/pages/crm-interactions.js:46"
+  },
+  {
+   "funcion": "openOpportunityActionMenu",
+   "sitio": "3_SYSTEM/frontend/pages/crm-opportunities.js:47"
+  },
+  {
+   "funcion": "openPg10Sources",
+   "sitio": "3_SYSTEM/frontend/core/state.js:471"
+  },
+  {
+   "funcion": "openProcessEditorWindow",
+   "sitio": "3_SYSTEM/frontend/domain/process-lifecycle.js:608"
+  },
+  {
+   "funcion": "openProcessTemplatePicker",
+   "sitio": "3_SYSTEM/frontend/domain/process.js:657"
+  },
+  {
+   "funcion": "openSessionDisplay",
+   "sitio": "3_SYSTEM/frontend/pages/session-display.js:168"
+  },
+  {
+   "funcion": "openStepTemplatePicker",
+   "sitio": "3_SYSTEM/frontend/domain/process.js:664"
+  },
+  {
+   "funcion": "opportunitiesOf",
+   "sitio": "3_SYSTEM/frontend/domain/opportunity.js:21"
+  },
+  {
+   "funcion": "opportunityFormBody",
+   "sitio": "3_SYSTEM/frontend/domain/opportunity.js:29"
+  },
+  {
+   "funcion": "painLabelForClient",
+   "sitio": "3_SYSTEM/frontend/pages/session-display.js:192"
+  },
+  {
+   "funcion": "pg09HumanNextStep",
+   "sitio": "3_SYSTEM/frontend/pages/diagnostic-stages.js:467"
+  },
+  {
+   "funcion": "pg12ComparisonCounters",
+   "sitio": "3_SYSTEM/frontend/pages/comparison.js:54"
+  },
+  {
+   "funcion": "pg12CountAuditHtml",
+   "sitio": "3_SYSTEM/frontend/pages/comparison.js:126"
+  },
+  {
+   "funcion": "pg12DrawOverlay",
+   "sitio": "3_SYSTEM/frontend/pages/comparison.js:316"
+  },
+  {
+   "funcion": "pg12EdgeKey",
+   "sitio": "3_SYSTEM/frontend/pages/comparison.js:51"
+  },
+  {
+   "funcion": "pg12EvidenceHtml",
+   "sitio": "3_SYSTEM/frontend/pages/comparison.js:185"
+  },
+  {
+   "funcion": "pg12NativeMapHtml",
+   "sitio": "3_SYSTEM/frontend/pages/comparison.js:67"
+  },
+  {
+   "funcion": "pg12OriginalSignals",
+   "sitio": "3_SYSTEM/frontend/pages/comparison.js:29"
+  },
+  {
+   "funcion": "pg12OverlayHtml",
+   "sitio": "3_SYSTEM/frontend/pages/comparison.js:156"
+  },
+  {
+   "funcion": "pg12OverlayModel",
+   "sitio": "3_SYSTEM/frontend/pages/comparison.js:36"
+  },
+  {
+   "funcion": "pg12Related",
+   "sitio": "3_SYSTEM/frontend/pages/comparison.js:25"
+  },
+  {
+   "funcion": "pg12RouteSetsEqual",
+   "sitio": "3_SYSTEM/frontend/pages/comparison.js:364"
+  },
+  {
+   "funcion": "prefillChip",
+   "sitio": "3_SYSTEM/frontend/core/state.js:515"
+  },
+  {
+   "funcion": "processDraftStep",
+   "sitio": "3_SYSTEM/frontend/domain/process.js:646"
+  },
+  {
+   "funcion": "processLayerKeySafe",
+   "sitio": "3_SYSTEM/frontend/domain/process.js:40"
+  },
+  {
+   "funcion": "processPrompt",
+   "sitio": "3_SYSTEM/frontend/pages/diagnostic-stages.js:387"
+  },
+  {
+   "funcion": "processRefWithout",
+   "sitio": "3_SYSTEM/frontend/domain/process.js:60"
+  },
+  {
+   "funcion": "processSuggestionRestore",
+   "sitio": "3_SYSTEM/frontend/domain/process-suggestions.js:81"
+  },
+  {
+   "funcion": "processSuggestionSetMulti",
+   "sitio": "3_SYSTEM/frontend/domain/process-suggestions.js:73"
+  },
+  {
+   "funcion": "processSuggestionSetRowState",
+   "sitio": "3_SYSTEM/frontend/domain/process-suggestions.js:101"
+  },
+  {
+   "funcion": "processSuggestionSetSingle",
+   "sitio": "3_SYSTEM/frontend/domain/process-suggestions.js:72"
+  },
+  {
+   "funcion": "processSuggestionSnapshot",
+   "sitio": "3_SYSTEM/frontend/domain/process-suggestions.js:75"
+  },
+  {
+   "funcion": "readInteractionForm",
+   "sitio": "3_SYSTEM/frontend/domain/interaction.js:62"
+  },
+  {
+   "funcion": "readOpportunityForm",
+   "sitio": "3_SYSTEM/frontend/domain/opportunity.js:47"
+  },
+  {
+   "funcion": "rebindInteractionCompany",
+   "sitio": "3_SYSTEM/frontend/domain/interaction.js:98"
+  },
+  {
+   "funcion": "refreshPg01DisclosureValidation",
+   "sitio": "3_SYSTEM/frontend/pages/diagnostic-stages.js:187"
+  },
+  {
+   "funcion": "refreshS03ServiceTimeComparison",
+   "sitio": "3_SYSTEM/frontend/pages/diagnostic-stages.js:41"
+  },
+  {
+   "funcion": "releaseProcessEditorLease",
+   "sitio": "3_SYSTEM/frontend/domain/process-lifecycle.js:581"
+  },
+  {
+   "funcion": "removeStepFromFlow",
+   "sitio": "3_SYSTEM/frontend/domain/process.js:590"
+  },
+  {
+   "funcion": "reorderStepBefore",
+   "sitio": "3_SYSTEM/frontend/domain/process.js:620"
+  },
+  {
+   "funcion": "restoreCurrentInvoiceUatSteps234",
+   "sitio": "3_SYSTEM/frontend/uat/endtoend-cases.js:218"
+  },
+  {
+   "funcion": "returnFromAsisToPg10",
+   "sitio": "3_SYSTEM/frontend/core/state.js:483"
+  },
+  {
+   "funcion": "returnToStage",
+   "sitio": "3_SYSTEM/frontend/core/state.js:504"
+  },
+  {
+   "funcion": "reviewEconomicCandidates",
+   "sitio": "3_SYSTEM/frontend/domain/economics.js:274"
+  },
+  {
+   "funcion": "reviewPainCandidates",
+   "sitio": "3_SYSTEM/frontend/domain/process.js:480"
+  },
+  {
+   "funcion": "reviewRiskCandidates",
+   "sitio": "3_SYSTEM/frontend/domain/risk.js:83"
+  },
+  {
+   "funcion": "riskCandidateReview",
+   "sitio": "3_SYSTEM/frontend/domain/risk.js:46"
+  },
+  {
+   "funcion": "riskDropdown",
+   "sitio": "3_SYSTEM/frontend/domain/risk.js:13"
+  },
+  {
+   "funcion": "riskRelatedFrictions",
+   "sitio": "3_SYSTEM/frontend/domain/risk.js:16"
+  },
+  {
+   "funcion": "riskReviewActionPanel",
+   "sitio": "3_SYSTEM/frontend/domain/risk.js:75"
+  },
+  {
+   "funcion": "runAsisAnalysis",
+   "sitio": "3_SYSTEM/frontend/domain/analysis-workbench.js:66"
+  },
+  {
+   "funcion": "saveDuplicateEntryDraftRows",
+   "sitio": "3_SYSTEM/frontend/ui/renderer.js:157"
+  },
+  {
+   "funcion": "selectedCompany",
+   "sitio": "3_SYSTEM/frontend/pages/crm-companies.js:30"
+  },
+  {
+   "funcion": "sessionCanvas",
+   "sitio": "3_SYSTEM/frontend/pages/session-display.js:27"
+  },
+  {
+   "funcion": "sessionClosurePanel",
+   "sitio": "3_SYSTEM/frontend/pages/session-display.js:107"
+  },
+  {
+   "funcion": "sessionLayerPanels",
+   "sitio": "3_SYSTEM/frontend/pages/session-display.js:90"
+  },
+  {
+   "funcion": "setAnswerDetail",
+   "sitio": "3_SYSTEM/frontend/ui/renderer.js:15"
+  },
+  {
+   "funcion": "showSessionStepDetails",
+   "sitio": "3_SYSTEM/frontend/pages/session-display.js:63"
+  },
+  {
+   "funcion": "singleUatPage",
+   "sitio": "3_SYSTEM/frontend/uat/visible.js:98"
+  },
+  {
+   "funcion": "stepMetric",
+   "sitio": "3_SYSTEM/frontend/pages/comparison.js:13"
+  },
+  {
+   "funcion": "stepPair",
+   "sitio": "3_SYSTEM/frontend/ui/renderer.js:137"
+  },
+  {
+   "funcion": "stepSingle",
+   "sitio": "3_SYSTEM/frontend/ui/renderer.js:129"
+  },
+  {
+   "funcion": "stopBackendMonitor",
+   "sitio": "3_SYSTEM/frontend/services/backend-client.js:84"
+  },
+  {
+   "funcion": "structuredRedirect",
+   "sitio": "3_SYSTEM/frontend/ui/renderer.js:265"
+  },
+  {
+   "funcion": "studyContactOptions",
+   "sitio": "3_SYSTEM/frontend/core/state.js:698"
+  },
+  {
+   "funcion": "studyModalSelect",
+   "sitio": "3_SYSTEM/frontend/core/state.js:695"
+  },
+  {
+   "funcion": "tobeAiAcceptanceIssue",
+   "sitio": "3_SYSTEM/frontend/pages/tobe.js:526"
+  },
+  {
+   "funcion": "tobeAlternativeConfirmFeedback",
+   "sitio": "3_SYSTEM/frontend/domain/tobe-transactions.js:534"
+  },
+  {
+   "funcion": "tobeAlternativeDecisionHtml",
+   "sitio": "3_SYSTEM/frontend/domain/tobe-transactions.js:590"
+  },
+  {
+   "funcion": "tobeAlternativePreviewRevision",
+   "sitio": "3_SYSTEM/frontend/domain/tobe-transactions.js:115"
+  },
+  {
+   "funcion": "tobeAlternativeRouteChoicesHtml",
+   "sitio": "3_SYSTEM/frontend/domain/tobe-transactions.js:483"
+  },
+  {
+   "funcion": "tobeAlternativeScopedFindingsHtml",
+   "sitio": "3_SYSTEM/frontend/domain/tobe-transactions.js:570"
+  },
+  {
+   "funcion": "tobeComparisonDetail",
+   "sitio": "3_SYSTEM/frontend/pages/comparison.js:201"
+  },
+  {
+   "funcion": "tobeHumanReviewHtml",
+   "sitio": "3_SYSTEM/frontend/pages/tobe.js:549"
+  },
+  {
+   "funcion": "tobeOpenAlternative",
+   "sitio": "3_SYSTEM/frontend/domain/tobe-transactions.js:638"
+  },
+  {
+   "funcion": "tobePaintAlternativePreview",
+   "sitio": "3_SYSTEM/frontend/domain/tobe-transactions.js:615"
+  },
+  {
+   "funcion": "tobeReconcileSource",
+   "sitio": "3_SYSTEM/frontend/pages/tobe.js:1088"
+  },
+  {
+   "funcion": "tobeSourceDataExplanation",
+   "sitio": "3_SYSTEM/frontend/pages/tobe.js:762"
+  },
+  {
+   "funcion": "uat3Audit",
+   "sitio": "3_SYSTEM/frontend/uat/endtoend-cases.js:176"
+  },
+  {
+   "funcion": "uat3Cases",
+   "sitio": "3_SYSTEM/frontend/uat/endtoend-cases.js:107"
+  },
+  {
+   "funcion": "uat3ShowStatus",
+   "sitio": "3_SYSTEM/frontend/uat/endtoend-cases.js:122"
+  },
+  {
+   "funcion": "undoDf017FinalSelection",
+   "sitio": "3_SYSTEM/frontend/pages/diagnostic-stages.js:416"
+  },
+  {
+   "funcion": "writeProcessEditorLease",
+   "sitio": "3_SYSTEM/frontend/domain/process-lifecycle.js:546"
+  }
+ ],
+ "ejecutadasLista": [
+  "actionBar",
+  "actionLabel",
+  "activeFrictions",
+  "activeSteps",
+  "activeTimeContributors",
+  "addCompany",
+  "addContact",
+  "addContactForEngagementField",
+  "addEconomic",
+  "addMultipleSteps",
+  "addProjectActual",
+  "addProjectOutcome",
+  "advanceEngagementTo",
+  "advanceOutputReview",
+  "advanceSpecification",
+  "advanceTobeStatus",
+  "aiLevelLabel",
+  "allInteractionsSorted",
+  "allProcessLayersConfirmed",
+  "answerDetails",
+  "appliesControl",
+  "applyAsisConsoleEditLock",
+  "applyDiagnosticMasterV12",
+  "approvalCriteriaSource",
+  "approvedOutputReview",
+  "approvedSpecification",
+  "approvedTobeForClient",
+  "asIsComplementarySignals",
+  "asisAnalysisKey",
+  "asisAnalysisResult",
+  "asisAnalysisSnapshot",
+  "asisAnalysisSource",
+  "asisBaselineHtml",
+  "asisBranchingStep",
+  "asisConfirmedDataHtml",
+  "asisConsoleLockNotice",
+  "asisCoverageHtml",
+  "asisDemandBaseline",
+  "asisDirectionCardsHtml",
+  "asisFieldInventory",
+  "asisFieldValueDisplay",
+  "asisLayerConfirmBar",
+  "asisMapPage",
+  "asisOverview",
+  "asisOwnerCollectionValue",
+  "asisParticipantContext",
+  "asisPointCardsHtml",
+  "asisPointRecords",
+  "asisPointReviewHtml",
+  "asisReadableValue",
+  "asisSourceBoundary",
+  "asisSourceTime",
+  "asisTemporalBar",
+  "asisTemporalRequest",
+  "asisVariantCandidates",
+  "attr",
+  "audit",
+  "auneaBackendCandidates",
+  "auneaDropdownControl",
+  "auneaEmptyMessage",
+  "auneaEmptyState",
+  "auneaNoticeMessage",
+  "auneaSelectControl",
+  "auneaUiCloseModal",
+  "auneaUiDataTable",
+  "auneaUiDisclosureEnd",
+  "auneaUiDisclosureOpen",
+  "auneaUiDisclosureStart",
+  "auneaUiFieldDecisionButton",
+  "auneaUiLegacySection",
+  "auneaUiMetric",
+  "auneaUiModeButton",
+  "auneaUiNamedSelect",
+  "auneaUiOpenModal",
+  "auneaUiRegionEnd",
+  "auneaUiRegionStart",
+  "auneaUiStatusLabel",
+  "auneaUiStructureEnd",
+  "auneaUiStructureStart",
+  "auneaUiTableRow",
+  "auneaWorkDisclosure",
+  "auneaWorkspaceBackendCandidate",
+  "auneaWorkspaceBackendCandidates",
+  "bindAsisTemporalBars",
+  "bindCanonicalRenderer",
+  "bindCommon",
+  "bindCrm",
+  "bindDemandTargetCycle",
+  "bindDiagnosticMapPointNavigation",
+  "bindForms",
+  "bindFrictionFrequencyControl",
+  "bindHelpToggles",
+  "bindNoReask",
+  "bindPg01Context",
+  "bindProcessAppliesControl",
+  "bindProcessStepSuggestions",
+  "bindProcessTimeShares",
+  "bindProjectPages",
+  "bindRailContextActions",
+  "blankState",
+  "blockStageAdvance",
+  "bootResultsMode",
+  "bootSessionDisplay",
+  "branchActive",
+  "buildBackendPayload",
+  "buildConfirmedSnapshot",
+  "buildRecap",
+  "buildResultsProjection",
+  "buildSessionSnapshot",
+  "businessEngineLabel",
+  "businessLabel",
+  "canAdvanceEngagement",
+  "canReturnToPg10FromAsis",
+  "canonicalFieldIntegrityIssues",
+  "canonicalFieldRequiredNow",
+  "canonicalFieldValidationIssue",
+  "canonicalFieldValuePresent",
+  "canonicalMissingRequired",
+  "canonicalMultiSelectMaximum",
+  "canonicalOptions",
+  "canonicalSelect",
+  "canonicalValueFromLabel",
+  "captureIntegrityIssues",
+  "captureProgressHtml",
+  "catalogOtherOption",
+  "clearSingleUat",
+  "clientFriction",
+  "clientImpact",
+  "clientLayerBody",
+  "clientProcessImpact",
+  "clientProcessMap",
+  "clientProcessView",
+  "clientRisk",
+  "clientSafeTobeLabels",
+  "clientScenarioName",
+  "clientStep",
+  "closeCompanyFloatingMenu",
+  "closeInteractionFloatingMenu",
+  "closeModal",
+  "closeOpportunityFloatingMenu",
+  "closeOtherAuneaSelects",
+  "closeStudyFloatingMenu",
+  "codedField",
+  "companiesPage",
+  "companyActionMenu",
+  "companyById",
+  "companyCounters",
+  "companyEmployeeRangeValue",
+  "companyFilterControl",
+  "companyFilterRow",
+  "companyFormBody",
+  "companyInspector",
+  "companyPagination",
+  "companySectorLabel",
+  "companySectorOptions",
+  "companySelectControl",
+  "companySizeBand",
+  "companyStatusClass",
+  "companyStatusLabel",
+  "companyStatusOptions",
+  "companyTable",
+  "compareSolutionOptions",
+  "completionBlockers",
+  "completionEngineGates",
+  "completionEvidencePending",
+  "completionMissingDetail",
+  "completionOverallStats",
+  "completionStageReviewed",
+  "completionStageStats",
+  "confirmAsIs",
+  "confirmClosingAsIs",
+  "confirmDerivedValue",
+  "confirmDf017FinalSelection",
+  "confirmProcessLayer",
+  "confirmedDuplicateEntryValuePresent",
+  "confirmedSnapshot",
+  "consistencyValueSignature",
+  "consultantFrictionsPage",
+  "consultantImpactPage",
+  "consultantLayerPage",
+  "consultantRisksPage",
+  "consultantStepsPage",
+  "consultantStepsReviewPage",
+  "contactById",
+  "contactCompanyPicker",
+  "contactFilterControl",
+  "contactFilterRow",
+  "contactFormBody",
+  "contactFullName",
+  "contactInspector",
+  "contactInteractions",
+  "contactPagination",
+  "contactRoleOptions",
+  "contactSelectControl",
+  "contactStatusClass",
+  "contactTable",
+  "contactsPage",
+  "contactsPageCompany",
+  "contextOnly",
+  "contextualNav",
+  "coverageItemLabel",
+  "createOutputReview",
+  "createProjectFromEngagement",
+  "createScenario",
+  "createStudyFromContact",
+  "createTobeDraft",
+  "currentAuneaOwnerName",
+  "currentDiagnosticOutput",
+  "currentEng",
+  "currentOutputReview",
+  "currentSelectedConsultantName",
+  "currentSpecification",
+  "currentStageIndex",
+  "datalistControl",
+  "decisionCriteriaPresetFromScope",
+  "decisionDestinationOptions",
+  "decorateFrictionHelp",
+  "decorateHelp",
+  "decorateProcessStepHelp",
+  "dedupeProcessLayerConfirmations",
+  "deepFreeze",
+  "demandTargetTimeBlock",
+  "derivedApprovalReview",
+  "derivedConfirmation",
+  "derivedExceptionReview",
+  "derivedFingerprint",
+  "derivedRiskIrreversibility",
+  "detailInput",
+  "df017FinalReviewPanel",
+  "diagnosisEconomicsHtml",
+  "diagnosisEngineDecisionTraceHtml",
+  "diagnosisFindingsHtml",
+  "diagnosisImpactMetric",
+  "diagnosisLinkedFrictions",
+  "diagnosisPainLabel",
+  "diagnosisProcessBaselineHtml",
+  "diagnosisReadonlyMap",
+  "diagnosisRisksHtml",
+  "diagnosisStepName",
+  "diagnosisTrace",
+  "diagnosticFieldMeta",
+  "diagnosticOutputFreshness",
+  "displayDuration",
+  "downloadQuotePdf",
+  "drawProcessGraph",
+  "duplicateEntryCandidates",
+  "duplicateEntryComplete",
+  "duplicateEntryControl",
+  "duplicateEntryDraftRows",
+  "duplicateEntryIncompleteSignals",
+  "duplicateEntryRawRows",
+  "duplicateEntryRows",
+  "econAnnualTimeControl",
+  "econDriverLabel",
+  "econDropdown",
+  "econHoursFrom",
+  "econNullableNumber",
+  "economicBuilder",
+  "economicCaptureIssues",
+  "economicConditionalTimeContext",
+  "economicDriverUi",
+  "economicEvidenceLabel",
+  "economicEvidenceOptions",
+  "economicInputIntegrityIssues",
+  "economicProjectionForDriver",
+  "economicRecordCompletenessIssues",
+  "economicRecordSummary",
+  "economicScopeOverlaps",
+  "economicTimeProjection",
+  "economicTimeRequest",
+  "effectiveValue",
+  "engagementAtLeast",
+  "engagementBusinessAreaBlock",
+  "engagementCompletion",
+  "engagementOfRecord",
+  "engagementStageIndex",
+  "engagementStatus",
+  "engagementsOfOpportunity",
+  "engineGateCard",
+  "engineGateDecisionConfirmed",
+  "engineGateFingerprint",
+  "engineGateOutputFresh",
+  "engineGateReviewEvidence",
+  "engineGates",
+  "engineLabel",
+  "engineRationaleEs",
+  "esc",
+  "eur",
+  "evidenceTypeBackend",
+  "exceptionControl",
+  "exclusiveValueFor",
+  "explicitReaskAllowed",
+  "fieldOptions",
+  "fieldSavedPresentation",
+  "fieldStatusDrawing",
+  "fieldStatusIcon",
+  "firstForwardSessionBlocker",
+  "flowBoundaryNode",
+  "flowIntermediateNodes",
+  "fmtDate",
+  "focusPendingField",
+  "formatContextValue",
+  "formatDateEs",
+  "frictionMeta",
+  "frictionNumberControl",
+  "frictionPriority",
+  "frictionsEditor",
+  "frozenCopy",
+  "funcLevelLabel",
+  "gateBool",
+  "gateResolved",
+  "generateProjectSpecification",
+  "generateTobeAiPilot",
+  "generateTobeBySteps",
+  "generateTobeGlobal",
+  "getAnswerDetail",
+  "globalFailureReview",
+  "graphNodeCard",
+  "guardAsisMutation",
+  "habitualVolumeBlock",
+  "handleCoveragePreflight",
+  "hasCanonicalOtherOption",
+  "hasConfirmedEngagementSnapshot",
+  "hasConfirmedSnapshot",
+  "helpContent",
+  "helpIconHtml",
+  "id",
+  "impactLayerReviewSummary",
+  "impactoCliente",
+  "implementationPage",
+  "inactivateContact",
+  "initCanonicalV12",
+  "insCard",
+  "interactionActionMenu",
+  "interactionFilterControl",
+  "interactionFilterRow",
+  "interactionPagination",
+  "interactionRow",
+  "interactionsPage",
+  "internalAiActivityLabel",
+  "internalAiAssertActive",
+  "internalAiAuditContext",
+  "internalAiAuditJson",
+  "internalAiAuditValues",
+  "internalAiBoundedDraftItem",
+  "internalAiBoundedReview",
+  "internalAiCancelled",
+  "internalAiCheckpointSaved",
+  "internalAiCheckpointValid",
+  "internalAiConsolidateVerified",
+  "internalAiDraftMatchesTobe",
+  "internalAiFetch",
+  "internalAiGlobalMessage",
+  "internalAiGlobalRefresh",
+  "internalAiGlobalWorking",
+  "internalAiHistoricalDraft",
+  "internalAiPendingPanel",
+  "internalAiPendingSteps",
+  "internalAiPilotFeedback",
+  "internalAiPilotKey",
+  "internalAiPilotNarrative",
+  "internalAiPilotPanel",
+  "internalAiPilotRefreshPanel",
+  "internalAiPilotTracePanel",
+  "internalAiProgressHtml",
+  "internalAiReadableRefs",
+  "internalAiReviewIssue",
+  "internalAiReviewPanel",
+  "internalAiSaveCheckpoint",
+  "internalAiSavedDraft",
+  "internalAiSavedInBrowser",
+  "internalAiStart",
+  "internalAiStop",
+  "internalAiSyncButtons",
+  "internalAiUpdateProgress",
+  "invalidateDerivedState",
+  "invalidateProcessLayers",
+  "invalidateProcessLayersSafe",
+  "isAnyUatSyntheticId",
+  "isAsisConsoleLocked",
+  "isClientDisplay",
+  "isDerivedConfirmed",
+  "isOpportunityOpen",
+  "isOtherAllowed",
+  "isPrimaryContact",
+  "isProcessEditorWindow",
+  "kvRows",
+  "labelFrom",
+  "languageOptions",
+  "lastInteractionOf",
+  "latestTobe",
+  "layerCanonicalQuestions",
+  "libraryHtml",
+  "linkedStepMulti",
+  "linkedStepSingle",
+  "loadSingleUat",
+  "markDirty",
+  "mergeReviewCandidateEvidence",
+  "migrateCompaniesToCrmRecord",
+  "migrateContactsToCurrentContract",
+  "migrateDf074ToRiskDerived",
+  "migrateDuplicateEntryDrafts",
+  "migrateEconomicInputsToDriverShape",
+  "migrateEngagementsToLifecycle",
+  "migrateLegacyPrematureClosures",
+  "migrateLoadedState",
+  "migrateProcessCaptureIntegrity",
+  "migrateRiskCaptureIntegrity",
+  "minutesFrom",
+  "missingRequired",
+  "modelContract",
+  "modelObjective",
+  "moveStep",
+  "multiChoices",
+  "multiChoicesWithPriority",
+  "nextEngagementStatus",
+  "nextStepActionText",
+  "nextStepWithOwnerDate",
+  "nextTobeStatus",
+  "noOfficial",
+  "normalizeArray",
+  "normalizeEconomicInputs",
+  "normalizeRecoveredState",
+  "normalizeRiskInputs",
+  "normalizedEconomicDriverRecord",
+  "now",
+  "num",
+  "numberCompound",
+  "numberParts",
+  "openFrictionModal",
+  "openModal",
+  "openResultsMode",
+  "openStepModal",
+  "openStudyActionMenu",
+  "opportunitiesPage",
+  "opportunityActionMenu",
+  "opportunityFilterControl",
+  "opportunityFilterRow",
+  "opportunityPagination",
+  "opportunityRow",
+  "opportunityStageClass",
+  "optionLabel",
+  "outputReviewPage",
+  "pageLabelEs",
+  "pageTop",
+  "painForFriction",
+  "parseSpanishDate",
+  "patchSessionHtml",
+  "patchSessionNode",
+  "peakVolumeBlock",
+  "pendingFollowUp",
+  "permissionWithScope",
+  "persistRecoverySnapshot",
+  "persistTobeAiDraft",
+  "pg01CanonicalDisclosure",
+  "pg01ContextFields",
+  "pg01DisclosureFields",
+  "pg01DisclosurePending",
+  "pg01DisclosureValidation",
+  "pg01Field",
+  "pg01PhoneCompound",
+  "pg01Prefill",
+  "pg01Select",
+  "pg05PendingReviewIssues",
+  "pg05ReviewValue",
+  "pg09CaptureContent",
+  "pg09EvidenceItems",
+  "pg09EvidenceReview",
+  "pg09ProcessReadOnlyReview",
+  "pg09ReadOnlyGroup",
+  "pg10ReviewHtml",
+  "pg10SynthesisHtml",
+  "pg12AfterBind",
+  "phoneJoin",
+  "phoneParts",
+  "postBind",
+  "preCloseConsistencyReview",
+  "preserveMissingProcessSteps",
+  "prioritySelectionOrder",
+  "probeAuneaBackend",
+  "processBoundaryValue",
+  "processBranchStructure",
+  "processContextValues",
+  "processDataSources",
+  "processDecisionStep",
+  "processDeclaredCycleContext",
+  "processDeclaredSlaContext",
+  "processDocumentArtifacts",
+  "processDurationContext",
+  "processEditorToken",
+  "processGraphData",
+  "processGraphHtml",
+  "processLayerConfirmations",
+  "processLayerIntegrityIssues",
+  "processLayerKey",
+  "processLayerState",
+  "processNodeIconName",
+  "processNodeIconSvg",
+  "processPage",
+  "processParticipantsFinalConfirmation",
+  "processParticipantsScopeReview",
+  "processRefIncludes",
+  "processScopeReviewFingerprint",
+  "processScopeReviewSignals",
+  "processStepInsideBranch",
+  "processStepSuggestions",
+  "processSuggestionAdd",
+  "processSuggestionFieldControl",
+  "processSuggestionFieldNodes",
+  "processSuggestionFirstStep",
+  "processSuggestionHasEmailStart",
+  "processSuggestionHasPdfStart",
+  "processSuggestionHtml",
+  "processSuggestionIdList",
+  "processSuggestionLabels",
+  "processSuggestionPreviousStep",
+  "processSuggestionStartArtifacts",
+  "processSuggestionSyntheticContext",
+  "processSuggestionTrace",
+  "processSuggestionTypeLabel",
+  "processSuggestionValueText",
+  "processTimeAnswerContext",
+  "processTimeShareHtml",
+  "projectActualModal",
+  "projectById",
+  "projectDecisionReadiness",
+  "projectLearning",
+  "projectOutcomeModal",
+  "projectSource",
+  "projectsPage",
+  "publishResultsProjection",
+  "publishSessionSnapshot",
+  "questionVisible",
+  "questionnaireAnswersForEngine",
+  "quotePage",
+  "quoteScenarioName",
+  "reactivateContact",
+  "readCompanyForm",
+  "readContactForm",
+  "readProcessEditorLease",
+  "readResultsProjection",
+  "readSessionSnapshot",
+  "readableAuditMessage",
+  "reaskState",
+  "recommendationPage",
+  "reconcileLoadedUat3InvoiceFlow",
+  "reconcileRecoveryWithDisk",
+  "recordImplementationDecision",
+  "recoveryIds",
+  "recoveryModalOpen",
+  "recoveryReconcile",
+  "recoveryShared",
+  "recoveryVisibleFingerprint",
+  "referenceContactLabel",
+  "referenceableContacts",
+  "refreshCaptureProgress",
+  "refreshFieldSaveIcons",
+  "refreshPendingFieldVisual",
+  "refreshProcessTimeShare",
+  "registerInternalWorkPages",
+  "registerPg12Interactions",
+  "registerResultsModeLauncher",
+  "relinkNormalFlow",
+  "removeConsoleChrome",
+  "render",
+  "renderControl",
+  "renderNav",
+  "renderQuestion",
+  "renderRailHead",
+  "renderResultsMode",
+  "renderSessionDisplay",
+  "renderStageFields",
+  "requestScenario",
+  "requiredMark",
+  "requiresDerivedConfirmation",
+  "resolveCatalogInput",
+  "restoreStepCommitFailure",
+  "resultsModeLauncherPage",
+  "resultsModePage",
+  "resultsMoney",
+  "resultsPage",
+  "retryTobeAiReviewOnly",
+  "reuseSourceInfo",
+  "reuseWriteTargetIndex",
+  "reusedValue",
+  "reviewFingerprint",
+  "reviewSources",
+  "riskBranchSignal",
+  "riskBuilder",
+  "riskDerivedSourceGaps",
+  "riskIncompleteFields",
+  "runDiagnosis",
+  "s03ServiceTimeComparisonHtml",
+  "s08PriorContext",
+  "s08Recommendation",
+  "s08RelevantContextValues",
+  "saveState",
+  "saveTobeFromDom",
+  "scalarNumber",
+  "scenarioBody",
+  "scenariosPage",
+  "scopeReviewAcknowledged",
+  "scopeReviewTokens",
+  "sealConfirmedSnapshot",
+  "searchableSelect",
+  "section",
+  "segmented",
+  "selectWithConditionalDetail",
+  "selectedHtml",
+  "selectedOtherMissingDetail",
+  "selectedValues",
+  "sessionDisplayPage",
+  "sessionLayersFor",
+  "sessionStateFor",
+  "setAnswer",
+  "setEngagementStatus",
+  "setPage",
+  "setPrimaryContact",
+  "singleUatAudit",
+  "singleUatEngagement",
+  "slaTargetBlock",
+  "snapshotFingerprint",
+  "solutionOptionCatalogue",
+  "solutionOptionColumn",
+  "solutionOptionLabel",
+  "solutionOptionResult",
+  "spanishDateControl",
+  "stageAdvanceProblem",
+  "stageClientCard",
+  "stageCoverageCard",
+  "stageList",
+  "stageNarrative",
+  "stagePage",
+  "stagePendingRequired",
+  "stagePurposeCard",
+  "stageWindow",
+  "startBackendMonitor",
+  "startProcessEditorLease",
+  "startProcessEditorLeaseMonitor",
+  "statusBadge",
+  "statusClass",
+  "stepMeta",
+  "stepMulti",
+  "stepOptions",
+  "stepOrderDiscrepancies",
+  "stepOwnerEditSignature",
+  "stepSystemHandoffCandidates",
+  "stepSystemPairSelector",
+  "stepsEditor",
+  "structuredCaptureOwner",
+  "structuredRiskDerivedReviewHtml",
+  "studiesPage",
+  "studyActionMenu",
+  "studyCanAdvanceToInternal",
+  "studyContactNames",
+  "studyPagination",
+  "studyWorkAvailable",
+  "supersedeFriction",
+  "supersedeStep",
+  "syncFrictionTimeOwnerOptions",
+  "syncNextStep",
+  "timeControl",
+  "toast",
+  "tobeActivityDecisionRecorded",
+  "tobeActivityDesignIssue",
+  "tobeAddedSteps",
+  "tobeAiAdviceHtml",
+  "tobeAiFieldCoverageHtml",
+  "tobeAiInlineHint",
+  "tobeAiOperationalContextHtml",
+  "tobeAiReviewDiff",
+  "tobeAiRowActions",
+  "tobeAlternativeChangesHtml",
+  "tobeAlternativeDecisionIssue",
+  "tobeAlternativeIsKeep",
+  "tobeAlternativeKey",
+  "tobeAlternativePendingHtml",
+  "tobeAlternativesHtml",
+  "tobeApplyAiReviewedFields",
+  "tobeArtifactDisplay",
+  "tobeArtifactField",
+  "tobeArtifactValues",
+  "tobeAsisCompatibility",
+  "tobeAssistantActivityState",
+  "tobeAssistantHtml",
+  "tobeAssistantLive",
+  "tobeBlockersMarkup",
+  "tobeCandidateFingerprint",
+  "tobeCanvasHtml",
+  "tobeCatalogField",
+  "tobeCoherenceFindings",
+  "tobeCoherencePanel",
+  "tobeCommitAlternative",
+  "tobeComparisonPage",
+  "tobeConstraintAssessments",
+  "tobeContextOverviewHtml",
+  "tobeContextProcessOwnerLabel",
+  "tobeDecisionReadoutHtml",
+  "tobeDecisionSourceSummaryHtml",
+  "tobeDesignState",
+  "tobeEditable",
+  "tobeField",
+  "tobeFieldHelp",
+  "tobeFieldRequired",
+  "tobeFieldSatisfied",
+  "tobeFlowInspector",
+  "tobeFlowIntegrity",
+  "tobeFlowItem",
+  "tobeFlowItemId",
+  "tobeFlowItemName",
+  "tobeFlowOptions",
+  "tobeFlowOwner",
+  "tobeFutureArtifacts",
+  "tobeFutureCatalogValue",
+  "tobeFutureStepDetails",
+  "tobeFutureSteps",
+  "tobeFutureTimeComparison",
+  "tobeFutureTimeReviewHtml",
+  "tobeGlobalCommonQuestions",
+  "tobeGlobalGroupWarnings",
+  "tobeGlobalHumanConditions",
+  "tobeGlobalImplementationQuestions",
+  "tobeGlobalLinkedStepHtml",
+  "tobeGlobalLinksForStep",
+  "tobeGlobalMerge",
+  "tobeGlobalOptionWarnings",
+  "tobeGlobalOverviewHtml",
+  "tobeGlobalQualityGroups",
+  "tobeGlobalReadableChecks",
+  "tobeGlobalReadableProposal",
+  "tobeGlobalSharedQuestions",
+  "tobeGlobalSourceIdsForStep",
+  "tobeGlobalSpecificQuestions",
+  "tobeGlobalStored",
+  "tobeGlobalSummary",
+  "tobeGlobalTextIsComplete",
+  "tobeGlobalUniversalQuestions",
+  "tobeGroupRequirement",
+  "tobeGuidedNavHtml",
+  "tobeHistory",
+  "tobeHumanReadableRefs",
+  "tobeHumanReviewRecord",
+  "tobeInspectorHtml",
+  "tobeIntegrationProjection",
+  "tobeKeepAiReviewedField",
+  "tobeMeaningfulDesignValue",
+  "tobeMeaningfulRationale",
+  "tobeMutableFlow",
+  "tobeOpportunitySources",
+  "tobeOptimizationFindings",
+  "tobeOptimizationPanelHtml",
+  "tobeOriginalStepFacts",
+  "tobePage",
+  "tobePendingFieldKey",
+  "tobeProjectAlternative",
+  "tobeProposalSnapshot",
+  "tobeProposalSourceSteps",
+  "tobeRequiredFields",
+  "tobeRequiredMark",
+  "tobeReviewBlockers",
+  "tobeReviewReadiness",
+  "tobeRulesResultIssue",
+  "tobeSameDesignState",
+  "tobeSelectedItem",
+  "tobeSnapshotContentSignature",
+  "tobeSnapshotIssueCards",
+  "tobeSnapshotVersionSame",
+  "tobeSourceSteps",
+  "tobeStableDesignValue",
+  "tobeTransactionChanges",
+  "tobeTransactionRead",
+  "tobeTransactionWrite",
+  "tobeTransformationRationaleLabel",
+  "tobeUndoAlternative",
+  "tobeWithAiHint",
+  "toggleHelpPopover",
+  "uat3Friction",
+  "uat3Risk",
+  "uat3Seed",
+  "uat3Step",
+  "uatSingleBadge",
+  "undoDerivedConfirmation",
+  "unique",
+  "uniqueVisibleOptions",
+  "unresolvedEngineGates",
+  "updateHeader",
+  "validationSummary",
+  "valuePresent",
+  "visibleCompanies",
+  "visibleContacts",
+  "visibleHelpText",
+  "visibleInteractions",
+  "visibleOpportunities",
+  "visibleSessionStageIndex",
+  "waitTimeContributors",
+  "watchProcessLayerConfirmations",
+  "workbenchContinuityHtml",
+  "workbenchContinuityModel",
+  "workspace",
+  "writeThroughTarget",
+  "writeThroughToOwner"
+ ]
+}
