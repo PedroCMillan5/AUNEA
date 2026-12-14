@@ -11,7 +11,7 @@ const assert=require('node:assert/strict');
 const {bootRuntime,seedCase,sealSynthetic}=require('./runtime-harness.cjs');
 
 const ESCENARIO={scenario_id:'SC-PAGINA',scenario_name:'Escenario de prueba de página',
-  action_id:'ACT03',ai_level_id:'I1',economics:{status:'CALCULATED',annual_active_hours:12},
+  action_id:'ACT03',ai_level_id:'I1',assumptions:[{realized_cash_saving_eur_annual:12}],economics:{status:'COMPLETE',realized_cash_saving_eur_annual:12},
   risk:{residual_risk_level:'MEDIUM'},
   quote:{status:'OK',one_off_eur:3000,recurring_monthly_eur:0,tco_12m_eur:3000}};
 
@@ -90,7 +90,7 @@ test('Sin mediciones no se inventan valores; con ellas aparece la desviación re
     {field:'roi_inventado',value:'5',period:'2026',evidence:'x'}))`);
   assert.equal(JSON.parse(inventado).ok,false,'un KPI que no existe se rechaza');
 
-  const campo=h.w.eval(`PROJECT_OUTCOME_FIELDS[0][0]`);
+  const campo=h.w.eval(`PROJECT_OUTCOME_FIELDS.find(x=>x[0]==='realized_cash_saving_eur_annual')[0]`);
   h.w.eval(`(()=>{const p=state.projects[0];
     addProjectActual(p.id,{phase:'Entrega',hours:'2',cost:'0',evidence:'Parte aprobado'});
     addProjectOutcome(p.id,{field:${JSON.stringify(campo)},value:'10',period:'2026',evidence:'Registro anual'});
@@ -99,7 +99,7 @@ test('Sin mediciones no se inventan valores; con ellas aparece la desviación re
   const texto=h.text();
   assert.match(texto,/Estimado frente a real/);
   assert.match(texto,/Parte aprobado/,'la evidencia de la ejecución real se conserva');
-  // El escenario estimaba 12 h/año y se han medido 10: la desviación es -2 y se muestra.
+  // El escenario estimaba 12 €/año y se han medido 10: la desviación es -2 y se muestra.
   assert.equal(h.w.eval('projectLearning(state.projects[0])[0].delta'),-2);
   assert.match(texto,/-2/,'la desviación se presenta en la tabla');
   assert.equal(h.errors.join('|'),'');

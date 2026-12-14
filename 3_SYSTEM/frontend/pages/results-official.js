@@ -79,12 +79,18 @@ function libraryHtml(){const products=schema.tables.REF_PRODUCT||[],levels=schem
 // Una sola puerta hacia el motor de escenarios, compartida por la comparación y por la alternativa
 // manual: mismo snapshot, misma comprobación de coherencia, un solo cliente HTTP.
 async function requestScenario(e,o,scenario){
+  const version=e.lastEngineSnapshotVersion;
   const r=await fetch(`${state.backendUrl}/v1/scenarios/compare`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({engagement:buildBackendPayload(e),diagnostic:o,scenario})});
   if(r.status===409)throw new Error('El diagnóstico ya no coincide con los inputs actuales. Recalcula antes de comparar.');
   if(!r.ok)throw new Error(await r.text());
   const j=await r.json();
   if(j.input_snapshot_hash!==o.input_snapshot_hash||j.rule_bundle_version!==o.rule_bundle_version)
     throw new Error('El backend devolvió un escenario asociado a otro snapshot.');
+  const live=currentEng();
+  const current=currentDiagnosticOutput(live);
+  if(live?.id!==e.id || !current || current.input_snapshot_hash!==o.input_snapshot_hash ||
+     current.rule_bundle_version!==o.rule_bundle_version || live.lastEngineSnapshotVersion!==version)
+    throw new Error('Cambió el estudio o su diagnóstico durante la comparación. Revisa las opciones.');
   return j.compared;
 }
 // El resultado ya calculado para una opción, mirando primero la óptima del motor y después las
@@ -101,7 +107,7 @@ function solutionOptionResult(e,o,option){
 // entre inteligencias y no entre alcances distintos. Si no hay recomendación, se deja que decida el
 // motor en vez de fijar un nivel aquí.
 async function compareSolutionOptions(){
-  const e=currentEng(),o=currentDiagnosticOutput(e);
+  let e=currentEng();const o=currentDiagnosticOutput(e);
   if(!o)return toast('Recalcula el diagnóstico vigente antes de comparar opciones.');
   if(!state.backendOnline)return toast('Conecta el backend para comparar opciones.');
   const level=o.recommendation?.functional_level_id||null;
@@ -111,11 +117,12 @@ async function compareSolutionOptions(){
   for(const option of solutionOptionCatalogue()){
     if(solutionOptionResult(e,o,option))continue;
     try{
-      e.scenarioResults.push(await requestScenario(e,o,{
+      const result=await requestScenario(e,o,{
         scenario_name:option.name,action_id:option.actionId,
         functional_level_id:level,ai_level_id:option.aiId,assumptions:[],
         commercial_scope:e.commercialScope||null
-      }));
+      });
+      e=currentEng();e.scenarioResults.push(result);
     }catch(err){failed.push(`${solutionOptionLabel(option.aiId)}: ${err.message}`)}
   }
   markDirty('Opciones de solución comparadas sobre el snapshot vigente');
@@ -220,12 +227,38 @@ async function createScenario(presetIndex=null){
     });
     const scenario={scenario_name:document.getElementById('scName').value,action_id:document.getElementById('scAction').value||null,functional_level_id:document.getElementById('scN').value||null,ai_level_id:document.getElementById('scI').value||null,assumptions,commercial_scope:null};
     try{
-      e.scenarioResults.push(await requestScenario(e,o,scenario));
+      const result=await requestScenario(e,o,scenario);
+      currentEng().scenarioResults.push(result);
       markDirty('Escenario alternativo calculado sobre el snapshot vigente y supuestos futuros explícitos');closeModal();render()
     }catch(err){toast(err.message)}
   })
 }
-async function downloadQuotePdf(){const e=currentEng(),o=currentDiagnosticOutput(e);if(!o)return toast('Calcula un diagnóstico vigente antes de generar el PDF.');if(typeof approvedOutputReview==='function'&&!approvedOutputReview(e))return toast('Aprueba los resultados en Revisión humana antes de generar un entregable para cliente.');if(!state.backendOnline)return toast('Conecta el backend para generar el PDF.');const scenarios=[o.optimal_scenario,...(e.scenarioResults||[])],sel=e.selectedScenarioIndex??0,selectedScenario=scenarios[sel]||o.optimal_scenario,company=companyById(e.companyId),record=typeof engagementOfRecord==='function'?engagementOfRecord(e):e;const request={selected_scenario:selectedScenario,client_name:company?.name||'',process_name:record.answers?.DF011||e.title||'',next_step:record.answers?.DF098||'',include_internal_appendix:false};const btn=document.getElementById('printQuote');if(btn){btn.disabled=true;btn.textContent='Generando…'}try{const r=await fetch(`${state.backendUrl}/v1/deliverables/pdf`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({diagnostic:o,request})});if(!r.ok)throw new Error(await r.text());const blob=await r.blob(),url=URL.createObjectURL(blob),a=document.createElement('a');const raw=`${company?.name||'Cliente'}_${record.answers?.DF011||'Diagnostico'}`.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9_-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,80)||'Diagnostico';a.href=url;a.download=`AUNEA_${raw}.pdf`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),500);toast('PDF generado y descargado.')}catch(err){toast('No se pudo generar el PDF: '+err.message)}finally{if(btn){btn.disabled=false;btn.textContent='Descargar PDF'}}}
+async function downloadQuotePdf(){
+  const e=currentEng(),review=approvedOutputReview(e);
+  if(!review)return toast('Aprueba los resultados en Revisión humana antes de generar un entregable para cliente.');
+  if(!state.backendOnline)return toast('Conecta el backend para generar el PDF.');
+  const snap=confirmedSnapshot(e),source=review.sources;
+  const request={selected_scenario:source.scenario,review_id:review.id,
+    snapshot_version:source.snapshotVersion,tobe_version:source.tobeVersion,
+    include_price:reviewPriceAuthorized(review),include_internal_appendix:false,
+    client_name:snap.company?.name||'',process_name:snap.answers?.DF011||e.title||'',next_step:snap.answers?.DF098||''};
+  const btn=document.getElementById('printQuote');
+  if(btn){btn.disabled=true;btn.textContent='Generando…'}
+  try{
+    const response=await fetch(state.backendUrl+'/v1/deliverables/pdf',{method:'POST',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({diagnostic:source.output,request})});
+    if(!response.ok)throw new Error((await response.json()).detail||'Revisa el diagnóstico y la opción seleccionada.');
+    const blob=await response.blob(),live=approvedOutputReview(currentEng());
+    if(live?.id!==review.id||reviewPriceAuthorized(live)!==request.include_price)
+      throw new Error('La revisión cambió durante la generación. Vuelve a generar el documento.');
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    const raw=[request.client_name||'Cliente',request.process_name||'Diagnostico'].join('_')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9_-]+/g,'_').slice(0,80);
+    a.href=url;a.download='AUNEA_'+raw+'_v'+review.version+'.pdf';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),500);toast('PDF generado y descargado.');
+  }catch(err){toast('No se pudo generar el PDF. '+err.message)}
+  finally{if(btn){btn.disabled=false;btn.textContent='Descargar PDF'}}
+}
 function quotePage(){const e=currentEng();if(!e) return noOfficial('Cotización','La cotización consume el escenario seleccionado y Pricing Engine.');const o=currentDiagnosticOutput(e);if(!o)return noOfficial('Cotización','El diagnóstico no existe o ya no corresponde al snapshot confirmado actual. Recalcula antes de preparar cotización o entregables.');const scenarios=[{name:'Recomendación óptima',data:o.optimal_scenario},...(e.scenarioResults||[]).map((s,i)=>({name:quoteScenarioName(s,i),data:s}))],sel=e.selectedScenarioIndex??0,q=scenarios[sel]?.data?.quote||o.quote||{};
   // Pricing puede bloquear o simplemente no devolver importe. Un importe ausente mostrado como
   // 0 € afirma un precio que nadie ha autorizado, así que se dice con la misma fórmula que

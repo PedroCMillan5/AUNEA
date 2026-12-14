@@ -131,8 +131,8 @@ class DeliverablesEngine:
                 return no_future
             value=getattr(s,field)
             return _fmt_eur(value) if field.endswith("_eur_annual") else _fmt_hours(value)
-        active_baseline=_fmt_hours(b.annual_active_hours) if b.annual_active_hours else "Sin tiempo activo cuantificado"
-        wait_baseline=_fmt_hours(b.annual_wait_hours) if b.annual_wait_hours else "Sin espera cuantificada en inputs"
+        active_baseline=_fmt_hours(b.annual_active_hours) if b.annual_active_hours is not None else "Sin tiempo activo cuantificado"
+        wait_baseline=_fmt_hours(b.annual_wait_hours) if b.annual_wait_hours is not None else "Sin espera cuantificada en inputs"
         return "\n".join([
             "| Input económico declarado | Situación actual (alcance parcial) | Reducción modelada del escenario (no tiempo futuro) |",
             "|---|---:|---:|",
@@ -145,11 +145,11 @@ class DeliverablesEngine:
         ])
     # [AUNEA-BE-PG10-ECON-PRESENT-014] END
 
-    def _quote_md(self, scenario):
+    def _quote_md(self, scenario, request):
         q=scenario.quote
         product=_ref_label("REF_PRODUCT","Product_ID",q.product_id,"Product_Name","Name",missing="No disponible") if q.product_id else "Sin producto de implementación"
         option=_ref_label("REF_PRODUCT_OPTION","Product_Option_ID",q.product_option_id,"Option_Name","Name",missing="No disponible") if q.product_option_id else "No aplica"
-        blocked=q.status==QuoteStatus.BLOCKED
+        blocked=not request.price_authorized(scenario)
         price=lambda value: "Sin precio autorizado" if blocked else _fmt_eur(value)
         return f"""| Concepto | Valor |
 |---|---:|
@@ -179,8 +179,8 @@ class DeliverablesEngine:
 
 ## Visión comercial
 - Producto: {product}
-- One-off: **{_fmt_eur(scenario.quote.one_off_eur) if scenario.quote.status!=QuoteStatus.BLOCKED else 'Sin precio autorizado'}**
-- TCO 12 meses: **{_fmt_eur(scenario.quote.tco_12m_eur) if scenario.quote.status!=QuoteStatus.BLOCKED else 'Sin precio autorizado'}**
+- One-off: **{_fmt_eur(scenario.quote.one_off_eur) if request.price_authorized(scenario) else 'Sin precio autorizado'}**
+- TCO 12 meses: **{_fmt_eur(scenario.quote.tco_12m_eur) if request.price_authorized(scenario) else 'Sin precio autorizado'}**
 - Estado de la cotización: {_quote_status_es(scenario.quote.status)}
 
 ## Notas de revisión
@@ -231,7 +231,7 @@ Trabajo activo, espera, valor de capacidad, pérdida directa y ahorro de caja so
 - Nivel de inteligencia: {i}
 
 ## Inversión
-{self._quote_md(scenario)}
+{self._quote_md(scenario, request)}
 
 ## Siguiente paso
 {request.next_step or 'Revisar el escenario seleccionado y confirmar el alcance antes de avanzar.'}"""
@@ -290,5 +290,5 @@ Este apéndice es de uso interno y no forma parte de la versión cliente."""
                 DeliverableArtifact(name="internal_trace_appendix.md",media_type="text/markdown",content=appendix),
                 DeliverableArtifact(name="deliverable_snapshot.json",media_type="application/json",content=__import__('json').dumps(snapshot,ensure_ascii=False,indent=2)),
             ])
-        return DeliverablePack(pack_id=f"DEL-{stable_hash({'engagement_id':diagnostic.engagement_id,'scenario_id':scenario.scenario_id,'status':status})[:12]}",engagement_id=diagnostic.engagement_id,selected_scenario_id=scenario.scenario_id,status=status,rule_bundle_version=rule_bundle_version(),created_at=datetime.now(timezone.utc).isoformat(),issues=issues,artifacts=artifacts)
+        return DeliverablePack(pack_id=f"DEL-{stable_hash({'engagement_id':diagnostic.engagement_id,'scenario_id':scenario.scenario_id,'input':diagnostic.input_snapshot_hash,'review':request.review_id,'price':request.price_authorized(scenario),'status':status})[:12]}",engagement_id=diagnostic.engagement_id,selected_scenario_id=scenario.scenario_id,status=status,rule_bundle_version=rule_bundle_version(),created_at=datetime.now(timezone.utc).isoformat(),issues=issues,artifacts=artifacts)
 # [AUNEA-BE-DELIVERABLES-010] END

@@ -107,10 +107,11 @@ function diagnosisEconomicsHtml(econ,record,projection){
     if(x.annual_wait_hours!=null&&Number(x.annual_wait_hours)!==0)parts.push(hours(x.annual_wait_hours)+' de espera consignada directamente');
     if(x.direct_loss_eur_annual!=null&&Number(x.direct_loss_eur_annual)>0)parts.push(money(x.direct_loss_eur_annual)+' de pérdida directa');
     const role=x.role_or_resource?roleLabel(x.role_or_resource):'';
-    const zeros=[x.annual_active_hours===0?'Trabajo declarado: 0 h/año':'',
-      x.annual_wait_hours===0?'Espera declarada: 0 h/año':'',
-      x.direct_loss_eur_annual===0?'Pérdida directa declarada: 0 €/año':'',
-      x.realized_cash_saving_eur_annual===0?'Ahorro realizado declarado: 0 €/año':''].filter(Boolean);
+    const shape=typeof economicDriverUi==='function'?economicDriverUi(x.driver_id):null;
+    const zeros=[shape?.showActive&&x.annual_active_hours===0?'Trabajo declarado: 0 h/año':'',
+      shape?.showWait&&x.annual_wait_hours===0?'Espera declarada: 0 h/año':'',
+      shape?.showDirect&&x.direct_loss_eur_annual===0?'Pérdida directa declarada: 0 €/año':'',
+      shape?.showCash&&x.realized_cash_saving_eur_annual===0?'Ahorro realizado declarado: 0 €/año':''].filter(Boolean);
     const optionalZeros=zeros.length?'<details class="pg10-econ-zero-fields"><summary>Ver campos consignados con valor cero ('+
       zeros.length+')</summary><p>'+esc(zeros.join(' · '))+'</p></details>':'';
     return '<li><b>'+esc(typeof econDriverLabel==='function'?econDriverLabel(x.driver_id):x.driver_id||'Registro económico')+
@@ -125,6 +126,7 @@ function diagnosisEconomicsHtml(econ,record,projection){
   // [AUNEA-FE-PG10-ECON-SOURCE-CONCILIATION-174] START — one auditable source detail, no duplicate summary cards.
   const detail='<details class="diagnosis-economic-detail"><summary>Consultar cálculos, pasos y fuentes ('+inputs.length+' registros)</summary>'+
     '<div class="pg10-econ-detail-group"><h5>Cómo se obtienen las horas</h5>'+
+    (econ.status==='PARTIAL'||econ.status==='INSUFFICIENT'?'<p>La base económica es parcial. Las horas del mapa se muestran por separado. Los importes sin cuantificar quedan pendientes.</p>':'')+
     '<p>Trabajo activo de pasos: <b>'+esc(hours(projection?.annual_active_hours))+'</b> · Trabajo adicional atribuido: <b>'+
       esc(hours(projection?.annual_friction_additional_hours))+'</b> · Trabajo activo total: <b>'+
       esc(hours(projection?.annual_total_active_hours))+'</b>.</p>'+

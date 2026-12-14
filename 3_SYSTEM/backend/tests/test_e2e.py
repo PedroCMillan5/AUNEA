@@ -173,7 +173,7 @@ def test_scenario_future_economics_require_explicit_assumption_and_payback_uses_
     ),base)
     assert capacity_only.economics.annual_active_hours==60
     assert capacity_only.economics.capacity_value_eur_annual==1800
-    assert capacity_only.economics.realized_cash_saving_eur_annual==0
+    assert capacity_only.economics.realized_cash_saving_eur_annual is None
     assert capacity_only.payback_months is None
 
     _, cash=o.compare(eng,ScenarioRequest(

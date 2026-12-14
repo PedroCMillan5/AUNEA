@@ -7,8 +7,8 @@
 # CHANGE_RISK: HIGH.
 from __future__ import annotations
 from typing import Literal
-from pydantic import BaseModel, Field
-from .models import ScenarioResult
+from pydantic import BaseModel, Field, StrictBool
+from .models import ScenarioResult, QuoteStatus
 
 class DeliverableRequest(BaseModel):
     selected_scenario: ScenarioResult | None = None
@@ -17,6 +17,16 @@ class DeliverableRequest(BaseModel):
     next_step: str | None = None
     # Client-facing deliverables are clean by default. Internal trace is explicit opt-in only.
     include_internal_appendix: bool = False
+    # DEC-041/055: approval references from the internal consultant console.
+    review_id: str | None = None
+    snapshot_version: int | None = Field(default=None, ge=1)
+    tobe_version: int | None = Field(default=None, ge=1)
+    include_price: StrictBool = False
+
+    def price_authorized(self, scenario: ScenarioResult) -> bool:
+        return bool(self.include_price and self.review_id and self.snapshot_version
+                    and self.tobe_version and self.selected_scenario == scenario
+                    and scenario.status != "BLOCKED" and scenario.quote.status == QuoteStatus.READY)
 
 class DeliverableArtifact(BaseModel):
     name: str

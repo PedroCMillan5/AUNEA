@@ -5,13 +5,13 @@ from typing import Iterable, Any
 import uuid
 
 from .models import (
-    EngagementInput, PainResult, EconomicResult, RiskResult, Recommendation,
+    ECONOMIC_CONTRACT_VERSION, EngagementInput, PainResult, EconomicResult, RiskResult, Recommendation,
     CapabilityRequirement, Quote, QuoteStatus, CoverageState, ScenarioRequest,
     ScenarioResult, ScenarioAssumption, InputCoverageResult
 )
 from .registry import table, by_id
 from .utils import level_rank, stable_hash
-from .economic_overlap import economic_overlap_issues
+from .economic_overlap import ACTIVE_COMPONENTS, economic_overlap_issues
 
 CONFIDENCE_ORDER = {
     "MEASURED": "HIGH",
@@ -105,29 +105,46 @@ class PainEngine:
 # OUTPUTS: EconomicResult.
 # SIDE_EFFECTS: none.
 # CHANGE_RISK: CRITICAL.
+def _economic_rows(rows):
+    # Legacy clients padded unrelated columns with zeros. Scope both engines
+    # to the driver before aggregation. Explicit zero in its own column survives.
+    seen = set()
+    for row in rows:
+        key = row.deduplication_key
+        if key and key in seen:
+            continue
+        if key:
+            seen.add(key)
+        driver = row.driver_id
+        active = driver in ACTIVE_COMPONENTS or driver == "ED01"
+        loss = driver in {"ED09", "ED10", "ED11"}
+        yield row.model_copy(update={
+            "annual_active_hours": row.annual_active_hours if active else None,
+            "annual_wait_hours": row.annual_wait_hours if driver == "ED13" else None,
+            "direct_loss_eur_annual": row.direct_loss_eur_annual if loss else None,
+            "current_tool_cost_eur_annual": row.current_tool_cost_eur_annual if driver == "ED12" else None,
+            "realized_cash_saving_eur_annual": row.realized_cash_saving_eur_annual if loss or driver == "ED12" else None,
+        })
+
+
+def _total(values):
+    measured = [v for v in values if v is not None]
+    return round(sum(measured), 2) if measured else None
+
+
 class EconomicsEngine:
     def run(self, ctx: EngineContext, coverage: InputCoverageResult | None = None) -> EconomicResult:
         issues = economic_overlap_issues(ctx.engagement.economics)
         if issues:
-            # An invalid total must not reach scenario, deliverables or a currency headline.
             raise ValueError('Revisión económica requerida: ' + ' '.join(issues))
-        seen: set[str] = set()
-        active = wait = direct = tool = cash = 0.0
-        capacity_value = 0.0
-        has_capacity = False
-        for item in ctx.engagement.economics:
-            if item.deduplication_key and item.deduplication_key in seen:
-                continue
-            if item.deduplication_key:
-                seen.add(item.deduplication_key)
-            active += item.annual_active_hours or 0
-            wait += item.annual_wait_hours or 0
-            direct += item.direct_loss_eur_annual or 0
-            tool += item.current_tool_cost_eur_annual or 0
-            cash += item.realized_cash_saving_eur_annual or 0
-            if item.annual_active_hours is not None and item.capacity_cost_rate_eur_hour is not None:
-                capacity_value += item.annual_active_hours * item.capacity_cost_rate_eur_hour
-                has_capacity = True
+        rows = list(_economic_rows(ctx.engagement.economics))
+        active = _total(x.annual_active_hours for x in rows)
+        wait = _total(x.annual_wait_hours for x in rows)
+        capacity = _total(x.annual_active_hours * x.capacity_cost_rate_eur_hour for x in rows
+                          if x.annual_active_hours is not None and x.capacity_cost_rate_eur_hour is not None)
+        direct = _total(x.direct_loss_eur_annual for x in rows)
+        tool = _total(x.current_tool_cost_eur_annual for x in rows)
+        cash = _total(x.realized_cash_saving_eur_annual for x in rows)
 
         covered = _covered_input_ids(coverage, "EconomicsEngine")
         missing = _missing_input_ids(coverage, "EconomicsEngine")
@@ -135,34 +152,33 @@ class EconomicsEngine:
             item for item in (coverage.items if coverage is not None else [])
             if item.engine == "EconomicsEngine" and item.applicable is True
         ]
+        # EO07: source coverage describes the questionnaire. A covered
+        # material input can still lack an attributable annual measurement.
+        amounts = {"IN-E-02": active, "IN-E-04": wait}
+        unquantified = {item.input_id for item in applicable
+                        if item.input_id in amounts and amounts[item.input_id] is None}
+        missing = sorted(set(missing) | unquantified)
+        covered = sorted(set(covered) - unquantified)
         if coverage is None or coverage.status == "NOT_EVALUATED":
             coverage_status = "NOT_EVALUATED"
-        elif missing:
-            coverage_status = "PARTIAL"
-        elif applicable:
-            coverage_status = "COMPLETE"
-        else:
+        elif not applicable:
             coverage_status = "NOT_APPLICABLE"
-
-        # EO07: row existence is not evidence completeness.
-        if coverage_status == "PARTIAL":
-            status = "PARTIAL"
-        elif coverage_status == "NOT_EVALUATED":
-            status = "COMPLETE" if ctx.engagement.economics else "INSUFFICIENT"
-        elif coverage_status == "NOT_APPLICABLE":
-            status = "NOT_APPLICABLE"
-        elif ctx.engagement.economics:
-            status = "COMPLETE"
-        elif applicable:
-            status = "INSUFFICIENT"
         else:
-            status = "INSUFFICIENT" if coverage is None else "NOT_APPLICABLE"
+            coverage_status = "PARTIAL" if missing else "COMPLETE"
 
+        if coverage_status == "NOT_APPLICABLE":
+            status = "NOT_APPLICABLE"
+        elif all(x is None for x in (active, wait, direct, tool, cash)):
+            status = "INSUFFICIENT"
+        elif missing or (active is None and any(r.driver_id == "ED14" for r in rows)):
+            status = "PARTIAL"
+        else:
+            status = "COMPLETE"
         return EconomicResult(
-            annual_active_hours=round(active, 2), annual_wait_hours=round(wait, 2),
-            capacity_value_eur_annual=round(capacity_value, 2) if has_capacity else None,
-            direct_loss_eur_annual=round(direct, 2), current_tool_cost_eur_annual=round(tool, 2),
-            realized_cash_saving_eur_annual=round(cash, 2), status=status,
+            contract_version=ECONOMIC_CONTRACT_VERSION,
+            annual_active_hours=active, annual_wait_hours=wait,
+            capacity_value_eur_annual=capacity, direct_loss_eur_annual=direct,
+            current_tool_cost_eur_annual=tool, realized_cash_saving_eur_annual=cash, status=status,
             coverage_status=coverage_status, covered_input_ids=covered, missing_input_ids=missing
         )
 # [AUNEA-BE-ENGINE-ECON-010] END
@@ -578,37 +594,41 @@ class ScenarioComparator:
 
     def _scenario_econ(self, baseline: EconomicResult, assumptions: list[ScenarioAssumption], coverage: dict[str,CoverageState], ctx: EngineContext) -> EconomicResult:
         by_pain={a.pain_id:a for a in assumptions}
-        recovered_active=recovered_wait=avoided_loss=cash=0.0
-        recovered_capacity_value=0.0
-        has_active=False
-        has_capacity_rate=False
-        pain_econ=defaultdict(list)
-        for e in ctx.engagement.economics:
-            if e.pain_id: pain_econ[e.pain_id].append(e)
+        active, wait, loss, cash, capacity = [], [], [], [], []
+        pain_econ = defaultdict(list)
+        for row in _economic_rows(ctx.engagement.economics):
+            if row.pain_id:
+                pain_econ[row.pain_id].append(row)
         for pid, cov in coverage.items():
-            if cov == CoverageState.UNRESOLVED: continue
-            a=by_pain.get(pid)
-            if not a: continue
-            for e in pain_econ.get(pid,[]):
-                if e.annual_active_hours is not None:
+            a = by_pain.get(pid)
+            if not a or cov == CoverageState.UNRESOLVED:
+                continue
+            for row in pain_econ.get(pid, []):
+                hours = row.annual_active_hours
+                recovered = None
+                if hours is not None:
                     if a.future_active_hours is not None:
-                        recovered = max(0,e.annual_active_hours-a.future_active_hours); recovered_active += recovered; has_active=True
-                        if e.capacity_cost_rate_eur_hour is not None:
-                            recovered_capacity_value += recovered * e.capacity_cost_rate_eur_hour; has_capacity_rate=True
+                        recovered = max(0, hours - a.future_active_hours)
                     elif a.explicit_reduction_factor is not None:
-                        recovered = max(0,e.annual_active_hours*a.explicit_reduction_factor); recovered_active += recovered; has_active=True
-                        if e.capacity_cost_rate_eur_hour is not None:
-                            recovered_capacity_value += recovered * e.capacity_cost_rate_eur_hour; has_capacity_rate=True
-                if e.annual_wait_hours is not None and a.future_wait_hours is not None:
-                    recovered_wait += max(0,e.annual_wait_hours-a.future_wait_hours)
-                if e.direct_loss_eur_annual is not None and a.preventable_loss_fraction is not None:
-                    avoided_loss += max(0,e.direct_loss_eur_annual*a.preventable_loss_fraction)
-            cash += a.realized_cash_saving_eur_annual or 0
-        # Capacity value is calculated row-by-row using the same recovered hours and rate pair.
-        # This keeps scenario arithmetic consistent with baseline EconomicsEngine and never infers cash.
-        cap=round(recovered_capacity_value,2) if has_active and has_capacity_rate else None
-        status="COMPLETE" if assumptions else "NOT_CALCULATED"
-        return EconomicResult(annual_active_hours=round(recovered_active,2),annual_wait_hours=round(recovered_wait,2),capacity_value_eur_annual=cap,direct_loss_eur_annual=round(avoided_loss,2),current_tool_cost_eur_annual=baseline.current_tool_cost_eur_annual,realized_cash_saving_eur_annual=round(cash,2),status=status)
+                        recovered = hours * a.explicit_reduction_factor
+                if recovered is not None:
+                    active.append(recovered)
+                    if row.capacity_cost_rate_eur_hour is not None:
+                        capacity.append(recovered * row.capacity_cost_rate_eur_hour)
+                if row.annual_wait_hours is not None and a.future_wait_hours is not None:
+                    wait.append(max(0, row.annual_wait_hours - a.future_wait_hours))
+                if row.direct_loss_eur_annual is not None and a.preventable_loss_fraction is not None:
+                    loss.append(row.direct_loss_eur_annual * a.preventable_loss_fraction)
+            if a.realized_cash_saving_eur_annual is not None:
+                cash.append(a.realized_cash_saving_eur_annual)
+        return EconomicResult(
+            contract_version=ECONOMIC_CONTRACT_VERSION,
+            annual_active_hours=_total(active), annual_wait_hours=_total(wait),
+            capacity_value_eur_annual=_total(capacity), direct_loss_eur_annual=_total(loss),
+            current_tool_cost_eur_annual=baseline.current_tool_cost_eur_annual,
+            realized_cash_saving_eur_annual=_total(cash),
+            status="COMPLETE" if active or wait or loss or cash else "NOT_CALCULATED",
+        )
 
     def create(self, ctx: EngineContext, pain_results: list[PainResult], baseline_econ: EconomicResult, baseline_risk: RiskResult, optimal_rec: Recommendation, optimal_quote: Quote, req: ScenarioRequest | None = None, optimal: ScenarioResult | None = None) -> ScenarioResult:
         if req is None:
@@ -647,6 +667,7 @@ class ScenarioComparator:
         assumption_payload=[a.model_dump(mode="json") for a in assumptions]
         assumption_hash=stable_hash(assumption_payload)
         scenario_key={
+            "economic_contract_version": ECONOMIC_CONTRACT_VERSION,
             "engagement": ctx.engagement.model_dump(mode="json"),
             "scenario_name": name,
             "scenario_type": stype,

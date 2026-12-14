@@ -292,17 +292,19 @@ function normalizeEconomicInputs(e){
   const activeDrivers=new Set(['ED01','ED02','ED03','ED04','ED05','ED06','ED07','ED08']);
   return (e.economicInputs||[]).map(x=>{
     const driver=x.driver_id,active=activeDrivers.has(driver),wait=driver==='ED13';
+    const loss=['ED09','ED10','ED11'].includes(driver),tool=driver==='ED12';
+    const amount=(applies,v)=>!applies||v==null||String(v).trim()===''?null:Number(v);
     const evidence=evidenceTypeBackend(x.evidence_type);
     if(!evidence)throw new Error('Evidencia económica sin tipo reconocido: revisa el input '+(driver||'sin driver')+'.');
     return {
       step_ids:normalizeArray(x.step_ids).filter(Boolean),pain_id:x.pain_id||null,driver_id:driver,
-      annual_active_hours:active?(x.annual_active_hours==null?null:Number(x.annual_active_hours)):0,
-      annual_wait_hours:wait?(x.annual_wait_hours==null?null:Number(x.annual_wait_hours)):0,
-      capacity_cost_rate_eur_hour:x.capacity_cost_rate_eur_hour==null?null:Number(x.capacity_cost_rate_eur_hour),
+      annual_active_hours:amount(active,x.annual_active_hours),
+      annual_wait_hours:amount(wait,x.annual_wait_hours),
+      capacity_cost_rate_eur_hour:amount(active||driver==='ED14',x.capacity_cost_rate_eur_hour),
       role_or_resource:x.role_or_resource||null,value:x.value==null?null:Number(x.value),unit:x.unit||null,period:x.period||null,
-      direct_loss_eur_annual:x.direct_loss_eur_annual==null?null:Number(x.direct_loss_eur_annual),
-      current_tool_cost_eur_annual:x.current_tool_cost_eur_annual==null?null:Number(x.current_tool_cost_eur_annual),
-      realized_cash_saving_eur_annual:x.realized_cash_saving_eur_annual==null?null:Number(x.realized_cash_saving_eur_annual),
+      direct_loss_eur_annual:amount(loss,x.direct_loss_eur_annual),
+      current_tool_cost_eur_annual:amount(tool,x.current_tool_cost_eur_annual),
+      realized_cash_saving_eur_annual:amount(loss||tool,x.realized_cash_saving_eur_annual),
       evidence_type:evidence,deduplication_key:x.deduplication_key||null
     };
   }).filter(x=>x.driver_id)

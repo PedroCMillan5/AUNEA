@@ -393,7 +393,7 @@ test('HTTP, arranque, modos UX, CRM, navegación, pasos, fricciones y persistenc
       'el proyecto referencia la opción que se eligió en Escenarios');
     click('[data-project-actual]');fill('#actualPhase','Entrega');fill('#actualHours','2');fill('#actualEvidence','Parte de trabajo UAT');click('#modalSave');
     click('[data-project-outcome]');fill('#outcomeValue','10');fill('#outcomePeriod','2026');fill('#outcomeEvidence','Medición anual UAT');click('#modalSave');
-    assert.equal(w.eval('state.projects[0].actuals[0].hours'),2);assert.equal(w.eval('projectLearning(state.projects[0])[0].delta'),-2);
+    assert.equal(w.eval('state.projects[0].actuals[0].hours'),2);assert.equal(w.eval('projectLearning(state.projects[0])[0].delta'),null,'las horas recuperables no son horas de trabajo observadas');
     assert.match(d.querySelector('#content').textContent,/Estimado frente a real/);w.fetch=originalFetch;
   });
   click('#nav [data-page="inicio"]');click('[data-page="contactos"]');click('[data-contact-study]');click('#saveBtn');
