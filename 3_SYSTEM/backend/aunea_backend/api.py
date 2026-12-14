@@ -230,6 +230,33 @@ def run_uat():
     return run_canonical_uat()
 # [AUNEA-UAT-API-010] END
 
+# [AUNEA-BE-RECOVERY-API-602] START — Private recovery transport
+# PURPOSE: checkpoint/recover encrypted browser data without storing a decryption key.
+# SOURCE: DEC-041/055, Phase 1. INPUTS: binary envelope or locator.
+# OUTPUTS: locator or encrypted bytes. SIDE_EFFECTS: one immutable technical copy.
+# CHANGE_RISK: HIGH.
+@app.post("/v1/recovery/copies", status_code=201)
+async def save_copy(request: FastAPIRequest):
+    if request.headers.get("content-type") != "application/octet-stream":
+        raise HTTPException(415, "Se requiere una copia cifrada.")
+    data = bytearray()
+    async for chunk in request.stream():
+        if len(data) + len(chunk) > 16 * 1024 * 1024:
+            raise HTTPException(413, "La copia supera el límite técnico de 16 MiB.")
+        data.extend(chunk)
+    if len(data) <= 28:
+        raise HTTPException(422, "Copia incompleta.")
+    return {"locator": store.save_recovery_copy(bytes(data))}
+
+
+@app.get("/v1/recovery/copies/{locator}")
+def read_copy(locator: str):
+    data = store.recovery_copy(locator) if len(locator) == 64 else None
+    if data is None:
+        raise HTTPException(404, "No se encontró la copia en este servidor.")
+    return Response(data, media_type="application/octet-stream", headers={"Cache-Control": "no-store"})
+# [AUNEA-BE-RECOVERY-API-602] END
+
 @app.put("/v1/engagements/{engagement_id}")
 def save_engagement(engagement_id: str, payload: EngagementInput):
     if engagement_id != payload.engagement_id: raise HTTPException(400,"engagement_id mismatch")
@@ -313,11 +340,15 @@ def diagnose_saved(engagement_id: str):
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
 
+def saved_diagnostic(engagement_id):
+    try:
+        return engine.current_saved_output(engagement_id)
+    except ValueError as exc:
+        raise HTTPException(409 if store.latest_output(engagement_id) else 404, str(exc)) from exc
+
 @app.get("/v1/engagements/{engagement_id}/diagnostic/latest")
 def latest_diagnostic(engagement_id: str):
-    out=store.latest_output(engagement_id)
-    if not out: raise HTTPException(404,"diagnostic not found")
-    return out
+    return saved_diagnostic(engagement_id)
 
 @app.post("/v1/scenarios/compare")
 def compare(payload: ComparePayload):
@@ -336,14 +367,17 @@ def generate_deliverables(payload: DeliverPayload):
     if not payload.diagnostic:
         raise HTTPException(400,"diagnostic payload required")
     diagnostic = DiagnosticOutput.model_validate(payload.diagnostic)
-    return engine.generate_deliverables(diagnostic, payload.request)
+    try:
+        return engine.generate_deliverables(diagnostic, payload.request)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
 
 @app.post("/v1/engagements/{engagement_id}/deliverables/generate")
 def generate_saved_deliverables(engagement_id: str, request: DeliverableRequest | None = Body(default=None)):
     try:
         return engine.generate_deliverables_for_saved(engagement_id, request or DeliverableRequest())
     except ValueError as exc:
-        raise HTTPException(404, str(exc))
+        raise HTTPException(409 if store.latest_output(engagement_id) else 404, str(exc))
 
 # [AUNEA-BE-DELIVERABLES-PDF-API-010] START — Real PDF download endpoints
 # Same DEC-041 contract as the JSON deliverables endpoints above: consumes an already-computed
@@ -353,7 +387,10 @@ def generate_deliverables_pdf(payload: DeliverPayload):
     if not payload.diagnostic:
         raise HTTPException(400, "diagnostic payload required")
     diagnostic = DiagnosticOutput.model_validate(payload.diagnostic)
-    pdf_bytes = engine.export_deliverable_pdf(diagnostic, payload.request)
+    try:
+        pdf_bytes = engine.export_deliverable_pdf(diagnostic, payload.request)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
     filename = f"AUNEA_{diagnostic.engagement_id}.pdf"
     return Response(content=pdf_bytes, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{filename}"'})
 
@@ -362,7 +399,7 @@ def generate_saved_deliverables_pdf(engagement_id: str, request: DeliverableRequ
     try:
         pdf_bytes = engine.export_deliverable_pdf_for_saved(engagement_id, request or DeliverableRequest())
     except ValueError as exc:
-        raise HTTPException(404, str(exc))
+        raise HTTPException(409 if store.latest_output(engagement_id) else 404, str(exc))
     filename = f"AUNEA_{engagement_id}.pdf"
     return Response(content=pdf_bytes, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{filename}"'})
 # [AUNEA-BE-DELIVERABLES-PDF-API-010] END
@@ -374,14 +411,17 @@ class SolutionSpecPayload(BaseModel):
 
 @app.post("/v1/solution-specifications/generate")
 def generate_solution_specification(payload: SolutionSpecPayload):
-    return engine.generate_solution_specification(payload.engagement, payload.diagnostic, payload.request)
+    try:
+        return engine.generate_solution_specification(payload.engagement, payload.diagnostic, payload.request)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
 
 @app.post("/v1/engagements/{engagement_id}/solution-specifications/generate")
 def generate_saved_solution_specification(engagement_id: str, request: SolutionSpecificationRequest | None = Body(default=None)):
     try:
         return engine.generate_solution_specification_for_saved(engagement_id, request or SolutionSpecificationRequest())
     except ValueError as exc:
-        raise HTTPException(404, str(exc))
+        raise HTTPException(409 if store.latest_output(engagement_id) else 404, str(exc))
 
 class SystemBuilderPayload(BaseModel):
     specification: SolutionSpecification

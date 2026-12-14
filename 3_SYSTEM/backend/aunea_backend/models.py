@@ -103,12 +103,12 @@ class CommercialScope(BaseModel):
     integrations_known: bool = False
     data_migration_bounded: bool = True
     tool_tco_current: bool = False
-    support_monthly_eur: float = 0
-    additional_effort_days: float = 0
-    ai_effort_days: float = 0
-    external_one_off_eur: float = 0
-    tool_cost_monthly_eur: float = 0
-    discount_or_credit_eur: float = 0
+    support_monthly_eur: float = 0.0
+    additional_effort_days: float = 0.0
+    ai_effort_days: float = 0.0
+    external_one_off_eur: float = 0.0
+    tool_cost_monthly_eur: float = 0.0
+    discount_or_credit_eur: float = 0.0
 
 class EngagementInput(BaseModel):
     engagement_id: str
@@ -166,13 +166,17 @@ class PainResult(BaseModel):
     confidence: Literal["HIGH","MEDIUM","LOW","UNKNOWN"]
     rationale: str | None = None
 
+ECONOMIC_CONTRACT_VERSION = 2
+
 class EconomicResult(BaseModel):
-    annual_active_hours: float = 0
-    annual_wait_hours: float = 0
+    # Missing on legacy outputs where null measurements were padded with zeros.
+    contract_version: int | None = None
+    annual_active_hours: float | None = None
+    annual_wait_hours: float | None = None
     capacity_value_eur_annual: float | None = None
-    direct_loss_eur_annual: float = 0
-    current_tool_cost_eur_annual: float = 0
-    realized_cash_saving_eur_annual: float = 0
+    direct_loss_eur_annual: float | None = None
+    current_tool_cost_eur_annual: float | None = None
+    realized_cash_saving_eur_annual: float | None = None
     status: str = "COMPLETE"
     # EO07 / P0-E: baseline evidence completeness is separate from the existence of rows.
     coverage_status: str = "NOT_EVALUATED"

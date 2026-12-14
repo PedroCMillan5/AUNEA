@@ -132,6 +132,9 @@ class PDFExporter:
             notice="BORRADOR NO AUTORIZADO PARA ENTREGA AL CLIENTE"
         story.append(Paragraph(_safe(notice),styles["h2"]))
         story.append(Paragraph(_safe("Estado del paquete: "+pack_status),styles["note"]))
+        if request.review_id:
+            trace = f"Revisión {request.review_id} · AS-IS v{request.snapshot_version} · TO-BE v{request.tobe_version}"
+            story.append(Paragraph(_safe(trace), styles["note"]))
         if pack_issues:
             story.append(Paragraph(_safe("Revisión pendiente: "+"; ".join(pack_issues)),styles["note"]))
         # [AUNEA-BE-PG15-PDF-DISCLOSURE-013] END
@@ -143,7 +146,7 @@ class PDFExporter:
         story += self._section_risk(diagnostic, scenario, styles)
         story += self._section_recommendation(diagnostic, styles)
         story += self._section_scenario(scenario, styles)
-        story += self._section_quote(scenario, styles)
+        story += self._section_quote(scenario, styles, request)
         story += self._section_next_step(request, styles)
         if request.include_internal_appendix:
             story.append(PageBreak())
@@ -249,8 +252,8 @@ class PDFExporter:
             return _fmt_eur(value) if field.endswith("_eur_annual") else _fmt_hours(value)
         data = [
             ["Input económico", "AS-IS parcial", "Reducción estimada"],
-            ["Tiempo activo en inputs", _fmt_hours(b.annual_active_hours) if b.annual_active_hours else "Sin cuantificar", estimate("annual_active_hours","future_active_hours","explicit_reduction_factor")],
-            ["Espera en inputs", _fmt_hours(b.annual_wait_hours) if b.annual_wait_hours else "Sin cuantificar", estimate("annual_wait_hours","future_wait_hours")],
+            ["Tiempo activo en inputs", _fmt_hours(b.annual_active_hours) if b.annual_active_hours is not None else "Sin cuantificar", estimate("annual_active_hours","future_active_hours","explicit_reduction_factor")],
+            ["Espera en inputs", _fmt_hours(b.annual_wait_hours) if b.annual_wait_hours is not None else "Sin cuantificar", estimate("annual_wait_hours","future_wait_hours")],
             ["Valor de capacidad", _fmt_eur(b.capacity_value_eur_annual), _fmt_eur(s.capacity_value_eur_annual) if assumptions and s.capacity_value_eur_annual is not None else pending],
             ["Pérdida directa evitable", _fmt_eur(b.direct_loss_eur_annual), estimate("direct_loss_eur_annual","preventable_loss_fraction")],
             ["Ahorro de caja declarado", _fmt_eur(b.realized_cash_saving_eur_annual), estimate("realized_cash_saving_eur_annual","realized_cash_saving_eur_annual")],
@@ -300,9 +303,9 @@ class PDFExporter:
             Paragraph(_safe("La recomendación óptima se conserva; las alternativas se comparan sin sobrescribirla."), styles["note"]),
         ]
 
-    def _section_quote(self, scenario: ScenarioResult, styles) -> list:
+    def _section_quote(self, scenario: ScenarioResult, styles, request: DeliverableRequest) -> list:
         q = scenario.quote
-        price=lambda value: "Sin precio autorizado" if _status_value(q.status)=="BLOCKED" else _fmt_eur(value)
+        price=lambda value: "Sin precio autorizado" if not request.price_authorized(scenario) else _fmt_eur(value)
         return [
             Paragraph("Cotización", styles["h2"]),
             self._kv_table([

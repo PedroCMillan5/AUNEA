@@ -40,6 +40,8 @@ def test_disjoint_steps_allow_verified_separate_driver_records():
     result = EconomicsEngine().run(EngineContext(engagement))
     assert result.status == "COMPLETE"
     assert result.annual_active_hours == 130
+    zero = EconomicsEngine().run(EngineContext(record(econ("ED01", 0))))
+    assert zero.annual_active_hours == 0 and zero.annual_wait_hours is None
 
 
 def test_missing_scope_never_proves_two_totals_disjoint():

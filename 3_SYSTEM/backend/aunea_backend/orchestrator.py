@@ -2,7 +2,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from .models import EngagementInput, DiagnosticOutput, ScenarioRequest, ScenarioResult
+from .models import ECONOMIC_CONTRACT_VERSION, EngagementInput, DiagnosticOutput, ScenarioRequest, ScenarioResult
 from .session_time import TimeProjectionRequest, project_session_time, numeric_time_consistency, estimate_process_labor_capacity
 from .deliverable_models import DeliverableRequest, DeliverablePack
 from .solution_models import SolutionSpecificationRequest, SolutionSpecification
@@ -123,7 +123,6 @@ class Orchestrator:
     # [AUNEA-BE-ASIS-ANALYSIS-152] END
 
     def diagnose(self, engagement: EngagementInput) -> DiagnosticOutput:
-        if self.store: self.store.save_engagement(engagement)
         integrity=relational_integrity_issues(engagement)
         if integrity:
             raise ValueError("Revisión de trazabilidad requerida: " + " ".join(integrity))
@@ -159,7 +158,7 @@ class Orchestrator:
             self._run(engagement.engagement_id,"SessionTimeProjection",projection_input.model_dump(),process_time)
         # [AUNEA-BE-ORCH-PROCESS-TIME-090] END
         result=DiagnosticOutput(engagement_id=engagement.engagement_id,rule_bundle_version=rule_bundle_version(),input_snapshot_hash=stable_hash(engagement.model_dump()),input_coverage=coverage,pain_results=pain,economic_result=econ,risk_result=risk,recommendation=rec,quote=quote,optimal_scenario=optimal,process_time_projection=process_time)
-        if self.store: self.store.save_output(result)
+        if self.store: self.store.save_output(result, engagement)
         return result
 
     def compare(self, engagement: EngagementInput, request: ScenarioRequest, base: DiagnosticOutput | None = None) -> tuple[DiagnosticOutput, ScenarioResult]:
@@ -176,9 +175,17 @@ class Orchestrator:
                 raise ValueError("diagnostic snapshot is stale for the current engagement input")
             if base.rule_bundle_version != rule_bundle_version():
                 raise ValueError("diagnostic rule bundle is stale")
+        if base.economic_result.contract_version != ECONOMIC_CONTRACT_VERSION:
+            raise ValueError("El cálculo económico ha cambiado. Vuelve a calcular el diagnóstico.")
+        if self.store:
+            saved = self.store.latest_output(engagement.engagement_id)
+            if saved is not None and saved != base:
+                raise ValueError("El diagnóstico de origen cambió. Vuelve a calcular antes de comparar.")
         ctx=EngineContext(engagement)
         compared=self.scenario.create(ctx,base.pain_results,base.economic_result,base.risk_result,base.recommendation,base.quote,request,base.optimal_scenario)
         self._run(engagement.engagement_id,"ScenarioComparator.Override", {"scenario":request.model_dump(),"base_input_snapshot_hash":base.input_snapshot_hash,"base_rule_bundle_version":base.rule_bundle_version}, compared.model_dump())
+        if self.store:
+            self.store.save_scenario(base, compared)
         return base, compared
     # [AUNEA-BE-ORCH-DIAG-010] END
 
@@ -189,30 +196,50 @@ class Orchestrator:
     # OUTPUTS: DeliverablePack / SolutionSpecification / SystemBuildPlan / SystemBuildPackage.
     # SIDE_EFFECTS: audit/store writes when a SQLiteStore is configured; raises ValueError if a *_for_saved() call has no store or no saved record.
     # CHANGE_RISK: HIGH.
+    def check_review_source(self, diagnostic: DiagnosticOutput, request: DeliverableRequest | None):
+        # Without a review only an unpriced technical draft may be generated.
+        if not request or not (request.review_id or request.include_price):
+            return
+        if not (request.review_id and request.snapshot_version and request.tobe_version
+                and request.selected_scenario and self.store):
+            raise ValueError("Faltan las referencias de la revisión aprobada.")
+        saved = self.current_saved_output(diagnostic.engagement_id)
+        if diagnostic != saved or not self.store.matches_scenario(saved, request.selected_scenario):
+            raise ValueError("La revisión no coincide con el diagnóstico o escenario guardado.")
+        if request.include_price and not request.price_authorized(request.selected_scenario):
+            raise ValueError("La cotización todavía no permite mostrar el precio.")
+
     def generate_deliverables(self, diagnostic: DiagnosticOutput, request: DeliverableRequest | None = None) -> DeliverablePack:
+        self.check_review_source(diagnostic, request)
         pack = self.deliverables.generate(diagnostic, request)
         self._run(diagnostic.engagement_id, "DeliverablesEngine", {"diagnostic": diagnostic.model_dump(mode="json"), "request": request.model_dump(mode="json") if request else None}, pack.model_dump(mode="json"))
         return pack
 
-    def generate_deliverables_for_saved(self, engagement_id: str, request: DeliverableRequest | None = None) -> DeliverablePack:
+    def current_saved_output(self, engagement_id: str) -> DiagnosticOutput:
         if not self.store:
             raise ValueError("Store is required to load saved diagnostics.")
-        diagnostic = self.store.latest_output(engagement_id)
-        if not diagnostic:
-            raise ValueError("diagnostic not found")
+        out = self.store.latest_output(engagement_id)
+        source = self.store.get_engagement(engagement_id)
+        if not out or not source:
+            raise ValueError("Diagnóstico no encontrado.")
+        if (out.input_snapshot_hash != stable_hash(source.model_dump())
+                or out.rule_bundle_version != rule_bundle_version()
+                or out.economic_result.contract_version != ECONOMIC_CONTRACT_VERSION):
+            raise ValueError("El diagnóstico guardado ya no coincide con los datos o reglas. Vuelve a calcularlo.")
+        return out
+
+    def generate_deliverables_for_saved(self, engagement_id: str, request: DeliverableRequest | None = None) -> DeliverablePack:
+        diagnostic = self.current_saved_output(engagement_id)
         return self.generate_deliverables(diagnostic, request)
 
     def export_deliverable_pdf(self, diagnostic: DiagnosticOutput, request: DeliverableRequest | None = None) -> bytes:
+        self.check_review_source(diagnostic, request)
         pdf_bytes = self.deliverables_pdf.export(diagnostic, request)
         self._run(diagnostic.engagement_id, "PDFExporter", {"diagnostic": diagnostic.model_dump(mode="json"), "request": request.model_dump(mode="json") if request else None}, {"bytes": len(pdf_bytes)})
         return pdf_bytes
 
     def export_deliverable_pdf_for_saved(self, engagement_id: str, request: DeliverableRequest | None = None) -> bytes:
-        if not self.store:
-            raise ValueError("Store is required to load saved diagnostics.")
-        diagnostic = self.store.latest_output(engagement_id)
-        if not diagnostic:
-            raise ValueError("diagnostic not found")
+        diagnostic = self.current_saved_output(engagement_id)
         return self.export_deliverable_pdf(diagnostic, request)
 
     def generate_solution_specification(self, engagement: EngagementInput, diagnostic: DiagnosticOutput, request: SolutionSpecificationRequest | None = None) -> SolutionSpecification:
@@ -224,7 +251,7 @@ class Orchestrator:
         if not self.store:
             raise ValueError("Store is required to load saved engagement/diagnostic.")
         engagement = self.store.get_engagement(engagement_id)
-        diagnostic = self.store.latest_output(engagement_id)
+        diagnostic = self.current_saved_output(engagement_id)
         if not engagement:
             raise ValueError("engagement not found")
         if not diagnostic:

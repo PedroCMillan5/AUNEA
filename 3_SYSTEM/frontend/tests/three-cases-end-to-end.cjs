@@ -59,6 +59,7 @@ function rellenarTobe(){
       const context=await browser.newContext({viewport:{width:1440,height:1000}});
       const page=await context.newPage(),errores=[];
       page.on('pageerror',e=>errores.push(e.message));
+      await page.addInitScript(url=>localStorage.setItem('aunea_internal_v1',JSON.stringify({backendUrl:url})),backend);
       await page.goto(origin+'/index.html');
       await page.waitForFunction(()=>typeof uat3Seed==='function'&&schema?.fields?.length);
       await page.evaluate(require('./pg11-journey-fixture.cjs'),{kind:'invoice',backend,caso,pasos:'todos'});
@@ -104,12 +105,13 @@ function rellenarTobe(){
       // óptima, para que lo elegido tenga que demostrarse hasta el final.
       await page.evaluate(()=>{state.activePage='escenarios';render();});
       await page.locator('#compareOptions').click();
-      await page.waitForFunction(()=>(currentEng().scenarioResults||[]).length>=1,null,{timeout:30000});
+      await page.waitForFunction(()=>solutionOptionCatalogue().every(o=>
+        solutionOptionResult(currentEng(),currentDiagnosticOutput(currentEng()),o)),null,{timeout:30000});
       const opciones=await page.evaluate(()=>JSON.stringify(
         solutionOptionCatalogue().map(o=>({ai:o.aiId,
           calculada:!!solutionOptionResult(currentEng(),currentDiagnosticOutput(currentEng()),o)}))));
       const calculadas=JSON.parse(opciones).filter(o=>o.calculada);
-      assert.ok(calculadas.length>=1,caso+': el motor no devolvió ninguna opción: '+opciones);
+      assert.ok(calculadas.length===3,caso+': el motor no devolvió ninguna opción: '+opciones);
       const elegida=calculadas[calculadas.length-1].ai;
       await page.locator(`[data-pick-option="${elegida}"]`).click();
       const indice=await page.evaluate(()=>currentEng().selectedScenarioIndex);
@@ -171,8 +173,57 @@ function rellenarTobe(){
       const medicion=JSON.parse(aprendizaje);
       assert.equal(medicion.medido,true,caso+': no se registra el resultado medido: '+medicion.error);
       assert.ok(medicion.filas.length>=1,caso+': no hay comparación estimado/real');
-      assert.ok(medicion.filas.some(f=>f.delta!=null),
-        caso+': la comparación no devuelve ninguna desviación: '+aprendizaje);
+      assert.equal(medicion.filas[0].value,8);
+      assert.equal(medicion.filas[0].estimate,null,'Una reducción sin calcular no estima el trabajo anual');
+      assert.equal(medicion.filas[0].delta,null,'La falta de estimación no puede producir una desviación');
+      if(caso==='invoices'){
+        const source=await page.evaluate(()=>{
+          const e=currentEng(),r=approvedOutputReview(e),d=r.sources.output;
+          return [d.economic_result.contract_version,d.economic_result.current_tool_cost_eur_annual,
+            d.process_time_projection.annual_active_hours,d.economic_result.status,
+            d.economic_result.annual_active_hours,d.economic_result.capacity_value_eur_annual,
+            r.sources.scenario.economics.status,buildResultsProjection(e).businessCase.priceAuthorized];
+        });
+        assert.deepEqual(source,[2,4800,848,'PARTIAL',null,null,'NOT_CALCULATED',false]);
+        const pdfRequest=page.waitForRequest(r=>r.url().endsWith('/v1/deliverables/pdf')&&r.method()==='POST');
+        const download=page.waitForEvent('download',{timeout:8000});
+        await page.evaluate(()=>downloadQuotePdf());
+        const pdf=await download;
+        assert.equal(fs.readFileSync(await pdf.path()).subarray(0,5).toString(),'%PDF-');
+
+        const request=await pdfRequest,body=request.postDataJSON();
+        assert.equal(body.request.review_id,prj.revision);
+        assert.equal(body.request.include_price,false);
+        body.request.selected_scenario.scenario_name+=' (modificado)';
+        const rejected=await page.request.post(request.url(),{data:body});
+        assert.equal(rejected.status(),409,'La versión modificada no puede reutilizar la revisión');
+
+        await page.evaluate(()=>{state.activePage='admin';render()});
+        const key=page.waitForEvent('download',{timeout:8000});
+        await page.locator('#createRecoveryCopy').click();
+        const keyFile=await (await key).path();
+        const fresh=await browser.newContext(),other=await fresh.newPage();
+        await other.addInitScript(url=>{
+          if(!localStorage.getItem('aunea_internal_v1'))localStorage.setItem('aunea_internal_v1',JSON.stringify({backendUrl:url}));
+        },backend);
+        await other.goto(origin+'/index.html');
+        await other.waitForFunction(()=>typeof uat3Seed==='function'&&schema?.fields?.length);
+        await other.waitForFunction(url=>state.backendOnline&&state.backendUrl===url,backend);
+        await other.evaluate(()=>{state.activePage='admin';render()});
+        const picker=other.waitForEvent('filechooser');
+        await other.locator('#loadRecoveryCopy').click();
+        await (await picker).setFiles(keyFile);
+        await other.waitForFunction(()=>state.projects.length===1,null,{timeout:8000});
+        await other.reload();
+        await other.waitForFunction(()=>typeof uat3Seed==='function'&&schema?.fields?.length);
+        const restored=await other.evaluate(()=>{const e=currentEng(),r=approvedOutputReview(e);
+          const again=recordImplementationDecision(e);
+          return [r?.id,r?.sources.scenario.scenario_id,again.project?.id,state.projects.length,
+            projectLearning(again.project)[0].delta,confirmedSnapshot(e).version,approvedTobeForClient(e).version];});
+        assert.deepEqual(restored,[prj.revision,prj.escenario,prj.id,1,null,comparacion.actual,prj.tobe]);
+        await fresh.close();
+        console.log('FACTURAS · PDF y recuperación en segundo navegador sin duplicar proyecto · PASS');
+      }
 
       await page.evaluate(()=>{state.activePage='proyectos';render();});
       assert.ok((await page.locator('#content').innerText()).length>400,

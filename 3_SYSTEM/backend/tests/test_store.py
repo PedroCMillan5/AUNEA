@@ -1,3 +1,4 @@
+import pytest
 from aunea_backend.models import *
 from aunea_backend.store import SQLiteStore
 from aunea_backend.orchestrator import Orchestrator
@@ -33,7 +34,21 @@ def test_latest_output_uses_insert_order_when_timestamps_tie(tmp_path):
     # Force the same created_at to reproduce SQLite CURRENT_TIMESTAMP second-level ties deterministically.
     with store._connect() as con:
         con.execute("UPDATE diagnostic_outputs SET created_at='2026-09-14 19:00:00' WHERE engagement_id=?",('LATEST-1',))
+        revisions = con.execute("SELECT source_json FROM diagnostic_revisions WHERE engagement_id=? ORDER BY rowid",('LATEST-1',)).fetchall()
+        assert [EngagementInput.model_validate_json(r[0]) for r in revisions] == [eng,second_eng]
     latest=store.latest_output('LATEST-1')
     assert first.input_snapshot_hash != second.input_snapshot_hash
     assert latest is not None
     assert latest.input_snapshot_hash == second.input_snapshot_hash
+
+    # A rejected diagnostic must not replace the input used by the last valid run.
+    invalid = second_eng.model_copy(update={"economics": [
+        EconomicInput(driver_id="ED01", annual_active_hours=30),
+        EconomicInput(driver_id="ED05", annual_active_hours=10)]})
+    with pytest.raises(ValueError):
+        orch.diagnose(invalid)
+    assert store.get_engagement(eng.engagement_id) == second_eng
+    assert orch.current_saved_output(eng.engagement_id) == second
+    store.save_engagement(eng)
+    with pytest.raises(ValueError, match="ya no coincide"):
+        orch.generate_deliverables_for_saved(eng.engagement_id)

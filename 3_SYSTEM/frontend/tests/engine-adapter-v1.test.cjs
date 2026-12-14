@@ -29,10 +29,10 @@ test('economic payload keeps only the metric owned by each driver and removes le
     {driver_id:'ED05',step_ids:['S1'],annual_active_hours:19.2,annual_wait_hours:99,evidence_type:'CLIENT_DECLARED'}
   ]};
   const p=ctx.buildBackendPayload(sample);
-  assert.equal(p.economics[0].annual_active_hours,0);
+  assert.equal(p.economics[0].annual_active_hours,null);
   assert.equal(p.economics[0].annual_wait_hours,5760);
   assert.equal(p.economics[1].annual_active_hours,19.2);
-  assert.equal(p.economics[1].annual_wait_hours,0);
+  assert.equal(p.economics[1].annual_wait_hours,null);
 });
 
 test('coverage preflight runs before diagnose and remains backend-owned',()=>{
