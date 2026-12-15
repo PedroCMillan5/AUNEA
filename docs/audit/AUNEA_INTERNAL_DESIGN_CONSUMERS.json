@@ -2786,7 +2786,7 @@
       "path": "services/engine-adapter.js",
       "layer": "services",
       "blockId": "AUNEA-FE-ENGINE-ADAPTER-020",
-      "lines": 483,
+      "lines": 494,
       "family": [
         "Transversal / engine"
       ],
