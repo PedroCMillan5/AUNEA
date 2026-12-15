@@ -225,6 +225,7 @@
             "pages/tobe.js",
             "pages/tobe-review.js",
             "pages/tobe-flow.js",
+            "pages/comparison.js",
             "pages/session-display.js",
             "domain/process.js",
             "domain/internal-ai-pilot.js"
@@ -276,6 +277,7 @@
             "pages/tobe.js",
             "pages/tobe-review.js",
             "pages/tobe-flow.js",
+            "pages/comparison.js",
             "pages/session-display.js",
             "domain/process.js",
             "pages/projects.js",
@@ -409,6 +411,7 @@
             "pages/tobe.js",
             "pages/tobe-review.js",
             "pages/tobe-flow.js",
+            "pages/comparison.js",
             "pages/session-display.js",
             "domain/process.js",
             "pages/projects.js",
@@ -443,10 +446,12 @@
             "domain/economics.js",
             "domain/analysis-workbench.js",
             "pages/results.js",
+            "pages/results-official.js",
             "domain/tobe-transactions.js",
             "pages/tobe.js",
             "pages/tobe-review.js",
             "pages/tobe-flow.js",
+            "pages/comparison.js",
             "domain/process.js",
             "domain/internal-ai-pilot.js",
             "pages/tobe-global.js"
@@ -483,6 +488,7 @@
             "pages/tobe.js",
             "pages/tobe-review.js",
             "pages/tobe-flow.js",
+            "pages/comparison.js",
             "pages/session-display.js",
             "domain/process.js",
             "pages/projects.js",
@@ -885,6 +891,7 @@
             "domain/risk.js",
             "domain/economics.js",
             "domain/result-context.js",
+            "pages/results-official.js",
             "domain/tobe-transactions.js",
             "pages/tobe.js",
             "pages/tobe-review.js",
@@ -1930,7 +1937,7 @@
       "path": "pages/results-official.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-RESULTS-OFFICIAL-PAGES-410",
-      "lines": 269,
+      "lines": 419,
       "family": [
         "Resultados / PG10"
       ],
@@ -1958,18 +1965,23 @@
         "internal-tag",
         "metric",
         "notice",
+        "on",
+        "optimal",
         "option-foot",
         "option-grid",
         "option-head",
         "option-row",
+        "required",
         "result-item",
         "result-list",
         "scenario-card",
         "scenario-grid",
         "scenario-kpi",
         "scenario-kpis",
+        "status",
         "step-group",
-        "tobe-eyebrow"
+        "tobe-eyebrow",
+        "warn"
       ]
     },
     {
@@ -2275,13 +2287,14 @@
       "path": "pages/comparison.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PG12-OVERLAY-VIEW-470",
-      "lines": 439,
+      "lines": 534,
       "family": [
         "Comparación / posterior"
       ],
       "view": true,
       "inlineStyleAttributes": 1,
       "referencedCssClasses": [
+        "aunea-ui-mt-12",
         "aunea-ui-section-caption",
         "aunea-ui-section-title",
         "btn",
@@ -2290,6 +2303,8 @@
         "btn-small",
         "confirmed",
         "field",
+        "field-help",
+        "notice",
         "pg12-added-cell",
         "pg12-before-after",
         "pg12-detail-alerts",
@@ -2314,14 +2329,15 @@
         "required",
         "selected",
         "tobe-eyebrow",
-        "tobe-muted"
+        "tobe-muted",
+        "warn"
       ]
     },
     {
       "path": "domain/output-review.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-OUTPUT-REVIEW-010",
-      "lines": 124,
+      "lines": 127,
       "family": [
         "Comparación / posterior"
       ],
@@ -2844,7 +2860,7 @@
       "path": "ui/shell.js",
       "layer": "ui",
       "blockId": "AUNEA-FE-SHELL-NAV-010",
-      "lines": 261,
+      "lines": 262,
       "family": [
         "CRM / PG00",
         "Transversal / engine"
@@ -4389,6 +4405,7 @@
       "runtimeConsumers": [
         "pages/results.js",
         "pages/results-official.js",
+        "pages/comparison.js",
         "pages/session-display.js",
         "uat/visible.js"
       ],
@@ -7105,6 +7122,7 @@
         "pages/tobe.js",
         "pages/tobe-review.js",
         "pages/tobe-flow.js",
+        "pages/comparison.js",
         "pages/session-display.js",
         "domain/process.js",
         "domain/internal-ai-pilot.js"
@@ -8675,6 +8693,7 @@
         "pages/tobe.js",
         "pages/tobe-review.js",
         "pages/tobe-flow.js",
+        "pages/comparison.js",
         "pages/session-display.js",
         "domain/process.js",
         "pages/projects.js",
@@ -8781,6 +8800,7 @@
         "domain/process-lifecycle.js",
         "domain/analysis-workbench.js",
         "domain/tobe-model.js",
+        "pages/results-official.js",
         "domain/tobe-transactions.js",
         "pages/tobe.js",
         "pages/tobe-flow.js",
@@ -8878,9 +8898,11 @@
         "styles.css"
       ],
       "ruleOccurrences": 1,
-      "runtimeConsumers": [],
+      "runtimeConsumers": [
+        "pages/results-official.js"
+      ],
       "frozenRisk": false,
-      "classification": "REVIEW_DYNAMIC_OR_HTML"
+      "classification": "REFERENCED"
     },
     {
       "className": "option-card",
@@ -12425,6 +12447,7 @@
         "core/state.js",
         "core/i18n.js",
         "domain/no-reask.js",
+        "pages/results-official.js",
         "pages/tobe.js",
         "pages/comparison.js"
       ],
@@ -13490,6 +13513,7 @@
         "domain/risk.js",
         "domain/economics.js",
         "domain/result-context.js",
+        "pages/results-official.js",
         "domain/tobe-transactions.js",
         "pages/tobe.js",
         "pages/tobe-review.js",
@@ -17118,10 +17142,12 @@
         "domain/economics.js",
         "domain/analysis-workbench.js",
         "pages/results.js",
+        "pages/results-official.js",
         "domain/tobe-transactions.js",
         "pages/tobe.js",
         "pages/tobe-review.js",
         "pages/tobe-flow.js",
+        "pages/comparison.js",
         "domain/process.js",
         "domain/internal-ai-pilot.js",
         "pages/tobe-global.js"
@@ -19812,6 +19838,7 @@
           "pages/tobe.js",
           "pages/tobe-review.js",
           "pages/tobe-flow.js",
+          "pages/comparison.js",
           "pages/session-display.js",
           "domain/process.js",
           "domain/internal-ai-pilot.js"
@@ -20449,6 +20476,7 @@
           "pages/tobe.js",
           "pages/tobe-review.js",
           "pages/tobe-flow.js",
+          "pages/comparison.js",
           "pages/session-display.js",
           "domain/process.js",
           "pages/projects.js",
@@ -20515,6 +20543,7 @@
           "domain/process-lifecycle.js",
           "domain/analysis-workbench.js",
           "domain/tobe-model.js",
+          "pages/results-official.js",
           "domain/tobe-transactions.js",
           "pages/tobe.js",
           "pages/tobe-flow.js",
@@ -21046,10 +21075,12 @@
           "domain/economics.js",
           "domain/analysis-workbench.js",
           "pages/results.js",
+          "pages/results-official.js",
           "domain/tobe-transactions.js",
           "pages/tobe.js",
           "pages/tobe-review.js",
           "pages/tobe-flow.js",
+          "pages/comparison.js",
           "domain/process.js",
           "domain/internal-ai-pilot.js",
           "pages/tobe-global.js"
