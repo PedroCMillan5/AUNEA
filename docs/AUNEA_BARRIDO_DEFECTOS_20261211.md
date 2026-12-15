@@ -358,7 +358,41 @@ después del diagnóstico**. No falta: está en el sitio equivocado. Y además d
 «completa» cuando el motor de economía, en esa misma ejecución, nombra dos huecos sobre
 entradas que este panel cuenta como cubiertas (D1b).
 
-### D11 · Diecisiete de treinta y cinco capacidades del motor no tienen puerta
+### D11 · Diecisiete de treinta y cinco capacidades del motor no tienen puerta · CERRADO EN PARTE 2026-12-15
+
+**Tres de las cinco del catálogo ya tienen puerta.** Lo que el servidor sabe y ninguna
+pantalla preguntaba:
+
+| Capacidad | Antes | Ahora |
+|---|---|---|
+| Reglas cargadas en el servidor (`/registry/status`) | sin llamante | Admin · `v0.8`, 11 tablas, 191 filas |
+| Traza de cálculos del servidor (`/v1/audit/runs`) | sin llamante | Admin · 4.481 cálculos registrados |
+| Aceptación canónica (`/v1/uat/run`) | sin llamante | UAT / QA · 26 de 26 comprobaciones, 5 casos |
+
+Medido en Chromium contra el backend real, con el expediente de facturas y cero errores de
+JavaScript. Las dos primeras van a Admin, que es lo que su encabezado promete («fuente
+canónica, persistencia y trazabilidad») y hasta hoy sólo enseñaba lo del propio navegador.
+La tercera va a **UAT / QA**, la página de QA funcional, junto al recorrido de navegador:
+una comprueba la interfaz, la otra los motores, aisladas entre sí.
+
+**Lo que esto destapa, y es información nueva**: la aceptación canónica del servidor
+**pasa entera**, 26 de 26 sobre la suite `AUNEA_INTERNAL_V1_CANONICAL_UAT`. Nadie la había
+ejecutado nunca desde el producto.
+
+**El cotejo de reglas no es fontanería.** `registry.py:32` devuelve la versión del paquete
+de reglas cargado en el servidor, y el diagnóstico guarda la suya en `rule_bundle_version`.
+El producto ya compara esa marca entre dos salidas (`pages/results-official.js:295,300`)
+pero nunca contra la fuente viva. Ahora Admin dice si el diagnóstico se calculó con las
+mismas reglas que el servidor tiene cargadas, y avisa si no.
+
+**RECTIFICACIÓN.** Escribí que el rail de sistema sólo tenía `admin` y que no había ninguna
+ruta de UAT/QA. **Era falso**: `uat/visible.js:10` la inserta en `SYSTEM_NAV` al cargar, y la
+página existe desde el bloque 055. Por eso la aceptación va ahí y no en Configuración.
+
+**Siguen sin puerta dos**, y son las sustanciales: el **System Builder** y la revisión de
+intervenciones. La segunda es delicada porque PG11 ya reconcilia intervenciones en el
+frontend, así que enchufarla a ciegas podría duplicar o contradecir lo que ya hace.
+
 
 El 49 %. La más llamativa: el **System Builder**, que ya convierte una especificación de
 solución en un plan de ingeniería —2 decisiones de reutilizar o adaptar componentes, **7

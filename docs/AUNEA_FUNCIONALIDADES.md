@@ -2,7 +2,7 @@
 
 > Generado con `node tools/aunea-funcionalidades.cjs`. No se edita a mano.
 
-**39 funcionalidades.** 29 completas · 5 a medias · 5 sin puerta.
+**39 funcionalidades.** 32 completas · 5 a medias · 2 sin puerta.
 
 El **nombre**, el «que necesita» y el «que produce» los he escrito yo leyendo el codigo.
 **Donde se usa**, **lo ejecuta** y el **estado** se derivan del codigo en cada pasada, y el
@@ -88,9 +88,9 @@ construido y no se puede usar.
 | **Guardar el expediente cifrado en el servidor** | un expediente y la consola interna | el expediente cifrado en el servidor con una sola sesion de edicion, recuperable desde otro equipo con su clave | **ninguna pantalla** | [`studySync`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/frontend/services/study-sync.js#L6)<br><sub>frontend/services/study-sync.js:6</sub><br>[`PUT /v1/study-versions/{locator}`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/backend/aunea_backend/study_versions.py#L116)<br><sub>backend/aunea_backend/study_versions.py:116</sub><br>[`GET /v1/study-versions/{locator}`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/backend/aunea_backend/study_versions.py#L108)<br><sub>backend/aunea_backend/study_versions.py:108</sub><br>[`PUT /v1/engagements/…`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/backend/aunea_backend/api.py#L264)<br><sub>backend/aunea_backend/api.py:264</sub><br>[`GET /v1/engagements/…`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/backend/aunea_backend/api.py#L272)<br><sub>backend/aunea_backend/api.py:272</sub> | completa | **no** — nada la ejecuta |
 | **Guardar una copia de seguridad cifrada antes de conciliar** | un expediente cargado | una copia cifrada que el servidor guarda sin poder leerla | **ninguna pantalla** | [`POST /v1/recovery/copies`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/backend/aunea_backend/api.py#L0)<br><sub>backend/aunea_backend/api.py:0</sub><br>[`GET /v1/recovery/copies/{locator}`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/backend/aunea_backend/api.py#L256)<br><sub>backend/aunea_backend/api.py:256</sub> | **a medias** — si se pierde el fichero .auneastudy la copia es irrecuperable: el servidor no tiene la clave y no hay reinicio de contraseña | no medible aqui — backend |
 | **Comprobar el estado del sistema** | nada | version del backend y del paquete de reglas | Configuración | [`GET /health`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/backend/aunea_backend/api.py#L210)<br><sub>backend/aunea_backend/api.py:210</sub><br>`(en linea en ui/shell.js)` | completa | **no** — nada la ejecuta |
-| **Ver que registro de reglas esta cargado** | nada | el inventario del registro vigente | **ninguna pantalla** | [`GET /registry/status`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/backend/aunea_backend/api.py#L214)<br><sub>backend/aunea_backend/api.py:214</sub> | **sin puerta** — ninguna pantalla lo llama | no medible aqui — backend |
-| **Consultar la traza de auditoria** | nada | las ejecuciones registradas | **ninguna pantalla** | [`GET /v1/audit/runs`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/backend/aunea_backend/api.py#L383)<br><sub>backend/aunea_backend/api.py:383</sub> | **sin puerta** — ninguna pantalla lo llama | no medible aqui — backend |
-| **Lanzar la aceptacion desde el propio backend** | nada | el resultado de la UAT | **ninguna pantalla** | [`POST /v1/uat/run`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/backend/aunea_backend/api.py#L232)<br><sub>backend/aunea_backend/api.py:232</sub> | **sin puerta** — ninguna pantalla lo llama | no medible aqui — backend |
+| **Ver que registro de reglas esta cargado** | nada | el inventario del registro vigente | **ninguna pantalla** | [`GET /registry/status`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/backend/aunea_backend/api.py#L214)<br><sub>backend/aunea_backend/api.py:214</sub> | completa | no medible aqui — backend |
+| **Consultar la traza de auditoria** | nada | las ejecuciones registradas | **ninguna pantalla** | [`GET /v1/audit/runs`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/backend/aunea_backend/api.py#L383)<br><sub>backend/aunea_backend/api.py:383</sub> | completa | no medible aqui — backend |
+| **Lanzar la aceptacion desde el propio backend** | nada | el resultado de la UAT | **ninguna pantalla** | [`POST /v1/uat/run`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/backend/aunea_backend/api.py#L232)<br><sub>backend/aunea_backend/api.py:232</sub> | completa | no medible aqui — backend |
 | **Volver a la sesion desde el trabajo interno** | un estudio en curso | atajo de navegacion | Diagnóstico 90 min | [`stagePage`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/frontend/pages/diagnostic-stages.js#L341)<br><sub>frontend/pages/diagnostic-stages.js:341</sub> | completa | si |
 
 ## Lo que se puede romper sin que nadie se entere
@@ -109,13 +109,10 @@ construido y no se puede usar.
 ## Lo que hay que hacer, salido de la columna de estado
 
 
-### Construido y sin puerta · 5
+### Construido y sin puerta · 2
 
 - **Revisar las intervenciones propuestas** — ninguna pantalla lo llama
 - **Convertir la especificacion en un plan de ingenieria** — ninguna pantalla lo llama
-- **Ver que registro de reglas esta cargado** — ninguna pantalla lo llama
-- **Consultar la traza de auditoria** — ninguna pantalla lo llama
-- **Lanzar la aceptacion desde el propio backend** — ninguna pantalla lo llama
 
 ### A medias · 5
 

@@ -112,6 +112,7 @@ function singleUatPage(){
     '<button class="btn btn-primary" id="loadSingleUat">Cargar UAT completa</button>')
     +section('Control UAT único','Este es el único ejemplo visible de QA funcional. No modifica datos reales.',
       '<div id="singleUatLoadStatus" class="notice info" role="status" aria-live="polite">'+esc(singleUatLoadStatus)+'</div>')
+    +(typeof serverAcceptanceSection==='function'?serverAcceptanceSection():'')
     +card;
 }
 pages.uat=singleUatPage;

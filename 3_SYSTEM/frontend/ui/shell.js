@@ -111,6 +111,64 @@ function readableAuditMessage(message){
 }
 // [AUNEA-FE-USER-COPY-150] END
 
+// [AUNEA-FE-SYSTEM-PANELS-701] START — S0 · Admin enseña lo que tiene cargado el servidor
+// SOURCE: DEC-041/055. INPUTS: sondas de sistema. OUTPUTS: registro de reglas, traza y
+// aceptación del servidor. SIDE_EFFECTS: ninguno (presenta lo ya leído). CHANGE_RISK: LOW.
+function systemGateRegistryHtml(e){
+  const r=typeof auneaSystemProbe!=='undefined'?auneaSystemProbe.registry:null;
+  if(!r)return '<div class="notice">Sin consultar. El servidor es quien carga las reglas: hasta que lo preguntes, aquí sólo se ve lo que tiene este navegador.</div>';
+  if(!r.ok)return `<div class="notice bad">${esc(r.reason)}</div>`;
+  const d=r.data||{};
+  const calculado=e?.diagnosticOutput?.rule_bundle_version||null;
+  const servidor=d.version?String(d.version):null;
+  let cotejo;
+  if(!calculado)cotejo='<div class="notice">Todavía no hay diagnóstico calculado con el que comparar.</div>';
+  else if(servidor&&calculado===servidor)cotejo=`<div class="notice good">El diagnóstico se calculó con <b>${esc(calculado)}</b>, las mismas reglas que el servidor tiene cargadas ahora.</div>`;
+  else cotejo=`<div class="notice bad">El diagnóstico se calculó con <b>${esc(calculado)}</b> y el servidor tiene cargado <b>${esc(servidor||'una versión que no declara')}</b>: vuelve a calcularlo antes de enseñar nada.</div>`;
+  return `<div class="notice good"><b>Reglas del servidor: ${esc(servidor||'sin versión')}</b>`
+    +`<p class="field-help">${esc(String(d.tables??'?'))} tablas y ${esc(String(d.rows??'?'))} filas cargadas en el servidor. No son comparables con las de este navegador, que carga una proyección recortada del modelo: una diferencia de recuento no significa que algo falte.</p></div>`
+    +cotejo;
+}
+
+function systemGateRunsHtml(){
+  const r=typeof auneaSystemProbe!=='undefined'?auneaSystemProbe.runs:null;
+  if(!r)return '<div class="notice">Sin consultar. Es la traza que guarda el servidor de cada cálculo de motor, distinta de la auditoría local de abajo.</div>';
+  if(!r.ok)return `<div class="notice bad">${esc(r.reason)}</div>`;
+  const filas=Array.isArray(r.data)?r.data:[];
+  if(!filas.length)return '<div class="notice">El servidor no ha registrado ningún cálculo para este estudio.</div>';
+  const cuantos=filas.length.toLocaleString('es-ES');
+  return `<div class="notice good"><b>${esc(cuantos)} ${filas.length===1?'cálculo registrado':'cálculos registrados'} en el servidor</b>`
+    +(filas.length>40?'<p class="field-help">Se muestran los 40 últimos.</p>':'')+`</div>`
+    +filas.slice(-40).reverse().map(f=>`<div class="audit-line"><b>${esc(fmtDate(f.created_at))}</b> · ${esc(f.engine||'motor sin nombre')} · ${esc(f.status||'')}<br><small>entrada ${esc(String(f.input_hash||'').slice(0,12))} → salida ${esc(String(f.output_hash||'').slice(0,12))}</small></div>`).join('');
+}
+
+function systemGateAcceptanceHtml(){
+  const r=typeof auneaSystemProbe!=='undefined'?auneaSystemProbe.acceptance:null;
+  if(!r)return '<div class="notice">Sin ejecutar. Comprueba los motores del servidor contra los casos canónicos, aislados de este navegador.</div>';
+  if(!r.ok)return `<div class="notice bad">${esc(r.reason)}</div>`;
+  const d=r.data||{};
+  const fallos=(Array.isArray(d.fixtures)?d.fixtures:[]).filter(f=>!f.pass);
+  const clase=d.pass?'good':'bad';
+  return `<div class="notice ${clase}"><b>${esc(d.pass?'Aceptación superada':'Aceptación fallida')}: ${esc(String(d.pass_count??0))} de ${esc(String(d.assertion_count??0))} comprobaciones</b>`
+    +`<p class="field-help">Suite ${esc(String(d.suite||'canónica'))} sobre ${esc(String(d.fixture_count??0))} casos. La ejecuta el servidor, no el navegador.</p></div>`
+    +fallos.map(f=>`<div class="audit-line"><b>${esc(f.test_id||'')}</b> · ${esc(f.title||'')}</div>`).join('');
+}
+
+function systemGatesSection(e){
+  return section('Lo que tiene cargado el servidor','Estaba construido y ninguna pantalla lo llamaba.',
+    `<h3 class="aunea-ui-mt-12">Reglas cargadas</h3>${systemGateRegistryHtml(e)}`
+    +`<h3 class="aunea-ui-mt-12">Traza de cálculos del servidor</h3>${systemGateRunsHtml()}`,
+    `<button type="button" class="btn btn-outline" data-system-gate="registry">Leer reglas del servidor</button>`
+    +`<button type="button" class="btn btn-outline" data-system-gate="runs">Leer la traza</button>`)
+}
+
+function serverAcceptanceSection(){
+  return section('Aceptación de los motores en el servidor','La de arriba recorre el navegador; ésta comprueba los motores, aislada de él.',
+    systemGateAcceptanceHtml(),
+    `<button type="button" class="btn btn-outline" data-system-gate="acceptance">Ejecutar la aceptación del servidor</button>`)
+}
+// [AUNEA-FE-SYSTEM-PANELS-701] END
+
 const pages={
   inicio:homePage,
   empresas:companiesPage,contactos:contactsPage,interacciones:interactionsPage,oportunidades:opportunitiesPage,
@@ -120,7 +178,8 @@ const pages={
   pasos(){return consultantStepsPage()},fricciones(){return consultantFrictionsPage()},
   riesgos(){return consultantRisksPage()},impacto(){return consultantImpactPage()},
   resultados:resultsPage,recomendacion:recommendationPage,escenarios:scenariosPage,quote:quotePage,
-  admin(){const e=currentEng();return pageTop('Admin / Auditoría','Estado del frontend, fuente canónica, persistencia y trazabilidad de cambios.',`<button class="btn" id="checkBackend">Comprobar backend</button><button class="btn btn-danger" id="clearLocal">Limpiar datos locales</button>`) + `<div class="grid g4"><div class="card metric"><small>Frontend</small><strong>v${esc(AUNEA_PRODUCT_VERSION)}</strong><span>${esc(AUNEA_PRODUCT_STATUS)}${auneaBuildLabel()?' · '+esc(auneaBuildLabel()):''}</span></div><div class="card metric"><small>Diagnostic Master</small><strong>100</strong><span>campos canónicos</span></div><div class="card metric"><small>Option sets</small><strong>${Object.keys(schema.option_sets).length}</strong><span>${Object.values(schema.option_sets).reduce((n,s)=>n+(s.options?.length||0),0)} opciones</span></div><div class="card metric"><small>Backend</small><strong>${state.backendOnline?'OK':'—'}</strong><span>${esc(state.backendVersion||'no conectado')}</span></div></div>`+(typeof studySync!=='undefined'?studySync.panel():'')+recoveryCopyPanel()+section('Qué versión estás viendo','El sello cambia en cuanto cambia cualquier módulo del frontend.',`<div class="notice"><b>Sello ${esc(auneaBuildLabel()||'no disponible')}</b><br>Es la huella del código que este navegador está ejecutando ahora mismo, y sale también en el título de la pestaña. Si después de traer cambios el sello es el mismo de antes, el navegador te está sirviendo una copia anterior: recarga forzando con Ctrl+Shift+R. Si cambia, estás viendo código distinto.</div>`)+section('Fuente canónica','La UI no gobierna reglas.',`<div class="notice good"><strong>Modelo de diagnóstico vigente</strong><br>100/100 campos con controles, objetivos, validaciones, ejemplos y trazabilidad de origen y destino.</div>`)+section('Auditoría local','Últimos cambios en esta sesión.',state.audit.length?state.audit.slice(0,40).map(a=>`<div class="audit-line"><b>${fmtDate(a.ts)}</b> · ${esc(readableAuditMessage(a.message))}</div>`).join(''):'<div class="empty"><p>Sin cambios registrados todavía.</p></div>')}
+  admin(){const e=currentEng();return pageTop('Admin / Auditoría','Estado del frontend, fuente canónica, persistencia y trazabilidad de cambios.',`<button class="btn" id="checkBackend">Comprobar backend</button><button class="btn btn-danger" id="clearLocal">Limpiar datos locales</button>`) + `<div class="grid g4"><div class="card metric"><small>Frontend</small><strong>v${esc(AUNEA_PRODUCT_VERSION)}</strong><span>${esc(AUNEA_PRODUCT_STATUS)}${auneaBuildLabel()?' · '+esc(auneaBuildLabel()):''}</span></div><div class="card metric"><small>Diagnostic Master</small><strong>100</strong><span>campos canónicos</span></div><div class="card metric"><small>Option sets</small><strong>${Object.keys(schema.option_sets).length}</strong><span>${Object.values(schema.option_sets).reduce((n,s)=>n+(s.options?.length||0),0)} opciones</span></div><div class="card metric"><small>Backend</small><strong>${state.backendOnline?'OK':'—'}</strong><span>${esc(state.backendVersion||'no conectado')}</span></div></div>`+(typeof studySync!=='undefined'?studySync.panel():'')+recoveryCopyPanel()+section('Qué versión estás viendo','El sello cambia en cuanto cambia cualquier módulo del frontend.',`<div class="notice"><b>Sello ${esc(auneaBuildLabel()||'no disponible')}</b><br>Es la huella del código que este navegador está ejecutando ahora mismo, y sale también en el título de la pestaña. Si después de traer cambios el sello es el mismo de antes, el navegador te está sirviendo una copia anterior: recarga forzando con Ctrl+Shift+R. Si cambia, estás viendo código distinto.</div>`)+section('Fuente canónica','La UI no gobierna reglas.',`<div class="notice good"><strong>Modelo de diagnóstico vigente</strong><br>100/100 campos con controles, objetivos, validaciones, ejemplos y trazabilidad de origen y destino.</div>`)+systemGatesSection(e)
+    +section('Auditoría local','Últimos cambios en esta sesión.',state.audit.length?state.audit.slice(0,40).map(a=>`<div class="audit-line"><b>${fmtDate(a.ts)}</b> · ${esc(readableAuditMessage(a.message))}</div>`).join(''):'<div class="empty"><p>Sin cambios registrados todavía.</p></div>')}
 };
 
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function'&&!document.__auneaContextDelegatedBound){
@@ -184,6 +243,19 @@ function postBind(){
   if(by('quoteScenario'))by('quoteScenario').onchange=()=>{currentEng().selectedScenarioIndex=+by('quoteScenario').value;markDirty('Escenario de cotización seleccionado');render()};
   if(by('printQuote'))by('printQuote').onclick=downloadQuotePdf;if(by('createProject'))by('createProject').onclick=createProjectFromEngagement;
   if(by('checkBackend'))by('checkBackend').onclick=async()=>{await checkBackend();render();toast(state.backendOnline?'Backend disponible.':'Backend no disponible en '+state.backendUrl)};
+  document.querySelectorAll('[data-system-gate]').forEach(b=>b.onclick=async()=>{
+    const cual=b.getAttribute('data-system-gate'),original=b.textContent;
+    b.disabled=true;b.textContent='Leyendo…';
+    // El botón se bloquea porque la aceptación del servidor tarda: sin esto parece colgado.
+    try{
+      if(cual==='registry')await readBackendRegistry();
+      else if(cual==='runs')await readBackendAuditRuns(currentEng()?.id||null);
+      else if(cual==='acceptance')await runBackendAcceptance();
+    }finally{
+      b.disabled=false;b.textContent=original;
+      render();
+    }
+  });
   if(by('returnToStage'))by('returnToStage').onclick=returnToStage;
   if(by('createRecoveryCopy')){bindRecoveryCopy();if(typeof studySync!=='undefined')studySync.bind()}
   if(by('clearLocal'))by('clearLocal').onclick=()=>{if(confirm(`¿Eliminar toda la base local de AUNEA Internal v${AUNEA_PRODUCT_VERSION} ${AUNEA_PRODUCT_STATUS} de este navegador?`)){if(typeof studySync!=='undefined')studySync.detach();localStorage.removeItem(STORAGE_KEY);state=blankState();__auneaSyncedState=recoveryClone(state);render();toast('Datos locales eliminados.')}};

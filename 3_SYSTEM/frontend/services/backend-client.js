@@ -111,3 +111,43 @@ async function postExecutionCommand(engagementId,path,payload){
   return result;
 }
 // [AUNEA-FE-EXECUTION-HTTP-617] END
+
+// [AUNEA-FE-SYSTEM-GATES-700] START — S0 · Puerta de las capacidades de sistema del servidor
+// SOURCE: DEC-041/055. INPUTS: ninguno (lectura) o estudio activo. OUTPUTS: registro de
+// reglas, traza de ejecuciones y aceptación canónica del servidor. SIDE_EFFECTS: HTTP de
+// lectura; /v1/uat/run no escribe datos del estudio. CHANGE_RISK: LOW.
+// Estas tres capacidades existían en el backend sin que ninguna pantalla las llamara.
+// Nunca lanzan: devuelven {ok} para que Admin pueda enseñar el motivo en vez de romperse.
+const auneaSystemProbe={registry:null,runs:null,acceptance:null};
+
+async function systemGateRequest(path,{method='GET',timeoutMs=8000}={}){
+  if(!state.backendUrl)return {ok:false,reason:'No hay servidor configurado.'};
+  const ctl=new AbortController();
+  const timer=setTimeout(()=>ctl.abort(),timeoutMs);
+  try{
+    const response=await fetch(state.backendUrl+path,{method,cache:'no-store',signal:ctl.signal,redirect:'error'});
+    if(!response.ok)return {ok:false,reason:`El servidor respondió ${response.status} en ${path}.`};
+    return {ok:true,data:await response.json()};
+  }catch(_err){
+    return {ok:false,reason:`No se pudo leer ${path}: el servidor no respondió.`};
+  }finally{
+    clearTimeout(timer);
+  }
+}
+
+async function readBackendRegistry(){
+  auneaSystemProbe.registry=await systemGateRequest('/registry/status');
+  return auneaSystemProbe.registry;
+}
+
+async function readBackendAuditRuns(engagementId){
+  const query=engagementId?`?engagement_id=${encodeURIComponent(engagementId)}`:'';
+  auneaSystemProbe.runs=await systemGateRequest('/v1/audit/runs'+query);
+  return auneaSystemProbe.runs;
+}
+
+async function runBackendAcceptance(){
+  auneaSystemProbe.acceptance=await systemGateRequest('/v1/uat/run',{method:'POST',timeoutMs:60000});
+  return auneaSystemProbe.acceptance;
+}
+// [AUNEA-FE-SYSTEM-GATES-700] END
