@@ -118,7 +118,7 @@ rompe todo y que los controles no ven.
 
 ## DAÑA LA CONFIANZA EN LO QUE SE VE
 
-### D4 · El motor explica por qué bloquea el precio y ninguna pantalla lo dice
+### ~~D4 · El motor explica por qué bloquea el precio y ninguna pantalla lo dice~~ · CERRADO 2026-12-15
 
 **Qué falla.** Con el motor conectado, los tres escenarios del caso de facturas devuelven
 **4, 5 y 4 razones concretas**, literales:
@@ -139,6 +139,33 @@ tarjetas bloqueadas dicen «Sin precio autorizado» y nada más.
 **Huecos sin explicación con el motor conectado, contados en pantalla:** Diagnóstico 2
 («No calculado» y «Sin datos»), Escenarios 2, Recomendación 1, Cotización 3.
 **Ocho en total**, y ninguno acompañado de su motivo.
+
+**CERRADO 2026-12-15.** Las notas de Pricing se traducen en `core/i18n.js`
+(`engineRationaleEs('quote', …)`) y se pintan con un ayudante único,
+`quoteBlockReasons`, en **las cuatro** superficies que enseñan el importe. Eran cuatro y no
+tres: la prueba destapó una que el barrido no había encontrado, el «Precio base» de
+Recomendación.
+
+Medido en Chromium con el backend real y el expediente de facturas, después de comparar las
+tres opciones:
+
+| Ruta | Antes | Ahora |
+|---|---|---|
+| Recomendación | «Sin precio autorizado», sin motivo | 1 superficie con sus 3 motivos |
+| Escenarios | «Sin precio autorizado», sin motivo | 6 superficies (3 tarjetas + 3 alternativas) con sus motivos |
+| Cotización | «Sin precio autorizado» x3, sin motivo | 1 superficie con sus 3 motivos |
+
+Y aparece algo que el precio idéntico de las tres opciones tapaba: **cada opción bloquea por
+motivos distintos**. La general por alcance, integraciones, coste de herramientas y riesgo
+crítico; la asistida porque exige estimar de forma explícita el trabajo de evaluación y
+configuración de IA.
+
+Una nota que no esté traducida sale tal cual: ocultarla dejaría al consultor sin el motivo,
+que es justo el defecto. Las dos de Diagnóstico («No calculado», «Sin datos») **no** son
+notas de Pricing y siguen abiertas: vienen del motor de economía.
+
+Prueba: `tests/precio-razones.test.cjs`, bloque `AUNEA-UAT-PRICE-REASONS-660`. Quitar
+cualquiera de los cuatro enlaces la hace fallar, comprobado una a una.
 
 **Depende de:** código.
 

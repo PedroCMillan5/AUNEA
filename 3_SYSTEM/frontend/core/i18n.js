@@ -99,6 +99,24 @@ function engineRationaleEs(kind,text){
         :`El nivel de riesgo contextual más alto es ${level}. Hay riesgos evaluados sin controles declarados.`;
     }
   }
+  if(kind==='quote'){
+    // Las razones por las que Pricing no autoriza un precio (engines.py 509-561). El motor
+    // las escribe en inglés y quote.notes es el único sitio donde explica el BLOCKED; sin
+    // esto la pantalla solo dice «Sin precio autorizado». Las notas que el motor ya emite en
+    // castellano caen al return raw del final y salen tal cual. 2026-12-15.
+    const map={
+      'Canonical pricing is unavailable; no fallback price was applied.':'El catálogo de precios no está disponible; no se ha aplicado ningún precio de reserva.',
+      'No implementation product required.':'No hace falta ningún producto de implantación.',
+      'Optimization effort must be explicitly estimated.':'El esfuerzo de optimización tiene que estimarse de forma explícita: no se deduce de un porcentaje.',
+      'Scope/Definition of Done not fully bounded.':'El alcance y la definición de terminado no están acotados del todo.',
+      'Integrations are not fully known.':'Todavía no se conocen todas las integraciones necesarias.',
+      'Tool/vendor TCO must be refreshed at quote date.':'El coste total de herramientas y proveedores hay que actualizarlo a la fecha de la cotización.',
+      'I1 requires explicit AI evaluation/configuration effort; no percentage uplift is used.':'La IA asistida exige estimar de forma explícita el trabajo de evaluación y configuración; no se aplica un recargo porcentual.',
+      'I2/R2 requires manual control and pricing review.':'Un agente acotado con riesgo medio exige revisión manual de controles y de precio.',
+      'Critical risk or I3 prevents automatic quote readiness.':'Con riesgo crítico, o con autonomía avanzada de IA, el precio no se autoriza de forma automática.'
+    };
+    if(map[raw])return map[raw];
+  }
   if(kind==='recommendation'){
     const map={
       'Only indicated/incomplete evidence is available.':'Solo existe evidencia indicada o incompleta; hace falta profundizar antes de prescribir una solución.',
