@@ -204,15 +204,57 @@ function registerInternalWorkPages(){
   // [AUNEA-FE-PG11-OPTIMIZATION-RECHECK-315] END
 
   // [AUNEA-FE-PG11-GUIDED-INSPECTOR-253] START
+  function focusTobePendingField(){
+    __auneaTobeDiscreteChange=false;
+    const e=currentEng(),p=latestTobe(e),item=tobeSelectedItem(e,p);
+    if(!item||!tobeEditable(p))return;
+    const root=document.getElementById('tobeStepDesign');
+    const key=tobePendingFieldKey(item);
+    const field=key&&root?.querySelector('[data-tobe-field="'+key+'"],[data-tobe-catalog-field="'+key+
+      '"],[data-tobe-multi-key="'+key+'"]')?.closest('.field');
+    if(!field){root?.scrollIntoView?.({block:'start'});return;}
+    for(let node=field.parentElement;node;node=node.parentElement)
+      if(node.tagName==='DETAILS')node.open=true;
+    const control=field.querySelector('summary,textarea:not(:disabled),input:not([type="hidden"]):not(:disabled),select:not(:disabled),button:not(:disabled)');
+    field.scrollIntoView?.({block:'center'});
+    control?.focus({preventScroll:true});
+  }
   document.addEventListener('click',event=>{
-    const button=event.target?.closest?.('[data-tobe-jump]');
-    if(!button||state.activePage!=='tobe')return;
+    if(state.activePage!=='tobe')return;
+    const button=event.target?.closest?.('[data-tobe-jump],[data-tobe-review-issue]');
+    if(!button)return;
     event.preventDefault();
+    const issue=button.dataset.tobeReviewIssue;
+    if(issue){
+      if(issue==='__flow__'){
+        document.querySelector('[data-tobe-mode-switch="map"]')?.click();
+        document.querySelector('.tobe-map-area')?.scrollIntoView?.({block:'start'});
+      }else{
+        const target=document.querySelector(issue==='__coherence__'?'.tobe-global-evidence':'#reconcileTobeSource, .tobe-workspace-head');
+        for(let node=target;node;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;
+        target?.scrollIntoView?.({block:'center'});
+      }
+      return;
+    }
     const section=document.getElementById(button.dataset.tobeJump);
-    // All 03.1–03.3 share a direct native disclosure: navigating opens the target.
     const details=section?.querySelector(':scope > details');
     if(details)details.open=true;
-    section?.scrollIntoView({behavior:'smooth',block:'start'});
+    if(button.dataset.tobePending){
+      document.querySelector('[data-tobe-mode-switch="guided"]')?.click();
+      focusTobePendingField();return;
+    }
+    let target=section;
+    if(button.dataset.tobeFinding)
+      target=[...section.querySelectorAll('[data-tobe-opportunity-source]')].find(
+        node=>node.dataset.tobeOpportunitySource===button.dataset.tobeFinding)||section;
+    if(button.dataset.tobeGroupLink)
+      target=[...section.querySelectorAll('[data-tobe-group]')].find(
+        node=>node.dataset.tobeGroup===button.dataset.tobeGroupLink)||section;
+    if(button.dataset.tobeAiLink)target=document.getElementById('tobeAiTechnicalDetails')||section;
+    if(button.dataset.tobeKeepLink)target=section.querySelector('.tobe-opportunity-keep')||section;
+    if(target?.tagName==='DETAILS')target.open=true;
+    target?.scrollIntoView?.({behavior:'smooth',block:'start'});
+    if(button.dataset.tobeRequestRules)section.querySelector('[data-tobe-load-alternatives]')?.click();
   },true);
   document.addEventListener('keydown',event=>{
     if(event.key!=='Escape'||!__auneaTobeLink||state.activePage!=='tobe')return;
@@ -327,7 +369,18 @@ function registerInternalWorkPages(){
     const e=currentEng(),p=latestTobe(e);
     if(!e||!p||typeof tobeReviewBlockers!=='function')return;
     if(document.getElementById('tobeDesignGroup05'))refreshTobeTimeReview(e,p);
-    const blockers=tobeReviewBlockers(e,p),count=blockers.length;
+    const choice=document.querySelector('[data-tobe-current-choice]');
+    if(choice)choice.textContent=tobeCurrentChoice(tobeSelectedItem(e,p));
+    const report={},blockers=tobeReviewBlockers(e,p,report),count=blockers.length;
+    const summary=document.querySelector('.tobe-completion .tobe-coherence');
+    if(summary&&typeof tobeCoherencePanel==='function'){
+      const expanded=summary.querySelector('.tobe-global-evidence')?.open;
+      const next=document.createElement('template');
+      next.innerHTML=tobeCoherencePanel(e,p,report);
+      const review=next.content.firstElementChild;
+      if(expanded)review.querySelector('.tobe-global-evidence').open=true;
+      if(summary.innerHTML!==review.innerHTML)summary.replaceWith(review);
+    }
     if(panel){
       if(typeof tobeBlockersMarkup==='function')panel.innerHTML=tobeBlockersMarkup(blockers);
       panel.hidden=!count;
@@ -426,6 +479,11 @@ function registerInternalWorkPages(){
       event.preventDefault();event.stopImmediatePropagation();
       __auneaTobeMovedClick=false;return;
     }
+    if(selected.dataset.tobePending){
+      __auneaTobeLink=null;
+      document.querySelector('.tobe-free-board')?.classList.remove('tobe-connect-active');
+      document.querySelector('[data-tobe-mode-switch="guided"]')?.click();
+    }
     if(__auneaTobeLink){
       event.preventDefault();
       const {from,kind}=__auneaTobeLink;
@@ -472,7 +530,9 @@ function registerInternalWorkPages(){
       const active=node.getAttribute('data-tobe-select')===String(sourceId);
       node.classList.toggle('is-selected',active);node.setAttribute('aria-pressed',String(active));
     });
-    refreshTobeAssistantNow();
+    if(tobeEditable(savedProposal))refreshTobePendingWork();
+    else refreshTobeAssistantNow();
+    if(selected.dataset.tobePending)focusTobePendingField();
     // A global card is above the activity inspector. Navigate to the actual
     // review only when this selection originated from a global recommendation.
     if(fromGlobal)document.getElementById('tobeInspector')?.
@@ -735,10 +795,12 @@ function registerInternalWorkPages(){
   },true);
   // [AUNEA-FE-PG11-RECONCILE-EVENTS-467] END
   // [AUNEA-FE-PG11-TRANSACTION-EVENTS-333] START — explicit, version-bound actions.
+  const pendingRules=new Map();
   document.addEventListener('click',async event=>{
     const button=event.target?.closest?.('[data-tobe-load-alternatives], [data-tobe-alternative], [data-tobe-alternative-discard], [data-tobe-alternative-restore], [data-tobe-confirm-alternative], [data-tobe-cancel-alternative], [data-tobe-undo-alternative]');
     if(!button||state.activePage!=='tobe')return;
     event.preventDefault();
+    let requestedKey=null;
     try{
       const e=currentEng(),p=latestTobe(e);
       if(button.hasAttribute('data-tobe-cancel-alternative')){
@@ -763,13 +825,14 @@ function registerInternalWorkPages(){
       }
       if(button.hasAttribute('data-tobe-undo-alternative')){
         if(!saveTobeFromDom(e)||!saveState('Conservar edición antes de deshacer'))throw Error('No se guardó tu edición.');
-        tobeUndoAlternative(currentEng());render();toast('Intervención deshecha; se conservan las demás decisiones.');return;
+        tobeUndoAlternative(currentEng(),button.dataset.tobeUndoAlternative);render();toast('Intervención deshecha; se conservan las demás decisiones.');return;
       }
       if(button.hasAttribute('data-tobe-load-alternatives')){
         const id=button.dataset.tobeLoadAlternatives;
         if(!saveTobeFromDom(e)||!saveState('Conservar diseño antes del análisis por reglas'))throw Error('No se guardó tu edición.');
         const live=currentEng(),draft=latestTobe(live),key=tobeAlternativeKey(live,draft,id),
           diagnostic=currentDiagnosticOutput(live),snapshot=confirmedSnapshot(live);
+        requestedKey=key;pendingRules.set(key,button);
         if(!diagnostic||!snapshot)throw Error('Falta un AS-IS confirmado o un diagnóstico vigente.');
         __auneaTobeAlternativeErrors.delete(key);
         __auneaTobeAlternatives.delete(key);
@@ -783,6 +846,7 @@ function registerInternalWorkPages(){
             request:{engagement:buildBackendPayload(live),diagnostic,confirmed_as_is:live.confirmedAsIs===true,snapshot_version:snapshot.version},
             source_step_id:id})});
         const data=await response.json().catch(()=>({detail:'Respuesta del backend no interpretable.'}));
+        if(pendingRules.get(key)!==button)return;
         if(!response.ok)throw Error(typeof data.detail==='string'?data.detail:
           'El backend rechazó el análisis con HTTP '+response.status+'.');
         const incompatible=tobeRulesResultIssue(data);
@@ -791,7 +855,11 @@ function registerInternalWorkPages(){
         if(!current||!currentDraft||tobeAlternativeKey(current,currentDraft,id)!==key||
           currentDiagnosticOutput(current)?.input_snapshot_hash!==data.input_hash)throw Error('El estudio cambió durante el análisis. Vuelve a analizar la actividad.');
         __auneaTobeAlternativeErrors.delete(key);
-        __auneaTobeAlternatives.set(key,data);render();return;
+        __auneaTobeAlternatives.set(key,data);
+        // A late response cannot replace the inspector or unflushed text on a different step.
+        if(state.activePage!=='tobe'||tobeFlowItemId(tobeSelectedItem(current,currentDraft))!==String(id))return;
+        if(!saveTobeFromDom(current))throw Error('No se pudo conservar tu edición.');
+        render();return;
       }
       const id=button.dataset.tobeAlternativeSource,key=tobeAlternativeKey(e,p,id),data=__auneaTobeAlternatives.get(key);
       if(!data||currentDiagnosticOutput(e)?.input_snapshot_hash!==data.input_hash)throw Error('El análisis ya no corresponde al diagnóstico vigente.');
@@ -805,7 +873,7 @@ function registerInternalWorkPages(){
           throw Error('No se guardó tu edición. La alternativa sigue descartada.');
         const draft=latestTobe(currentEng()),before=tobeClone(draft),
           entry=(draft.aiDraft?.applyHistory||[]).findLast(x=>
-            String(x.candidateId)===String(candidate.id)&&x.action==='DISCARD'&&!x.undoneAt);
+            String(x.sourceStepId)===String(id)&&String(x.candidateId)===String(candidate.id)&&x.action==='DISCARD'&&!x.undoneAt);
         if(!entry)throw Error('No existe un descarte vigente que recuperar.');
         entry.undoneAt=now();draft.updatedAt=now();
         markDirty('PG11: recuperar alternativa descartada');
@@ -820,7 +888,7 @@ function registerInternalWorkPages(){
         const draft=latestTobe(currentEng()),before=tobeClone(draft);
         if(!draft.aiDraft)draft.aiDraft={};
         draft.aiDraft.applyHistory=[...(draft.aiDraft.applyHistory||[]),{
-          action:'DISCARD',candidateId:candidate.id,sourceStepId:id,fields:[],
+          action:'DISCARD',candidateId:candidate.id,candidateTitle:String(candidate.title||''),sourceStepId:id,fields:[],
           provenance:'RULES',sourceRefs:candidate.sourceRefs,appliedAt:now()}].slice(-100);
         markDirty('PG11: descartar alternativa por reglas');
         if(!saveState('Guardar descarte de alternativa')){
@@ -831,21 +899,25 @@ function registerInternalWorkPages(){
       tobeOpenAlternative(e,candidate);
     }catch(error){
       const message=error instanceof TypeError&&button.hasAttribute('data-tobe-load-alternatives')?
-        'No se puede contactar con el backend local. Comprueba el puerto 8010 y reinicia el backend si el endpoint es nuevo.':
+        'No se puede contactar con el servidor de AUNEA. Comprueba la conexión en Configuración.':
         (error.message||'No se pudo completar la intervención.');
       if(button.hasAttribute('data-tobe-load-alternatives')){
         const live=currentEng(),draft=latestTobe(live);
-        if(live&&draft){
-          const key=tobeAlternativeKey(live,draft,button.dataset.tobeLoadAlternatives);
-          __auneaTobeAlternatives.delete(key);
-          __auneaTobeAlternativeErrors.set(key,message);
+        const id=button.dataset.tobeLoadAlternatives;
+        if(requestedKey&&pendingRules.get(requestedKey)!==button)return;
+        if(!live||!draft||!requestedKey||tobeAlternativeKey(live,draft,id)!==requestedKey){
+          toast(message);return;
         }
-        render();
+        __auneaTobeAlternatives.delete(requestedKey);
+        __auneaTobeAlternativeErrors.set(requestedKey,message);
+        if(state.activePage!=='tobe'||tobeFlowItemId(tobeSelectedItem(live,draft))!==String(id))return;
+        if(saveTobeFromDom(live))render();
       }
       if(button.hasAttribute('data-tobe-confirm-alternative'))
         tobeAlternativeConfirmFeedback(message,true);
       toast(message);
     }finally{
+      if(requestedKey&&pendingRules.get(requestedKey)===button)pendingRules.delete(requestedKey);
       if(button.isConnected){
         button.disabled=false;
         if(button.hasAttribute('data-tobe-load-alternatives'))button.textContent='Generar alternativas con reglas';

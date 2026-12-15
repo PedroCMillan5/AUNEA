@@ -28,11 +28,27 @@ Las fases F1–F8 de este documento son funcionales. Se apoyan en las cuatro fas
 3. **Interfaz.** En PG11, abrir 03.3 → 05 · Tiempo futuro y estimación. Registrar el tiempo activo previsto en minutos y describir su fundamento. Ver la diferencia sin salir de la actividad. Tras revisar el diseño, abrir PG12 y consultar el detalle o el listado de cambios.
 4. **Salida.** La comparación es interna y por ejecución. La prueba sintética usa una actividad de tres minutos y una hipótesis de un minuto y medio. La diferencia es un minuto y medio menos por ejecución. La espera, los ahorros anuales y el precio quedan fuera de esta operación.
 
-### Trabajo que sigue abierto en F1
+## F1 · Segundo avance · 15/12/2026
 
-- **Decisión por actividad.** Reunir en el editor el problema de origen, la propuesta por reglas o IA y lo que decide el consultor. Comprobar que se puede conservar, modificar o descartar una propuesta sin repetir datos.
-- **Flujo completo.** Resolver altas, retiradas y conexiones con aprobación y rechazo, controles y excepciones. Localizar desde la revisión el punto pendiente, corregirlo y volver a comparar con el AS-IS confirmado.
-- **Aceptación de uso.** Al finalizar la fase, realizar una única revisión integrada de facturas con los controles de usuario, sin preparar las decisiones por código. Revisar la trazabilidad de una fricción hasta el cambio aprobado y la comparación. El recorrido automatizado parcial no sustituye esa aceptación.
+1. **Datos.** La ficha usa las fricciones y riesgos vinculados a la actividad del AS-IS confirmado. El historial conserva el título de las nuevas intervenciones junto a sus referencias y el comentario del consultor cuando existe.
+2. **Reglas.** Se usa el mismo análisis vigente en 03.2 y 03.3. Las recomendaciones con varios hallazgos se muestran una vez. Deshacer se limita a la actividad que originó la última intervención reversible. Las decisiones anuladas quedan fuera del resumen activo.
+3. **Interfaz.** En PG11 → 03.3, contrastar el problema con las propuestas disponibles y el diseño actual. Usar «Analizar con reglas» o editar directamente sin IA. Revisar la propuesta en 03.2 antes de confirmar. «Ir al campo» abre el grupo pendiente y sitúa el cursor en el control.
+4. **Salida.** En PG12, seleccionar una actividad y abrir su diseño revisado en PG11. La consulta preserva la versión y el AS-IS de origen.
+
+### Recorrido de aceptación técnica de F1 · 15/12/2026
+
+El caso sintético de facturas usa los seis pasos completos de `uat/cases/invoices.json`. Se preparó el AS-IS confirmado con su diagnóstico y se abrió un borrador vacío. Las decisiones de PG11 se introdujeron mediante los controles de Chromium con el backend local. El recorrido usó reglas y edición manual, sin inferencia de Ollama.
+
+| Acción del consultor | Resultado observado |
+| --- | --- |
+| Revisar la duplicación del registro en el ERP | El motor usa «Duplicar registro» de PG06 aunque la descripción diga «vuelve a teclear». La opción de reutilizar datos conserva los requisitos existentes de capacidad y preparación. |
+| Confirmar la propuesta de registro y documentar el supuesto de tiempo | El historial conserva la propuesta. PG12 compara los 5 minutos de trabajo activo con 4 minutos hipotéticos por ejecución. La diferencia de un minuto queda pendiente de medición. |
+| Modificar la validación del pedido y CIF, insertar un control y mantener la aprobación humana | El diseño incluye siete actividades. La espera de dirección queda documentada y sin reducción estimada. |
+| Retirar temporalmente el cotejo, reconectar el control a la decisión y recuperar el cotejo | La revisión se bloquea mientras hay conexiones inválidas. El mapa permite corregir y restaurar el recorrido sin modificar el original. |
+| Desconectar la ruta de rechazo de dirección y volver a dirigirla a Finanzas | El asistente, el resumen de 04 y el botón de revisión se actualizan juntos. Se conserva la salida de aprobación hacia el ERP. |
+| Marcar como revisado, comparar y volver al registro del ERP | PG12 presenta el origen, el cambio y su supuesto. El enlace abre la misma actividad en PG11. Al recargar se conservan las dos intervenciones confirmadas, la versión revisada y el AS-IS original. |
+
+**Alcance del cierre técnico.** Queda pendiente la aceptación de uso de Pedro. El estado del piloto es REVIEWED. La integración con el ERP, los permisos, la operativa con datos de clientes y los resultados económicos requieren validación propia. El expediente de prueba permanece fuera de producción. F2 comienza con el cálculo económico de magnitudes comparables en servidor.
 
 ## Referencias
 

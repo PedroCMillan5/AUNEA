@@ -115,6 +115,9 @@ for(const kind of ['invoice','logistics']){
   assert.equal(run('latestTobe(currentEng()).flow.routes.P2.normal'),'P3');
   assert.equal(run('latestTobe(currentEng()).flow.routes.P2.exception'),'P4');
   assert.equal(run('JSON.stringify(confirmedSnapshot(currentEng()))'),immutable);
+  assert.match(w.document.querySelector('#tobeDecisionHistory').textContent,/Separar el control/);
+  assert.throws(()=>run('tobeUndoAlternative(currentEng(),"P2")'),/otra actividad/);
+  assert.equal(run('tobeFutureSteps(currentEng(),latestTobe(currentEng())).length'),5);
   w.document.querySelector('[data-tobe-undo-alternative]').click();
   assert.equal(run('tobeFutureSteps(currentEng(),latestTobe(currentEng())).length'),4);
   run("latestTobe(currentEng()).items[0].transformation='Se modifica';"+

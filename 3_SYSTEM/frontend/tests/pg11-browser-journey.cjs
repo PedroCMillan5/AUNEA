@@ -190,8 +190,15 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+new 
       'PG11 captions must share computed '+property+': '+JSON.stringify(captionVisual));
   assert.equal(captionVisual[0].margin,'0px','Page-local spacing only; typography stays shared');
 
-  await page.locator('[data-tobe-load-alternatives="P1"]').click();
-  await page.getByText('Separar el control tras esta actividad',{exact:true}).waitFor();
+  await page.locator('#tobeDesignGroup01').evaluate(el=>el.open=false);
+  await page.locator('.tobe-assistant-now [data-tobe-pending]').click();
+  assert.ok(await page.locator('#tobeDesignGroup01').evaluate(el=>el.open&&el.contains(document.activeElement)));
+  await page.locator('[data-tobe-request-rules]').click();
+  await page.locator('#tobeStepAdvice').getByText('Separar el control tras esta actividad',{exact:true}).waitFor();
+  const decision=page.locator('#tobeStepDesign .tobe-decision-context');
+  assert.match(await decision.innerText(),/Separar el control tras esta actividad/);
+  await decision.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await decision.screenshot({path:path.join(require('node:os').tmpdir(),'pg11-decision-'+kind+'.png')});
   const control=page.locator('.tobe-alternative').filter({hasText:'Separar el control tras esta actividad'});
   await control.getByRole('button',{name:'Revisar y previsualizar'}).click();
   await page.locator('#tobeAlternativeDialog').waitFor();

@@ -135,8 +135,11 @@ test('Plegar el asistente no repinta la página ni mueve el foco',async t=>{
   const panel=h.d.querySelector('[data-tobe-assistant]');
   const boton=h.d.querySelector('[data-tobe-assistant-toggle]');
   assert.ok(panel&&boton);
-  assert.equal(panel.hasAttribute('data-tobe-assistant-collapsed'),false,
-    'empieza desplegado: quien llega por primera vez ve la ayuda entera');
+  assert.equal(panel.hasAttribute('data-tobe-assistant-collapsed'),true,
+    'al entrar quedan visibles la actividad, el avance y el siguiente paso');
+  assert.equal(boton.getAttribute('aria-expanded'),'false');
+  boton.click();
+  assert.equal(panel.hasAttribute('data-tobe-assistant-collapsed'),false);
   assert.equal(boton.getAttribute('aria-expanded'),'true');
 
   // Se marca el nodo para detectar un repintado: si la página se reconstruyera, la marca se iría
@@ -300,6 +303,8 @@ test('Al cerrar la última actividad el asistente lo refleja entero sin repintar
   assert.equal(renders(),base,'el refresco no puede repintar la página');
   assert.equal(texto(h,'.tobe-assistant-progress'),total+' de '+total+' configuradas');
   assert.match(texto(h,'.tobe-assistant-now'),/No falta nada/);
+  assert.equal(texto(h,'.tobe-global-indicators strong'),total+' / '+total);
+  assert.match(texto(h,'.tobe-global-headline'),/sin bloqueos/);
   assert.ok(h.d.querySelector('.tobe-assistant-now [data-tobe-advance]'),
     'ofrece marcar el diseño como revisado');
   assert.equal(h.d.querySelector('.tobe-assistant-left').hidden,true,

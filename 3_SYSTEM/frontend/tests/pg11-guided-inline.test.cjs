@@ -464,21 +464,29 @@ test('PG11 source summary starts every bold lead-in on a separate paragraph',()=
  const end=src.indexOf('// [AUNEA-FE-PG11-UNIFIED-DECISIONS-357] END',start);
  assert.ok(start>=0&&end>start,'source summary function must exist');
  const sandbox={
-   tobeGlobalLinksForStep:()=>[{},{}],
-   internalAiSavedDraft:()=>({items:[{source_step_id:'P1'}]})
+   tobeGlobalLinksForStep:()=>[{recommendation:{objective:'Capturar factura',source_refs:['P1','F1']}},{recommendation:{objective:'Revisar el registro'}}],
+   internalAiSavedDraft:()=>({items:[{source_step_id:'P1',source_refs:['P1'],transformation:'Se modifica'}]}),
+   tobeProposalSnapshot:()=>({frictions:[{id:'F1',client_label:'Doble captura',affected_steps:['P1']},
+     {id:'F2',client_label:'Otro paso',affected_steps:['P2']}]}),
+   tobeAlternativeKey:()=>'test',__auneaTobeAlternatives:new Map(),__auneaTobeAlternativeErrors:new Map(),
+   esc:String,attr:String,tobeEditable:()=>true,auneaUiDisclosureOpen:()=>false,TOBE_AI_REVIEW_FIELDS:[]
  };
  vm.createContext(sandbox);
- vm.runInContext(src.slice(start,end),sandbox);
+ vm.runInContext(src.slice(src.indexOf('function tobeOpportunitySources(e,p,item){'),src.indexOf('function tobeAlternativesHtml(e,p,item){'))+src.slice(start,end),sandbox);
  const html=sandbox.tobeDecisionSourceSummaryHtml({},{
    aiDraft:{applyHistory:[{sourceStepId:'P1',action:'APPLY',fields:['tool']},
+     {sourceStepId:'P2',action:'APPLY',candidateTitle:'Ajena'},
+     {sourceStepId:'P1',action:'APPLY',candidateTitle:'Anulada',undoneAt:'2026-12-15'},
      {sourceStepId:'P1',action:'KEEP',fields:['inputs']}]}
  },{sourceStepId:'P1'});
- const labels=['Análisis global:','IA por actividad:','Reglas:'];
+ const labels=['IA por actividad','Análisis global:','IA por actividad:','Reglas:'];
  const leadIns=[...html.matchAll(/<p><b>([^<]+)<\/b>/g)].map(m=>m[1]);
  assert.deepEqual(leadIns,labels);
- assert.equal((html.match(/<p>/g)||[]).length,labels.length+1);
+ assert.match(html,/Doble captura[\s\S]*Capturar factura/);
+ assert.match(html,/Se modifica/);
+ assert.doesNotMatch(html,/Ajena|Anulada|Otro paso/);
  assert.match(html,/2 oportunidades vinculadas/);
- assert.match(html,/2 decisiones sobre esta actividad/);
+ assert.match(html,/Historial \(2\)/);
  assert.match(html,/tobe-decision-context-compact/);
 });
 test('PG11 rejects stale backend alternatives even when the frontend layout is current',()=>{

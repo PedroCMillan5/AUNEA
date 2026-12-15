@@ -205,7 +205,8 @@ function tobeComparisonDetail(e,p,sourceId){
   if(!item)return '<p class="tobe-muted">Selecciona una actividad del mapa para ver el cambio y su evidencia.</p>';
   const time=tobeTimeLabels(item,original);
   const removed=item.transformation==='Se elimina',added=!!item.isAddition,
-    label=added?'Actividad nueva':removed?'Actividad retirada':'Actividad transformada',
+    label=added?'Actividad nueva':removed?'Actividad retirada':
+      item.transformation==='Se mantiene'?'Actividad sin cambios':'Actividad transformada',
     sourceName=original?.step_name||item.sourceStepName||'Sin correspondencia',
     issues=(typeof tobeCoherenceFindings==='function'?tobeCoherenceFindings(e,p):[])
       .filter(x=>String(x.stepId)===String(tobeFlowItemId(item))),
@@ -217,6 +218,8 @@ function tobeComparisonDetail(e,p,sourceId){
   return auneaUiStructureStart('block',{className:'pg12-difference-detail'})+
     '<span class="tobe-eyebrow">'+esc(label)+' · '+esc(item.transformation||'Pendiente')+'</span>'+
     '<h3>'+esc(name)+'</h3>'+
+    '<button type="button" class="btn btn-small btn-outline" data-pg12-open-design="'+attr(sourceId)+
+      '">Consultar esta actividad en TO-BE</button>'+
     '<p><b>Origen AS-IS:</b> '+esc(sourceName)+'</p>'+
     '<p><b>Qué cambia y por qué:</b> '+esc(motivoDeDisenyo(item,'No documentado'))+'</p>'+
     '<dl class="pg12-before-after">'+
@@ -382,6 +385,17 @@ function registerPg12Interactions(){
   },true);
   document.addEventListener('click',event=>{
     if(state.activePage!=='comparacion')return;
+    const design=event.target?.closest?.('[data-pg12-open-design]');
+    if(design){
+      const e=currentEng(),p=latestTobe(e),stepId=design.dataset.pg12OpenDesign;
+      if(!p||!tobeFlowItem(e,p,stepId)||!tobeAsisCompatibility(e,p).compatible)return;
+      __auneaTobeSelection={engagementId:e.id,version:p.version,stepId};
+      __auneaTobeMode='guided';
+      setPage('tobe');
+      const details=document.getElementById('tobeDesignDetails');
+      if(details){details.open=true;details.scrollIntoView?.({block:'start'});}
+      return;
+    }
     const view=event.target?.closest?.('[data-pg12-view]'),
       node=event.target?.closest?.('[data-pg12-source]');
     if(!view&&!node)return;

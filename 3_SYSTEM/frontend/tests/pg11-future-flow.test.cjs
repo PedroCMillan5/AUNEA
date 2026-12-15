@@ -172,6 +172,10 @@ test('decisions preserve explicit YES and NO routes, and verify reconvergence',(
   {id:'S2',step_name:'Sin aprobación',step_type:'ST02',normal_next_step:'__END__'}
  ];
  const h=harness(graph);assert.equal(h.run('tobeFlowIntegrity'),null);
+ h.p.flow=h.run('tobeFlowOwner');
+ h.p.flow.routes.G.exception='';
+ assert.match(h.run('tobeFlowIntegrity'),/pendiente de conectar/);
+ h.p.flow.routes.G.exception='S2';
  h.p.items[2].transformation='Se elimina';
  assert.match(h.run('tobeFlowIntegrity'),/eliminada o pendiente/);
  h.p.flow=h.run('tobeFlowOwner');h.p.flow.routes.G.exception='__END__';

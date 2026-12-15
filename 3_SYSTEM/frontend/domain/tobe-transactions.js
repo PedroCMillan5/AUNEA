@@ -194,7 +194,8 @@ function tobeCommitAlternative(e,preview){
     action:changes.length?'APPLY':'KEEP',decision:'CONSULTANT_CONFIRMED',
     sourceStepId:preview.candidate.sourceId,
     fields:Object.keys(preview.candidate.fields||{}),provenance:preview.candidate.provenance,consultantModified:preview.candidate.consultantModified===true,
-    candidateId:preview.candidate.id,sourceRefs:preview.candidate.sourceRefs||[],
+    candidateId:preview.candidate.id,candidateTitle:String(preview.candidate.title||''),
+    sourceRefs:preview.candidate.sourceRefs||[],
     consultantNote:String(preview.consultantNote||'').trim(),
     conditionsAcknowledged:preview.conditionsAcknowledged===true,
     remainingFindingsAcknowledged:preview.keepFindingsAcknowledged===true,
@@ -209,10 +210,12 @@ function tobeCommitAlternative(e,preview){
   }
   return true;
 }
-function tobeUndoAlternative(e){
+function tobeUndoAlternative(e,sourceId=null){
   const p=latestTobe(e);if(!tobeEditable(p))throw Error('Sólo puede deshacerse un borrador editable.');
   const entry=(p.aiDraft?.applyHistory||[]).findLast(x=>x.transaction&&!x.undoneAt);
   if(!entry)throw Error('No hay una intervención recuperable.');
+  if(sourceId!==null&&String(entry.sourceStepId)!==String(sourceId))
+    throw Error('La última intervención corresponde a otra actividad. Revisa el historial antes de deshacer.');
   if(JSON.stringify(p.items.map(x=>x.id))!==JSON.stringify(entry.transaction.itemIds))
     throw Error('Cambió la identidad de las actividades; no es seguro restaurar esta intervención.');
   const current=tobeDesignState(p);
@@ -251,42 +254,49 @@ function tobeOpportunitySources(e,p,item){
     }))
   ].filter(x=>x.id);
 }
-function tobeAlternativesHtml(e,p,item){
-  if(item.isAddition)return '';
-  const editable=tobeEditable(p),key=tobeAlternativeKey(e,p,item.sourceStepId),
+// The editor and the review reuse the same version gate and exact finding references.
+function tobeOpportunityContext(e,p,item){
+  const key=tobeAlternativeKey(e,p,item.sourceStepId),
     data=__auneaTobeAlternatives.get(key),
     staleIssue=data?(tobeRulesResultIssue(data)||
       (String(data.input_hash||'')!==String(currentDiagnosticOutput(e)?.input_snapshot_hash||'')?
         'Las alternativas guardadas en esta vista ya no coinciden con el diagnóstico vigente. Regenera las alternativas antes de revisarlas.':'')):'',
     error=staleIssue||__auneaTobeAlternativeErrors.get(key),
-    history=p.aiDraft?.applyHistory||[],
-    canUndo=history.some(x=>x.transaction&&!x.undoneAt),
+    log=p.aiDraft?.applyHistory||[],
+    history=log.filter(x=>String(x.sourceStepId)===String(item.sourceStepId)&&!x.undoneAt),
+    last=log.findLast(x=>x.transaction&&!x.undoneAt),
+    canUndo=!!last&&String(last.sourceStepId)===String(item.sourceStepId),
     sources=tobeOpportunitySources(e,p,item),
-    keepWasExpanded=typeof document!=='undefined'?
-      !!document.querySelector('#tobeStepAdvice .tobe-opportunity-keep')?.open:false,
     linked=typeof tobeGlobalLinksForStep==='function'?
       tobeGlobalLinksForStep(e,p,item):[],
-    sourceMap=new Map(sources.map(x=>[x.id,x])),
     groups=new Map(sources.map(x=>[x.id,{source:x,items:[],global:[]}])),
     other={source:{kind:'Contexto',label:'Otras intervenciones para esta actividad',id:''},items:[],global:[]},
     cross={source:{kind:'Transversal',label:'Oportunidades relacionadas con varios hallazgos',id:''},items:[],global:[]},
     keep={source:{kind:'Decisión',label:'Conservar el funcionamiento original',id:''},items:[],global:[]};
+  const destination=refs=>{
+    const ids=new Set(refs.map(String));
+    const matches=sources.filter(x=>ids.has(x.id));
+    return matches.length===1?groups.get(matches[0].id):matches.length>1?cross:other;
+  };
   (staleIssue?[]:data?.candidates||[]).forEach((candidate,index)=>{
-    const refs=(candidate.sourceRefs||[]).map(String).filter(x=>x!==String(item.sourceStepId)),
-      group=String(candidate.id||'').startsWith('KEEP:')?keep:
-        (groups.get(refs.find(x=>sourceMap.has(x)))||other);
+    const group=String(candidate.id||'').startsWith('KEEP:')?keep:destination(candidate.sourceRefs||[]);
     group.items.push({candidate,index});
   });
   // A global finding is shown once. If it cites several findings, it belongs
   // in a cross-cutting group; step-only advice is not assigned to an invented issue.
   linked.forEach(entry=>{
     const r=entry.recommendation||{},
-      refs=[...(r.source_refs||[]),...(r.related||[]).flatMap(x=>x.source_refs||[])].map(String),
-      matches=sources.filter(x=>refs.includes(x.id));
-    const target=matches.length===1?groups.get(matches[0].id):
-      matches.length>1?cross:other;
-    target.global.push(entry);
+      refs=[...(r.source_refs||[]),...(r.related||[]).flatMap(x=>x.source_refs||[])];
+    destination(refs).global.push(entry);
   });
+  return {data,staleIssue,error,history,canUndo,sources,groups,cross,other,keep,linked};
+}
+function tobeAlternativesHtml(e,p,item){
+  if(item.isAddition)return '';
+  const editable=tobeEditable(p),
+    {data,staleIssue,error,history,canUndo,sources,groups,cross,other,keep}=tobeOpportunityContext(e,p,item),
+    keepWasExpanded=typeof document!=='undefined'?
+      !!document.querySelector('#tobeStepAdvice .tobe-opportunity-keep')?.open:false;
   const card=({candidate,index})=>{
     const decision=history.findLast(x=>x.candidateId===candidate.id&&!x.undoneAt),
       discarded=decision?.action==='DISCARD',
@@ -348,7 +358,8 @@ function tobeAlternativesHtml(e,p,item){
       description=[count?count+' '+(count===1?'alternativa por reglas':'alternativas por reglas'):'',
         globalCount?globalCount+' '+(globalCount===1?'referencia del análisis global':'referencias del análisis global'):''
       ].filter(Boolean).join(' · ');
-    return '<section class="tobe-opportunity" data-tobe-opportunity-source="'+attr(g.source.id)+'">'+
+    return '<section class="tobe-opportunity" data-tobe-opportunity-source="'+attr(g.source.id)+'" data-tobe-group="'+
+      (g===cross?'cross':g===other?'other':g===keep?'keep':'finding')+'">'+
       '<div class="tobe-opportunity-heading"><div><span class="tobe-opportunity-kind">'+esc(g.source.kind)+
       (g.source.id?' ('+esc(g.source.id)+')':'')+'</span><h5>'+esc(g.source.label)+'</h5></div>'+
       (description?'<small>'+esc(description)+'</small>':'')+'</div>'+
@@ -370,8 +381,8 @@ function tobeAlternativesHtml(e,p,item){
       (editable?'<button type="button" class="btn btn-outline" data-tobe-load-alternatives="'+attr(item.sourceStepId)+
       '">'+(data?'Actualizar alternativas por reglas':'Generar alternativas con reglas')+'</button>':'')+
       (editable?'<button type="button" class="btn btn-outline" data-tobe-jump="tobeStepDesign">Configurar en 03.3</button>':'')+
-      (editable&&canUndo?'<button type="button" class="btn btn-outline" data-tobe-undo-alternative="1">'+
-      'Deshacer última intervención aplicada</button>':'')+'</div>'+
+      (editable&&canUndo?'<button type="button" class="btn btn-outline" data-tobe-undo-alternative="'+attr(item.sourceStepId)+'">'+
+      'Deshacer la última intervención de esta actividad</button>':'')+'</div>'+
     (error?'<p class="notice warn" role="alert"><b>Análisis no completado:</b> '+esc(error)+
       ' Se conserva el diseño.</p>':'')+
     (!editable?'<p class="field-help">Esta versión está en solo lectura. Se conservan las decisiones confirmadas; para cambiar el diseño, crea una nueva versión TO-BE.</p>':'')+
@@ -380,11 +391,11 @@ function tobeAlternativesHtml(e,p,item){
     (!staleIssue&&data&&!data.candidates?.length?'<p class="field-help">El motor no ha generado '+
       'alternativas aplicables.'+(editable?' Puedes configurar el TO-BE manualmente.':'')+'</p>':'')+
     '<div class="tobe-opportunity-groups">'+[...groups.values()].map(opportunity).join('')+
-      (cross.global.length?opportunity(cross):'')+
+      (cross.items.length||cross.global.length?opportunity(cross):'')+
       (other.items.length||other.global.length?opportunity(other):'')+
       (keep.items.length?'<details class="tobe-opportunity-keep"'+(keepWasExpanded?' open':'')+'><summary>Alternativa de conservación del AS-IS</summary>'+
         opportunity(keep)+'</details>':'')+
-      (!sources.length&&!other.items.length&&!other.global.length&&!cross.global.length&&!keep.items.length?
+      (!sources.length&&!other.items.length&&!other.global.length&&!cross.items.length&&!cross.global.length&&!keep.items.length?
         '<p class="field-help">No constan fricciones o riesgos directamente vinculados a esta actividad.</p>':'')+
     '</div></div>';
 }

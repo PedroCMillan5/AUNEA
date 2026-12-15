@@ -398,7 +398,7 @@ function tobeAiRowActions(e,p,item,key){
     incompatible=diff?.skipped?.find(x=>x.key===key),
     canApply=!!candidate?.changed&&!diff.issue,
     history=(p.aiDraft?.applyHistory||[]).filter(x=>String(x.sourceStepId)===id&&
-      Array.isArray(x.fields)&&x.fields.includes(key)&&
+      !x.undoneAt&&x.provenance!=='RULES'&&Array.isArray(x.fields)&&x.fields.includes(key)&&
       x.proposalFingerprint===tobeCandidateFingerprint(p)).slice(-1)[0],
     applied=history?.action==='APPLY'&&!!candidate&&!candidate.changed;
   const action=(label,attribute,active=null,title='')=>

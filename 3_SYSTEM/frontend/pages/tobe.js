@@ -97,8 +97,13 @@ function tobeBlockersMarkup(blockers){
   const list=Array.isArray(blockers)?blockers:[];
   if(!list.length)return '';
   return '<b>Falta esto para enviar a revisión</b><ul>'+
-    list.map(b=>'<li><button type="button" class="link-btn" data-tobe-select="'+
-      attr(b.id)+'">'+esc(b.name)+'</button> — '+esc(b.message)+'</li>').join('')+'</ul>';
+    list.map(b=>'<li>'+tobePendingAction(b,b.name)+' — '+esc(b.message)+'</li>').join('')+'</ul>';
+}
+function tobePendingAction(blocker,label){
+  const id=String(blocker.id);
+  if(id.startsWith('__')&&id.endsWith('__'))
+    return '<button type="button" class="link-btn" data-tobe-review-issue="'+attr(id)+'">'+esc(label)+'</button>';
+  return '<button type="button" class="link-btn" data-tobe-pending="1" data-tobe-select="'+attr(id)+'">'+esc(label)+'</button>';
 }
 // [AUNEA-FE-PG11-PENDING-PANEL-531] END
 // [AUNEA-FE-PG11-CANONICAL-CONTROLS-251] START
@@ -649,12 +654,12 @@ function tobeActivityDecisionRecorded(e,p,item){
   // ACCEPT/MODIFY/DISCARD approval of the entire IA response.
   return !tobeActivityDesignIssue(item);
 }
-function tobeCoherencePanel(e,p){
-  const findings=tobeCoherenceFindings(e,p),
-    steps=p?.items||[],
+function tobeCoherencePanel(e,p,report={}){
+  const findings=report.findings||tobeCoherenceFindings(e,p),
+    steps=[...(p?.items||[]),...tobeAddedSteps(p)],
     reviewed=steps.filter(x=>tobeActivityDecisionRecorded(e,p,x)).length,
     added=tobeAddedSteps(p).length,
-    integrity=tobeFlowIntegrity(e,p),
+    integrity=report.findings?report.integrity:tobeFlowIntegrity(e,p),
     blocked=findings.filter(x=>x.severity==='BLOCKING'),
     notes=findings.filter(x=>x.severity!=='BLOCKING'),
     errors=blocked.length+(integrity?1:0),
@@ -662,8 +667,11 @@ function tobeCoherencePanel(e,p){
     ready=errors===0&&reviewed===steps.length,
     compatibleChecks=[...(p?.items||[]),...tobeAddedSteps(p)].reduce((n,item)=>
       n+tobeOptimizationFindings(e,p,item).filter(x=>x.severity==='COMPATIBLE').length,0),
-    headline=ready?'Diseño configurado sin bloqueos detectados; listo para comprobar requisitos y marcar como revisado':
+    headline=ready?(p.status==='DRAFT'?'Diseño configurado sin bloqueos detectados. Comprueba los requisitos antes de marcarlo como revisado.':
+      'Diseño revisado sin bloqueos detectados.'):
+      errors===1?'Hay un bloqueo pendiente de resolver':
       errors?'Se han detectado '+errors+' bloqueos que deben resolverse':
+      steps.length-reviewed===1?'Queda 1 actividad por configurar':
       'Quedan '+(steps.length-reviewed)+' actividades por configurar';
   return '<div class="tobe-coherence">'+
     '<div class="tobe-global-indicators" role="status">'+
@@ -853,22 +861,66 @@ function refreshTobeTimeReview(e,p){
 // Single decision surface: sources remain read-only and traceable;
 // only TO-BE owner, existing preview-confirm and KEEP journal mutate draft.
 function tobeDecisionSourceSummaryHtml(e,p,item){
-  if(item.isAddition)return '<p class="tobe-decision-context">Actividad incorporada al TO-BE; configura sus datos y conexiones utilizando el editor único.</p>';
-  const globalCount=typeof tobeGlobalLinksForStep==='function'?tobeGlobalLinksForStep(e,p,item).length:0,
-    ai=typeof internalAiSavedDraft==='function'?internalAiSavedDraft(e):null,
-    hasAi=!!ai?.items?.some(x=>String(x.source_step_id)===String(item.sourceStepId)),
-    actions=(p.aiDraft?.applyHistory||[]).filter(x=>
-      String(x.sourceStepId)===String(item.sourceStepId)&&!x.undoneAt),
-    relevant=actions.filter(x=>x.action==='APPLY'||x.action==='KEEP'),
-    count=relevant.length;
-  return '<details class="tobe-decision-context tobe-decision-context-compact">'+
-    '<summary>Fuentes y decisiones registradas · '+count+' '+(count===1?'decisión':'decisiones')+
-    ' sobre esta actividad</summary><div class="tobe-decision-context-body">'+
-    '<p><b>Análisis global:</b> '+globalCount+' '+(globalCount===1?'oportunidad vinculada':'oportunidades vinculadas')+'.</p>'+
-    '<p><b>IA por actividad:</b> '+(hasAi?'Propuesta guardada y consultable en 03.2.':'Sin propuesta vigente consolidada.')+'</p>'+
-    '<p><b>Reglas:</b> alternativas disponibles en 03.2 tras generar.</p>'+
-    '<p>El TO-BE tiene un único editor. Las decisiones confirmadas se registran en el historial reversible; '+
-    'las sugerencias no cambian el proceso automáticamente.</p></div></details>';
+  if(item.isAddition)return '<p class="tobe-decision-context">Actividad nueva vinculada a '+esc(item.sourceStepName||'su paso de origen')+'. Define su función y comprueba las rutas en el mapa.</p>';
+  const context=tobeOpportunityContext(e,p,item);
+  const {groups,other,cross,keep,history,linked,error,data}=context;
+  const ai=internalAiSavedDraft(e)?.items?.find(x=>String(x.source_step_id)===String(item.sourceStepId));
+  const aiRefs=(ai?.source_refs||[]).map(String);
+  const traced=aiRefs.includes(String(item.sourceStepId));
+  const events=history.filter(x=>['APPLY','KEEP','DISCARD'].includes(x.action));
+  const label=entry=>{
+    const action=entry.action==='DISCARD'?'Descartada':entry.action==='KEEP'?'Conservada':
+      entry.consultantModified?'Ajustada y aplicada':'Aplicada';
+    const origin=entry.provenance==='RULES'?'Reglas':entry.provenance==='AI'?'IA':'Consultor';
+    const fields=(entry.fields||[]).map(key=>TOBE_AI_REVIEW_FIELDS.find(row=>row[1]===key)?.[2]).filter(Boolean);
+    return [origin,action,entry.candidateTitle||fields.join(', ')].filter(Boolean).join(' · ');
+  };
+  const relevant=[...groups.values(),cross,other,keep].filter(g=>g.source.id||g.items.length||g.global.length);
+  const row=g=>{
+    const source=g.source;
+    const target=source.id?' data-tobe-finding="'+attr(source.id)+'"':'';
+    const rules=g.items.map(({candidate})=>{
+      const record=events.findLast(x=>x.candidateId===candidate.id);
+      const status=record?.action==='DISCARD'?'Descartada':record?.action==='KEEP'?'Conservada':record?'Aplicada':'Propuesta';
+      return '<li><b>Reglas · '+status+'</b> '+esc(candidate.title)+'</li>';
+    });
+    const suggestions=g.global.map(({recommendation:r})=>'<li><b>IA global</b> '+
+      esc(r.objective||r.how||'Revisar el análisis')+'</li>');
+    return '<div class="tobe-finding-row"><div><b>'+esc(source.kind)+'</b><p>'+esc(source.label)+'</p></div>'+
+      '<div>'+((rules.length||suggestions.length)?'<ul>'+rules.join('')+suggestions.join('')+'</ul>':
+      '<span class="field-help">'+(error?'Revisa el análisis de la actividad.':data?'Sin propuesta vinculada.':'Sin alternativas cargadas.')+'</span>')+'</div>'+
+      '<button type="button" class="btn btn-small btn-outline" data-tobe-jump="tobeStepAdvice"'+target+
+      (g===keep?' data-tobe-keep-link="1"':g===cross?' data-tobe-group-link="cross"':g===other?' data-tobe-group-link="other"':'')+'>'+(!data&&tobeEditable(p)?'Ver opciones':'Revisar')+'</button></div>';
+  };
+  const last=events.at(-1),summary=last?label(last):'Sin decisiones registradas sobre propuestas';
+  const open=auneaUiDisclosureOpen('tobeDecisionHistory',item.sourceStepId,false);
+  const names=new Map(context.sources.map(x=>[x.id,x.label]));
+  const record=entry=>{
+    const refs=[...new Set((entry.sourceRefs||[]).map(id=>names.get(String(id))).filter(Boolean))];
+    return '<li><b>'+esc(label(entry))+'</b>'+
+      (refs.length?'<p>'+esc(refs.join(' · '))+'</p>':'')+
+      (entry.consultantNote?'<p>'+esc(entry.consultantNote)+'</p>':'')+'</li>';
+  };
+  return '<div class="tobe-decision-context" data-tobe-decision="'+attr(item.sourceStepId)+'">'+
+    '<div class="tobe-finding-head"><h4>Problemas y propuestas de esta actividad</h4>'+
+      (tobeEditable(p)&&(!data||error)?'<button type="button" class="btn btn-outline btn-small" data-tobe-jump="tobeStepAdvice" data-tobe-request-rules="1">Analizar con reglas</button>':'')+
+    '</div>'+
+    (relevant.length?relevant.map(row).join(''):'<p>Sin fricciones ni riesgos vinculados directamente a esta actividad.</p>')+
+    (traced?'<p><b>IA por actividad</b> · '+esc(ai.transformation||'Propuesta disponible')+
+      ' <button type="button" class="link-btn" data-tobe-jump="tobeStepAdvice" data-tobe-ai-link="1">Consultar propuesta y condiciones</button></p>':'')+
+    '<div class="tobe-decision-current"><b>Tu diseño</b><span data-tobe-current-choice>'+esc(tobeCurrentChoice(item))+'</span></div>'+
+    '<details id="tobeDecisionHistory" data-source-step-id="'+attr(item.sourceStepId)+'" class="tobe-decision-context-compact"'+(open?' open':'')+'>'+
+    '<summary>Historial ('+events.length+') · '+esc(summary)+'</summary>'+
+    '<div class="tobe-decision-context-body">'+
+      (events.length?'<ol>'+events.slice().reverse().map(record).join('')+'</ol>':'')+
+      '<p><b>Análisis global:</b> '+linked.length+' '+(linked.length===1?'oportunidad vinculada':'oportunidades vinculadas')+'.</p>'+
+      '<p><b>IA por actividad:</b> '+(traced?'Propuesta guardada.':'Sin propuesta vigente vinculada.')+'</p>'+
+      '<p><b>Reglas:</b> '+(error?'Análisis no vigente.':data?'Análisis disponible en 03.2.':'Sin análisis cargado en esta vista.')+'</p>'+
+      '<p>El historial recoge las decisiones sobre propuestas. Los campos del diseño reflejan tus modificaciones posteriores.</p>'+
+    '</div></details></div>';
+}
+function tobeCurrentChoice(item){
+  return [item.transformation||'Transformación pendiente',String(item.problemResolved||'').trim()].filter(Boolean).join(' · ');
 }
 // [AUNEA-FE-PG11-UNIFIED-DECISIONS-357] END
 // [AUNEA-FE-PG11-DISCLOSURE-CONTRACT-421] MOVED to ui/renderer.js AUNEA-FE-GLOBAL-DISCLOSURE-450
@@ -1010,8 +1062,7 @@ function tobeInspectorHtml(e,p){
       (p.sourceReconciliation?.reviewStepIds?.includes(tobeFlowItemId(item))&&!item.transformation?
         '<p class="notice warn" role="status">AS-IS actualizado: revisa estos campos y vuelve a elegir «Qué cambia» para confirmar el diseño futuro.</p>':'')+
       '<p class="tobe-design-lede" data-tobe-transformation-message="1" role="status" aria-live="polite">'+
-        'Aquí decides el diseño: conserva, modifica o aplica valores mediante vista previa. '+
-        'No es necesario aceptar una recomendación completa antes. Nada se importa automáticamente.</p>'+
+        'Revisa las propuestas o edita directamente tu diseño. Las propuestas requieren confirmación.</p>'+
       tobeDecisionSourceSummaryHtml(e,p,item)+
       '<details class="tobe-design-evidence" id="tobeDesignEvidence" data-source-step-id="'+
         attr(item.sourceStepId)+'"'+(evidenceOpen?' open':'')+'>'+
@@ -1310,7 +1361,7 @@ function tobeGuidedNavHtml(e,p){
 // podría decir «ya está» mientras el botón sigue bloqueado, que es justo el fallo que arregla.
 // El estado plegado vive en una variable de módulo, igual que __auneaTobeMode en esta misma
 // página, en vez de abrir una quinta clave de localStorage para una preferencia de pantalla.
-let __auneaTobeAssistantOpen=true;
+let __auneaTobeAssistantOpen=false;
 // Las partes que cambian mientras se trabaja, en una sola función. La pinta el render y la
 // vuelve a leer refreshTobeAssistant cada vez que el autoguardado vuelca, para que el asistente
 // no se quede describiendo el minuto cero mientras el consultor cierra actividades.
@@ -1325,7 +1376,7 @@ function tobeAssistantLive(e,p,blockers,editable){
   const hechas=items.filter(x=>!tobeActivityDesignIssue(x)).length;
   const where=focused
     ?'Actividad '+(index+1)+' de '+items.length+' · '+
-      (focused.sourceStepName||focused.stepName||'sin nombre')
+      (focused.isAddition?focused.stepName||'Actividad nueva':focused.sourceStepName||'sin nombre')
     :'Sin actividad seleccionada';
   // Qué toca ahora, y cómo se hace. Se prioriza la actividad en pantalla: mandar a otra cuando la
   // que miras está incompleta sería moverte sin motivo.
@@ -1339,9 +1390,8 @@ function tobeAssistantLive(e,p,blockers,editable){
         'Marcar el diseño como revisado</button>'
       :'<b>Ahora:</b> '+esc(mine.message)+' '+
         (String(mine.id)===focusedId
-          ?'<button type="button" class="link-btn" data-tobe-jump="tobeStepDesign">Ir al campo</button>'
-          :'<button type="button" class="link-btn" data-tobe-select="'+attr(String(mine.id))+
-            '">Ir a '+esc(mine.name)+'</button>');
+          ?'<button type="button" class="link-btn" data-tobe-jump="tobeStepDesign" data-tobe-pending="1">Ir al campo</button>'
+          :tobePendingAction(mine,'Ir a '+mine.name));
   const howHtml=editable&&pendingKey
     ?'<b>Cómo se hace:</b> '+esc(tobeFieldHelp(pendingKey,owner))
     :'';
@@ -1449,7 +1499,8 @@ function tobePage(){
       previousAudit.dataset?.engagementId===String(e.id)&&
       previousAudit.dataset?.tobeVersion===String(p.version);
   // Lo que impide enviar a revisión, entero y de una vez. Antes sólo se veía al pulsar, de uno en uno.
-  const pendingBlockers=editable&&typeof tobeReviewBlockers==='function'?tobeReviewBlockers(e,p):[];
+  const report={};
+  const pendingBlockers=editable&&typeof tobeReviewBlockers==='function'?tobeReviewBlockers(e,p,report):[];
   const actions='<button class="btn" data-page="resultados">Volver al diagnóstico</button>'+
     (['REVIEWED','APPROVED_FOR_CLIENT','PUBLISHED'].includes(p.status)?'<button class="btn" data-page="comparacion">Ir a comparación PG12</button>':'')+
     (editable?'<button class="btn" id="saveTobe">Guardar borrador</button>':'')+
@@ -1546,7 +1597,7 @@ function tobePage(){
       '<section class="tobe-completion"><div><h2 class="aunea-ui-section-title">04 · Validación global</h2><p class="aunea-ui-section-caption">Vista rápida del estado y acciones pendientes. El detalle técnico sigue disponible.</p></div>'+
         '<button type="button" class="btn btn-outline" id="checkTobeReadiness">Comprobar requisitos</button>'+
         '<div id="tobeReadinessStatus" role="status" aria-live="polite"></div>'+
-        tobeCoherencePanel(e,p)+'</section>'+
+        tobeCoherencePanel(e,p,report)+'</section>'+
       '</main>';
 }
 // [AUNEA-FE-PG11-WORKSPACE-205] END

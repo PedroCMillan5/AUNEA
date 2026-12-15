@@ -189,7 +189,7 @@ function tobeFlowIntegrity(e,p){
     const route=f.routes[String(s.id)]||{},original=originals.get(String(s.id));
     const next=String(route.normal??s.normal_next_step??'__PENDING__');
     const exception=processDecisionStep(s)?
-      String(route.exception??s.exception_path?.destination_step??'__PENDING__'):'';
+      String((route.exception??s.exception_path?.destination_step)||'__PENDING__'):'';
     const targets=[next,...(exception?[exception]:[])];
     for(const dest of targets)if(dest!=='__END__'&&!ids.has(dest))
       return 'La ruta de '+s.step_name+' apunta a una actividad eliminada o pendiente de conectar. Revisa sus destinos.';

@@ -25,7 +25,9 @@ function tobeMeaningfulDesignValue(v){
 }
 function tobeActivityDesignIssue(item){
   const name=String(item?.sourceStepName||item?.stepName||item?.sourceStepId||'actividad');
-  if(!TOBE_TRANSFORMATIONS.includes(item?.transformation))
+  if(item?.isAddition&&!String(item.stepName||'').trim())return 'Indica el nombre de la actividad nueva.';
+  if(!TOBE_TRANSFORMATIONS.includes(item?.transformation)||
+    (item.isAddition&&['Se mantiene','Se elimina'].includes(item.transformation)))
     return 'Selecciona la transformación futura de '+name+'.';
   if(item.transformation!=='Se elimina'&&!String(item.futureActor||'').trim())
     return 'Indica el responsable futuro de '+name+'.';
@@ -139,6 +141,8 @@ function tobeFieldSatisfied(item,key){
   return tobeMeaningfulDesignValue(item?.[key]);
 }
 function tobePendingFieldKey(item){
+  if(item?.isAddition&&!String(item.stepName||'').trim())return 'stepName';
+  if(item?.isAddition&&['Se mantiene','Se elimina'].includes(item.transformation))return 'transformation';
   return tobeRequiredFields(item).find(key=>!tobeFieldSatisfied(item,key))||null;
 }
 // [AUNEA-FE-PG11-PENDING-FIELD-594] END
@@ -146,7 +150,7 @@ function tobePendingFieldKey(item){
 // necesita la lista entera: enseñarlas de una en una obligaba a descubrir ocho bloqueos a base de
 // pulsar y leer un aviso fugaz. Una línea por actividad, en el orden del flujo.
 // tobeReviewReadiness conserva su contrato y sigue devolviendo la primera.
-function tobeReviewBlockers(e,p){
+function tobeReviewBlockers(e,p,report=null){
   const out=[],add=(id,name,message)=>{if(!out.some(x=>x.id===id))out.push({id,name,message})};
   const source=tobeAsisCompatibility(e,p);
   if(!source.compatible)return [{id:'__source__',name:'Fuente',message:source.message}];
@@ -192,7 +196,7 @@ function tobeReviewBlockers(e,p){
   }
   // [AUNEA-FE-PG11-HUMAN-GATE-225] END
   for(const added of tobeAddedSteps(p)){
-    const id='nueva:'+String(added.id),name=tobeFlowItemName(added);
+    const id=String(added.id),name=tobeFlowItemName(added);
     if(!TOBE_TRANSFORMATIONS.includes(added.transformation)||
        ['Se mantiene','Se elimina'].includes(added.transformation))
       {add(id,name,'Selecciona una transformación aplicable a la actividad nueva '+name+'.');continue}
@@ -200,12 +204,16 @@ function tobeReviewBlockers(e,p){
        !String(added.futureActor||'').trim()||
        !tobeMeaningfulRationale(added.problemResolved))
       {add(id,name,'Completa nombre, responsable y motivo de la actividad nueva '+name+'.');continue}
+    const issue=tobeActivityDesignIssue(added);
+    if(issue)add(id,name,issue);
   }
   const flowIssue=tobeFlowIntegrity(e,p);
   if(flowIssue)add('__flow__','Flujo',flowIssue);
   // Semantic design constraints complement source and route readiness.
-  const blocking=typeof tobeCoherenceFindings==='function'?
-    tobeCoherenceFindings(e,p).find(x=>x.severity==='BLOCKING'):null;
+  const findings=typeof tobeCoherenceFindings==='function'?tobeCoherenceFindings(e,p):[];
+  // Share the scan with the live summary. The gate always recomputes from the current proposal.
+  if(report){report.findings=findings;report.integrity=flowIssue;}
+  const blocking=findings.find(x=>x.severity==='BLOCKING');
   if(blocking)add('__coherence__','Coherencia','Coherencia de '+blocking.name+': '+blocking.message);
   return out;
 }

@@ -116,7 +116,10 @@ def activity_alternatives(request, step_id):
                 change='Añadir una comprobación de integridad en la entrega, conservando la ruta del proceso.',
                 outcome='La actividad receptora dispone de una entrega comprobable, sujeta a validación.',
                 constraint_keys=('DF090', 'DF091'))
-        if _has_any(signal, ('duplic', 'reintrodu', 'repet', 'copiar')):
+        # PG06 already records “Duplicar registro” even when the signal is worded differently.
+        workaround = friction.get('workaround')
+        double_entry = isinstance(workaround, list) and 'DOUBLE_ENTRY' in workaround
+        if double_entry or _has_any(signal, ('duplic', 'reintrodu', 'repet', 'copiar')):
             # Evidence of repetition is not evidence of tool integration.
             if eng.existing_tool_can_cover and eng.process_design_preconditions_ok:
                 add('RULED-TRANSFER-' + fid, 'Reutilizar los datos ya capturados mediante reglas',

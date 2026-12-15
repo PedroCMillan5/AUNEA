@@ -178,6 +178,11 @@ async function main(){
     assert.equal(await page.locator('#pg12ChangesTable tbody tr:visible').count(),1);
     await search.fill('');
     assert.equal(await page.locator('#pg12ChangesTable tbody tr:visible').count(),4);
+    await page.locator('#pg12SelectedDetail [data-pg12-open-design="P4"]').click();
+    await page.waitForSelector('#tobeDesignDetails[open]');
+    assert.equal(await page.evaluate(()=>tobeFlowItemId(tobeSelectedItem(currentEng(),latestTobe(currentEng())))),'P4');
+    assert.equal(await page.evaluate(()=>tobeEditable(latestTobe(currentEng()))),false);
+    await page.evaluate(()=>setPage('comparacion'));
     const diagnosticText=await json(page,()=>{
       const projection=currentDiagnosticOutput(currentEng())?.process_time_projection;
       return projection?[

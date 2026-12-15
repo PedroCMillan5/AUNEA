@@ -4571,7 +4571,27 @@ details.tobe-ai-operational-context:not([open])>.tobe-ai-operational-body{
   font-family:Sora,"Segoe UI",Arial,sans-serif;
   font-size:var(--font-small);
 }
+#tobeStepAdvice,#tobeStepDesign,#tobeStepAdvice .tobe-opportunity,
+#tobeAdviceDetails,#tobeDesignDetails,#tobeAiTechnicalDetails,.tobe-opportunity-keep{scroll-margin-top:100px}
 #tobeStepDesign .tobe-decision-context p{margin:0;overflow-wrap:anywhere}
+#tobeStepDesign .tobe-finding-head,
+#tobeStepDesign .tobe-decision-current{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;overflow-wrap:anywhere;
+}
+#tobeStepDesign .tobe-finding-head{justify-content:space-between}
+#tobeStepDesign .tobe-finding-row{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) auto;
+  align-items:center;gap:12px;border-top:1px solid var(--system-line);padding-top:10px;
+  overflow-wrap:anywhere;
+}
+#tobeStepDesign .tobe-finding-row ul,
+#tobeStepDesign .tobe-decision-context-body ol{margin:0;padding-left:18px}
+#tobeStepDesign .tobe-decision-current{border-top:1px solid var(--system-line);padding-top:10px}
+#tobeStepDesign .tobe-decision-current span{flex:1;min-width:0}
+#tobeStepDesign .tobe-decision-context-compact{overflow-wrap:anywhere}
+@media(max-width:720px){
+  #tobeStepDesign .tobe-finding-row{grid-template-columns:1fr;gap:6px}
+}
 #tobeStepDesign .tobe-ai-row-actions{
   display:flex;flex-wrap:wrap;gap:8px;align-items:center;
 }

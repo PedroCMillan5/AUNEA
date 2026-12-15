@@ -35,6 +35,21 @@ def test_source_bound_alternatives_without_ollama(kind, monkeypatch):
     with pytest.raises(ValueError):activity_alternatives(req,'P1')
 
 
+def test_canonical_double_entry_is_evidence_of_repetition_only():
+    req = source('invoice')
+    friction = req.engagement.questionnaire_answers['_frictions'][0]
+    friction.update(client_label='Se vuelve a teclear el importe en el ERP', workaround=['DOUBLE_ENTRY'])
+    for capable, ready in [(True, True), (False, True), (True, False)]:
+        req.engagement.existing_tool_can_cover = capable
+        req.engagement.process_design_preconditions_ok = ready
+        req.diagnostic.input_snapshot_hash = stable_hash(req.engagement.model_dump())
+        proposed = [x for x in activity_alternatives(req, 'P1')['candidates']
+                    if x['id'].startswith('RULED-TRANSFER')]
+        assert len(proposed) == int(capable and ready)
+        if proposed:
+            assert 'F1' in proposed[0]['sourceRefs']
+
+
 def test_manual_work_does_not_establish_automation():
     req=source('invoice');req.engagement.existing_tool_can_cover=False
     req.diagnostic.input_snapshot_hash=stable_hash(req.engagement.model_dump())
