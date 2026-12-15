@@ -32,8 +32,83 @@ function implementationPage(){
     +auneaEmptyState('Falta aprobar los resultados',
       'El proyecto nace de una decisión sobre resultados aprobados. Aprueba la revisión humana de esta versión y vuelve aquí para generar la especificación y registrar la decisión.');
   const actions=`<button class="btn" data-page="modoresultados">Presentar resultados</button>${ready.ok?'<button class="btn btn-primary" id="decideImplementation">Registrar decisión de implementar y crear proyecto en preparación</button>':''}`;
-  return pageTop('Decisión e implementación','El proyecto referencia el escenario, el TO-BE y la especificación aprobados.',actions)+auneaUiLegacySection('Especificación de solución','El proyecto comienza en preparación. Aprobar la especificación para el cliente no autoriza el precio ni certifica que esté lista para construir.',`${auneaUiStructureStart('field',{className:'field'})}<label>Plataforma de implementación acordada (opcional)</label><input id="specPlatform">${auneaUiStructureEnd('field')}<button class="btn" id="generateSpecification">Generar versión de especificación</button>${s?`<h3>Versión ${s.version} · ${labels[s.status]}</h3><p>${s.data.status==='BLOCKED_NOT_SYSTEM'?'El escenario no requiere una implementación System. Se conserva la referencia del backend.':s.data.status==='READY_FOR_BUILD'?'Preparación técnica completa.':s.data.status==='BLOCKED_SCENARIO'?'Escenario bloqueado por el backend.':'Existen datos de implementación pendientes; no está lista para construir.'}</p><p>${esc(s.data.objective||'')}</p><p>Requisitos pendientes: ${(s.data.missing_information||[]).length}. Revisa el documento completo antes de aprobar.</p><button class="btn" id="downloadSpecification">Descargar especificación completa</button>${['DRAFT','REVIEWED'].includes(s.status)&&s.data.status!=='BLOCKED_SCENARIO'?`<button class="btn" id="approveSpecification">${s.status==='DRAFT'?'Marcar especificación revisada':'Aprobar especificación para cliente'}</button>`:''}`:'<p>No hay especificación generada.</p>'}`)+(!ready.ok?`<div class="notice">${esc(ready.error)}</div>`:'');
+  return pageTop('Decisión e implementación','El proyecto referencia el escenario, el TO-BE y la especificación aprobados.',actions)+auneaUiLegacySection('Especificación de solución','El proyecto comienza en preparación. Aprobar la especificación para el cliente no autoriza el precio ni certifica que esté lista para construir.',`${auneaUiStructureStart('field',{className:'field'})}<label>Plataforma de implementación acordada (opcional)</label><input id="specPlatform">${auneaUiStructureEnd('field')}<button class="btn" id="generateSpecification">Generar versión de especificación</button>${s?`<h3>Versión ${s.version} · ${labels[s.status]}</h3><p>${s.data.status==='BLOCKED_NOT_SYSTEM'?'El escenario no requiere una implementación System. Se conserva la referencia del backend.':s.data.status==='READY_FOR_BUILD'?'Preparación técnica completa.':s.data.status==='BLOCKED_SCENARIO'?'Escenario bloqueado por el backend.':'Existen datos de implementación pendientes; no está lista para construir.'}</p><p>${esc(s.data.objective||'')}</p><p>Requisitos pendientes: ${(s.data.missing_information||[]).length}. Revisa el documento completo antes de aprobar.</p><button class="btn" id="downloadSpecification">Descargar especificación completa</button>${['DRAFT','REVIEWED'].includes(s.status)&&s.data.status!=='BLOCKED_SCENARIO'?`<button class="btn" id="approveSpecification">${s.status==='DRAFT'?'Marcar especificación revisada':'Aprobar especificación para cliente'}</button>`:''}`:'<p>No hay especificación generada.</p>'}`)+systemBuildPanelHtml(e)+(!ready.ok?`<div class="notice">${esc(ready.error)}</div>`:'');
 }
+// [AUNEA-FE-SYSBUILD-PANEL-711] START — S6 · El plan de ingeniería, presentado en la página de decisión
+// PURPOSE: Enseñar lo que devuelve el System Builder sin reinterpretarlo: su estado, sus
+//          decisiones de componente y sus tareas por fases.
+// SOURCE: system_builder.py 79-97; system_builder_models.py BuildTask/SystemBuildPlan.
+// INPUTS: estudio activo. OUTPUTS: HTML del panel. SIDE_EFFECTS: ninguno. CHANGE_RISK: LOW.
+const SYSBUILD_FASES={DESIGN:'Diseñar',BUILD:'Construir',INTEGRATE:'Integrar',
+  TEST:'Probar',DEPLOY:'Desplegar',HANDOVER:'Traspasar'};
+const SYSBUILD_DECISION={REUSE_CANDIDATE:'reutilizar',ADAPT_CANDIDATE:'adaptar',CREATE_NEW:'crear nuevo'};
+
+function systemBuildStatusHtml(plan){
+  // El estado lo decide el motor, no la pantalla. Aquí sólo se traduce.
+  if(plan.status==='BLOCKED_NOT_SYSTEM')return '<div class="notice warn">El escenario seleccionado no es una implementación de sistema. El generador ha producido igualmente el detalle de abajo, pero no es el plan de este estudio y no debe entregarse a ingeniería.</div>';
+  if(plan.status==='DRAFT_SPEC_NOT_READY')return '<div class="notice warn">La especificación todavía no está lista para construir, así que el plan es provisional. Falta por confirmar:</div>'
+    +specificationGapsHtml(plan.__gaps||[]);
+  return '<div class="notice good">Plan listo para ingeniería.</div>';
+}
+
+function specificationGapsHtml(pendientes){
+  const lista=pendientes.map(x=>engineRationaleEs('specification',x)).filter(Boolean);
+  if(!lista.length)return '';
+  return `<ul class="field-help">${lista.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+}
+
+function systemBuildTasksHtml(tareas){
+  if(!tareas.length)return '';
+  const porFase=Object.keys(SYSBUILD_FASES).map(f=>[f,tareas.filter(t=>t.phase===f)]).filter(([,t])=>t.length);
+  return porFase.map(([f,t])=>`<h4>${esc(SYSBUILD_FASES[f])} · ${t.length}</h4>`
+    +t.map(x=>`<div class="audit-line"><b>${esc(x.title||'')}</b>${x.status==='BLOCKED'?' · bloqueada':''}<br><small>${esc(x.description||'')}</small></div>`).join('')).join('');
+}
+
+function systemBuildPanelHtml(e){
+  const spec=currentSpecification(e);
+  if(!spec)return '';
+  const guardado=typeof systemBuildPlanForSpec==='function'?systemBuildPlanForSpec(e):null;
+  const acciones=`<button class="btn" id="generateBuildPlan">${guardado?'Volver a generar el plan de ingeniería':'Generar plan de ingeniería'}</button>`
+    +(guardado&&!guardado.stale&&guardado.data?.status==='READY_FOR_ENGINEERING'
+      ?'<button class="btn" id="downloadBuildPackage">Descargar el paquete completo</button>':'');
+  let cuerpo;
+  if(!guardado)cuerpo='<div class="notice">Sin generar. El backend convierte esta especificación en decisiones de componente, tareas por fases, un prompt de construcción, un runbook y ficheros de andamiaje.</div>';
+  else{
+    const plan={...guardado.data,__gaps:normalizeArray(spec.data?.missing_information)},
+      dec=plan.component_decisions||[],tareas=plan.tasks||[];
+    const recuento=Object.entries(SYSBUILD_DECISION)
+      .map(([k,v])=>[v,dec.filter(d=>d.decision===k).length]).filter(([,n])=>n>0)
+      .map(([v,n])=>`${n} a ${v}`).join(' · ');
+    cuerpo=(guardado.stale?`<div class="notice warn">Este plan se generó con la versión ${esc(String(guardado.specificationVersion))} de la especificación y ya no es la vigente. Vuelve a generarlo.</div>`:'')
+      +systemBuildStatusHtml(plan)
+      +`<p><b>Plataforma:</b> ${esc(plan.target_platform||'no acordada')} · <b>Componentes:</b> ${esc(recuento||'ninguno')} · <b>Tareas:</b> ${esc(String(tareas.length))} · <b>Pruebas de aceptación:</b> ${esc(String((plan.acceptance_test_ids||[]).length))}</p>`
+      +((plan.implementation_constraints||[]).length?`<p><b>Restricciones:</b> ${esc(plan.implementation_constraints.join(' · '))}</p>`:'')
+      +systemBuildTasksHtml(tareas);
+  }
+  return auneaUiLegacySection('Plan de ingeniería','Lo que se le entrega a quien construya la solución. Lo calcula el backend a partir de la especificación.',cuerpo,acciones);
+}
+
+async function generateSystemBuildPlan(e){
+  try{
+    const r=await requestSystemBuildPlan(e);
+    if(!r.ok)return toast(r.error);
+    saveState('Plan de ingeniería generado');render();
+    toast('Plan de ingeniería generado.');
+  }catch(err){toast(String(err.message||err));}
+}
+
+function downloadSystemBuildPackage(e){
+  requestSystemBuildPackage(e).then(r=>{
+    if(!r.ok)return toast(r.error);
+    const url=URL.createObjectURL(new Blob([JSON.stringify(r.package,null,2)],{type:'application/json'})),
+      a=document.createElement('a');
+    a.href=url;a.download=`AUNEA_PaqueteConstruccion_${r.package.package_id||'plan'}.json`;a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),500);
+    toast('Paquete descargado.');
+  }).catch(err=>toast(String(err.message||err)));
+}
+// [AUNEA-FE-SYSBUILD-PANEL-711] END
+
 function downloadProjectSpecification(e){const s=currentSpecification(e);if(!s)return;const url=URL.createObjectURL(new Blob([JSON.stringify(s.data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=`AUNEA_Especificacion_v${s.version}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),500)}
 function bindProjectPages(){
   const by=id=>document.getElementById(id),e=currentEng();
@@ -42,5 +117,7 @@ function bindProjectPages(){
   if(by('approveSpecification'))by('approveSpecification').onclick=()=>{if(advanceSpecification(e))render()};
   if(by('downloadSpecification'))by('downloadSpecification').onclick=()=>downloadProjectSpecification(e);
   if(by('decideImplementation'))by('decideImplementation').onclick=createProjectFromEngagement;
+  if(by('generateBuildPlan'))by('generateBuildPlan').onclick=()=>generateSystemBuildPlan(e);
+  if(by('downloadBuildPackage'))by('downloadBuildPackage').onclick=()=>downloadSystemBuildPackage(e);
 }
 // [AUNEA-FE-PAGE-PROJECTS-010] END

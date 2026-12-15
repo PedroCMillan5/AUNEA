@@ -125,3 +125,53 @@ function projectLearning(p){
   });
 }
 // [AUNEA-FE-PROJECT-LINK-010] END
+
+// [AUNEA-FE-SYSBUILD-GATE-710] START — S6 · El plan de ingeniería que el backend ya sabía hacer
+// PURPOSE: El System Builder convierte una especificación de solución en decisiones de
+//          componente, tareas por fases, un prompt de construcción, un runbook y ficheros de
+//          andamiaje. Estaba construido y ninguna pantalla lo llamaba.
+// SOURCE: api.py /v1/system-builder/plan y /package; system_builder.py 79-97, que es quien
+//         gobierna el estado (READY_FOR_ENGINEERING, DRAFT_SPEC_NOT_READY, BLOCKED_NOT_SYSTEM).
+// INPUTS: especificación de la versión en curso. OUTPUTS: plan o paquete del backend.
+// SIDE_EFFECTS: HTTP; el backend registra la ejecución en su propia traza. CHANGE_RISK: MEDIUM.
+// No se inventa ninguna precondición: la pantalla presenta el veredicto del motor, como se hizo
+// con los motivos de bloqueo de precio.
+function systemBuildRequest(spec){
+  return {implementation_name:spec?.data?.process_name||null,
+    repository_name:null,include_build_prompt:true,include_runbook:true,include_scaffold:true};
+}
+
+async function requestSystemBuildPlan(e){
+  const spec=currentSpecification(e);
+  if(!spec)return {ok:false,error:'Genera primero una versión de especificación.'};
+  const command={specification:spec.data,request:systemBuildRequest(spec)};
+  const plan=await postExecutionCommand(e.id,'/v1/system-builder/plan',command);
+  const live=currentEng();
+  if(currentSpecification(live)?.id!==spec.id)
+    throw Error('Cambió la especificación durante la generación. Vuelve a generar el plan.');
+  if(plan.specification_id!==spec.data.specification_id||plan.engagement_id!==e.id)
+    throw Error('El plan no corresponde a la especificación de este estudio.');
+  live.systemBuildPlan={specificationRef:spec.id,specificationVersion:spec.version,
+    createdAt:now(),data:frozenCopy(plan)};
+  markDirty('Plan de ingeniería recibido del System Builder');
+  return {ok:true,plan};
+}
+
+async function requestSystemBuildPackage(e){
+  const spec=currentSpecification(e);
+  if(!spec)return {ok:false,error:'Genera primero una versión de especificación.'};
+  const command={specification:spec.data,request:systemBuildRequest(spec)};
+  const pack=await postExecutionCommand(e.id,'/v1/system-builder/package',command);
+  if(pack.build_plan?.specification_id!==spec.data.specification_id)
+    throw Error('El paquete no corresponde a la especificación de este estudio.');
+  return {ok:true,package:pack};
+}
+
+// El plan guardado deja de valer cuando la especificación avanza de versión: decirlo es más
+// honesto que enseñar un plan de una especificación anterior como si fuera el vigente.
+function systemBuildPlanForSpec(e){
+  const stored=e?.systemBuildPlan,spec=currentSpecification(e);
+  if(!stored||!spec)return null;
+  return {...stored,stale:stored.specificationRef!==spec.id||stored.specificationVersion!==spec.version};
+}
+// [AUNEA-FE-SYSBUILD-GATE-710] END

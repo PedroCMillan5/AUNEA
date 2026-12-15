@@ -2,7 +2,7 @@
 
 > Generado con `node tools/aunea-funcionalidades.cjs`. No se edita a mano.
 
-**39 funcionalidades.** 32 completas · 5 a medias · 2 sin puerta.
+**39 funcionalidades.** 33 completas · 5 a medias · 1 sin puerta.
 
 El **nombre**, el «que necesita» y el «que produce» los he escrito yo leyendo el codigo.
 **Donde se usa**, **lo ejecuta** y el **estado** se derivan del codigo en cada pasada, y el
@@ -78,7 +78,7 @@ construido y no se puede usar.
 |---|---|---|---|---|---|---|
 | **Generar la especificacion de la solucion** | el escenario elegido y el TO-BE aprobado | la especificacion que define que se construye | **ninguna pantalla** | [`POST /v1/solution-specifications/generate`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/backend/aunea_backend/api.py#L468)<br><sub>backend/aunea_backend/api.py:468</sub><br>[`POST /v1/engagements/…/solution-specifications/generate`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/backend/aunea_backend/api.py#L476)<br><sub>backend/aunea_backend/api.py:476</sub> | completa | no medible aqui — backend |
 | **Decidir la implementacion y crear el proyecto** | la especificacion aprobada | un proyecto que referencia empresa, escenario y TO-BE, sin copiar el diagnostico | Decisión e implementación | [`projectDecisionReadiness`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/frontend/domain/project.js#L29)<br><sub>frontend/domain/project.js:29</sub><br>[`approvedSpecification`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/frontend/domain/project.js#L25)<br><sub>frontend/domain/project.js:25</sub><br>[`recordImplementationDecision`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/frontend/domain/project.js#L84)<br><sub>frontend/domain/project.js:84</sub><br>[`POST /v1/engagements/…/implementation-decisions`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/backend/aunea_backend/api.py#L483)<br><sub>backend/aunea_backend/api.py:483</sub><br>[`implementationPage`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/frontend/pages/projects.js#L27)<br><sub>frontend/pages/projects.js:27</sub> | completa | si |
-| **Convertir la especificacion en un plan de ingenieria** | la especificacion aprobada | decisiones de reutilizar o adaptar, siete tareas por fases, prompt de construccion, runbook y ocho ficheros de andamiaje | **ninguna pantalla** | [`POST /v1/system-builder/plan`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/backend/aunea_backend/api.py#L495)<br><sub>backend/aunea_backend/api.py:495</sub><br>[`POST /v1/system-builder/package`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/backend/aunea_backend/api.py#L499)<br><sub>backend/aunea_backend/api.py:499</sub> | **sin puerta** — ninguna pantalla lo llama | no medible aqui — backend |
+| **Convertir la especificacion en un plan de ingenieria** | la especificacion aprobada | decisiones de reutilizar o adaptar, siete tareas por fases, prompt de construccion, runbook y ocho ficheros de andamiaje | **ninguna pantalla** | [`POST /v1/system-builder/plan`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/backend/aunea_backend/api.py#L495)<br><sub>backend/aunea_backend/api.py:495</sub><br>[`POST /v1/system-builder/package`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/backend/aunea_backend/api.py#L499)<br><sub>backend/aunea_backend/api.py:499</sub> | completa | no medible aqui — backend |
 | **Registrar horas reales y resultados medidos** | un proyecto creado | la comparacion entre lo estimado y lo real, con su desviacion | Proyectos | [`addProjectActual`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/frontend/domain/project.js#L101)<br><sub>frontend/domain/project.js:101</sub><br>[`addProjectOutcome`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/frontend/domain/project.js#L107)<br><sub>frontend/domain/project.js:107</sub><br>[`projectLearning`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/frontend/domain/project.js#L113)<br><sub>frontend/domain/project.js:113</sub><br>[`projectsPage`](https://github.com/PedroCMillan5/AUNEA/blob/work/as-is-ux-simplification-20260930/3_SYSTEM/frontend/pages/projects.js#L8)<br><sub>frontend/pages/projects.js:8</sub> | completa | si |
 
 ## Soporte y operacion
@@ -109,10 +109,9 @@ construido y no se puede usar.
 ## Lo que hay que hacer, salido de la columna de estado
 
 
-### Construido y sin puerta · 2
+### Construido y sin puerta · 1
 
 - **Revisar las intervenciones propuestas** — ninguna pantalla lo llama
-- **Convertir la especificacion en un plan de ingenieria** — ninguna pantalla lo llama
 
 ### A medias · 5
 

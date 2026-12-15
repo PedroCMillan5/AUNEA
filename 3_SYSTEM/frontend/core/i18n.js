@@ -125,6 +125,21 @@ function engineRationaleEs(kind,text){
     };
     if(map[raw])return map[raw];
   }
+  if(kind==='specification'){
+    // Lo que la especificación declara pendiente antes de poder construir (solution_spec.py).
+    // El panel del plan de ingeniería decía «faltan datos de implementación» sin decir cuáles:
+    // los seis del expediente de facturas estaban ahí y no se veían. Mismo patrón que las
+    // razones de Pricing: lo que no esté traducido sale tal cual, nunca se oculta. 2026-12-15.
+    const map={
+      'Target platform / implementation environment not confirmed.':'La plataforma o el entorno de implantación no están acordados.',
+      'Implementation roles/permissions not confirmed.':'No están confirmados los roles ni los permisos de la implantación.',
+      'Operational data entities/fields/source-of-truth not confirmed.':'No están confirmados los datos operativos: entidades, campos y cuál es la fuente de verdad.',
+      'Required integrations and connector/API feasibility not confirmed.':'No está confirmado qué integraciones hacen falta ni si hay conector o API viable.',
+      'Business rules have not been confirmed.':'Las reglas de negocio no están confirmadas.',
+      'All acceptance tests must be APPROVED before build.':'Todas las pruebas de aceptación tienen que estar aprobadas antes de construir.'
+    };
+    if(map[raw])return map[raw];
+  }
   if(kind==='recommendation'){
     const map={
       'Only indicated/incomplete evidence is available.':'Solo existe evidencia indicada o incompleta; hace falta profundizar antes de prescribir una solución.',

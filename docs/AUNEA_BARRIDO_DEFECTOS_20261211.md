@@ -389,9 +389,33 @@ mismas reglas que el servidor tiene cargadas, y avisa si no.
 ruta de UAT/QA. **Era falso**: `uat/visible.js:10` la inserta en `SYSTEM_NAV` al cargar, y la
 página existe desde el bloque 055. Por eso la aceptación va ahí y no en Configuración.
 
-**Siguen sin puerta dos**, y son las sustanciales: el **System Builder** y la revisión de
-intervenciones. La segunda es delicada porque PG11 ya reconcilia intervenciones en el
-frontend, así que enchufarla a ciegas podría duplicar o contradecir lo que ya hace.
+**El System Builder ya tiene puerta (2026-12-15).** Está en *Decisión e implementación*, debajo
+de la especificación: genera el plan de ingeniería y, cuando el motor lo autoriza, entrega el
+paquete completo. Medido contra el backend real con el expediente de facturas:
+
+| | Medido |
+|---|---|
+| Decisiones de componente | 10 · 3 a reutilizar, 7 a adaptar |
+| Tareas por fases | 14, con las bloqueadas marcadas |
+| Pruebas de aceptación | 10 |
+| Paquete | prompt de 3.455 caracteres, runbook de 1.238 y **8 ficheros** |
+
+Y tres cosas que sólo aparecieron al recorrerlo con el motor de verdad:
+
+- **La acción óptima de Levante es `ACT02`**, que no está en `SYSTEM_ACTIONS = {ACT03, ACT04,
+  ACT05}` (`solution_spec.py:20`). Para el óptimo, el motor dice correctamente que no hay
+  sistema que construir. Las tres opciones de Escenarios sí son `ACT03`, `ACT04` y `ACT05`.
+- **Con una opción de sistema elegida, la especificación vuelve con seis requisitos sin
+  confirmar** y el plan queda provisional. El panel decía «faltan datos de implementación» sin
+  nombrar ninguno: ahora los nombra los seis, traducidos, con el mismo patrón que las razones de
+  Pricing (lo que no esté traducido sale tal cual, nunca se oculta).
+- **Los títulos de las tareas vienen en inglés** del generador del backend («Freeze
+  implementation contract», «Resolve remaining TBDs…»). No los traduzco: son texto que escribe
+  el motor, no un catálogo, y esta superficie es interna. Queda apuntado.
+
+**Sigue sin puerta una**: la revisión de intervenciones. Es delicada porque PG11 ya reconcilia
+intervenciones en el frontend, así que enchufarla a ciegas podría duplicar o contradecir lo que
+ya hace.
 
 
 El 49 %. La más llamativa: el **System Builder**, que ya convierte una especificación de
@@ -399,8 +423,13 @@ solución en un plan de ingeniería —2 decisiones de reutilizar o adaptar comp
 tareas por fases** (diseñar, construir, integrar, probar, desplegar, traspasar), un
 prompt de construcción de 1.545 caracteres, un runbook y **8 ficheros de andamiaje**
 (`README.md`, la especificación en JSON, el plan, el prompt, el runbook, las pruebas de
-aceptación, la configuración de ejemplo y el `.gitignore`)— y al que **ninguna pantalla
-llama**. El módulo de entrega al cliente que pediste está en buena parte construido.
+aceptación, la configuración de ejemplo y el `.gitignore`)— y al que ~~ninguna pantalla
+llama~~. El módulo de entrega al cliente que pediste está en buena parte construido.
+
+**RECTIFICACIÓN de las cifras de arriba.** Aquellas («2 decisiones», «7 tareas», «prompt de
+1.545 caracteres») salían de leer el código, no de ejecutarlo. Medido contra el backend real
+con el expediente de facturas: **10 decisiones de componente, 14 tareas y un prompt de 3.455
+caracteres**. Las cifras buenas son las de abajo.
 
 ### D12 · Insertar un módulo renumera ocho posteriores
 
