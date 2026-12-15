@@ -1090,7 +1090,7 @@
       "path": "core/i18n.js",
       "layer": "core",
       "blockId": "AUNEA-FE-I18N-LABELS-010",
-      "lines": 118,
+      "lines": 136,
       "family": [],
       "view": false,
       "inlineStyleAttributes": 0,
@@ -1937,7 +1937,7 @@
       "path": "pages/results-official.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-RESULTS-OFFICIAL-PAGES-410",
-      "lines": 419,
+      "lines": 430,
       "family": [
         "Resultados / PG10"
       ],
