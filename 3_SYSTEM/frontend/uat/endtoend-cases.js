@@ -104,28 +104,79 @@ function reconcileUat3Annotations(engagements){
       delete e.answerDetails.DF074__step;
   }
 }
-function reconcileLoadedUat3InvoiceFlow(){
-  const e=(state.engagements||[]).find(x=>x.id===uat3Id('INVOICE','ENG'));
-  if(!e)return false;
-  const approval=e.processSteps?.find(x=>x.id===uat3Id('INVOICE','STEP',5));
-  const register=e.processSteps?.find(x=>x.id===uat3Id('INVOICE','STEP',6));
-  const decision=e.processSteps?.find(x=>x.id===uat3Id('INVOICE','STEP',4));
-  if(!approval||!register||!decision)return false;
+// [AUNEA-FE-UAT-INVOICE-RECLOSE-701] START — Cierres antiguos de la UAT de facturas.
+// SOURCE: uat/cases/invoices.json, PG09/PG10, DEC-041/050/052/055.
+// INPUTS: mapa activo y cierre anterior. OUTPUTS: propuesta limitada a la ruta ausente.
+// SIDE_EFFECTS: solo al confirmar se pasa por el cierre transaccional de PG09. CHANGE_RISK: HIGH.
+function invoiceUatSteps(e){
+  if(e?.id!==uat3Id('INVOICE','ENG')||!e.uatProvenance)return null;
+  const steps=activeSteps(e);
+  if(steps.length!==6||steps.some((s,i)=>s.id!==uat3Id('INVOICE','STEP',i+1)))return null;
+  const [,validate,,decision,approval,register]=steps;
+  if(approval.step_type!=='ST05'||approval.actor!=='MANAGER'||validate.actor!=='FINANCE'
+    ||decision.step_type!=='ST04')return null;
+  return {validate,decision,approval,register};
+}
+function reconcileLoadedUat3InvoiceFlow(e=(state.engagements||[]).find(x=>x.id===uat3Id('INVOICE','ENG'))){
+  const route=invoiceUatSteps(e);
+  if(!route)return false;
+  const {validate,decision,approval,register}=route;
   let changed=false;
-  // Antes esta reconciliación declaraba la aprobación «sin bifurcación» y borraba su ruta de
-  // excepción, que es lo que hacía desaparecer del mapa qué pasa cuando dirección no aprueba.
-  // Ahora la repone sobre expedientes UAT ya guardados: el rechazo vuelve a Finanzas.
-  const validate=e.processSteps?.find(x=>x.id===uat3Id('INVOICE','STEP',2));
+  // Completar solo destinos ausentes. Nunca reemplazar una ruta elegida por el consultor.
   if(approval._ui?.has_decision!==true){approval._ui={...(approval._ui||{}),has_decision:true};changed=true}
-  if(validate&&approval.exception_path?.destination_step!==validate.id){
+  if(!approval.exception_path?.destination_step){
     approval.exception_path={type:'MANUAL_OVERRIDE',condition:'Dirección no aprueba la factura',
       destination_step:validate.id,owner:'FINANCE'};changed=true}
-  if(approval.normal_next_step!==register.id){approval.normal_next_step=register.id;changed=true}
-  if(decision.normal_next_step!==approval.id){decision.normal_next_step=approval.id;changed=true}
-  if(decision.exception_path?.destination_step!==register.id){decision.exception_path={...(decision.exception_path||{}),destination_step:register.id};changed=true}
+  if(!approval.normal_next_step){approval.normal_next_step=register.id;changed=true}
+  if(!decision.normal_next_step){decision.normal_next_step=approval.id;changed=true}
+  if(!decision.exception_path?.destination_step){decision.exception_path={...(decision.exception_path||{}),destination_step:register.id};changed=true}
   if(changed)e.updatedAt=now();
   return changed;
 }
+function invoiceUatReclosure(e){
+  const source=confirmedSnapshot(e);
+  if(!source||source.engagementId!==e.id||!invoiceUatSteps(e))return null;
+  const old=invoiceUatSteps(engagementOfRecord(e));
+  if(!old||old.approval.exception_path?.destination_step
+    ||old.approval.normal_next_step!==old.register.id)return null;
+  const draft=recoveryClone(e);
+  reconcileLoadedUat3InvoiceFlow(draft);
+  const {validate,approval,register}=invoiceUatSteps(draft);
+  if(approval.exception_path?.destination_step!==validate.id||approval.normal_next_step!==register.id
+    ||approval.exception_path.owner!=='FINANCE'||approval.exception_path.condition!=='Dirección no aprueba la factura')return null;
+  // Only the missing branch and its editor flag may differ in the map.
+  const expected=recoveryClone(source.processSteps);
+  expected[4].exception_path=approval.exception_path;
+  expected[4]._ui={...expected[4]._ui,has_decision:true};
+  if(!recoverySame(expected,activeSteps(draft)))return null;
+  const preview=buildConfirmedSnapshot(draft);
+  return {preview,prior:source.version,validate:validate.step_name,register:register.step_name,
+    review:{...draft,confirmedSnapshots:[...draft.confirmedSnapshots,preview],engineGateReview:null}};
+}
+function confirmInvoiceUatReclosure(e,proposal){
+  if(guardAsisMutation()||isProcessEditorWindow())return false;
+  const fresh=invoiceUatReclosure(e),i=state.engagements.indexOf(e);
+  if(i<0||!fresh||fresh.prior!==proposal.prior||
+    snapshotFingerprint(fresh.preview)!==snapshotFingerprint(proposal.preview)){
+    toast('El estudio ha cambiado. Vuelve a revisar la ruta de aprobación.');return false;
+  }
+  const draft=recoveryClone(e);
+  reconcileLoadedUat3InvoiceFlow(draft);
+  const projection=proposal.review._sessionTimeProjection;
+  if(projection?.requestKey===JSON.stringify(economicTimeRequest(draft)))draft._sessionTimeProjection=projection;
+  draft.confirmedAsIs=false;
+  state.engagements[i]=draft;
+  // Reutilizar todas las validaciones, el sellado y la persistencia de PG09.
+  // El cierre antiguo sigue intacto incluso si se cancela o hay conflicto de escritura.
+  let saved=false;
+  try{
+    saved=confirmClosingAsIs()===true;
+    return saved;
+  }finally{
+    if(!saved&&state.engagements[i]===draft){state.engagements[i]=e;render()}
+  }
+}
+// [AUNEA-FE-UAT-INVOICE-RECLOSE-701] END
 function uat3Cases(){return (state.engagements||[]).filter(e=>isUat3Id(e.id))}
 function clearUat3({ask=true}={}){
   if(ask&&!confirm('Eliminar únicamente los tres expedientes UAT integrales y sus fichas CRM sintéticas. ¿Continuar?'))return false;
