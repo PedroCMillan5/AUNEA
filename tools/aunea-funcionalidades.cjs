@@ -78,11 +78,17 @@ function tienePuerta(ruta){
   const p=PREFIJOS.find(x=>ruta.startsWith(x)&&new RegExp(`'${ruta.slice(x.length)}'`).test(fuenteFE));
   return p?'compuesta':'';
 }
-const lineasApi=sApi.split('\n');
-const endpoints=[...sApi.matchAll(/@app\.(get|post|put|delete)\("([^"]+)"/g)].map(m=>({
-  verbo:m[1].toUpperCase(),ruta:m[2],puerta:tienePuerta(m[2]),
-  sitio:'3_SYSTEM/backend/aunea_backend/api.py:'+
-    (lineasApi.findIndex(l=>l.includes(`@app.${m[1]}("${m[2]}")`))+1)}));
+// Todo el paquete, no solo api.py: register_study_routes monta rutas desde otro modulo y
+// una familia entera se escapaba del catalogo sin que la guarda dijera nada. 2026-12-15.
+const endpoints=fs.readdirSync(path.join(BE,'aunea_backend'))
+  .filter(x=>x.endsWith('.py')).sort()
+  .flatMap(fichero=>{
+    const src=leer(path.join(BE,'aunea_backend',fichero)),lineas=src.split('\n');
+    return [...src.matchAll(/@app\.(get|post|put|delete)\("([^"]+)"/g)].map(m=>({
+      verbo:m[1].toUpperCase(),ruta:m[2],puerta:tienePuerta(m[2]),
+      sitio:'3_SYSTEM/backend/aunea_backend/'+fichero+':'+
+        (lineas.findIndex(l=>l.includes(`@app.${m[1]}("${m[2]}")`))+1)}));
+  });
 
 // 5 · Donde esta cada trozo de codigo: todo el frontend, no solo domain/, porque las
 //     paginas tambien hacen cosas y hay que poder ir a verlas.
@@ -90,7 +96,10 @@ const dominio=new Map(), codigo=new Map();
 for(const d of ['core','domain','pages','services','ui','uat'])
  for(const f of fs.readdirSync(path.join(FE,d)).filter(x=>x.endsWith('.js')))
   leer(path.join(FE,d,f)).split('\n').forEach((l,n)=>{
-    const m=l.match(/^(?:async )?function ([a-zA-Z_][\w]*)\(/);
+    // Tambien los modulos que exponen un objeto en vez de funciones sueltas, p.ej.
+    // `const studySync=(()=>{...})()`: si no, su capacidad no tiene a donde apuntar. 2026-12-15.
+    const m=l.match(/^(?:async )?function ([a-zA-Z_][\w]*)\(/)
+      ||l.match(/^const ([a-zA-Z_][\w]*)=\(\(\)=>/);
     if(!m)return;
     const sitio=`3_SYSTEM/frontend/${d}/${f}:${n+1}`;
     if(!codigo.has(m[1]))codigo.set(m[1],sitio);
@@ -162,7 +171,7 @@ const CATALOGO=[
  {n:'Poner numero al coste del proceso actual',
   necesita:'tiempos por paso y tarifas por actor',produce:'horas activas, espera, retrabajo y valor de capacidad',
   funciones:['economicBuilder','econAnnualTimeControl'],
-  falta:'hay dos fuentes contestando a lo mismo y no cuadran: la proyeccion de tiempos da 848 h activas y 10.560 caso-horas de espera, y el motor de economia declara cobertura completa, cero huecos, y devuelve las cuatro cifras a cero. Reproducido en Chromium con el expediente de facturas (defecto D1)'},
+  falta:'el motor de economia no puede anualizar: se declara PARTIAL y nombra IN-E-02 e IN-E-04 como lo que le falta, con las cuatro cifras en null (no en cero). El panel de cobertura, en esa misma ejecucion, marca esas dos entradas como cubiertas y enseña «Gaps 0». Medido en Chromium con el expediente de facturas (defecto D1b)'},
  {n:'Proyectar y reconciliar tiempos',
   necesita:'tiempos del paso y del ciclo',produce:'proyeccion anual y aviso cuando paso y ciclo no cuadran',
   endpoints:['POST /v1/diagnostic/time-projection','POST /v1/diagnostic/time-reconciliation']},
@@ -191,7 +200,8 @@ const CATALOGO=[
              'POST /v1/diagnostic/interventions/reconcile-review']},
  {n:'Comparar como funciona hoy y como funcionaria',
   necesita:'AS-IS sellado y TO-BE revisado',produce:'el mismo mapa con los cambios encima, y que cambia en cada actividad',
-  rutas:['comparacion'],funciones:['tobeComparisonDetail']},
+  rutas:['comparacion'],funciones:['tobeComparisonDetail'],
+  endpoints:['POST /v1/engagements/{engagement_id}/design-economics']},
 
  {g:'Decidir y cotizar'},
  {n:'Contrastar tres escenarios',
@@ -201,11 +211,13 @@ const CATALOGO=[
  {n:'Presentar lo que el motor recomienda y su precio',
   necesita:'un escenario elegido',produce:'la recomendacion y el importe autorizado',
   rutas:['recomendacion'],funciones:['diagnosisRecommendationHtml'],
+  endpoints:['POST /v1/engagements/{engagement_id}/implementation-cost'],
   falta:'cuando Pricing bloquea el precio da doce razones concretas y la pantalla no enseña ninguna (defecto D5)'},
  {n:'Firmar la revision humana',
   necesita:'diagnostico, escenario y TO-BE de la misma version',
   produce:'la unica firma que autoriza enseñar algo al cliente',
   rutas:['revision'],funciones:['createOutputReview','advanceOutputReview'],
+  endpoints:['POST /v1/output-reviews/approve','POST /v1/output-reviews/verify'],
   transiciones:['Listo para resultados · resultados revisados y aprobados por el consultor']},
  {n:'Cotizar y empaquetar los entregables',
   necesita:'la revision aprobada',produce:'precio, paquete y documentos',
@@ -226,6 +238,7 @@ const CATALOGO=[
   necesita:'la especificacion aprobada',produce:'un proyecto que referencia empresa, escenario y TO-BE, sin copiar el diagnostico',
   rutas:['implementacion'],
   funciones:['projectDecisionReadiness','approvedSpecification','recordImplementationDecision'],
+  endpoints:['POST /v1/engagements/{engagement_id}/implementation-decisions'],
   transiciones:['Cerrado · decisión de implementación']},
  {n:'Convertir la especificacion en un plan de ingenieria',
   necesita:'la especificacion aprobada',
@@ -236,10 +249,16 @@ const CATALOGO=[
   rutas:['proyectos'],funciones:['addProjectActual','addProjectOutcome','projectLearning']},
 
  {g:'Soporte y operacion'},
- {n:'Guardar el expediente en el servidor',
-  necesita:'un expediente',produce:'persistencia fuera del navegador, recuperable desde otro equipo',
-  endpoints:['PUT /v1/engagements/{engagement_id}','GET /v1/engagements/{engagement_id}'],
-  falta:'el endpoint funciona y lo verifique contra la base de datos; el producto sigue guardando solo en el navegador'},
+ {n:'Guardar el expediente cifrado en el servidor',
+  necesita:'un expediente y la consola interna',
+  produce:'el expediente cifrado en el servidor con una sola sesion de edicion, recuperable desde otro equipo con su clave',
+  endpoints:['PUT /v1/study-versions/{locator}','GET /v1/study-versions/{locator}',
+             'PUT /v1/engagements/{engagement_id}','GET /v1/engagements/{engagement_id}'],
+  funciones:['studySync']},
+ {n:'Guardar una copia de seguridad cifrada antes de conciliar',
+  necesita:'un expediente cargado',produce:'una copia cifrada que el servidor guarda sin poder leerla',
+  endpoints:['POST /v1/recovery/copies','GET /v1/recovery/copies/{locator}'],
+  falta:'si se pierde el fichero .auneastudy la copia es irrecuperable: el servidor no tiene la clave y no hay reinicio de contraseña'},
  {n:'Comprobar el estado del sistema',
   necesita:'nada',produce:'version del backend y del paquete de reglas',
   rutas:['admin'],endpoints:['GET /health']},

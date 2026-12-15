@@ -24,33 +24,57 @@ la aplicación en blanco sin que ningún control lo detecte.
 
 ## BLOQUEA CERRAR
 
-### D1 · El diagnóstico dice que la información está completa y no puede poner un número
+### D1 · ~~El diagnóstico dice que la información está completa y no puede poner un número~~ · CERRADO
 
-**Qué falla.** En los tres expedientes de prueba, la parte económica declara estar
-completa —8 de 10 entradas cubiertas, 2 no aplicables, **cero huecos**, estado
-«completo»— y a la vez devuelve **las cuatro cifras a cero**: horas de trabajo activo 0,
-horas de espera 0, valor de capacidad 0, pérdida directa 0.
+**RECTIFICACIÓN (2026-12-15).** Este defecto, tal y como lo escribí, **es falso**, y lo era
+ya al escribirlo o dejó de ser cierto poco después. Lo he vuelto a medir siguiendo los
+pasos de reproducción que yo mismo puse aquí —caso de facturas, AS-IS confirmado,
+diagnóstico calculado, leyendo `economic_result` en el producto corriendo— y sale esto:
 
-**Cómo reproducirlo.** Abre cualquiera de los tres casos de prueba, confirma el AS-IS y
-calcula el diagnóstico. En PG10, sección 3, leerás «Gaps: 0 · Bloqueantes: 0». En la
-misma pantalla, el impacto sale a cero.
+| | Lo que afirmaba esta ficha | Lo que devuelve de verdad |
+|---|---|---|
+| Estado | «completo» | `PARTIAL` |
+| Cobertura | «cero huecos» | `PARTIAL`, con **2 huecos**: `IN-E-02`, `IN-E-04` |
+| Trabajo activo | `0` | `null` |
+| Espera | `0` | `null` |
+| Valor de capacidad | `0` | `null` |
+| Pérdida directa | `0` | `null` |
 
-**Causa.** La comprobación de cobertura mira si **el campo origen existe**, no si lleva
-una medición que el motor pueda usar. Los tiempos están en los campos del paso, que
-existen; pero el motor de economía tiene **prohibido por canon** leer tiempos de paso y
-sólo suma las filas de economía declaradas, de las que no hay ninguna de tiempo. Las dos
-mitades son correctas por separado y **nadie las reconcilia**.
+El motor **sí** reconcilia las dos mitades, justo donde yo dije que nadie lo hacía:
+`engines.py` distingue un cero medido de un hueco (`_total` devuelve `None`, no `0`) y
+marca como pendiente una entrada cubierta por el cuestionario que aun así no trae una
+medición anualizable (el bloque comentado `EO07`). Es decir, el producto **sí** dice «me
+falta esto», y nombra qué le falta.
 
-**Por qué bloquea.** Es la respuesta directa a «la información necesaria para generar un
-diagnóstico». El producto no dice «me falta esto»: dice «lo tengo todo» y entrega ceros.
+**Lo único cierto que quedaba**, y ya está corregido: el sembrador de los tres expedientes
+de UAT rellenaba con `0` columnas que el caso no mide. El backend descarta ese relleno por
+driver, salvo el ahorro de caja de `ED12`, que sí pertenece a ese driver: ahí el cero
+sobrevivía y se presentaba como una declaración del cliente que nadie hizo («Ahorro
+realizado declarado: 0 €/año»). Hoy esas columnas van a `null`, y dos invariantes nuevas
+lo impiden en el futuro: una columna sólo lleva valor si su driver la pide y si el caso la
+declara en su propio JSON (`tests/uat-economia-declarada.test.cjs`).
 
-**Depende de:** código y dato gobernado. No de una decisión del propietario.
+**Lo que sí sobrevive, reformulado con la medición.** Hay una incoherencia real, pero no
+es la que yo describí. En la misma ejecución del caso de facturas:
+
+- el panel de cobertura declara `COMPLETE`: 55 entradas evaluadas, 49 cubiertas, 6 no
+  aplicables, **Gaps 0**, y marca `IN-E-02` e `IN-E-04` como `COVERED`;
+- el motor de economía, sobre esa misma ejecución, se declara `PARTIAL` y nombra **esas dos
+  mismas entradas** como lo que le falta.
+
+Las dos frases son ciertas a la vez: el cuestionario está respondido —los campos existen—
+pero la respuesta no produce una medición anualizable. El motor lo reconcilia y lo dice; el
+panel no, y sigue enseñando «Gaps 0». Es presentación, no regla: `missing_input_ids` ya
+viene calculado. Queda abierto como **D1b**.
+
+**Depende de:** código (presentación). No de una decisión del propietario.
 
 ### D2 · Dentro de un escenario, la economía ni se evalúa
 
-**Qué falla.** El mismo dato tiene dos respuestas distintas según dónde se mire. A nivel
-de diagnóstico dice «completo» con ceros (D1). Dentro de cada uno de los tres escenarios
-dice `NOT_CALCULATED` / `NOT_EVALUATED`, con el valor de capacidad en `null`.
+**Qué falla.** Dentro de cada uno de los tres escenarios la economía dice
+`NOT_CALCULATED` / `NOT_EVALUATED`, con el valor de capacidad en `null`. (La ficha decía
+además que el diagnóstico contestaba «completo con ceros» al mismo dato: eso era falso,
+ver la rectificación de D1. El diagnóstico dice `PARTIAL` y nombra sus dos huecos.)
 
 **Cómo reproducirlo.** Caso de facturas, pulsa «Comparar las tres opciones» en Escenarios
 y mira la economía de cualquiera de las tres tarjetas.
@@ -195,7 +219,8 @@ Existe y está bien hecho: «100 campos canónicos examinados · 89 con algún d
 derivados accesibles · 6 sin dato accesible», «Entradas evaluadas 55 · Cubiertas 49 · No
 aplicables 6 · Gaps 0», «Decisiones confirmadas 5 de 5». Vive en la **sección 3 de PG10,
 después del diagnóstico**. No falta: está en el sitio equivocado. Y además dice
-«completa» cuando, por D1, no lo es para el propósito.
+«completa» cuando el motor de economía, en esa misma ejecución, nombra dos huecos sobre
+entradas que este panel cuenta como cubiertas (D1b).
 
 ### D11 · Diecisiete de treinta y cinco capacidades del motor no tienen puerta
 
@@ -215,8 +240,10 @@ diff ruidoso.
 
 ### D13 · El retorno de la inversión sale vacío
 
-`payback_months` es `null` en los tres escenarios de los tres casos. Consecuencia de D1:
-sin impacto en euros no hay retorno que calcular.
+`payback_months` es `null` en los tres escenarios de los tres casos. No es un fallo del
+cálculo: los expedientes no declaran una medición anualizable de trabajo activo, así que no
+hay valor de capacidad y no hay retorno que calcular. El motor lo dice (`PARTIAL`); lo que
+falta es el dato, no la fórmula.
 
 ### D14 · Ninguna prueba ejercita los precios reales en Escenarios
 

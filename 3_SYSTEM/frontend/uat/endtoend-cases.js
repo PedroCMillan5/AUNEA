@@ -64,12 +64,19 @@ function uat3Seed(c){
   delete answers.DF074;
   const controlStepIndex=c.key==='INVOICE'?4:c.key==='INTAKE'?3:4;
   const details={...c.details,DF066:steps.filter(s=>s.exception_path?.type==='OTHER').map(s=>s.exception_path?.condition).filter(Boolean).join(' · '),DF074__step:steps[controlStepIndex].id,DF075__steps:[steps[controlStepIndex].id]};
+  // Cada fila declara SOLO lo que el expediente mide de verdad; lo demas va a null.
+  // Rellenar con 0 las columnas que el driver no usa es el patron que el motor llama
+  // «legacy clients padded unrelated columns with zeros» (engines.py:109): el backend
+  // descarta ese relleno por driver, salvo el ahorro de caja de ED12, que SI pertenece a
+  // ese driver. Ahi el 0 sobrevivia y se presentaba como una declaracion del cliente que
+  // nadie hizo («Ahorro realizado declarado: 0 EUR/año», results-analysis.js:114). Un
+  // expediente de UAT no puede afirmar una medicion inexistente. 2026-12-15.
   const economics=[
-    {step_ids:steps.map(s=>s.id),driver_id:'ED14',annual_active_hours:0,annual_wait_hours:0,capacity_cost_rate_eur_hour:c.economics.rate,
+    {step_ids:steps.map(s=>s.id),driver_id:'ED14',annual_active_hours:null,annual_wait_hours:null,capacity_cost_rate_eur_hour:c.economics.rate,
       role_or_resource:c.economics.capacityRole||null,value:c.economics.capacityHours??null,unit:c.economics.capacityHours!=null?'h':null,period:c.economics.capacityPeriod||null,
-      direct_loss_eur_annual:0,current_tool_cost_eur_annual:0,realized_cash_saving_eur_annual:0,evidence_type:'CLIENT_DECLARED',deduplication_key:null},
-    {step_ids:steps.filter(s=>s.tool).map(s=>s.id),driver_id:'ED12',annual_active_hours:0,annual_wait_hours:0,capacity_cost_rate_eur_hour:null,
-      direct_loss_eur_annual:0,current_tool_cost_eur_annual:c.economics.toolAnnual,realized_cash_saving_eur_annual:0,
+      direct_loss_eur_annual:null,current_tool_cost_eur_annual:null,realized_cash_saving_eur_annual:null,evidence_type:'CLIENT_DECLARED',deduplication_key:null},
+    {step_ids:steps.filter(s=>s.tool).map(s=>s.id),driver_id:'ED12',annual_active_hours:null,annual_wait_hours:null,capacity_cost_rate_eur_hour:null,
+      direct_loss_eur_annual:null,current_tool_cost_eur_annual:c.economics.toolAnnual,realized_cash_saving_eur_annual:null,
       evidence_type:'CLIENT_DECLARED',deduplication_key:null}
   ];
   const engagement={id:engagementId,companyId,contactIds,opportunityId,title:'UAT integral · '+c.label,
