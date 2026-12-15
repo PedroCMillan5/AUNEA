@@ -2804,7 +2804,7 @@
       "path": "services/engine-adapter.js",
       "layer": "services",
       "blockId": "AUNEA-FE-ENGINE-ADAPTER-020",
-      "lines": 494,
+      "lines": 520,
       "family": [
         "Transversal / engine"
       ],
@@ -2997,7 +2997,7 @@
       "path": "uat/endtoend-cases.js",
       "layer": "uat",
       "blockId": "AUNEA-UAT-ENDTOEND-110",
-      "lines": 305,
+      "lines": 356,
       "family": [],
       "view": false,
       "inlineStyleAttributes": 0,
