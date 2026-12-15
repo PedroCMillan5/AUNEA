@@ -11,7 +11,7 @@ module.exports=async function setupPg11Journey({kind,backend,caso='invoices',pas
    if(runId)e.id+='-'+runId;
    if(pasos===4){
      const original=e.processSteps;
-     const names=kind==='invoice'?['Recibir factura','Determinar si procede aprobación','Aprobar factura','Registrar en ERP']:['Recibir mercancía','Validar entrega','Tratar incidencias','Expedir mercancía'];
+     const names=kind==='intake'?[0,3,4,5].map(i=>original[i].step_name):kind==='invoice'?['Recibir factura','Determinar si procede aprobación','Aprobar factura','Registrar en ERP']:['Recibir mercancía','Validar entrega','Tratar incidencias','Expedir mercancía'];
      // Al forzar el tipo del paso hay que reponer su marca de bifurcación: estos pasos se reutilizan
      // para el caso de mercancía, y arrastrar el has_decision de la aprobación de facturas dejaría
      // una segunda ruta exigida y sin destino en un paso que aquí es una tarea.

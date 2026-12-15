@@ -311,12 +311,104 @@ function tobeComparisonPage(){
         auneaUiDataTable(['Actividad','Origen','Transformación','Actual','Propuesto','Diferencia','Problema que resuelve'],rows,
           {id:'pg12ChangesTable'})+auneaUiDisclosureEnd()+
       auneaUiStructureEnd('section')+
-      auneaUiStructureStart('section',{className:'aunea-ui-work-surface pg12-secondary'})+'<header><span class="tobe-eyebrow">03 · MÉTRICAS COMPARABLES</span>'+
-        '<h2 class="aunea-ui-section-title">Impactos documentados</h2>'+
+      auneaUiStructureStart('section',{className:'aunea-ui-work-surface pg12-secondary'})+'<header><span class="tobe-eyebrow">03 · IMPACTO ECONÓMICO</span>'+
+        '<h2 class="aunea-ui-section-title">Trabajo y capacidad anual</h2>'+
         '<p class="aunea-ui-section-caption">El diagnóstico aporta los tiempos anuales actuales. Las diferencias por ejecución no determinan por sí solas el ahorro anual.</p></header>'+
-        metrics+auneaUiStructureEnd('section')+'</main>';
+        '<div class="aunea-ui-mt-12"><button class="btn btn-primary" type="button" id="pg12Calculate">Calcular impacto anual</button> '+
+        '<button class="btn btn-outline" data-page="recomendacion">Estimar coste de implantación</button></div>'+
+        '<div id="pg12Impact" class="aunea-ui-mt-12" aria-live="polite">'+metrics+'</div>'+auneaUiStructureEnd('section')+'</main>';
 }
 // [AUNEA-FE-PG12-OVERLAY-VIEW-470] END
+
+// [AUNEA-FE-PG12-IMPACT-624] START — Internal annual comparison.
+// SOURCE: DEC-034/050/052/075. INPUTS: pinned AS-IS and reviewed PG11.
+// OUTPUTS: server-derived time and capacity. SIDE_EFFECTS: read-only POST. CHANGE_RISK: HIGH.
+function designCostSource(e){
+  const p=latestTobe(e),o=currentDiagnosticOutput(e);
+  if(!p||!o?.input_snapshot_hash||!['REVIEWED','APPROVED_FOR_CLIENT','PUBLISHED'].includes(p.status)||
+      !tobeAsisCompatibility(e,p).compatible)return null;
+  return {source_snapshot_version:Number(p.sourceSnapshotVersion),tobe_version:Number(p.version),
+    input_snapshot_hash:o.input_snapshot_hash};
+}
+function designEconomicsInput(e){
+  const source=designCostSource(e);
+  if(!source)throw Error('Revisa el diagnóstico y la versión de TO-BE antes de calcular.');
+  const p=latestTobe(e),flow=tobeFlowOwner(e,p);
+  const items=[...p.items,...tobeAddedSteps(p)];
+  return {...source,status:p.status,start_step_id:flow.startStepId,activities:items.map(item=>{
+    const id=tobeFlowItemId(item),route=flow.routes[id]||{};
+    const time=tobeDocumentedTime(item,null);
+    return {step_id:id,name:tobeFlowItemName(item),added:!!item.isAddition,
+      transformation:item.transformation,future_minutes:time.estimated,time_entered:!!time.raw,rationale:time.assumption,
+      future_actor:tobeFutureCatalogValue('OS_ACTOR_ROLE',item.futureActor),
+      normal:route.normal||'',exception:route.exception||'',criterion:flow.decisionCriteria[id]||''};
+  })};
+}
+async function internalProjection(e,operation,payload){
+  const original=JSON.stringify(designEconomicsInput(e)),server=state.backendUrl;
+  if(state.uiMode!=='INTERNAL')throw Error('Disponible solo en trabajo interno.');
+  const r=await fetch(server+'/v1/engagements/'+encodeURIComponent(e.id)+'/'+operation,
+    {method:'POST',cache:'no-store',redirect:'error',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(payload)});
+  const data=await r.json().catch(()=>null);
+  if(!r.ok||!data)throw Error(typeof data?.detail==='string'?data.detail:
+    'No se pudo calcular. Revisa la versión del servidor y los datos del estudio.');
+  const live=currentEng(),ref=data.source||data.implementation?.source;
+  if(!live||live.id!==e.id||server!==state.backendUrl||state.uiMode!=='INTERNAL'||
+      original!==JSON.stringify(designEconomicsInput(live))||
+      Object.entries(designCostSource(live)).some(([key,value])=>ref?.[key]!==value))
+    throw Error('Cambió el diagnóstico o el diseño. Vuelve a calcular sobre la versión actual.');
+  return data;
+}
+function pg12ImpactHtml(result){
+  const missing='No disponible con evidencia suficiente';
+  const unit=(n,suffix)=>n==null?'Pendiente':n.toLocaleString('es-ES',{maximumFractionDigits:4})+' '+suffix;
+  const money=n=>n==null?'Pendiente':eur(n);
+  const signed=(n,suffix)=>n==null?'Pendiente':unit(Math.abs(n),suffix)+(n>0?' menos':n<0?' más':'');
+  const metrics=[
+    ['Trabajo actual',unit(result.current_hours,'h/año'),unit(result.annual_cases,'casos/año')],
+    ['Trabajo propuesto',unit(result.proposed_hours,'h/año'),'Estimación con los tiempos revisados'],
+    ['Cambio de carga',signed(result.delta_hours,'h/año'),'Solo trabajo activo comparable'],
+    ['Valor de capacidad actual',money(result.current_value),'Por año, según tarifas de PG08'],
+    ['Valor de capacidad futura',money(result.proposed_value),'Por año, según rol futuro'],
+    ['Diferencia de capacidad',signed(result.capacity_delta,'€/año'),'Valor del trabajo, sin efecto de caja acreditado'],
+    ['Espera actual',unit(result.wait_exposure,'caso-horas/año'),'Exposición, sin monetizar'],
+    ['Retrabajo actual',unit(result.rework_hours,'h/año'),'Se informa por separado'],
+    ['Ahorro de caja',result.cash_saving==null?missing:money(result.cash_saving),'Requiere un supuesto financiero explícito'],
+    ['Pérdida directa actual',money(result.direct_loss),'Anual, sin recuperación presupuesta'],
+    ['Herramientas actuales',money(result.current_tool_cost),'Coste anual declarado en el diagnóstico'],
+    ['Riesgo residual futuro',missing,'Pendiente de verificar los controles']
+  ];
+  const rows=result.rows.map(row=>{
+    const button='<button type="button" class="btn btn-small btn-outline" data-pg12-source="'+attr(row.step_id)+'">'+esc(row.name)+'</button>';
+    const factor=row.applies_to?.mode?.toUpperCase()==='PERCENT'?unit(row.applies_to.value,'%'):
+      row.applies_to?.mode==='ALL'||row.applies_to==='ALL'?'Todos los casos':'Frecuencia pendiente';
+    const rate=(v,ev)=>v==null?'Tarifa pendiente':unit(v,'€/h')+' · '+(ev||[]).map(economicEvidenceLabel).join(', ');
+    const from=rate(row.current_rate,row.evidence),to=rate(row.future_rate,row.future_evidence);
+    const note=[row.issue,row.assumption,row.occurrences!=null?factor+' · '+unit(row.occurrences,row.occurrences===1?'vez por caso':'veces por caso'):null,
+      row.current_rate!=null||row.future_rate!=null?(from===to?from:from+' → '+to):null].filter(Boolean).join(' · ');
+    return auneaUiTableRow([button,unit(row.current_hours,'h'),unit(row.proposed_hours,'h'),
+      signed(row.delta_hours,'h'),signed(row.capacity_delta,'€'),note],[0],[1,2,3,4]);
+  }).join('');
+  return (result.gaps.length?'<div class="notice warn"><b>Comparación parcial</b><ul>'+
+    result.gaps.map(g=>'<li>'+esc(g)+'</li>').join('')+'</ul></div>':'')+
+    '<div class="pg12-metrics aunea-ui-mt-12">'+metrics.map(m=>auneaUiMetric(...m)).join('')+'</div>'+
+    '<h3 class="aunea-ui-mt-12">Detalle anual por actividad</h3><p class="field-help">Se mantienen el volumen y la frecuencia del AS-IS para comparar el trabajo de cada paso. Selecciona una actividad para consultar su diseño.</p>'+
+    auneaUiDataTable(['Actividad','Actual','Propuesto','Carga','Capacidad','Datos y supuestos'],rows,{id:'pg12ImpactTable'});
+}
+async function loadPg12Impact(button){
+  const panel=document.getElementById('pg12Impact');
+  if(!panel||button.disabled)return;
+  button.disabled=true;button.textContent='Calculando…';
+  try{
+    const e=currentEng(),data=await internalProjection(e,'design-economics',designEconomicsInput(e));
+    if(panel.isConnected)panel.innerHTML=pg12ImpactHtml(data);
+  }catch(err){
+    panel.innerHTML=auneaUiFeedbackMessage('warn',esc(err instanceof TypeError?
+      'No se pudo consultar la proyección. Comprueba el servidor y vuelve a intentarlo.':err.message));
+  }finally{button.disabled=false;button.textContent='Recalcular impacto anual';}
+}
+// [AUNEA-FE-PG12-IMPACT-624] END
 
 // [AUNEA-FE-PG12-OVERLAY-EVENTS-471] START
 // PURPOSE: Render both route layers in the same SVG, react to mode and selection.
@@ -385,6 +477,8 @@ function registerPg12Interactions(){
   },true);
   document.addEventListener('click',event=>{
     if(state.activePage!=='comparacion')return;
+    const impact=event.target?.closest?.('#pg12Calculate');
+    if(impact){loadPg12Impact(impact);return;}
     const design=event.target?.closest?.('[data-pg12-open-design]');
     if(design){
       const e=currentEng(),p=latestTobe(e),stepId=design.dataset.pg12OpenDesign;
@@ -411,6 +505,7 @@ function registerPg12Interactions(){
     __auneaPg12SelectedSource=id;
     const detail=document.getElementById('pg12SelectedDetail');
     if(detail)detail.innerHTML=tobeComparisonDetail(e,p,id);
+    if(node.closest('#pg12ImpactTable'))detail?.scrollIntoView?.({block:'center'});
     document.querySelectorAll('.pg12-native-map [data-pg12-source]').forEach(el=>{
       const selected=el.getAttribute('data-pg12-source')===id;
       el.classList.toggle('pg12-node-selected',selected);

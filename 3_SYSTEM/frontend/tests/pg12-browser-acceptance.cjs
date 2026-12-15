@@ -194,6 +194,18 @@ async function main(){
     assert.match(metricsText,/No disponible con evidencia suficiente/);
     if(diagnosticText)for(const v of diagnosticText)
       assert.ok(metricsText.includes(String(v)),'backend metric must match '+v);
+    // F2: missing estimates stay partial. All prices and TCO come from the server.
+    const impact=page.waitForResponse(r=>r.url().endsWith('/design-economics'));
+    await page.locator('#pg12Calculate').click();
+    const projection=await (await impact).json();
+    assert.equal(projection.delta_hours,null,JSON.stringify(projection).slice(0,200));
+    assert.equal(projection.rows[0].delta_hours,48);
+    await page.locator('#pg12ImpactTable').waitFor();
+    assert.match(await page.locator('#pg12Impact').innerText(),/Comparación parcial/);
+    await page.locator('.pg12-secondary [data-page="recomendacion"]').click();
+    assert.match(await page.locator('#content').innerText(),/Riesgo crítico R3/);
+    assert.equal(await page.locator('#costScope').count(),0);
+    await json(page,()=>setPage('comparacion'));
     const after=await json(page,()=>JSON.stringify(confirmedSnapshot(currentEng())));
     assert.equal(after,original,'PG12 must never change pinned AS-IS');
     const saved=await json(page,()=>JSON.stringify(latestTobe(currentEng())));
@@ -201,6 +213,7 @@ async function main(){
     await page.waitForFunction(()=>typeof currentEng==='function'&&currentEng()?.tobeProposals?.length);
     await json(page,()=>{state.activePage='comparacion';render();});
     await page.locator('.pg12-native-map .process-graph-board').waitFor();
+
     assert.equal(await json(page,()=>JSON.stringify(latestTobe(currentEng()))),saved,
       'read-only PG12 actions and reload must not modify reviewed TO-BE');
     assert.equal(await json(page,()=>JSON.stringify(confirmedSnapshot(currentEng()))),original);
@@ -260,6 +273,50 @@ async function main(){
     assert.equal(await page.locator('.pg12-native-map .process-graph-board').count(),0,
       'stale PG12 must not compare revised source with an old reviewed TO-BE');
     assert.match(await page.locator('#content').innerText(),/contiene cambios reales/);
+    // Independent four-step intake fixture. Preserve the critical-risk invoice gate above.
+    await page.evaluate(require('./pg11-journey-fixture.cjs'),{kind:'intake',caso:'unified-requests',backend});
+    await json(page,()=>{
+      const e=currentEng(),p=latestTobe(e);
+      p.items.forEach(it=>{it.transformation='Se mantiene'});
+      Object.assign(p.items[0],{transformation:'Se modifica',futureTime:'4 min',
+        futureTimeAssumption:'Hipótesis de piloto con formulario estructurado',
+        problemResolved:'Evitar el registro duplicado de los datos de entrada.',
+        controlsRisk:'Revisar la referencia de la petición antes de registrarla.'});
+      if(!advanceTobeStatus(e))throw Error(tobeReviewReadiness(e,p));
+      saveState('UAT F2 · solicitudes');setPage('comparacion');
+    });
+    const intakeResponse=page.waitForResponse(r=>r.url().endsWith('/design-economics'));
+    await page.locator('#pg12Calculate').click();
+    const intake=await (await intakeResponse).json();
+    assert.equal(intake.delta_hours,44,JSON.stringify(intake.gaps));
+    assert.equal(intake.rows[0].capacity_delta,1056);
+    await page.locator('#pg12ImpactTable').waitFor();
+    await page.locator('#toast.show').waitFor({state:'hidden'});
+    await page.locator('#pg12Impact').screenshot({path:path.join(evidence,'pg12-annual.png')});
+    const optimum=await json(page,()=>JSON.stringify(currentDiagnosticOutput(currentEng()).optimal_scenario));
+    await page.locator('.pg12-secondary [data-page="recomendacion"]').click();
+    const scope=page.locator('#costScope');
+    await scope.waitFor({timeout:4000});
+    for(const [field,value] of Object.entries({additional_effort_days:3,external_one_off_eur:200,
+        discount_or_credit_eur:100,support_monthly_eur:40,tool_cost_monthly_eur:10}))
+      await scope.locator('[name="'+field+'"]').fill(String(value));
+    for(const flag of await scope.locator('[type="checkbox"]').all())await flag.check();
+    const response=page.waitForResponse(r=>r.url().endsWith('/implementation-cost'));
+    await scope.locator('[type="submit"]').click();
+    const preview=await (await response).json();
+    assert.ok(preview.implementation,JSON.stringify(preview).slice(0,250));
+    assert.equal(preview.quote.one_off_eur,preview.implementation.daily_rate_eur*3+100);
+    assert.equal(preview.quote.tco_12m_eur,preview.quote.one_off_eur+600);
+    await page.locator('#costOutput details > summary').click();
+    await page.locator('#costOutput .internal-only').screenshot({path:path.join(evidence,'pg13-cost.png')});
+    await page.locator('#costOutput [data-cost-next]').click();
+    await page.locator('#saveCostScenario').click();
+    await page.getByText('Alternativa guardada.',{exact:true}).waitFor({timeout:5000});
+    assert.equal(await json(page,()=>JSON.stringify(currentDiagnosticOutput(currentEng()).optimal_scenario)),optimum);
+    assert.equal(await json(page,()=>currentEng().scenarioResults.at(-1).scenario_id),preview.scenario_id);
+    await page.reload();
+    await page.waitForFunction(()=>typeof currentEng==='function'&&currentEng()?.scenarioResults?.length);
+    assert.equal(await json(page,()=>currentEng().scenarioResults.at(-1).implementation.commercial_scope.additional_effort_days),3);
     assert.deepEqual(errors,[],'no uncaught runtime errors');
     console.log('PG12_CHROMIUM_ACCEPTANCE_PASS: native maps, SÍ/NO, selection, audit, backend metrics, immutable source, persistence, added/removed states');
     await context.close();

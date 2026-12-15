@@ -16,6 +16,7 @@ from .solution_models import SolutionSpecificationRequest, SolutionSpecification
 from .system_builder_models import SystemBuilderRequest
 from .orchestrator import Orchestrator
 from .design import ReviewedDesign
+from .design_economics import DesignEconomicsRequest
 from .execution import ImplementationDecision
 from .registry import rule_bundle_version, load_registry
 from .store import SQLiteStore
@@ -349,6 +350,27 @@ def saved_diagnostic(engagement_id):
 @app.get("/v1/engagements/{engagement_id}/diagnostic/latest")
 def latest_diagnostic(engagement_id: str):
     return saved_diagnostic(engagement_id)
+
+# [AUNEA-BE-ECONOMICS-API-623] START — Read-only projections over the current stored diagnosis.
+# SOURCE: DEC-034/050/052. INPUTS: design or CommercialScope. OUTPUTS: internal estimates.
+# SIDE_EFFECTS: no writes or publication. CHANGE_RISK: HIGH.
+@app.post("/v1/engagements/{engagement_id}/design-economics")
+def design_economics(engagement_id: str, payload: DesignEconomicsRequest):
+    try:
+        source, base = engine.studies.current(engagement_id)
+        return engine.diagnostics.project_design(source, base, payload)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+
+
+@app.post("/v1/engagements/{engagement_id}/implementation-cost")
+def implementation_cost(engagement_id: str, payload: ScenarioRequest):
+    try:
+        source, base = engine.studies.current(engagement_id)
+        return engine.diagnostics.preview_cost(source, base, payload)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+# [AUNEA-BE-ECONOMICS-API-623] END
 
 @app.post("/v1/scenarios/compare")
 def compare(payload: ComparePayload):

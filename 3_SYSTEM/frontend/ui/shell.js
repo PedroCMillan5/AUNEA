@@ -166,6 +166,7 @@ function postBind(){
   if(by('prevStage'))by('prevStage').onclick=()=>{const e=currentEng(),i=schema.flow.findIndex(x=>x.Stage_ID===e.stageId);if(i>0){e.stageId=schema.flow[i-1].Stage_ID;markDirty();render()}};
   if(by('nextStage'))by('nextStage').onclick=()=>{const e=currentEng(),i=schema.flow.findIndex(x=>x.Stage_ID===e.stageId);if(typeof blockStageAdvance==='function'&&blockStageAdvance(e))return;if(i<schema.flow.length-1){e.stageId=schema.flow[i+1].Stage_ID;markDirty();render()}};
   if(by('saveRecap'))by('saveRecap').onclick=()=>{currentEng().meetingRecap=by('meetingRecap').value;markDirty('Resumen final de reunión actualizado');toast('Resumen guardado en el estudio.')};
+  if(by('costScope')||by('saveCostScenario'))bindImplementationCost();
   if(by('newScenario'))by('newScenario').onclick=createScenario;
   if(by('compareOptions'))by('compareOptions').onclick=compareSolutionOptions;
   // Elegir una opción fija el escenario que se cotiza: el mismo índice que Cotización ya gobierna.

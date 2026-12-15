@@ -7,7 +7,7 @@ import uuid
 from .models import (
     ECONOMIC_CONTRACT_VERSION, EngagementInput, PainResult, EconomicResult, RiskResult, Recommendation,
     CapabilityRequirement, Quote, QuoteStatus, CoverageState, ScenarioRequest,
-    ScenarioResult, ScenarioAssumption, InputCoverageResult
+    ScenarioResult, ScenarioAssumption, InputCoverageResult, ImplementationCost
 )
 from .registry import table, by_id
 from .utils import level_rank, stable_hash
@@ -509,7 +509,7 @@ class PricingEngine:
             notes=[str(exc),"Canonical pricing is unavailable; no fallback price was applied."],
         )
 
-    def run(self, ctx: EngineContext, rec: Recommendation, risk: RiskResult, scope_override=None) -> Quote:
+    def run(self, ctx: EngineContext, rec: Recommendation, risk: RiskResult, scope_override=None, *, breakdown=None) -> Quote:
         scope=scope_override or ctx.engagement.commercial_scope
         maprow=self.action_product.get(rec.action_id,{})
         product=maprow.get("Primary_Product_ID") or None
@@ -524,15 +524,22 @@ class PricingEngine:
             elif product == "PROD-A-P1":
                 one=self._required_num(self.ref_price,"PR-A02","Reference_Price","Value")
             elif product == "PROD-A-P2":
-                one=scope.additional_effort_days*self._cfg_num("CFG-P02")
-                if one <= 0: notes.append("Optimization effort must be explicitly estimated.")
+                # This product is priced entirely by days. Add the effort once below.
+                one=0.0
+                if scope.additional_effort_days <= 0:
+                    notes.append("Optimization effort must be explicitly estimated.")
             else:
                 one=self._base(rec.functional_level_id)
             day_rate=self._cfg_num("CFG-P02")
         except PricingConfigurationError as exc:
             return self._blocked_configuration_quote(product,rec,exc)
-        one += scope.additional_effort_days*day_rate + scope.external_one_off_eur
-        if rec.ai_level_id == "I1": one += scope.ai_effort_days*day_rate
+        effort=scope.additional_effort_days*day_rate
+        ai=scope.ai_effort_days*day_rate if rec.ai_level_id == "I1" else 0.0
+        if breakdown is not None:
+            breakdown.update(base_eur=round(one,2), effort_eur=round(effort,2), ai_eur=round(ai,2),
+                             daily_rate_eur=day_rate,
+                             monthly_eur=round(scope.support_monthly_eur+scope.tool_cost_monthly_eur,2))
+        one += effort + scope.external_one_off_eur + ai
         one -= scope.discount_or_credit_eur
         one=max(0,one)
         recurring=max(0,scope.support_monthly_eur)
@@ -541,10 +548,12 @@ class PricingEngine:
         if not scope.scope_bounded: status=QuoteStatus.PROVISIONAL; notes.append("Scope/Definition of Done not fully bounded.")
         if product == "PROD-S-GEN" and not scope.integrations_known: status=QuoteStatus.PROVISIONAL; notes.append("Integrations are not fully known.")
         if not scope.tool_tco_current and product == "PROD-S-GEN": status=QuoteStatus.PROVISIONAL; notes.append("Tool/vendor TCO must be refreshed at quote date.")
-        if risk.residual_level == "R2" and rec.ai_level_id == "I2": status=QuoteStatus.MANUAL_REVIEW; notes.append("I2/R2 requires manual control and pricing review.")
-        if risk.residual_level == "R3" or rec.ai_level_id == "I3": status=QuoteStatus.BLOCKED; notes.append("Critical risk or I3 prevents automatic quote readiness.")
+        if product=="PROD-A-P2" and scope.additional_effort_days<=0:
+            status=QuoteStatus.PROVISIONAL
         if rec.ai_level_id == "I1" and scope.ai_effort_days <= 0:
             status=QuoteStatus.PROVISIONAL; notes.append("I1 requires explicit AI evaluation/configuration effort; no percentage uplift is used.")
+        if risk.residual_level == "R2" and rec.ai_level_id == "I2": status=QuoteStatus.MANUAL_REVIEW; notes.append("I2/R2 requires manual control and pricing review.")
+        if risk.residual_level == "R3" or rec.ai_level_id == "I3": status=QuoteStatus.BLOCKED; notes.append("Critical risk or I3 prevents automatic quote readiness.")
         return Quote(
             product_id=product, product_option_id=self._option(rec.functional_level_id,rec.ai_level_id),
             one_off_eur=round(one,2), recurring_monthly_eur=round(recurring,2), tool_cost_monthly_eur=round(tools,2),
@@ -645,7 +654,33 @@ class ScenarioComparator:
         status="COMPUTED"
         if req is not None and i != optimal_rec.ai_level_id:
             risk=RiskResult(inherent_level=baseline_risk.inherent_level,residual_level=baseline_risk.residual_level,status="RISK_REASSESS_REQUIRED",rationale="AI authority changed; residual risk cannot be auto-downgraded/upgraded.")
-        quote=self.pricing.run(ctx,rec,risk,scope)
+        implementation=None
+        if req and req.cost_source:
+            if req.cost_source.input_snapshot_hash != stable_hash(ctx.engagement.model_dump()):
+                raise ValueError("El alcance pertenece a otro diagnóstico.")
+            if not scope or not set(type(scope).model_fields).issubset(scope.model_fields_set):
+                raise ValueError("Completa todos los importes y condiciones de implantación.")
+            if (action,n,i)!=(optimal_rec.action_id,optimal_rec.functional_level_id,optimal_rec.ai_level_id):
+                raise ValueError("El alcance corresponde a otra recomendación.")
+            parts={}
+            quote=self.pricing.run(ctx,rec,risk,scope,breakdown=parts)
+            if not parts or quote.status==QuoteStatus.BLOCKED:
+                raise ValueError("No hay una cotización de implantación habilitada para esta acción.")
+            if quote.product_id=="PROD-A-P2" and not scope.additional_effort_days:
+                raise ValueError("Indica las jornadas de optimización.")
+            if i=="I1" and not scope.ai_effort_days:
+                raise ValueError("Indica las jornadas de configuración y evaluación de IA.")
+            if i!="I1" and scope.ai_effort_days:
+                raise ValueError("La recomendación vigente no incluye jornadas de IA asistida.")
+            if scope.discount_or_credit_eur > sum(parts[k] for k in ("base_eur","effort_eur","ai_eur"))+scope.external_one_off_eur:
+                raise ValueError("El descuento supera la inversión inicial.")
+            if not scope.data_migration_bounded and quote.status==QuoteStatus.READY:
+                quote.status=QuoteStatus.PROVISIONAL
+                quote.pricing_confidence="MEDIUM"
+                quote.notes.append("Pendiente de acotar la migración de datos.")
+            implementation=ImplementationCost(source=req.cost_source,commercial_scope=scope,**parts)
+        else:
+            quote=self.pricing.run(ctx,rec,risk,scope)
         cap_delta={"added":[],"removed":[]}
         delta={}
         if optimal is not None:
@@ -677,6 +712,8 @@ class ScenarioComparator:
             "assumptions": assumption_payload,
             "scope": scope.model_dump(mode="json") if scope is not None else None,
         }
+        if implementation:
+            scenario_key["cost_source"]=implementation.source.model_dump()
         scenario_id="SCN-"+stable_hash(scenario_key)[:20]
 
         # TCO-06 / SE-07: payback uses only explicit realized cash saving.
@@ -691,6 +728,6 @@ class ScenarioComparator:
             functional_level_id=n,ai_level_id=i,coverage_by_pain=coverage,capability_delta=cap_delta,
             economics=econ,risk=risk,quote=quote,assumptions=assumptions,
             assumption_set_hash=assumption_hash,payback_months=payback,
-            delta_vs_optimal=delta,status=status
+            delta_vs_optimal=delta,status=status,implementation=implementation
         )
     # [AUNEA-BE-SCEN-CALC-020] END

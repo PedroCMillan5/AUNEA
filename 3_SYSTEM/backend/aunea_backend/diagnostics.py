@@ -7,6 +7,7 @@ from .input_coverage import InputCoverageEngine, relational_integrity_issues
 from .pain_candidates import PainCandidateEngine
 from .registry import rule_bundle_version
 from .utils import stable_hash
+from .design_economics import project_design
 
 # [AUNEA-BE-ORCH-DIAG-010] START — Deterministic diagnostic orchestration
 # PURPOSE: Execute Pain → Economics → Risk → Recommendation → Pricing → Scenario in the fixed,
@@ -23,6 +24,7 @@ class DiagnosticRepository(Protocol):
 
 
 class Diagnostics:
+    project_design = staticmethod(project_design)
     project_time = staticmethod(project_session_time)
     reconcile_time = staticmethod(reconcile_session_time)
 
@@ -155,6 +157,12 @@ class Diagnostics:
         if self.store: self.store.save_output(result, engagement)
         return result
 
+    def preview_cost(self, engagement: EngagementInput, base: DiagnosticOutput, request: ScenarioRequest):
+        if not request.cost_source or not request.commercial_scope or request.assumptions:
+            raise ValueError("La vista previa requiere el alcance de implantación sin hipótesis de ahorro.")
+        return self.scenario.create(EngineContext(engagement), base.pain_results, base.economic_result,
+                                    base.risk_result, base.recommendation, base.quote, request, base.optimal_scenario)
+
     def compare(self, engagement: EngagementInput, request: ScenarioRequest, base: DiagnosticOutput | None = None) -> tuple[DiagnosticOutput, ScenarioResult]:
         # Legacy/internal callers may omit base and obtain a fresh deterministic diagnostic. External API
         # callers pass the already-shown DiagnosticOutput so an alternative can never silently shift the
@@ -175,6 +183,8 @@ class Diagnostics:
             saved = self.store.latest_output(engagement.engagement_id)
             if saved is not None and saved != base:
                 raise ValueError("El diagnóstico de origen cambió. Vuelve a calcular antes de comparar.")
+        if request.cost_source and self.store and self.store.latest_output(engagement.engagement_id) != base:
+            raise ValueError("La estimación requiere el diagnóstico guardado vigente.")
         ctx=EngineContext(engagement)
         compared=self.scenario.create(ctx,base.pain_results,base.economic_result,base.risk_result,base.recommendation,base.quote,request,base.optimal_scenario)
         self._run(engagement.engagement_id,"ScenarioComparator.Override", {"scenario":request.model_dump(),"base_input_snapshot_hash":base.input_snapshot_hash,"base_rule_bundle_version":base.rule_bundle_version}, compared.model_dump())

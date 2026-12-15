@@ -13,7 +13,153 @@ function funcLevelLabel(id){return businessLabel(schema.tables.REF_LEVEL_FUNC,'F
 function aiLevelLabel(id){return businessLabel(schema.tables.REF_LEVEL_AI,'AI_Level_ID',id,'ai_level')}
 function codedField(label,rawId,resolved){return `<div class="notice"><b>${esc(label)}</b><br>${esc(resolved)}${rawId?`<span class="internal-tag">${esc(rawId)}</span>`:''}</div>`}
 
-function recommendationPage(){const e=currentEng();if(!e)return noOfficial('Recomendación','La recomendación oficial sólo se muestra después de ejecutar el backend.');const o=currentDiagnosticOutput(e);if(!o)return noOfficial('Recomendación','El diagnóstico no existe o ya no corresponde al snapshot confirmado actual. Recalcula antes de continuar.');const r=o.recommendation||{},q=o.quote||{},record=typeof engagementOfRecord==='function'?engagementOfRecord(e):e,hot=(record.frictions||[]).filter(x=>x.status!=='SUPERSEDED').sort((a,b)=>Number(b.impact||0)-Number(a.impact||0)).slice(0,5);return pageTop('Recomendación','Recap de la reunión + recomendación estructurada del backend.',`<button class="btn" data-page="resultados">Ver resultados</button>`)+section('Recomendación óptima','La acción óptima no se sobrescribe; las alternativas se crean como escenarios.',`<div class="grid g4">${codedField('Acción',r.action_id,actionLabel(r.action_id))}${codedField('Nivel funcional',r.functional_level_id,funcLevelLabel(r.functional_level_id))}${codedField('IA',r.ai_level_id,aiLevelLabel(r.ai_level_id))}<div class="notice"><b>Precio base</b><br>${q.status==='BLOCKED'?'Sin precio autorizado':q.one_off_eur==null?'No disponible':eur(q.one_off_eur)}</div></div>${state.uiMode==='INTERNAL'?`<div class="notice info aunea-ui-mt-12"><strong>Racional interno:</strong> ${(r.rationale||[]).map(esc).join(' · ')||'Sin racional adicional.'}</div>`:''}`)+section('Puntos calientes','Se muestran desde las fricciones capturadas.',`<div class="result-list">${hot.map(x=>`<div class="result-item"><b>${esc(labelFrom('OS_FRICTION_TYPE',x.friction_type))}</b><p>${esc(x.observable_signal)} · Impacto ${esc(x.impact||'—')}/5</p></div>`).join('')||auneaEmptyMessage('Sin fricciones priorizadas.')}</div>`)+section('Resumen final de la reunión','Texto de devolución editable para cerrar la conversación sin perder el hilo.',`<textarea id="meetingRecap" class="aunea-ui-recap-input">${esc(e.meetingRecap||buildRecap(e,o))}</textarea>`,`<button class="btn btn-outline" id="saveRecap">Guardar resumen</button>`)}
+// [AUNEA-FE-PG13-IMPLEMENTATION-625] START — Scope editor and explicit PG14 handoff.
+// SOURCE: DEC-026/034/052, Architecture PG13/14. INPUTS: governed CommercialScope controls.
+// OUTPUTS: internal server quote preview, optional saved alternative. SIDE_EFFECTS: writes only
+// on explicit save in Escenarios. No selection, publication, or change to the optimal scenario.
+// CHANGE_RISK: HIGH.
+let implementationPreview=null;
+function currentImplementation(e){
+  const source=designCostSource(e);
+  if(!source||state.uiMode!=='INTERNAL')return null;
+  const key=JSON.stringify([e.id,state.backendUrl,designEconomicsInput(e)]);
+  const saved=(e.scenarioResults||[]).findLast(s=>s.implementation&&
+    Object.entries(source).every(([k,v])=>s.implementation.source[k]===v));
+  return {source,key,saved,draft:implementationPreview?.key===key?implementationPreview:null};
+}
+function costBreakdown(s){
+  if(!s?.implementation||state.uiMode!=='INTERNAL')return '';
+  const c=s.implementation,q=s.quote,scope=c.commercial_scope;
+  if(!q||q.status==='BLOCKED')return auneaUiFeedbackMessage('warn','Cotización bloqueada.');
+  const metrics=[
+    ['Inversión inicial',q.one_off_eur,'Incluye los gastos externos y el crédito declarado'],
+    ['Coste mensual',c.monthly_eur,'Soporte y herramientas'],
+    ['Coste a 12 meses',q.tco_12m_eur,'Implantación y primer año'],
+    ['Coste a 36 meses',q.tco_36m_eur,'Implantación y tres años']
+  ];
+  const lines=[
+    ['Base del servicio',q.product_id==='PROD-A-P2'?'Se valora por jornadas':'Catálogo vigente',c.base_eur],
+    ['Trabajo de implantación',num(scope.additional_effort_days)+(scope.additional_effort_days===1?' jornada':' jornadas')+' × '+eur(c.daily_rate_eur),c.effort_eur],
+    ...(s.ai_level_id==='I1'?[['Configuración y evaluación de IA',num(scope.ai_effort_days)+(scope.ai_effort_days===1?' jornada':' jornadas')+' × '+eur(c.daily_rate_eur),c.ai_eur]]:[]),
+    ['Gastos externos','Pago único',scope.external_one_off_eur],
+    ['Descuento o crédito','Se descuenta de la inversión',-scope.discount_or_credit_eur||0],
+    ['Soporte','Mensual',scope.support_monthly_eur],
+    ['Herramientas','Mensual',scope.tool_cost_monthly_eur]
+  ];
+  const pending=[
+    !scope.scope_bounded&&'Delimitar el alcance y los criterios de aceptación.',
+    !scope.data_migration_bounded&&'Acotar la migración de datos.',
+    !scope.integrations_known&&'Revisar las integraciones.',
+    !scope.tool_tco_current&&'Comprobar el coste vigente de las herramientas.',
+    q.status==='MANUAL_REVIEW'&&'Revisar el riesgo y las condiciones comerciales.'
+  ].filter(Boolean);
+  return '<div class="internal-only"><h3>'+esc(s.scenario_name)+'</h3>'+
+    '<p class="field-help">'+esc(({READY:'Calculado',PROVISIONAL:'Provisional',MANUAL_REVIEW:'Revisión manual'})[q.status]||'Pendiente')+
+    ' · Estimación interna del coste para el cliente. La publicación del precio requiere autorización.</p>'+
+    '<div class="grid g4">'+metrics.map(([label,value,note])=>auneaUiMetric(label,value==null?'Pendiente':eur(value),note,'overview')).join('')+'</div>'+
+    (pending.length?'<p class="notice warn">'+pending.map(esc).join(' ')+'</p>':'')+
+    '<details class="step-group aunea-ui-mt-12"><summary>Desglose de la inversión y los gastos mensuales</summary>'+
+    auneaUiDataTable(['Concepto','Base de cálculo','Importe'],lines.map(([label,basis,value])=>
+      auneaUiTableRow([label,basis,eur(value)],[],[2])).join(''))+'</details></div>';
+}
+function implementationEditor(e,o){
+  if(state.uiMode!=='INTERNAL'||typeof designCostSource!=='function')return '';
+  const ctx=currentImplementation(e);
+  if(!ctx)return section('Coste de implantación','Requiere un diseño revisado y un diagnóstico vigente.',
+    '<button class="btn btn-outline" data-page="tobe">Revisar TO-BE</button>');
+  const product=o.quote?.product_id;
+  if(o.quote?.status==='BLOCKED')return section('Coste de implantación',
+    o.risk_result?.residual_level==='R3'?'Riesgo crítico R3. La cotización automática está bloqueada. Revisa los controles con el responsable antes de presupuestar.':
+    'Cotización bloqueada. Revisa la recomendación y la configuración de precios.',
+    '<button class="btn btn-outline" data-page="comparacion">Consultar impacto operativo</button>');
+  if(!['PROD-S-GEN','PROD-A-P2'].includes(product))
+    return section('Coste de implantación','La recomendación vigente no dispone de una implantación cotizable.',
+      '<button class="btn btn-outline" data-page="escenarios">Consultar alternativas</button>');
+  const previous=ctx.draft?.result||ctx.saved;
+  const values=previous?.implementation?.commercial_scope||e.commercialScope||{};
+  const field=(key,label)=>'<div class="field"><label for="cost_'+key+'">'+label+'</label>'+
+    '<input id="cost_'+key+'" name="'+key+'" type="number" step="0.01" min="0" required placeholder="Pendiente" value="'+attr(values[key]??'')+'"></div>';
+  const flag=(key,title)=>'<label class="check"><input name="'+key+'" type="checkbox"'+(values[key]===true?' checked':'')+'> '+title+'</label>';
+  return section('Coste de implantación','TO-BE v'+ctx.source.tobe_version+' · Incluye solo los importes de la solución propuesta. Indica 0 cuando hayas comprobado que un concepto no aplica.',
+    '<form id="costScope" class="internal-only"><div class="form-grid">'+
+      field('additional_effort_days',product==='PROD-A-P2'?'Jornadas de optimización':'Jornadas adicionales a la base')+
+      (o.recommendation.ai_level_id==='I1'?field('ai_effort_days','Jornadas específicas de IA'):'')+
+      field('external_one_off_eur','Gastos externos iniciales (€)')+field('discount_or_credit_eur','Descuento o crédito (€)')+
+      field('support_monthly_eur','Soporte (€/mes)')+field('tool_cost_monthly_eur','Herramientas (€/mes)')+
+      '</div><p class="field-help">Marca solo lo que hayas comprobado. Las condiciones restantes quedarán pendientes.</p>'+
+      '<div class="form-grid">'+flag('scope_bounded','Alcance delimitado')+flag('integrations_known','Integraciones identificadas')+
+      flag('data_migration_bounded','Migración acotada o innecesaria')+flag('tool_tco_current','Coste de herramientas actualizado')+'</div>'+
+      '<button class="btn btn-primary aunea-ui-mt-12" type="submit">Calcular implantación</button></form>'+
+      '<div id="costOutput" aria-live="polite">'+(previous?costBreakdown(previous)+costNextAction():'')+'</div>');
+}
+function costNextAction(){
+  return '<button type="button" class="btn btn-outline aunea-ui-mt-12" data-cost-next>Continuar a escenarios</button>';
+}
+function implementationScenario(e){
+  if(state.uiMode!=='INTERNAL'||typeof designCostSource!=='function')return '';
+  const ctx=currentImplementation(e);
+  if(!ctx?.draft)return '';
+  const saved=(e.scenarioResults||[]).some(s=>s.scenario_id===ctx.draft.result.scenario_id);
+  return section('Implantación del diseño revisado','Estimación de la recomendación actual. Guardarla conserva el óptimo y la selección anterior.',
+    costBreakdown(ctx.draft.result)+(saved?'<p role="status">Alternativa guardada.</p>':
+    '<button class="btn btn-primary" id="saveCostScenario">Guardar como alternativa</button>')+
+    ' <button class="btn btn-outline" data-page="recomendacion">Ajustar alcance</button>');
+}
+function bindImplementationCost(){
+  const form=document.getElementById('costScope'),output=document.getElementById('costOutput');
+  if(form){
+    const original=currentImplementation(currentEng());
+    let revision=0;
+    form.oninput=()=>{revision++;implementationPreview=null;output.textContent='Vuelve a calcular para actualizar los importes.';};
+    output.onclick=ev=>{if(ev.target.closest('[data-cost-next]'))setPage('escenarios');};
+    form.onsubmit=async ev=>{
+      ev.preventDefault();
+      const seq=++revision,button=form.querySelector('button[type="submit"]');
+      const e=currentEng(),ctx=currentImplementation(e);
+      if(!ctx||ctx.key!==original.key){output.textContent='El diseño ha cambiado. Abre de nuevo la recomendación.';return;}
+      const scope={ai_effort_days:0};
+      for(const field of form.querySelectorAll('input[name]'))
+        scope[field.name]=field.type==='checkbox'?field.checked:field.valueAsNumber;
+      const request={scenario_name:'Implantación · TO-BE v'+ctx.source.tobe_version,
+        commercial_scope:scope,cost_source:ctx.source};
+      button.disabled=true;implementationPreview=null;output.textContent='Calculando implantación…';
+      try{
+        const result=await internalProjection(e,'implementation-cost',request);
+        if(!form.isConnected||seq!==revision)return;
+        implementationPreview={key:ctx.key,result,request};
+        output.innerHTML=costBreakdown(result)+costNextAction();
+        output.scrollIntoView?.({block:'nearest'});
+      }catch(err){
+        if(seq===revision)output.textContent=err instanceof TypeError?'Comprueba la conexión al servidor.':err.message;
+      }finally{button.disabled=false;}
+    };
+  }
+  const save=document.getElementById('saveCostScenario');
+  if(save)save.onclick=async()=>{
+    const e=currentEng(),draft=currentImplementation(e)?.draft;
+    if(!draft||save.disabled)return;
+    save.disabled=true;
+    try{
+      const result=await requestScenario(e,currentDiagnosticOutput(e),draft.request);
+      const live=currentEng();
+      if(currentImplementation(live)?.draft!==draft||result.scenario_id!==draft.result.scenario_id||
+          JSON.stringify(result.quote)!==JSON.stringify(draft.result.quote))
+        throw Error('La estimación cambió. Recalcula la implantación.');
+      const previous=live.scenarioResults||[];
+      if(!previous.some(s=>s.scenario_id===result.scenario_id)){
+        live.scenarioResults=[...previous,result];
+        if(!saveState('Guardar alternativa de implantación')){
+          live.scenarioResults=previous;
+          throw Error('No se pudo guardar la alternativa en el estudio.');
+        }
+      }
+      render();
+    }catch(err){toast(err.message);save.disabled=false;}
+  };
+}
+// [AUNEA-FE-PG13-IMPLEMENTATION-625] END
+
+function recommendationPage(){const e=currentEng();if(!e)return noOfficial('Recomendación','La recomendación oficial sólo se muestra después de ejecutar el backend.');const o=currentDiagnosticOutput(e);if(!o)return noOfficial('Recomendación','El diagnóstico no existe o ya no corresponde al snapshot confirmado actual. Recalcula antes de continuar.');const r=o.recommendation||{},q=o.quote||{},record=typeof engagementOfRecord==='function'?engagementOfRecord(e):e,hot=(record.frictions||[]).filter(x=>x.status!=='SUPERSEDED').sort((a,b)=>Number(b.impact||0)-Number(a.impact||0)).slice(0,5);return pageTop('Recomendación','Recap de la reunión + recomendación estructurada del backend.',`<button class="btn" data-page="resultados">Ver resultados</button>`)+section('Recomendación óptima','La acción óptima no se sobrescribe; las alternativas se crean como escenarios.',`<div class="grid g4">${codedField('Acción',r.action_id,actionLabel(r.action_id))}${codedField('Nivel funcional',r.functional_level_id,funcLevelLabel(r.functional_level_id))}${codedField('IA',r.ai_level_id,aiLevelLabel(r.ai_level_id))}<div class="notice"><b>Precio base</b><br>${q.status==='BLOCKED'?'Sin precio autorizado':q.product_id==='PROD-A-P2'&&q.status==='PROVISIONAL'&&!q.one_off_eur?'Faltan jornadas':q.one_off_eur==null?'No disponible':eur(q.one_off_eur)}</div></div>${state.uiMode==='INTERNAL'?`<div class="notice info aunea-ui-mt-12"><strong>Racional interno:</strong> ${(r.rationale||[]).map(esc).join(' · ')||'Sin racional adicional.'}</div>`:''}`)+implementationEditor(e,o)+section('Puntos calientes','Se muestran desde las fricciones capturadas.',`<div class="result-list">${hot.map(x=>`<div class="result-item"><b>${esc(labelFrom('OS_FRICTION_TYPE',x.friction_type))}</b><p>${esc(x.observable_signal)} · Impacto ${esc(x.impact||'—')}/5</p></div>`).join('')||auneaEmptyMessage('Sin fricciones priorizadas.')}</div>`)+section('Resumen final de la reunión','Texto de devolución editable para cerrar la conversación sin perder el hilo.',`<textarea id="meetingRecap" class="aunea-ui-recap-input">${esc(e.meetingRecap||buildRecap(e,o))}</textarea>`,`<button class="btn btn-outline" id="saveRecap">Guardar resumen</button>`)}
 function buildRecap(e,o){const record=typeof engagementOfRecord==='function'?engagementOfRecord(e):e,c=companyById(e.companyId),fs=(record.frictions||[]).filter(x=>x.status!=='SUPERSEDED').slice(0,4).map(x=>labelFrom('OS_FRICTION_TYPE',x.friction_type)).join(', ');return `Hemos revisado con ${c?.name||'el cliente'} el proceso ${record.answers?.DF011||e.title}. El flujo actual se ha estructurado en ${(record.processSteps||[]).filter(x=>x.status!=='SUPERSEDED').length} pasos y las principales fricciones identificadas son: ${fs||'pendientes de priorizar'}. La recomendación del motor es ${actionLabel(o.recommendation?.action_id)}, con nivel ${funcLevelLabel(o.recommendation?.functional_level_id)} e inteligencia ${aiLevelLabel(o.recommendation?.ai_level_id)}. Antes de cerrar propuesta deben revisarse las evidencias y gaps indicados.`}
 function noOfficial(title,msg){return pageTop(title,msg,`<button class="btn" data-page="diagnostico">Volver al diagnóstico</button>`)+auneaEmptyState('Resultado oficial pendiente','Conecta AUNEA Backend y calcula el diagnóstico. La interfaz no reproduce reglas de negocio en JavaScript.')}
 
@@ -37,6 +183,7 @@ function scenariosPage(){
 
   return pageTop('Escenarios','Qué resuelve, qué exige, qué riesgo deja y qué cuesta cada forma de resolverlo.',
       action+`<button class="btn" id="newScenario">Crear alternativa a medida</button>`)
+    +implementationScenario(e)
     +section('Las tres formas de resolverlo',
       'El mismo alcance funcional, tres niveles de inteligencia. Cobertura, riesgo y precio los calcula el motor sobre el snapshot confirmado; la interfaz no estima nada.',
       `<div class="option-grid">${options.map(x=>solutionOptionColumn(e,o,x)).join('')}</div>`
@@ -48,6 +195,7 @@ function scenariosPage(){
     +`<div class="internal-only">${section('Biblioteca interna','Consulta de productos, niveles y acciones; la cotización final sigue el backend.',libraryHtml())}</div>`;
 }
 function scenarioBody(s){
+  if(s?.implementation)return costBreakdown(s);
   if(!s)return'<p>—</p>';
   const econ=s.economics||{},assumptions=s.assumptions||[],econReady=econ.status&&econ.status!=='NOT_CALCULATED'&&assumptions.length>0;
   const has=(...keys)=>assumptions.some(a=>keys.some(k=>a[k]!==null&&a[k]!==undefined));
@@ -61,7 +209,7 @@ function scenarioBody(s){
     <div class="scenario-kpi"><small>Ahorro de caja declarado</small><b>${money('realized_cash_saving_eur_annual','realized_cash_saving_eur_annual')}</b></div>
     <div class="scenario-kpi"><small>Payback</small><b>${s.payback_months==null?'No calculado':num(s.payback_months)+' meses'}</b></div>`
     :`<div class="scenario-kpi"><small>Mejora económica del escenario</small><b>No calculada</b><span>Sin hipótesis futura cuantificada; ningún cero indica tiempo TO-BE.</span></div>`;
-  const price=s.quote?.status==='BLOCKED'?'Sin precio autorizado':s.quote?.one_off_eur==null?'No disponible':eur(s.quote.one_off_eur);
+  const price=s.quote?.status==='BLOCKED'?'Sin precio autorizado':s.quote?.product_id==='PROD-A-P2'&&s.quote.status==='PROVISIONAL'&&!s.quote.one_off_eur?'Faltan jornadas':s.quote?.one_off_eur==null?'No disponible':eur(s.quote.one_off_eur);
   return `<div class="scenario-kpis"><div class="scenario-kpi"><small>Acción</small><b>${esc(actionLabel(s.action_id))}</b><span class="internal-tag">${esc(s.action_id||'—')}</span></div><div class="scenario-kpi"><small>Nivel</small><b>${esc(funcLevelLabel(s.functional_level_id))} / ${esc(aiLevelLabel(s.ai_level_id))}</b><span class="internal-tag">${esc(s.functional_level_id||'—')} / ${esc(s.ai_level_id||'—')}</span></div><div class="scenario-kpi"><small>Precio</small><b>${price}</b></div><div class="scenario-kpi"><small>Riesgo</small><b>${s.risk?.residual_level?esc(engineLabel('risk_level',s.risk.residual_level)):'—'}</b></div>${econHtml}</div>`;
 }
 function libraryHtml(){const products=schema.tables.REF_PRODUCT||[],levels=schema.tables.REF_LEVEL_FUNC||[],ais=schema.tables.REF_LEVEL_AI||[];return `<div class="internal-only"><div class="grid g3"><div><b>Productos</b><div class="field-help">${products.map(x=>esc(x.Product_Name)).join('<br>')}</div></div><div><b>Niveles funcionales</b><div class="field-help">${levels.map(x=>esc(x.Name)).join('<br>')}</div></div><div><b>Inteligencia</b><div class="field-help">${ais.map(x=>esc(x.Name)).join('<br>')}</div></div></div></div>`}
@@ -101,7 +249,7 @@ async function requestScenario(e,o,scenario){
 // promesa que no es la suya. Si falta, se calcula; nunca se sustituye.
 function solutionOptionResult(e,o,option){
   const all=[o?.optimal_scenario,...(e?.scenarioResults||[])].filter(Boolean);
-  return all.find(s=>s.ai_level_id===option.aiId&&s.action_id===option.actionId)||null;
+  return all.find(s=>!s.implementation&&s.ai_level_id===option.aiId&&s.action_id===option.actionId)||null;
 }
 // Las tres se calculan al mismo nivel funcional que recomienda el motor, para que la comparación sea
 // entre inteligencias y no entre alcances distintos. Si no hay recomendación, se deja que decida el
@@ -135,6 +283,7 @@ async function compareSolutionOptions(){
 // cotización rompe el hilo entre decidir y poner precio. Las alternativas a medida sí se numeran,
 // porque no tienen nombre propio en el catálogo.
 function quoteScenarioName(scenario,index){
+  if(scenario?.implementation)return scenario.scenario_name+' · '+(index+1);
   const option=solutionOptionCatalogue().find(x=>
     x.aiId===scenario?.ai_level_id&&x.actionId===scenario?.action_id);
   return option?solutionOptionLabel(option.aiId):`Alternativa ${index+1}`;
@@ -160,6 +309,7 @@ function solutionOptionColumn(e,o,option){
   // Precio sólo si lo da el motor. Ni estimaciones ni ceros.
   const price=!r?'<span class="field-help">Pendiente de calcular</span>'
     :r.quote?.status==='BLOCKED'?'<span class="field-help">Sin precio autorizado</span>'
+    :r.quote?.product_id==='PROD-A-P2'&&r.quote.status==='PROVISIONAL'&&!r.quote.one_off_eur?'<span class="field-help">Faltan jornadas</span>'
     :r.quote?.one_off_eur==null?'<span class="field-help">No disponible</span>'
     :`<b>${eur(r.quote.one_off_eur)}</b>${r.payback_months!=null?`<span class="field-help">Retorno en ${num(r.payback_months)} meses</span>`:''}`;
   const pick=r?`<button class="btn btn-small ${chosen?'btn-primary':'btn-outline'}" data-pick-option="${attr(option.aiId)}">${chosen?'Opción elegida':'Elegir esta opción'}</button>`:'';
@@ -263,6 +413,6 @@ function quotePage(){const e=currentEng();if(!e) return noOfficial('Cotización'
   // Pricing puede bloquear o simplemente no devolver importe. Un importe ausente mostrado como
   // 0 € afirma un precio que nadie ha autorizado, así que se dice con la misma fórmula que
   // Escenarios y Recomendación.
-  const money=v=>q.status==='BLOCKED'?'Sin precio autorizado':v==null?'No disponible':eur(v);
+  const money=v=>q.status==='BLOCKED'?'Sin precio autorizado':q.product_id==='PROD-A-P2'&&q.status==='PROVISIONAL'&&!q.one_off_eur?'Faltan jornadas':v==null?'No disponible':eur(v);
   return pageTop('Cotización','Selecciona qué escenario cotizar. La recomendación óptima sigue siendo inmutable.',`<button class="btn" id="printQuote">Descargar PDF</button><button class="btn btn-primary" id="createProject">Crear proyecto</button>`)+section('Escenario a cotizar','Puedes usar la recomendación o una alternativa calculada.',`<div class="field">${auneaSelectControl('quoteScenario',scenarios.map((s,i)=>({value:String(i),label:s.name})),String(sel),{placeholder:'Selecciona escenario'})}</div><div class="grid g4 aunea-ui-mt-14"><div class="card metric"><small>One-off</small><strong>${money(q.one_off_eur)}</strong></div><div class="card metric"><small>Recurrente</small><strong>${q.status==='BLOCKED'||q.recurring_monthly_eur==null?money(q.recurring_monthly_eur):eur(q.recurring_monthly_eur)+'/m'}</strong></div><div class="card metric"><small>TCO 12m</small><strong>${money(q.tco_12m_eur)}</strong></div><div class="card metric"><small>Estado</small><strong class="aunea-ui-metric-status">${q.status?esc(engineLabel('quote_status',q.status)):'—'}</strong></div></div>`)+`<div class="internal-only">${section('Biblioteca de productos y niveles','Consulta interna para preparar escenarios; no sustituye Pricing Engine.',libraryHtml())}</div>`}
 // [AUNEA-FE-RESULTS-OFFICIAL-PAGES-410] END

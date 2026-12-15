@@ -8,7 +8,7 @@
 from __future__ import annotations
 from enum import Enum
 from typing import Any, Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_serializer
 
 class PainState(str, Enum):
     CONFIRMED = "CONFIRMED"
@@ -103,12 +103,12 @@ class CommercialScope(BaseModel):
     integrations_known: bool = False
     data_migration_bounded: bool = True
     tool_tco_current: bool = False
-    support_monthly_eur: float = 0.0
-    additional_effort_days: float = 0.0
-    ai_effort_days: float = 0.0
-    external_one_off_eur: float = 0.0
-    tool_cost_monthly_eur: float = 0.0
-    discount_or_credit_eur: float = 0.0
+    support_monthly_eur: float = Field(default=0.0, ge=0, allow_inf_nan=False)
+    additional_effort_days: float = Field(default=0.0, ge=0, allow_inf_nan=False)
+    ai_effort_days: float = Field(default=0.0, ge=0, allow_inf_nan=False)
+    external_one_off_eur: float = Field(default=0.0, ge=0, allow_inf_nan=False)
+    tool_cost_monthly_eur: float = Field(default=0.0, ge=0, allow_inf_nan=False)
+    discount_or_credit_eur: float = Field(default=0.0, ge=0, allow_inf_nan=False)
 
 class EngagementInput(BaseModel):
     engagement_id: str
@@ -221,7 +221,29 @@ class Quote(BaseModel):
     pricing_confidence: str = "MEDIUM"
     notes: list[str] = Field(default_factory=list)
 
+# [AUNEA-BE-SCOPE-BINDING-621] START — Internal scenario trace, not a second price list.
+# PURPOSE: Bind an implementation estimate to the reviewed design and saved diagnosis.
+# SOURCE: Architecture PG13/14, DEC-026/034/052. INPUTS: scope and technical references.
+# OUTPUTS: cost composition for the consultant. SIDE_EFFECTS: none. CHANGE_RISK: HIGH.
+class CostSource(BaseModel):
+    source_snapshot_version: int = Field(ge=1)
+    tobe_version: int = Field(ge=1)
+    input_snapshot_hash: str = Field(min_length=1)
+
+
+class ImplementationCost(BaseModel):
+    source: CostSource
+    commercial_scope: CommercialScope
+    base_eur: float
+    effort_eur: float
+    ai_eur: float
+    monthly_eur: float
+    daily_rate_eur: float
+
+
+# [AUNEA-BE-SCOPE-BINDING-621] END
 class ScenarioRequest(BaseModel):
+    cost_source: CostSource | None = None
     scenario_name: str
     action_id: str | None = None
     functional_level_id: Literal["N1","N2","N3","N4"] | None = None
@@ -253,6 +275,15 @@ class ScenarioResult(BaseModel):
     payback_months: float | None = None
     delta_vs_optimal: dict[str, Any] = Field(default_factory=dict)
     status: str = "COMPUTED"
+    implementation: ImplementationCost | None = None
+
+    @model_serializer(mode="wrap")
+    def serialize_scenario(self, handler):
+        # Keep previous diagnostic and approval fingerprints byte-compatible.
+        data = handler(self)
+        if self.implementation is None:
+            data.pop("implementation", None)
+        return data
 
 # [AUNEA-BE-SCEN-MODEL-010] END
 

@@ -52,6 +52,11 @@ class Publication:
             raise ValueError("Faltan las referencias de la revisión aprobada.")
         if diagnostic != saved or not self.store.matches_scenario(saved, request.selected_scenario):
             raise ValueError("La revisión no coincide con el diagnóstico o escenario guardado.")
+        estimate = request.selected_scenario.implementation
+        if estimate and (estimate.source.input_snapshot_hash != saved.input_snapshot_hash
+                         or estimate.source.source_snapshot_version != request.snapshot_version
+                         or estimate.source.tobe_version != request.tobe_version):
+            raise ValueError("La estimación de implantación corresponde a otra revisión del diseño.")
         if request.include_price and not request.price_authorized(request.selected_scenario):
             raise ValueError("La cotización todavía no permite mostrar el precio.")
 

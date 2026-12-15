@@ -50,6 +50,17 @@ El caso sintético de facturas usa los seis pasos completos de `uat/cases/invoic
 
 **Alcance del cierre técnico.** Queda pendiente la aceptación de uso de Pedro. El estado del piloto es REVIEWED. La integración con el ERP, los permisos, la operativa con datos de clientes y los resultados económicos requieren validación propia. El expediente de prueba permanece fuera de producción. F2 comienza con el cálculo económico de magnitudes comparables en servidor.
 
+## F2 · Impacto anual e implantación · 15/12/2026 · REVIEW
+
+1. **Datos.** Las referencias de origen son el diagnóstico vigente y el TO-BE revisado. El servidor recupera DF021, DF022, pasos, fricciones, tarifas y evidencias del estudio. Los importes de implantación corresponden al alcance interno de la recomendación. Nunca se solicitan durante la entrevista.
+2. **Cálculo.** Las horas se ponderan por volumen, fracción de casos y repeticiones del paso. Si se mantiene expresamente una actividad sin otra estimación, se conserva su tiempo. Los cambios requieren minutos y supuesto. Los aumentos de carga conservan su signo. La tarifa debe ser única y contar con evidencia para el rol correspondiente. La capacidad se distingue de la espera, el retrabajo, los gastos en herramientas, las pérdidas directas y el ahorro de caja.
+3. **Comparabilidad.** Si cambia la estructura, faltan frecuencias, hay solapamientos o existe trabajo adicional sin proyección futura, las filas representan sensibilidades con el tráfico de origen. Se suspende el total afectado. Los tiempos de espera y retrabajo del AS-IS se informan por separado hasta disponer de hipótesis futuras específicas. No se convierte una actividad retirada en cero minutos.
+4. **PG12.** En «Impacto económico», pulsa «Calcular impacto anual». Consulta el motivo de cada dato pendiente y abre el paso para revisar la hipótesis. Una versión anterior del diagnóstico requiere recalcular en PG10.
+5. **PG13.** En «Coste de implantación», introduce las jornadas de ejecución, las de IA asistida si corresponden, los gastos externos, el crédito, el soporte y las herramientas. Valida alcance, integración, migración y vigencia de costes según la evidencia disponible. El motor de precios calcula la inversión, el recurrente y los totales a 12 y 36 meses. La optimización sobre herramienta existente computa las jornadas una sola vez. Las tarifas se leen del catálogo vigente.
+6. **PG14.** «Continuar a escenarios» muestra la vista previa. «Guardar como alternativa» conserva el cálculo con sus fuentes y su desglose sin seleccionar ni autorizar un precio para el cliente. La vista previa se descarta al recargar si no se ha guardado. Un cambio de versión impide aprobar el presupuesto anterior con el nuevo diseño.
+
+El importe de implantación es la estimación para el cliente. La comparación de varias soluciones y la recuperación con caja acreditada pertenecen a F3. El coste interno de entrega, margen de AUNEA y precio autorizado corresponden a F4. Los importes de las pruebas son sintéticos.
+
 ## Referencias
 
 [Reglas](../PROJECT_RULES.md) · [Índice técnico](../CODE_BLOCK_INDEX.md) · [Arquitectura de partida](AUNEA_INTERNAL_FASE4_20261214.md) · [Simulador v1.14, apartados 36–41](https://docs.google.com/document/d/1aPc5BIKBxvhsxJQIt-MkgQPEJWUX9PaJuxU2h2bh3SM/edit) · [DEC-034, 041, 048, 050, 052, 054, 055, 065, 068, 074 y 075](https://docs.google.com/document/d/1OU8K48Dh4tEHmZYKDKllujcIxlPk7xKKvsh0LspbBuk/edit).

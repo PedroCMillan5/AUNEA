@@ -10,6 +10,9 @@ function reviewSources(e) {
   const scenario=[output?.optimal_scenario,...(e?.scenarioResults||[])][e?.selectedScenarioIndex??0];
   if(!snap||!tobe||tobe.sourceSnapshotVersion!==snap.version||!output||!scenario) return null;
   if(output.engagement_id && output.engagement_id!==e.id)return null;
+  const estimate=scenario.implementation?.source;
+  if(estimate&&(estimate.input_snapshot_hash!==output.input_snapshot_hash||
+      estimate.tobe_version!==tobe.version||estimate.source_snapshot_version!==snap.version))return null;
   // Same version numbers alone cannot detect an in-place edit after recovery.
   return {snapshotVersion:snap.version,tobeVersion:tobe.version,output,scenario,
     snapshot:snap,design:tobe,process:snap.answers?.DF011||e.title||'',
