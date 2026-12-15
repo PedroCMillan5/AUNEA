@@ -92,6 +92,16 @@ test('single UAT loads complete, traverses PG01-PG09 and hands off to internal w
  const saved=w.localStorage.getItem('aunea_internal_v1');
  assert.ok(saved,'single UAT must persist');
  const reloaded=buildRuntime(saved);
+ // The fixture omits boot.js. Exercise its real migrations on both the current
+ // shape and old UAT metadata while keeping PG09's sealed record untouched.
+ const seal=reloaded.run('JSON.stringify(confirmedSnapshot(currentEng()))');
+ reloaded.run('migrateLoadedState()');
+ assert.ok(reloaded.run('hasConfirmedSnapshot(currentEng())'));
+ reloaded.run("currentEng().answerDetails.DF074__step=currentEng().processSteps[4].id;currentEng().frictions[0].frequency.period='case';migrateLoadedState()");
+ assert.equal(reloaded.run('JSON.stringify(confirmedSnapshot(currentEng()))'),seal);
+ assert.ok(reloaded.run('allProcessLayersConfirmed(currentEng())'));
+ assert.equal(reloaded.run('currentEng().economicInputs[0].annual_active_hours'),null);
+
  assert.equal(reloaded.run("state.engagements.filter(e=>e.id.startsWith('UAT3-CASE-')).length"),1);
  assert.equal(reloaded.run("state.engagements.find(e=>e.id.startsWith('UAT3-CASE-')).confirmedAsIs"),true);
  assert.deepEqual(errors.filter(x=>/TypeError|ReferenceError|SyntaxError/.test(x)),[],'runtime console errors: '+errors.join(' / '));

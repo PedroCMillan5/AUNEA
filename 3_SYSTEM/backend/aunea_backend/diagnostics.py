@@ -20,7 +20,7 @@ from .design_economics import project_design
 class DiagnosticRepository(Protocol):
     def latest_output(self, engagement_id: str) -> DiagnosticOutput | None: ...
     def save_output(self, out: DiagnosticOutput, source: EngagementInput) -> None: ...
-    def save_scenario(self, base: DiagnosticOutput, scenario: ScenarioResult) -> None: ...
+    def save_scenario(self, base: DiagnosticOutput, scenario: ScenarioResult) -> ScenarioResult: ...
 
 
 class Diagnostics:
@@ -187,8 +187,8 @@ class Diagnostics:
             raise ValueError("La estimación requiere el diagnóstico guardado vigente.")
         ctx=EngineContext(engagement)
         compared=self.scenario.create(ctx,base.pain_results,base.economic_result,base.risk_result,base.recommendation,base.quote,request,base.optimal_scenario)
-        self._run(engagement.engagement_id,"ScenarioComparator.Override", {"scenario":request.model_dump(),"base_input_snapshot_hash":base.input_snapshot_hash,"base_rule_bundle_version":base.rule_bundle_version}, compared.model_dump())
         if self.store:
-            self.store.save_scenario(base, compared)
+            compared = self.store.save_scenario(base, compared)
+        self._run(engagement.engagement_id,"ScenarioComparator.Override", {"scenario":request.model_dump(),"base_input_snapshot_hash":base.input_snapshot_hash,"base_rule_bundle_version":base.rule_bundle_version}, compared.model_dump())
         return base, compared
     # [AUNEA-BE-ORCH-DIAG-010] END

@@ -29,7 +29,7 @@ function uat3Step(c,step,i){
 function uat3Friction(c,fr,i,steps){
   return {id:uat3Id(c.key,'FRI',i+1),status:'ACTIVE',friction_type:fr.type,client_label:fr.signal,
     affected_steps:fr.steps.map(n=>steps[n].id),cause:fr.cause,observable_signal:fr.signal,
-    frequency:{value:fr.frequency,mode:'percent',period:'case'},impact:String(fr.impact),
+    frequency:{value:fr.frequency,mode:'percent',period:''},impact:String(fr.impact),
     active_time_loss:{value:fr.minutes,unit:'min',source_unit:'min',mode:''},
     time_attribution:{mode:fr.mode,step_id:steps[fr.owner].id},
     wait_time_loss:{value:0,unit:'min',source_unit:'min',mode:''},
@@ -63,7 +63,7 @@ function uat3Seed(c){
   // DF074 is DERIVED from RT_RISK.Reversibility in the v1.2 runtime projection; never keep a second editable/cached owner in answers.
   delete answers.DF074;
   const controlStepIndex=c.key==='INVOICE'?4:c.key==='INTAKE'?3:4;
-  const details={...c.details,DF066:steps.filter(s=>s.exception_path?.type==='OTHER').map(s=>s.exception_path?.condition).filter(Boolean).join(' · '),DF074__step:steps[controlStepIndex].id,DF075__steps:[steps[controlStepIndex].id]};
+  const details={...c.details,DF066:steps.filter(s=>s.exception_path?.type==='OTHER').map(s=>s.exception_path?.condition).filter(Boolean).join(' · '),DF075__steps:[steps[controlStepIndex].id]};
   // Cada fila declara SOLO lo que el expediente mide de verdad; lo demas va a null.
   // Rellenar con 0 las columnas que el driver no usa es el patron que el motor llama
   // «legacy clients padded unrelated columns with zeros» (engines.py:109): el backend
@@ -88,6 +88,21 @@ function uat3Seed(c){
     engineGates:{},createdAt:UAT3_DATE,updatedAt:UAT3_DATE,
     uatProvenance:'Caso sintético, con valores coherentes para revisar el recorrido y encontrar incoherencias; no es evidencia medida.'};
   return {company,contacts,opportunity,interaction,engagement,source:c};
+}
+// Older UAT exports carry two obsolete UI annotations. Remove only those exact
+// synthetic defaults before migrations, without rewriting the sealed source,
+// restoring an invalidated closure or ignoring changes in actual capture values.
+function reconcileUat3Annotations(engagements){
+  for(const e of engagements||[]){
+    if(!isUat3Id(e.id)||!e.uatProvenance)continue;
+    for(const f of e.frictions||[]){
+      if(isUat3Id(f.id)&&f.frequency?.mode==='percent'&&f.frequency.period==='case')
+        f.frequency.period='';
+    }
+    const step=e.answerDetails?.DF074__step;
+    if(isUat3Id(step)&&e.processSteps?.some(s=>s.id===step)&&!Object.hasOwn(e.answers||{},'DF074'))
+      delete e.answerDetails.DF074__step;
+  }
 }
 function reconcileLoadedUat3InvoiceFlow(){
   const e=(state.engagements||[]).find(x=>x.id===uat3Id('INVOICE','ENG'));

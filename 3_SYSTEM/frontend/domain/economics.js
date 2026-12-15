@@ -163,6 +163,9 @@ function migrateEconomicInputsToDriverShape(engagements=[]){
     (e.economicInputs||[]).forEach(x=>{
       const normalized=normalizedEconomicDriverRecord(x);
       for(const key of ['annual_active_hours','annual_wait_hours','capacity_cost_rate_eur_hour','direct_loss_eur_annual','current_tool_cost_eur_annual','realized_cash_saving_eur_annual']){
+        // An absent measurement is valid. Legacy padding must never turn it into
+        // a measured zero or invalidate PG09 and its downstream scenarios.
+        if(x[key]==null&&normalized[key]===0)continue;
         if(JSON.stringify(x[key]??null)!==JSON.stringify(normalized[key]??null)){x[key]=normalized[key];engagementChanged=true}
       }
     });

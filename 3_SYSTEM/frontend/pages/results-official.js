@@ -18,14 +18,20 @@ function codedField(label,rawId,resolved){return `<div class="notice"><b>${esc(l
 // OUTPUTS: internal server quote preview, optional saved alternative. SIDE_EFFECTS: writes only
 // on explicit save in Escenarios. No selection, publication, or change to the optimal scenario.
 // CHANGE_RISK: HIGH.
-let implementationPreview=null;
+let implementationPreview=null,implementationTarget=null;
 function currentImplementation(e){
   const source=designCostSource(e);
   if(!source||state.uiMode!=='INTERNAL')return null;
   const key=JSON.stringify([e.id,state.backendUrl,designEconomicsInput(e)]);
-  const saved=(e.scenarioResults||[]).findLast(s=>s.implementation&&
-    Object.entries(source).every(([k,v])=>s.implementation.source[k]===v));
-  return {source,key,saved,draft:implementationPreview?.key===key?implementationPreview:null};
+  const o=currentDiagnosticOutput(e);
+  const target=(implementationTarget?.key===key&&
+    (e.scenarioResults||[]).find(s=>s.scenario_id===implementationTarget.scenarioId))||o.optimal_scenario;
+  if(!target)return null;
+  const matches=s=>s.action_id===target.action_id&&s.ai_level_id===target.ai_level_id&&
+    s.functional_level_id===target.functional_level_id;
+  const saved=(e.scenarioResults||[]).findLast(s=>s.implementation&&matches(s)&&scenarioIsCurrent(e,s));
+  const draft=implementationPreview?.key===key&&matches(implementationPreview.result)?implementationPreview:null;
+  return {source,key,saved,draft,target};
 }
 function costBreakdown(s){
   if(!s?.implementation||state.uiMode!=='INTERNAL')return '';
@@ -67,8 +73,8 @@ function implementationEditor(e,o){
   const ctx=currentImplementation(e);
   if(!ctx)return section('Coste de implantación','Requiere un diseño revisado y un diagnóstico vigente.',
     '<button class="btn btn-outline" data-page="tobe">Revisar TO-BE</button>');
-  const product=o.quote?.product_id;
-  if(o.quote?.status==='BLOCKED')return section('Coste de implantación',
+  const target=ctx.target,product=target.quote?.product_id;
+  if(target.quote?.status==='BLOCKED')return section('Coste de implantación',
     o.risk_result?.residual_level==='R3'?'Riesgo crítico R3. La cotización automática está bloqueada. Revisa los controles con el responsable antes de presupuestar.':
     'Cotización bloqueada. Revisa la recomendación y la configuración de precios.',
     '<button class="btn btn-outline" data-page="comparacion">Consultar impacto operativo</button>');
@@ -76,14 +82,16 @@ function implementationEditor(e,o){
     return section('Coste de implantación','La recomendación vigente no dispone de una implantación cotizable.',
       '<button class="btn btn-outline" data-page="escenarios">Consultar alternativas</button>');
   const previous=ctx.draft?.result||ctx.saved;
-  const values=previous?.implementation?.commercial_scope||e.commercialScope||{};
+  const variant=target.scenario_id!==o.optimal_scenario.scenario_id;
+  const values=previous?.implementation?.commercial_scope||(!variant&&e.commercialScope)||{};
   const field=(key,label)=>'<div class="field"><label for="cost_'+key+'">'+label+'</label>'+
     '<input id="cost_'+key+'" name="'+key+'" type="number" step="0.01" min="0" required placeholder="Pendiente" value="'+attr(values[key]??'')+'"></div>';
   const flag=(key,title)=>'<label class="check"><input name="'+key+'" type="checkbox"'+(values[key]===true?' checked':'')+'> '+title+'</label>';
-  return section('Coste de implantación','TO-BE v'+ctx.source.tobe_version+' · Incluye solo los importes de la solución propuesta. Indica 0 cuando hayas comprobado que un concepto no aplica.',
+  return section('Coste de implantación',esc(actionLabel(target.action_id))+' · '+esc(aiLevelLabel(target.ai_level_id))+' · TO-BE v'+ctx.source.tobe_version+' · Incluye solo los importes de la solución propuesta. Indica 0 cuando hayas comprobado que un concepto no aplica.',
+    (variant?'<button class="btn btn-small" id="costOptimal">Volver a la recomendación óptima</button>':'')+
     '<form id="costScope" class="internal-only"><div class="form-grid">'+
       field('additional_effort_days',product==='PROD-A-P2'?'Jornadas de optimización':'Jornadas adicionales a la base')+
-      (o.recommendation.ai_level_id==='I1'?field('ai_effort_days','Jornadas específicas de IA'):'')+
+      (target.ai_level_id==='I1'?field('ai_effort_days','Jornadas específicas de IA'):'')+
       field('external_one_off_eur','Gastos externos iniciales (€)')+field('discount_or_credit_eur','Descuento o crédito (€)')+
       field('support_monthly_eur','Soporte (€/mes)')+field('tool_cost_monthly_eur','Herramientas (€/mes)')+
       '</div><p class="field-help">Marca solo lo que hayas comprobado. Las condiciones restantes quedarán pendientes.</p>'+
@@ -100,13 +108,16 @@ function implementationScenario(e){
   const ctx=currentImplementation(e);
   if(!ctx?.draft)return '';
   const saved=(e.scenarioResults||[]).some(s=>s.scenario_id===ctx.draft.result.scenario_id);
-  return section('Implantación del diseño revisado','Estimación de la recomendación actual. Guardarla conserva el óptimo y la selección anterior.',
-    costBreakdown(ctx.draft.result)+(saved?'<p role="status">Alternativa guardada.</p>':
-    '<button class="btn btn-primary" id="saveCostScenario">Guardar como alternativa</button>')+
+  if(saved)return '<p role="status" class="notice ok">Alternativa guardada.</p>';
+  return section('Implantación del diseño revisado','Guarda esta estimación para simular su recuperación y elegirla en la comparación.',
+    costBreakdown(ctx.draft.result)+
+    '<button class="btn btn-primary" id="saveCostScenario">Guardar como alternativa</button>'+
     ' <button class="btn btn-outline" data-page="recomendacion">Ajustar alcance</button>');
 }
 function bindImplementationCost(){
   const form=document.getElementById('costScope'),output=document.getElementById('costOutput');
+  const reset=document.getElementById('costOptimal');
+  if(reset)reset.onclick=()=>{implementationTarget=null;render();};
   if(form){
     const original=currentImplementation(currentEng());
     let revision=0;
@@ -116,12 +127,13 @@ function bindImplementationCost(){
       ev.preventDefault();
       const seq=++revision,button=form.querySelector('button[type="submit"]');
       const e=currentEng(),ctx=currentImplementation(e);
-      if(!ctx||ctx.key!==original.key){output.textContent='El diseño ha cambiado. Abre de nuevo la recomendación.';return;}
+      if(!ctx||ctx.key!==original.key||ctx.target.scenario_id!==original.target.scenario_id){output.textContent='El diseño ha cambiado. Abre de nuevo la recomendación.';return;}
       const scope={ai_effort_days:0};
       for(const field of form.querySelectorAll('input[name]'))
         scope[field.name]=field.type==='checkbox'?field.checked:field.valueAsNumber;
-      const request={scenario_name:'Implantación · TO-BE v'+ctx.source.tobe_version,
-        commercial_scope:scope,cost_source:ctx.source};
+      const {action_id,functional_level_id,ai_level_id}=ctx.target;
+      const request={scenario_name:actionLabel(action_id)+' · TO-BE v'+ctx.source.tobe_version,
+        action_id,functional_level_id,ai_level_id,commercial_scope:scope,cost_source:ctx.source};
       button.disabled=true;implementationPreview=null;output.textContent='Calculando implantación…';
       try{
         const result=await internalProjection(e,'implementation-cost',request);
@@ -145,21 +157,14 @@ function bindImplementationCost(){
       if(currentImplementation(live)?.draft!==draft||result.scenario_id!==draft.result.scenario_id||
           JSON.stringify(result.quote)!==JSON.stringify(draft.result.quote))
         throw Error('La estimación cambió. Recalcula la implantación.');
-      const previous=live.scenarioResults||[];
-      if(!previous.some(s=>s.scenario_id===result.scenario_id)){
-        live.scenarioResults=[...previous,result];
-        if(!saveState('Guardar alternativa de implantación')){
-          live.scenarioResults=previous;
-          throw Error('No se pudo guardar la alternativa en el estudio.');
-        }
-      }
+      storeAlternative(live,result);
       render();
     }catch(err){toast(err.message);save.disabled=false;}
   };
 }
 // [AUNEA-FE-PG13-IMPLEMENTATION-625] END
 
-function recommendationPage(){const e=currentEng();if(!e)return noOfficial('Recomendación','La recomendación oficial sólo se muestra después de ejecutar el backend.');const o=currentDiagnosticOutput(e);if(!o)return noOfficial('Recomendación','El diagnóstico no existe o ya no corresponde al snapshot confirmado actual. Recalcula antes de continuar.');const r=o.recommendation||{},q=o.quote||{},record=typeof engagementOfRecord==='function'?engagementOfRecord(e):e,hot=(record.frictions||[]).filter(x=>x.status!=='SUPERSEDED').sort((a,b)=>Number(b.impact||0)-Number(a.impact||0)).slice(0,5);return pageTop('Recomendación','Recap de la reunión + recomendación estructurada del backend.',`<button class="btn" data-page="resultados">Ver resultados</button>`)+section('Recomendación óptima','La acción óptima no se sobrescribe; las alternativas se crean como escenarios.',`<div class="grid g4">${codedField('Acción',r.action_id,actionLabel(r.action_id))}${codedField('Nivel funcional',r.functional_level_id,funcLevelLabel(r.functional_level_id))}${codedField('IA',r.ai_level_id,aiLevelLabel(r.ai_level_id))}<div class="notice"><b>Precio base</b><br>${q.status==='BLOCKED'?'Sin precio autorizado':q.product_id==='PROD-A-P2'&&q.status==='PROVISIONAL'&&!q.one_off_eur?'Faltan jornadas':q.one_off_eur==null?'No disponible':eur(q.one_off_eur)}${quoteBlockReasons(q)}</div></div>${informativeCapacityNotice(o)}${state.uiMode==='INTERNAL'?`<div class="notice info aunea-ui-mt-12"><strong>Racional interno:</strong> ${(r.rationale||[]).map(esc).join(' · ')||'Sin racional adicional.'}</div>`:''}`)+implementationEditor(e,o)+section('Puntos calientes','Se muestran desde las fricciones capturadas.',`<div class="result-list">${hot.map(x=>`<div class="result-item"><b>${esc(labelFrom('OS_FRICTION_TYPE',x.friction_type))}</b><p>${esc(x.observable_signal)} · Impacto ${esc(x.impact||'—')}/5</p></div>`).join('')||auneaEmptyMessage('Sin fricciones priorizadas.')}</div>`)+section('Resumen final de la reunión','Texto de devolución editable para cerrar la conversación sin perder el hilo.',`<textarea id="meetingRecap" class="aunea-ui-recap-input">${esc(e.meetingRecap||buildRecap(e,o))}</textarea>`,`<button class="btn btn-outline" id="saveRecap">Guardar resumen</button>`)}
+function recommendationPage(){const e=currentEng();if(!e)return noOfficial('Recomendación','La recomendación oficial sólo se muestra después de ejecutar el backend.');const o=currentDiagnosticOutput(e);if(!o)return noOfficial('Recomendación','El diagnóstico no existe o ya no corresponde al snapshot confirmado actual. Recalcula antes de continuar.');const r=o.recommendation||{},q=o.quote||{},record=typeof engagementOfRecord==='function'?engagementOfRecord(e):e,hot=(record.frictions||[]).filter(x=>x.status!=='SUPERSEDED').sort((a,b)=>Number(b.impact||0)-Number(a.impact||0)).slice(0,5);return pageTop('Recomendación','Recap de la reunión + recomendación estructurada del backend.',`<button class="btn" data-page="resultados">Ver resultados</button>`)+section('Recomendación óptima','La acción óptima no se sobrescribe; las alternativas se crean como escenarios.',`<div class="grid g4">${codedField('Acción',r.action_id,actionLabel(r.action_id))}${codedField('Nivel funcional',r.functional_level_id,funcLevelLabel(r.functional_level_id))}${codedField('IA',r.ai_level_id,aiLevelLabel(r.ai_level_id))}<div class="notice"><b>Precio base</b><br>${q.status==='BLOCKED'?'Sin precio autorizado':scenarioMissingEffort(q)?'Faltan jornadas':q.one_off_eur==null?'No disponible':eur(q.one_off_eur)}${quoteBlockReasons(q)}</div></div>${informativeCapacityNotice(o)}${state.uiMode==='INTERNAL'?`<div class="notice info aunea-ui-mt-12"><strong>Racional interno:</strong> ${(r.rationale||[]).map(esc).join(' · ')||'Sin racional adicional.'}</div>`:''}`)+implementationEditor(e,o)+section('Puntos calientes','Se muestran desde las fricciones capturadas.',`<div class="result-list">${hot.map(x=>`<div class="result-item"><b>${esc(labelFrom('OS_FRICTION_TYPE',x.friction_type))}</b><p>${esc(x.observable_signal)} · Impacto ${esc(x.impact||'—')}/5</p></div>`).join('')||auneaEmptyMessage('Sin fricciones priorizadas.')}</div>`)+section('Resumen final de la reunión','Texto de devolución editable para cerrar la conversación sin perder el hilo.',`<textarea id="meetingRecap" class="aunea-ui-recap-input">${esc(e.meetingRecap||buildRecap(e,o))}</textarea>`,`<button class="btn btn-outline" id="saveRecap">Guardar resumen</button>`)}
 function buildRecap(e,o){const record=typeof engagementOfRecord==='function'?engagementOfRecord(e):e,c=companyById(e.companyId),fs=(record.frictions||[]).filter(x=>x.status!=='SUPERSEDED').slice(0,4).map(x=>labelFrom('OS_FRICTION_TYPE',x.friction_type)).join(', ');return `Hemos revisado con ${c?.name||'el cliente'} el proceso ${record.answers?.DF011||e.title}. El flujo actual se ha estructurado en ${(record.processSteps||[]).filter(x=>x.status!=='SUPERSEDED').length} pasos y las principales fricciones identificadas son: ${fs||'pendientes de priorizar'}. La recomendación del motor es ${actionLabel(o.recommendation?.action_id)}, con nivel ${funcLevelLabel(o.recommendation?.functional_level_id)} e inteligencia ${aiLevelLabel(o.recommendation?.ai_level_id)}. Antes de cerrar propuesta deben revisarse las evidencias y gaps indicados.`}
 function noOfficial(title,msg){return pageTop(title,msg,`<button class="btn" data-page="diagnostico">Volver al diagnóstico</button>`)+auneaEmptyState('Resultado oficial pendiente','Conecta AUNEA Backend y calcula el diagnóstico. La interfaz no reproduce reglas de negocio en JavaScript.')}
 
@@ -184,11 +189,12 @@ function scenariosPage(){
   // Nada se calcula al entrar: el consultor pide la comparación cuando la quiere.
   const action=pending
     ?`<button class="btn btn-primary" id="compareOptions">Comparar las tres opciones</button>`
-    :`<button class="btn btn-outline" id="compareOptions">Recalcular opciones</button>`;
+    :`<button class="btn btn-outline" id="compareOptions">Ver comparación</button>`;
 
   return pageTop('Escenarios','Qué resuelve, qué exige, qué riesgo deja y qué cuesta cada forma de resolverlo.',
       action+`<button class="btn" id="newScenario">Crear alternativa a medida</button>`)
     +implementationScenario(e)
+    +scenarioDecision(e,o)
     +section('Las tres formas de resolverlo',
       'El mismo alcance funcional, tres niveles de inteligencia. Cobertura, riesgo y precio los calcula el motor sobre el snapshot confirmado; la interfaz no estima nada.',
       `<div class="option-grid">${options.map(x=>solutionOptionColumn(e,o,x)).join('')}</div>`
@@ -196,9 +202,9 @@ function scenariosPage(){
         ?'El motor no está conectado y es quien calcula cobertura, riesgo y precio: aquí no puede aparecer nada hasta que responda. Pulsa «Comparar las tres opciones» para reintentar la conexión.'
         :'Pulsa «Comparar las tres opciones».'}</p>`:'')
       +informativeCapacityNotice(o))
-    +auneaUiLegacySection('Afinar una opción',
-      'Opcional. Los supuestos futuros no hacen falta para ver la comparación: sirven para refinar una opción que ya está delante.',
-      `<details class="step-group"><summary><span>Alternativas calculadas con supuestos propios</span><span class="conditional-tag">${(e.scenarioResults||[]).length}</span></summary>`
+    +auneaUiLegacySection('Detalle de los cálculos',
+      'Consulta el desglose de las alternativas y las condiciones pendientes de revisar.',
+      `<details class="step-group"><summary><span>Alternativas calculadas</span><span class="conditional-tag">${(e.scenarioResults||[]).length}</span></summary>`
       +`<div class="scenario-grid">${(e.scenarioResults||[]).map((x,i)=>`<div class="card scenario-card"><h3>${esc(x.scenario_name||'Alternativa '+(i+1))}</h3>${scenarioBody(x)}</div>`).join('')||'<p class="field-help">Aún no hay alternativas a medida.</p>'}</div></details>`)
     +`<div class="internal-only">${section('Biblioteca interna','Consulta de productos, niveles y acciones; la cotización final sigue el backend.',libraryHtml())}</div>`;
 }
@@ -269,7 +275,7 @@ function scenarioBody(s){
     <div class="scenario-kpi"><small>Ahorro de caja declarado</small><b>${money('realized_cash_saving_eur_annual','realized_cash_saving_eur_annual')}</b></div>
     <div class="scenario-kpi"><small>Payback</small><b>${s.payback_months==null?'No calculado':num(s.payback_months)+' meses'}</b></div>`
     :`<div class="scenario-kpi"><small>Mejora económica del escenario</small><b>No calculada</b><span>Sin hipótesis futura cuantificada; ningún cero indica tiempo TO-BE.</span></div>`;
-  const price=s.quote?.status==='BLOCKED'?'Sin precio autorizado':s.quote?.product_id==='PROD-A-P2'&&s.quote.status==='PROVISIONAL'&&!s.quote.one_off_eur?'Faltan jornadas':s.quote?.one_off_eur==null?'No disponible':eur(s.quote.one_off_eur);
+  const price=s.quote?.status==='BLOCKED'?'Sin precio autorizado':scenarioMissingEffort(s.quote)?'Faltan jornadas':s.quote?.one_off_eur==null?'No disponible':eur(s.quote.one_off_eur);
   return `<div class="scenario-kpis"><div class="scenario-kpi"><small>Acción</small><b>${esc(actionLabel(s.action_id))}</b><span class="internal-tag">${esc(s.action_id||'—')}</span></div><div class="scenario-kpi"><small>Nivel</small><b>${esc(funcLevelLabel(s.functional_level_id))} / ${esc(aiLevelLabel(s.ai_level_id))}</b><span class="internal-tag">${esc(s.functional_level_id||'—')} / ${esc(s.ai_level_id||'—')}</span></div><div class="scenario-kpi"><small>Precio</small><b>${price}</b>${quoteBlockReasons(s.quote)}</div><div class="scenario-kpi"><small>Riesgo</small><b>${s.risk?.residual_level?esc(engineLabel('risk_level',s.risk.residual_level)):'—'}</b></div>${econHtml}</div>`;
 }
 function libraryHtml(){const products=schema.tables.REF_PRODUCT||[],levels=schema.tables.REF_LEVEL_FUNC||[],ais=schema.tables.REF_LEVEL_AI||[];return `<div class="internal-only"><div class="grid g3"><div><b>Productos</b><div class="field-help">${products.map(x=>esc(x.Product_Name)).join('<br>')}</div></div><div><b>Niveles funcionales</b><div class="field-help">${levels.map(x=>esc(x.Name)).join('<br>')}</div></div><div><b>Inteligencia</b><div class="field-help">${ais.map(x=>esc(x.Name)).join('<br>')}</div></div></div></div>`}
@@ -289,7 +295,11 @@ function libraryHtml(){const products=schema.tables.REF_PRODUCT||[],levels=schem
 async function requestScenario(e,o,scenario){
   const version=e.lastEngineSnapshotVersion;
   const r=await fetch(`${state.backendUrl}/v1/scenarios/compare`,{method:'POST',headers:{'Content-Type':'application/json',...(typeof studySync!=='undefined'?studySync.writerHeaders(e.id):{})},redirect:'error',body:JSON.stringify({engagement:buildBackendPayload(e),diagnostic:o,scenario})});
-  if(r.status===409)throw new Error('El diagnóstico ya no coincide con los inputs actuales. Recalcula antes de comparar.');
+  if(r.status===409){
+    const detail=await r.json().catch(()=>({}));
+    throw new Error(typeof detail.detail==='string'&&!detail.detail.startsWith('diagnostic ')?detail.detail:
+      'El diagnóstico ha cambiado. Recalcula antes de comparar.');
+  }
   if(!r.ok)throw new Error(await r.text());
   const j=await r.json();
   if(j.input_snapshot_hash!==o.input_snapshot_hash||j.rule_bundle_version!==o.rule_bundle_version)
@@ -309,7 +319,9 @@ async function requestScenario(e,o,scenario){
 // promesa que no es la suya. Si falta, se calcula; nunca se sustituye.
 function solutionOptionResult(e,o,option){
   const all=[o?.optimal_scenario,...(e?.scenarioResults||[])].filter(Boolean);
-  return all.find(s=>!s.implementation&&s.ai_level_id===option.aiId&&s.action_id===option.actionId)||null;
+  const n=o?.recommendation?.functional_level_id;
+  return all.find(s=>!s.implementation&&!s.assumptions?.length&&(!n||!s.functional_level_id||s.functional_level_id===n)&&
+    s.ai_level_id===option.aiId&&s.action_id===option.actionId)||null;
 }
 // Las tres se calculan al mismo nivel funcional que recomienda el motor, para que la comparación sea
 // entre inteligencias y no entre alcances distintos. Si no hay recomendación, se deja que decida el
@@ -323,6 +335,8 @@ async function compareSolutionOptions(){
   // lo recién medido en vez de dejar sólo un aviso que se va. 2026-12-15.
   if(!state.backendOnline&&!(await checkBackend())){render();return toast('Conecta el backend para comparar opciones.')}
   const level=o.recommendation?.functional_level_id||null;
+  if(solutionOptionCatalogue().every(x=>solutionOptionResult(e,o,x)))
+    return document.getElementById('scenarioDecision')?.scrollIntoView({block:'start'});
   const btn=document.getElementById('compareOptions');
   if(btn){btn.disabled=true;btn.textContent='Comparando…'}
   const failed=[];
@@ -334,10 +348,10 @@ async function compareSolutionOptions(){
         functional_level_id:level,ai_level_id:option.aiId,assumptions:[],
         commercial_scope:e.commercialScope||null
       });
-      e=currentEng();e.scenarioResults.push(result);
+      e=currentEng();storeAlternative(e,result);
     }catch(err){failed.push(`${solutionOptionLabel(option.aiId)}: ${err.message}`)}
   }
-  markDirty('Opciones de solución comparadas sobre el snapshot vigente');
+
   render();
   if(failed.length)toast('No se han podido calcular todas las opciones. '+failed[0]);
 }
@@ -347,7 +361,8 @@ async function compareSolutionOptions(){
 // cotización rompe el hilo entre decidir y poner precio. Las alternativas a medida sí se numeran,
 // porque no tienen nombre propio en el catálogo.
 function quoteScenarioName(scenario,index){
-  if(scenario?.implementation)return scenario.scenario_name+' · '+(index+1);
+  if(scenario?.action_id==='ACT00')return 'Mantener el proceso actual';
+  if(scenario?.implementation||scenario?.assumptions?.length)return scenario.scenario_name+' · '+(index+1);
   const option=solutionOptionCatalogue().find(x=>
     x.aiId===scenario?.ai_level_id&&x.actionId===scenario?.action_id);
   return option?solutionOptionLabel(option.aiId):`Alternativa ${index+1}`;
@@ -359,23 +374,19 @@ function solutionOptionColumn(e,o,option){
   const list=items=>items&&items.length?`<ul class="plain-list">${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<span class="field-help">—</span>';
   // Cobertura y capacidades vienen del motor; si no hay resultado, se dice, no se rellena.
   const solves=r?(()=>{
-    const covered=Object.entries(r.coverage_by_pain||{}).filter(([,v])=>String(v).toUpperCase()!=='NOT_COVERED');
-    return covered.length?`${covered.length} de ${Object.keys(r.coverage_by_pain||{}).length} problemas cubiertos`:'Ninguno de los problemas registrados';
+    const coverage=scenarioCoverage(r);
+    return coverage.length?list(coverage):'Sin hallazgos aplicables';
   })():'<span class="field-help">Pendiente de calcular</span>';
-  const caps=r?[...new Set([].concat(...Object.values(r.capability_delta||{})))]:[];
-  // No hay catálogo gobernado que traduzca CAP* a lenguaje de negocio, así que no se inventa el
-  // nombre: se dice cuántas capacidades añade y el código queda detrás del modo interno.
+  const caps=r?.capability_delta?.included||[];
   const adds=!r?'<span class="field-help">Pendiente de calcular</span>'
-    :caps.length?`${caps.length} capacidad${caps.length===1?'':'es'} que hoy no existe${caps.length===1?'':'n'}`
-      +`<div class="internal-only"><span class="internal-tag">${esc(caps.join(' · '))}</span></div>`
-    :'<span class="field-help">Ninguna capacidad nueva</span>';
-  const risk=r?.risk?.residual_level?esc(engineLabel('risk_level',r.risk.residual_level)):'<span class="field-help">Pendiente de calcular</span>';
+    :caps.length?list(caps.map(id=>businessEngineLabel('capability',id))):'Sin capacidades acreditadas';
+  const risk=r?.risk?.status==='RISK_REASSESS_REQUIRED'?'Reevaluar los controles':r?.risk?.residual_level?esc(engineLabel('risk_level',r.risk.residual_level)):'<span class="field-help">Pendiente de calcular</span>';
   // Precio sólo si lo da el motor. Ni estimaciones ni ceros.
   const price=!r?'<span class="field-help">Pendiente de calcular</span>'
     :r.quote?.status==='BLOCKED'?'<span class="field-help">Sin precio autorizado</span>'
-    :r.quote?.product_id==='PROD-A-P2'&&r.quote.status==='PROVISIONAL'&&!r.quote.one_off_eur?'<span class="field-help">Faltan jornadas</span>'
+    :scenarioMissingEffort(r.quote)?'<span class="field-help">Faltan jornadas</span>'
     :r.quote?.one_off_eur==null?'<span class="field-help">No disponible</span>'
-    :`<b>${eur(r.quote.one_off_eur)}</b>${r.payback_months!=null?`<span class="field-help">Retorno en ${num(r.payback_months)} meses</span>`:''}`;
+    :`<b>${eur(r.quote.one_off_eur)}</b>${r.quote.status==='PROVISIONAL'?'<span class="field-help"> Provisional</span>':''}${r.payback_months!=null?`<span class="field-help">Retorno en ${num(r.payback_months)} meses</span>`:''}`;
   const priceWhy=r?quoteBlockReasons(r.quote):'';
   const pick=r?`<button class="btn btn-small ${chosen?'btn-primary':'btn-outline'}" data-pick-option="${attr(option.aiId)}">${chosen?'Opción elegida':'Elegir esta opción'}</button>`:'';
   return `<div class="card option-card${chosen?' is-chosen':''}" data-option="${attr(option.aiId)}">
@@ -395,7 +406,153 @@ function solutionOptionColumn(e,o,option){
 
 // [AUNEA-FE-SCENARIO-OPTIONS-520] END
 
-async function createScenario(presetIndex=null){
+// [AUNEA-FE-SCENARIO-DECISION-627] START — Decision on the saved scenario relation.
+// SOURCE: Simulator §39, SG-02/03/08, DELTA-01…11, DEC-034/050/052/055.
+// INPUTS: ScenarioResult, current PG11 design and scope reference. OUTPUT: PG14 comparison.
+// SIDE_EFFECTS: store the selected index on explicit choice only. CHANGE_RISK: HIGH.
+function scenarioIsCurrent(e,s){
+  const bound=s?.implementation?.source;
+  if(!bound)return !!s;
+  const source=designCostSource(e);
+  return !!source&&Object.entries(source).every(([key,v])=>bound[key]===v);
+}
+function scenarioMissingEffort(q){
+  return q?.missing_effort||(q?.product_id==='PROD-A-P2'&&q.status==='PROVISIONAL'&&!q.one_off_eur?'IMPLEMENTATION':null);
+}
+function scenarioTitle(s,index){
+  if(index===0)return 'Óptimo';
+  if(s.action_id==='ACT00')return 'Mantener el proceso actual';
+  return quoteScenarioName(s,index-1);
+}
+function scenarioCoverage(s){
+  const labels={RESOLVED:'Cubierto',PARTIAL:'Parcial',UNRESOLVED:'Sin resolver'};
+  return Object.entries(s.coverage_by_pain||{}).filter(([,v])=>labels[v])
+    .map(([id,v])=>businessEngineLabel('pain',id)+' · '+labels[v]);
+}
+function scenarioChanges(e,s){
+  if(s.action_id==='ACT00')return 'Se mantiene el AS-IS';
+  if(!s.implementation)return 'Sin versión de diseño vinculada';
+  if(!scenarioIsCurrent(e,s))return 'Versión anterior. Vuelve a estimar en PG13.';
+  const changes=designEconomicsInput(e).activities.filter(a=>a.added||a.transformation!=='Se mantiene'||a.time_entered);
+  return '<details><summary>TO-BE v'+s.implementation.source.tobe_version+' · Ver cambios</summary>'+
+    (changes.map(a=>'<p>'+esc(a.name)+' · '+esc(a.added?'Nueva actividad':a.transformation)+
+      (a.future_minutes!=null?' · '+esc(num(a.future_minutes))+' min':'')+'</p>').join('')||'Sin cambios de actividad')+
+    '<button class="btn btn-small" data-page="comparacion">Abrir comparación</button></details>';
+}
+function scenarioBasis(s){
+  const labels=[['future_active_hours','Trabajo futuro','h/año'],['future_wait_hours','Espera futura','h/año'],
+    ['explicit_reduction_factor','Factor de reducción',''],['preventable_loss_fraction','Fracción evitable',''],
+    ['realized_cash_saving_eur_annual','Caja','€/año']];
+  const items=(s.assumptions||[]).map(a=>{
+    const counted=['RESOLVED','PARTIAL'].includes(s.coverage_by_pain?.[a.pain_id]);
+    return '<p><b>'+esc(businessEngineLabel('pain',a.pain_id))+'</b> · '+esc(engineLabel('evidence_quality',a.confidence_type))+
+      (counted?'':' · Excluido por falta de cobertura')+'<br>'+
+      labels.filter(([k])=>a[k]!=null).map(([k,l,u])=>l+' · '+esc(num(a[k]))+' '+u).join('<br>')+
+      '<br>'+esc(a.rationale||'Sin fundamento documentado')+'</p>';
+  });
+  return items.length?'<details><summary>Ver supuestos y fuentes</summary>'+items.join('')+'</details>':'Sin supuestos';
+}
+function scenarioDecision(e,o){
+  if(state.uiMode!=='INTERNAL'||!o.optimal_scenario?.scenario_id)return '';
+  const all=[o.optimal_scenario,...(e.scenarioResults||[])],selected=e.selectedScenarioIndex??0;
+  const order=[...new Set([0,selected,...all.map((s,i)=>i).reverse()])].filter(i=>all[i]);
+  const entries=order.map(i=>({s:all[i],i,current:scenarioIsCurrent(e,all[i])}));
+  const row=(title,fn)=>auneaUiTableRow([title,...entries.map(({s,i,current})=>fn(s,i,current))],entries.map((_,i)=>i+1));
+  const pending='<span class="field-help">Sin calcular</span>';
+  const list=(values,label)=>values.length?'<details><summary>'+label+' ('+values.length+')</summary>'+
+    values.map(v=>'<p>'+esc(v)+'</p>').join('')+'</details>':'—';
+  const caps=(s,k)=>(s.capability_delta?.[k]||[]).map(id=>businessEngineLabel('capability',id));
+  const cost=k=>(s,i,live)=>{
+    const q=s.quote;
+    if(!live)return 'Versión anterior';
+    if(s.action_id==='ACT00')return 'Sin implantación';
+    if(q?.status==='BLOCKED')return 'Bloqueada';
+    if(scenarioMissingEffort(q))return 'Faltan jornadas';
+    if(q?.[k]==null)return pending;
+    const d=s.delta_vs_optimal?.[k];
+    return '<b>'+esc(eur(q[k]))+'</b>'+(d==null||!i?'':'<div class="field-help">'+
+      (d===0?'Igual al óptimo':esc(eur(Math.abs(d)))+(d>0?' más':' menos')+' que el óptimo')+'</div>');
+  };
+  const benefit=(key,fmt)=>(s,i,live)=>!live||s.economics?.[key]==null?pending:esc(fmt(s.economics[key]));
+  const hours=v=>num(v)+' h';
+  const choice=(s,i,live)=>{
+    if(!live)return 'Versión anterior';
+    const choose=i===selected?'<strong class="conditional-tag">Seleccionado</strong>':
+      '<button class="btn btn-small btn-outline" data-scenario-select="'+i+'">Seleccionar</button>';
+    const simulate=s.implementation?'<button class="btn btn-small" data-simulate="'+i+'">Simular recuperación</button>':'';
+    const price=!s.implementation&&s.quote?.status!=='BLOCKED'&&['PROD-S-GEN','PROD-A-P2'].includes(s.quote?.product_id)&&
+      (i===0||solutionOptionCatalogue().some(x=>solutionOptionResult(e,o,x)===s))&&designCostSource(e);
+    return choose+simulate+(price?'<button class="btn btn-small" data-estimate="'+i+'">Estimar implantación</button>':'');
+  };
+  const rows=row('Decisión',choice)+row('Solución',s=>esc(actionLabel(s.action_id)))+
+    row('Proceso',(s,i,live)=>scenarioChanges(e,s))+
+    row('Alcance e IA',s=>s.action_id==='ACT00'?'Sin cambios':esc([funcLevelLabel(s.functional_level_id),aiLevelLabel(s.ai_level_id)].join(' · ')))+
+    row('Hallazgos',s=>list(scenarioCoverage(s),'Ver cobertura'))+
+    row('Capacidades',s=>[['included','Incluidas'],['added','Añadidas frente al óptimo'],['removed','Retiradas frente al óptimo'],['blocked','Bloqueadas']]
+      .filter(([k])=>caps(s,k).length).map(([k,label])=>list(caps(s,k),label)).join('')||'—')+
+    row('Riesgo y controles',s=>s.risk?.status==='RISK_REASSESS_REQUIRED'?'Reevaluar los controles':
+      esc(engineLabel('risk_level',s.risk?.residual_level||'UNKNOWN'))+' · '+esc(engineLabel('risk_status',s.risk?.status||'UNKNOWN'))) +
+    row('Cotización',s=>s.action_id==='ACT00'?'No aplica':esc(engineLabel('quote_status',s.quote?.status||'PROVISIONAL')))+
+    row('Inversión inicial',cost('one_off_eur'))+row('Soporte al mes',cost('recurring_monthly_eur'))+
+    row('Herramientas al mes',cost('tool_cost_monthly_eur'))+row('Coste a 12 meses',cost('tco_12m_eur'))+
+    row('Coste a 36 meses',cost('tco_36m_eur'))+
+    row('Trabajo recuperable al año',benefit('annual_active_hours',hours))+
+    row('Espera reducible al año',benefit('annual_wait_hours',hours))+
+    row('Capacidad anual',benefit('capacity_value_eur_annual',eur))+
+    row('Pérdida evitable al año',benefit('direct_loss_eur_annual',eur))+
+    row('Ahorro de caja anual',benefit('realized_cash_saving_eur_annual',eur))+
+    row('Recuperación',(s,i,live)=>{
+      if(!live||s.action_id==='ACT00')return 'No aplica';
+      if(s.payback_months!=null)return '<b>'+esc(num(s.payback_months))+' meses</b><div class="field-help">Según caja anual declarada</div>';
+      if(['BLOCKED','MANUAL_REVIEW'].includes(s.quote?.status))return 'Revisar cotización';
+      if(scenarioMissingEffort(s.quote))return 'Faltan jornadas';
+      return s.economics?.realized_cash_saving_eur_annual>0?pending:'Falta ahorro de caja positivo';
+    })+row('Evidencia',scenarioBasis);
+  return section('Comparación y decisión','El óptimo sigue siendo la referencia. La selección se usa en Cotización y Revisión humana.',
+    '<div id="scenarioDecision">'+auneaUiDataTable(['Criterio',...entries.map(({s,i})=>scenarioTitle(s,i))],rows,{id:'scenarioMatrix'})+
+    '<p class="field-help">La recuperación divide la inversión por el ahorro mensual de caja. Las horas liberadas y las pérdidas evitables se muestran por separado. Los importes provisionales dependen de la validación del alcance.</p>'+
+    '<button class="btn btn-outline" data-page="quote">Ver cotización</button> <button class="btn btn-outline" data-page="revision">Revisión humana</button>'+
+    (!all.some(s=>s.action_id==='ACT00')?'<button class="btn" id="keepCurrent">Comparar con el proceso actual</button>':'')+'</div>');
+}
+function storeAlternative(e,result){
+  const previous=e.scenarioResults||[];
+  if(previous.some(x=>x.scenario_id===result.scenario_id))return false;
+  e.scenarioResults=[...previous,result];
+  if(typeof saveState==='function'&&!saveState('Guardar alternativa en el estudio')){
+    e.scenarioResults=previous;
+    throw Error('No se pudo guardar la alternativa en este navegador.');
+  }
+  return true;
+}
+function bindScenarioDecision(panel){
+  const e=currentEng(),o=currentDiagnosticOutput(e),all=[o.optimal_scenario,...(e.scenarioResults||[])];
+  panel.onclick=async ev=>{
+    const b=ev.target.closest('button');
+    if(!b||b.dataset.page)return;
+    const index=Number(b.dataset.scenarioSelect??b.dataset.simulate??b.dataset.estimate);
+    const s=all[index];
+    if(b.id==='keepCurrent'){
+      b.disabled=true;
+      try{
+        const result=await requestScenario(e,o,{action_id:'ACT00',scenario_name:'Mantener el proceso actual'});
+        storeAlternative(currentEng(),result);render();
+      }catch(err){b.disabled=false;toast(err.message);}
+      return;
+    }
+    if(!s||!scenarioIsCurrent(e,s))return toast('Revisa la versión de la alternativa.');
+    if(b.dataset.simulate!=null)return createScenario(null,s);
+    if(b.dataset.estimate!=null){
+      implementationTarget={key:currentImplementation(e).key,scenarioId:s.scenario_id};
+      setPage('recomendacion');
+      document.getElementById('costScope')?.scrollIntoView({block:'center'});
+      return;
+    }
+    chooseScenario(index);
+  };
+}
+// [AUNEA-FE-SCENARIO-DECISION-627] END
+
+async function createScenario(presetIndex=null,basis=null){
   // [AUNEA-FE-SCENARIO-PRESETS-152] START — Canonical options, never assumed savings or automatic approval
   const preset=Number.isInteger(presetIndex)&&typeof ASIS_CONDITIONAL_DIRECTIONS!=='undefined'
     ?ASIS_CONDITIONAL_DIRECTIONS[presetIndex]||null:null;
@@ -403,50 +560,93 @@ async function createScenario(presetIndex=null){
   const e=currentEng(),o=currentDiagnosticOutput(e);
   if(!o)return toast('Recalcula el diagnóstico vigente antes de comparar escenarios.');
   if(!state.backendOnline)return toast('Conecta el backend para comparar escenarios.');
-  const econRows=typeof normalizeEconomicInputs==='function'?normalizeEconomicInputs(e):[];
-  const painIds=[...new Set(econRows.map(x=>x.pain_id).filter(Boolean))];
-  const assumptionCards=painIds.length?painIds.map((pid,i)=>`<div class="card card-pad aunea-ui-mt-12"><h3>Supuesto futuro · ${esc(pid)}</h3><p class="field-help">Introduce únicamente valores que puedas justificar. El backend calcula la recuperación; la interfaz no aplica porcentajes por defecto.</p><div class="form-grid">
-    <div class="field"><label>Horas activas futuras/año</label><input type="number" min="0" step="0.01" id="scFutureActive_${i}" placeholder="Opcional"></div>
-    <div class="field"><label>Horas de espera futuras/año</label><input type="number" min="0" step="0.01" id="scFutureWait_${i}" placeholder="Opcional"></div>
-    <div class="field"><label>Reducción explícita (0–1)</label><input type="number" min="0" max="1" step="0.01" id="scReduction_${i}" placeholder="Opcional"></div>
-    <div class="field"><label>Fracción de pérdida evitable (0–1)</label><input type="number" min="0" max="1" step="0.01" id="scLossFraction_${i}" placeholder="Opcional"></div>
-    <div class="field"><label>Ahorro de caja realizable €/año</label><input type="number" min="0" step="0.01" id="scCash_${i}" placeholder="Opcional"></div>
-    <div class="field"><label>Tipo de evidencia</label>${auneaSelectControl('scConfidence_'+i,[{value:'HYPOTHESIS',label:'Hipótesis'},{value:'AUNEA_ESTIMATE',label:'Estimación AUNEA'},{value:'CLIENT_DECLARED',label:'Declarado por cliente'},{value:'MEASURED',label:'Medido'}],'HYPOTHESIS',{placeholder:'Selecciona…'})}</div>
-    <div class="field span-2"><label>Fundamento / fuente del supuesto</label><textarea id="scRationale_${i}" placeholder="Por qué este valor es defendible; referencia a TO-BE, evidencia o validación."></textarea></div>
-  </div></div>`).join(''):`<div class="notice info aunea-ui-mt-12">No hay impactos económicos vinculados a un Pain. El escenario puede comparar solución, nivel y riesgo, pero no calcular recuperación económica hasta que exista una base económica trazable.</div>`;
-  openModal('Crear escenario alternativo',`<div class="form-grid"><div class="field"><label>Nombre</label><input id="scName" value="${attr(preset?.name||'Alternativa '+(e.scenarioResults.length+1))}"></div><div class="field"><label>Acción</label>${auneaSelectControl('scAction',[{value:'',label:'Mantener óptima'},...(schema.tables.REF_ACTION||[]).map(x=>({value:x.Action_ID,label:x.Name||x.Action_ID}))],preset?.actionId||'',{placeholder:'Mantener óptima'})}</div><div class="field"><label>Nivel funcional</label>${auneaSelectControl('scN',[{value:'',label:'Mantener'},...(schema.tables.REF_LEVEL_FUNC||[]).map(x=>({value:x.Functional_Level_ID,label:x.Name||x.Functional_Level_ID}))],'',{placeholder:'Mantener'})}</div><div class="field"><label>Nivel IA</label>${auneaSelectControl('scI',[{value:'',label:'Mantener'},...(schema.tables.REF_LEVEL_AI||[]).map(x=>({value:x.AI_Level_ID,label:x.Name||x.AI_Level_ID}))],preset?.aiId||'',{placeholder:'Mantener'})}</div></div><div class="notice aunea-ui-mt-14"><b>Economía futura</b><br>Los supuestos siguientes son internos y explícitos. No se derivan automáticamente del nivel N/I ni de la cobertura del Pain.</div>${assumptionCards}`,async()=>{
-    const optionalNumber=(id,min=0,max=null)=>{
-      const raw=document.getElementById(id)?.value;
-      if(raw===undefined||raw===null||raw==='')return null;
-      const n=Number(raw);
-      if(!Number.isFinite(n)||n<min||(max!==null&&n>max))throw new Error(`Valor no válido en ${id}.`);
+  const source=typeof engagementOfRecord==='function'?engagementOfRecord(e):e;
+  const rows=typeof normalizeEconomicInputs==='function'?normalizeEconomicInputs(source):[];
+  const coverage=(basis||o.optimal_scenario)?.coverage_by_pain||{};
+  const painIds=Object.keys(coverage).filter(id=>['RESOLVED','PARTIAL'].includes(coverage[id]));
+  const assumptionCards=painIds.map((pid,i)=>{
+    const prior=basis?.assumptions?.find(a=>a.pain_id===pid)||{};
+    const inputs=rows.filter(r=>r.pain_id===pid);
+    const input=(key,id,label,max='')=>`<div class="field"><label for="${id}_${i}">${label}</label>
+      <input type="number" min="0" ${max} step="any" id="${id}_${i}" value="${attr(prior[key]??'')}" placeholder="Opcional"></div>`;
+    return `<div class="card card-pad aunea-ui-mt-12"><h3>${esc(businessEngineLabel('pain',pid))}</h3>
+      <div class="form-grid">
+      ${inputs.some(r=>r.annual_active_hours!=null)?input('future_active_hours','scFutureActive','Horas activas futuras al año')+
+        input('explicit_reduction_factor','scReduction','O bien, reducción (0–1)','max="1"'):''}
+      ${inputs.some(r=>r.annual_wait_hours!=null)?input('future_wait_hours','scFutureWait','Horas de espera futuras al año'):''}
+      ${inputs.some(r=>r.direct_loss_eur_annual!=null)?input('preventable_loss_fraction','scLossFraction','Fracción de pérdida evitable (0–1)','max="1"'):''}
+      ${input('realized_cash_saving_eur_annual','scCash','Ahorro de caja realizable (€/año)')}
+      <div class="field"><label>Tipo de evidencia</label>${auneaSelectControl('scConfidence_'+i,
+        ['HYPOTHESIS','AUNEA_ESTIMATE','CLIENT_DECLARED','MEASURED'].map(value=>({value,label:engineLabel('evidence_quality',value)})),
+        prior.confidence_type||'HYPOTHESIS',{placeholder:'Selecciona…'})}</div>
+      <div class="field span-2"><label for="scRationale_${i}">Fundamento y fuente del supuesto</label>
+      <textarea id="scRationale_${i}" placeholder="Explica el cambio, qué gasto desaparece y cómo lo has comprobado.">${esc(prior.rationale||'')}</textarea></div>
+      </div></div>`;
+  }).join('');
+  const choose=(id,label,rows,key,fn,value)=>'<div class="field"><label>'+label+'</label>'+
+    auneaSelectControl(id,[{value:'',label:'Mantener recomendación'},...(rows||[]).map(x=>({value:x[key],label:fn(x[key])}))],
+      value||'',{placeholder:'Mantener recomendación'})+'</div>';
+  const context=basis?'<div class="notice info">'+esc(actionLabel(basis.action_id))+' · '+esc(eur(basis.quote.one_off_eur))+
+    ' de inversión · '+esc(eur(basis.implementation.monthly_eur))+' al mes · TO-BE v'+basis.implementation.source.tobe_version+'</div>':'';
+  const name=basis?'Simulación '+(e.scenarioResults.length+1)+' · '+actionLabel(basis.action_id):preset?.name||'Alternativa '+(e.scenarioResults.length+1);
+  const fields=basis?'':choose('scAction','Acción',schema.tables.REF_ACTION,'Action_ID',actionLabel,preset?.actionId)+
+    choose('scN','Nivel funcional',schema.tables.REF_LEVEL_FUNC,'Functional_Level_ID',funcLevelLabel)+
+    choose('scI','Nivel IA',(schema.tables.REF_LEVEL_AI||[]).filter(x=>x.AI_Level_ID!=='I3'),'AI_Level_ID',aiLevelLabel,preset?.aiId);
+  openModal(basis?'Simular recuperación':'Crear escenario alternativo',context+
+    '<div class="form-grid"><div class="field"><label for="scName">Nombre de la alternativa</label><input id="scName" value="'+attr(name)+'"></div>'+fields+'</div>'+
+    (painIds.length?'<p class="field-help">Introduce solo importes justificables. Usa el ahorro anual después de los nuevos gastos recurrentes. Evita contar el mismo ahorro en dos hallazgos. Las horas liberadas se valoran por separado.</p>':
+      '<p class="notice warn">El diagnóstico no identifica hallazgos cubiertos para estimar la recuperación.</p>')+
+    assumptionCards+'<p class="field-help" role="alert" id="scError"></p>',async()=>{
+    const field=id=>document.getElementById(id);
+    const button=field('modalSave');
+    if(button?.disabled)return;
+    const number=(id,max=null)=>{
+      const el=field(id);
+      if(!el)return null;
+      if(el.validity?.badInput)throw Error('Revisa el formato de los números.');
+      if(el.value==='')return null;
+      const n=Number(el.value);
+      if(!Number.isFinite(n)||n<0||(max!==null&&n>max))throw Error('Revisa los importes y las fracciones entre 0 y 1.');
       return n;
     };
-    const assumptions=[];
-    painIds.forEach((pid,i)=>{
-      const future_active_hours=optionalNumber('scFutureActive_'+i);
-      const future_wait_hours=optionalNumber('scFutureWait_'+i);
-      const explicit_reduction_factor=optionalNumber('scReduction_'+i,0,1);
-      const preventable_loss_fraction=optionalNumber('scLossFraction_'+i,0,1);
-      const realized_cash_saving_eur_annual=optionalNumber('scCash_'+i);
-      const hasValue=[future_active_hours,future_wait_hours,explicit_reduction_factor,preventable_loss_fraction,realized_cash_saving_eur_annual].some(v=>v!==null);
-      if(!hasValue)return;
-      const rationale=(document.getElementById('scRationale_'+i)?.value||'').trim();
-      if(!rationale)throw new Error(`Explica el fundamento del supuesto económico para ${pid}.`);
-      assumptions.push({
-        pain_id:pid,future_active_hours,future_wait_hours,explicit_reduction_factor,
-        preventable_loss_fraction,realized_cash_saving_eur_annual,
-        confidence_type:document.getElementById('scConfidence_'+i)?.value||'HYPOTHESIS',
-        rationale,source_or_rule_id:'RULE_SCENARIO_ECONOMICS'
-      });
-    });
-    const scenario={scenario_name:document.getElementById('scName').value,action_id:document.getElementById('scAction').value||null,functional_level_id:document.getElementById('scN').value||null,ai_level_id:document.getElementById('scI').value||null,assumptions,commercial_scope:null};
     try{
+      const assumptions=[];
+      painIds.forEach((pid,i)=>{
+        const values={future_active_hours:number('scFutureActive_'+i),future_wait_hours:number('scFutureWait_'+i),
+          explicit_reduction_factor:number('scReduction_'+i,1),preventable_loss_fraction:number('scLossFraction_'+i,1),
+          realized_cash_saving_eur_annual:number('scCash_'+i)};
+        if(!Object.values(values).some(v=>v!=null))return;
+        if(values.future_active_hours!=null&&values.explicit_reduction_factor!=null)
+          throw Error('Indica las horas futuras o el factor de reducción para cada hallazgo.');
+        const rationale=field('scRationale_'+i).value.trim();
+        if(!rationale)throw Error('Explica el fundamento de '+businessEngineLabel('pain',pid)+'.');
+        assumptions.push({pain_id:pid,...values,rationale,confidence_type:field('scConfidence_'+i).value,
+          source_or_rule_id:'RULE_SCENARIO_ECONOMICS'});
+      });
+      const scenario_name=field('scName').value.trim();
+      if(!scenario_name)throw Error('Indica un nombre para la alternativa.');
+      if(basis&&!assumptions.length)throw Error('Introduce un supuesto antes de simular.');
+      if(basis&&!scenarioIsCurrent(currentEng(),basis))throw Error('La implantación ya no corresponde al diseño.');
+      const scenario=basis?{scenario_name,assumptions,action_id:basis.action_id,
+        functional_level_id:basis.functional_level_id,ai_level_id:basis.ai_level_id,
+        commercial_scope:basis.implementation.commercial_scope,cost_source:basis.implementation.source}:
+        {scenario_name,assumptions,action_id:field('scAction').value||null,functional_level_id:field('scN').value||null,
+          ai_level_id:field('scI').value||null,commercial_scope:null};
+      if(scenario.action_id==='ACT00'&&assumptions.length)throw Error('Mantener el proceso actual no genera ahorros de implantación.');
+      if(button)button.disabled=true;
       const result=await requestScenario(e,o,scenario);
-      currentEng().scenarioResults.push(result);
-      markDirty('Escenario alternativo calculado sobre el snapshot vigente y supuestos futuros explícitos');closeModal();render()
-    }catch(err){toast(err.message)}
-  })
+      if(button&&!button.isConnected)return;
+      if(basis&&(!scenarioIsCurrent(currentEng(),result)||JSON.stringify(result.quote)!==JSON.stringify(basis.quote)))
+        throw Error('La inversión cambió. Vuelve a estimar la implantación.');
+      const created=storeAlternative(currentEng(),result);
+      closeModal();render();
+      if(!created)toast('Ya existe una alternativa con los mismos datos. Se conserva la original.');
+    }catch(err){
+      const error=field('scError');
+      if(error){error.textContent=err.message;error.scrollIntoView({block:'nearest'});}
+      else toast(err.message);
+    }finally{if(button)button.disabled=false;}
+  },'Calcular y guardar');
 }
 async function downloadQuotePdf(){
   const e=currentEng(),review=approvedOutputReview(e);
@@ -478,6 +678,8 @@ function quotePage(){const e=currentEng();if(!e) return noOfficial('Cotización'
   // Pricing puede bloquear o simplemente no devolver importe. Un importe ausente mostrado como
   // 0 € afirma un precio que nadie ha autorizado, así que se dice con la misma fórmula que
   // Escenarios y Recomendación.
-  const money=v=>q.status==='BLOCKED'?'Sin precio autorizado':q.product_id==='PROD-A-P2'&&q.status==='PROVISIONAL'&&!q.one_off_eur?'Faltan jornadas':v==null?'No disponible':eur(v);
-  return pageTop('Cotización','Selecciona qué escenario cotizar. La recomendación óptima sigue siendo inmutable.',`<button class="btn" id="printQuote">Descargar PDF</button><button class="btn btn-primary" id="createProject">Crear proyecto</button>`)+section('Escenario a cotizar','Puedes usar la recomendación o una alternativa calculada.',`<div class="field">${auneaSelectControl('quoteScenario',scenarios.map((s,i)=>({value:String(i),label:s.name})),String(sel),{placeholder:'Selecciona escenario'})}</div><div class="grid g4 aunea-ui-mt-14"><div class="card metric"><small>One-off</small><strong>${money(q.one_off_eur)}</strong></div><div class="card metric"><small>Recurrente</small><strong>${q.status==='BLOCKED'||q.recurring_monthly_eur==null?money(q.recurring_monthly_eur):eur(q.recurring_monthly_eur)+'/m'}</strong></div><div class="card metric"><small>TCO 12m</small><strong>${money(q.tco_12m_eur)}</strong></div><div class="card metric"><small>Estado</small><strong class="aunea-ui-metric-status">${q.status?esc(engineLabel('quote_status',q.status)):'—'}</strong></div></div>${quoteBlockReasons(q)}`)+`<div class="internal-only">${section('Biblioteca de productos y niveles','Consulta interna para preparar escenarios; no sustituye Pricing Engine.',libraryHtml())}</div>`}
+  if(sel&&!scenarioIsCurrent(e,scenarios[sel]?.data))return pageTop('Cotización','La alternativa corresponde a otra revisión del diseño.',
+    '<button class="btn btn-primary" data-page="escenarios">Elegir escenario vigente</button>');
+  const money=v=>q.status==='BLOCKED'?'Sin precio autorizado':scenarioMissingEffort(q)?'Faltan jornadas':v==null?'No disponible':eur(v);
+  return pageTop('Cotización','Selecciona qué escenario cotizar. La recomendación óptima sigue siendo inmutable.',`<button class="btn" id="printQuote">Descargar PDF</button><button class="btn btn-primary" id="createProject">Crear proyecto</button>`)+section('Escenario a cotizar','Puedes usar la recomendación o una alternativa calculada.',`<div class="field">${auneaSelectControl('quoteScenario',scenarios.map((s,i)=>({value:String(i),label:s.name})),String(sel),{placeholder:'Selecciona escenario'})}</div><div class="grid g4 aunea-ui-mt-14"><div class="card metric"><small>Inversión inicial</small><strong>${money(q.one_off_eur)}</strong></div><div class="card metric"><small>Soporte mensual</small><strong>${q.status==='BLOCKED'||q.recurring_monthly_eur==null?money(q.recurring_monthly_eur):eur(q.recurring_monthly_eur)+'/m'}</strong></div><div class="card metric"><small>Coste a 12 meses</small><strong>${money(q.tco_12m_eur)}</strong></div><div class="card metric"><small>Estado</small><strong class="aunea-ui-metric-status">${q.status?esc(engineLabel('quote_status',q.status)):'—'}</strong></div></div>${quoteBlockReasons(q)}`)+`<div class="internal-only">${section('Biblioteca de productos y niveles','Consulta interna para preparar escenarios; no sustituye Pricing Engine.',libraryHtml())}</div>`}
 // [AUNEA-FE-RESULTS-OFFICIAL-PAGES-410] END
