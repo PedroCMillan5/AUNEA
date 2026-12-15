@@ -78,3 +78,20 @@ conflicto entre ventanas y no se guardaba. Ahora pasa por el guardado común, y 
 1. Fichas de paso, fricción y riesgo (S04–S06) y economía (S07) con la hoja y el documento de captura.
 2. Conectar los diagnósticos al capture-service.
 3. Volver a congelar S01 y S08 cuando el propietario apruebe su nuevo aspecto.
+
+## Usabilidad (revisión del 15/12/2026)
+
+La primera versión de las páginas era fiel al contrato pero no servía para una sesión en directo. Cambios, todos en la hoja (`ui/elements.js`, `ui-system.css`), sin tocar el contrato ni los datos:
+
+| Antes | Ahora |
+|---|---|
+| Una caja «Detalle» visible por cada opción marcada | «+ añadir detalle» la abre; si ya tiene texto (u «Otro»), se ve |
+| Un desplegable de evidencia en cada cifra | «Evidencia: …» pequeño; un clic abre el selector. No se rellena por defecto: inventar «Declarado por el cliente» sería un dato falso |
+| El orden de los resultados futuros se escribía a mano | Se marcan en orden de importancia y aparecen 1, 2, 3; al desmarcar se renumera. Igual en las fricciones prioritarias de S09 (`x-ordered` en el contrato) |
+| Restricciones como tabla de 15 filas | Se marca el tipo y debajo aparecen sus opciones, con un detalle y una evidencia por tipo. Si un caso tiene detalles distintos dentro de un mismo tipo, se muestra la tabla para no perder nada |
+| Código DF en cada etiqueta | En la ayuda «?», junto al ejemplo y las aclaraciones |
+| Ejemplo y aclaraciones bajo cada campo | En la ayuda «?». Bajo el campo solo quedan los hallazgos (p. ej. H02 en S03) |
+
+Ajuste de datos: los conversores (Python y navegador) ya no generan una fila «solo tipo» cuando ese tipo ya tiene opciones concretas (era la misma restricción dos veces). Los tres ejemplos pierden 12 filas redundantes y siguen validando.
+
+Capturas: `capturas_sesion/` (antes) y `capturas_sesion/despues/`.

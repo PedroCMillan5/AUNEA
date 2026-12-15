@@ -617,9 +617,6 @@
       "type": "RESOURCE"
     },
     {
-      "type": "CHANGE"
-    },
-    {
       "type": "MUST_KEEP",
       "option": "HUMAN_DECISION"
     },

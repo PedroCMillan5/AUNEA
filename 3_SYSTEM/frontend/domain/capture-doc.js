@@ -51,8 +51,10 @@ function captureList(v){return Array.isArray(v) ? v : v ? [v] : []}
 function captureDocFromLegacy(e){
   const a = e.answers || {}, det = e.answerDetails || {};
   const objectives = captureList(a.DF008), criteria = captureList(a.DF009);
-  const constraints = captureList(a.DF010).map(type => ({type}));
-  for(const [fid, type] of Object.entries(CAPTURE_CONSTRAINT_FIELDS))captureList(a[fid]).forEach(option => constraints.push({type, option}));
+  const concrete = [];
+  for(const [fid, type] of Object.entries(CAPTURE_CONSTRAINT_FIELDS))captureList(a[fid]).forEach(option => concrete.push({type, option}));
+  // Un tipo marcado en DF010 solo añade fila si ninguna opción lo concreta ya (sería la misma restricción dos veces).
+  const constraints = [...new Set(captureList(a.DF010))].filter(type => !concrete.some(c => c.type === type)).map(type => ({type})).concat(concrete);
   const peak = a.DF023 && typeof a.DF023 === 'object' ? {value: Number(a.DF023.value), period: capturePeriod(a.DF023.period)} : undefined;
   const backlog = a.DF027 === 'NOT_MEASURED' ? a.DF027 : Number.isInteger(Number(a.DF027?.value ?? a.DF027)) && (a.DF027?.value ?? a.DF027) !== '' && (a.DF027?.value ?? a.DF027) !== undefined ? Number(a.DF027?.value ?? a.DF027) : undefined;
   const frictionIds = new Set((e.frictions || []).filter(f => f.status !== 'SUPERSEDED').map(f => f.id));
@@ -155,7 +157,7 @@ function captureProjectLegacy(e){
   set('DF086', (p.future_outcomes || []).slice().sort((x, y) => (x.rank ?? 99) - (y.rank ?? 99)).map(x => x.code));
 
   const cons = d.constraints || [];
-  set('DF010', [...new Set(cons.filter(c => !c.option && c.type !== 'MUST_KEEP').map(c => c.type))]);
+  set('DF010', [...new Set(cons.filter(c => c.type !== 'MUST_KEEP').map(c => c.type))]);
   for(const [fid, type] of Object.entries(CAPTURE_CONSTRAINT_FIELDS)){
     const opts = cons.filter(c => c.type === type && c.option).map(c => c.option);
     set(fid, fid === 'DF092' ? opts[0] : opts);

@@ -108,7 +108,7 @@ defs["Engagement"] = {
                                     "Qué debe resolver la sesión."),
         "success_criteria": field(coded_list("OS_SUCCESS_DIMENSION", 0, 3), "DF009",
                                   "Qué debe entregar el diagnóstico para ser útil. Se expresa contra la línea base."),
-        "client_priority_friction_ids": field({"type": "array", "items": {"type": "string"}, "maxItems": 5},
+        "client_priority_friction_ids": field({"type": "array", "items": {"type": "string"}, "maxItems": 5, "x-ordered": True},
                                               "DF096", "Fricciones prioritarias para el cliente, en orden."),
         "next_step": field({
             "type": "object", "additionalProperties": False, "required": ["action"],

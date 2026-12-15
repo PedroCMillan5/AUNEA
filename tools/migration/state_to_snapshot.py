@@ -168,11 +168,14 @@ class Converter:
         for k in a:
             if k in DROPPED_BY_DECISION:
                 self.dropped[k] = DROPPED_BY_DECISION[k]
-        constraints = [{"type": t} for t in a.get("DF010", []) or []]
+        constraints = []
         for fid, ctype in CONSTRAINT_FIELDS.items():
             vals = a.get(fid)
             for v in ([vals] if isinstance(vals, str) else vals or []):
                 constraints.append({"type": ctype, "option": v})
+        # Un tipo marcado en DF010 solo añade fila si ninguna opción lo concreta ya (sería la misma restricción dos veces).
+        concrete = {c["type"] for c in constraints}
+        constraints = [{"type": t} for t in dict.fromkeys(a.get("DF010", []) or []) if t not in concrete] + constraints
         human = list(dict.fromkeys((a.get("DF075") or []) + (a.get("DF088") or [])))
         human_steps = [self.sid(x) for x in det.get("DF075__steps", []) if self.sid(x)]
         roles, tools = [], []

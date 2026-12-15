@@ -94,20 +94,33 @@ test('a change on the page goes to the document, reaches the old format and reop
   assert.equal(json(run, 'state.dirty'), true);
 });
 
-test('the single constraints list offers, in each row, only the options of the type chosen in that row', () => {
+test('the single constraints list is grouped by type: each type offers only its own options, and nothing is lost', () => {
   const {w, run} = runtime(CASES[0]);
   run("currentEng().stageId='S08';render()");
-  const box = w.document.querySelector('[data-el="Root.constraints"]');
-  w.document.querySelector('[data-el="Root.constraints"] [data-el-add-row]').click();
-  const rows = box.querySelectorAll('tbody tr[data-el-row]'), last = rows[rows.length - 1], n = last.dataset.elRow;
-  const option = w.document.querySelector(`[data-aunea-select-option="Root.constraints__${n}__type__value"][data-value="PLATFORM"]`);
-  assert.ok(option, 'el tipo PLATFORM se elige con el desplegable único');
-  option.click();
-  const cell = w.document.querySelector(`[data-el="Root.constraints__${n}__option"]`);
-  const offered = [...cell.querySelectorAll('[data-aunea-select-option],[data-el-segment]')].map(x => x.dataset.value || x.dataset.elSegment).filter(Boolean).sort();
-  const platform = json(run, "uiOptionsFor({$ref:'#/$defs/OS_PLATFORM_PREFERENCE'}).map(o=>o.value)").sort();
-  assert.deepEqual(offered, platform, 'la columna Opción muestra solo las opciones de plataforma');
+  const box = () => w.document.querySelector('[data-el="Root.constraints"]');
+  assert.ok(box().querySelector('[data-el-part="group"]'), 'las restricciones del caso se presentan agrupadas por tipo');
+  const before = json(run, 'currentEng().doc.constraints').length;
+  const chip = box().querySelector('input[data-el-part="group"][value="DATA_SENSITIVITY"]') || box().querySelector('input[data-el-part="group"]:not(:checked)');
+  const type = chip.value;
+  chip.checked = true; chip.dispatchEvent(new w.Event('change', {bubbles: true}));
+  const offered = [...box().querySelectorAll(`input[data-el-part="opt__${type}"]`)].map(x => x.value).sort();
+  const expected = json(run, `uiSpecFor('Root.constraints').columns.find(c=>c.key==='option').cases[${JSON.stringify(type)}]||[]`).map(o => o.value).sort();
+  assert.deepEqual(offered, expected, 'el tipo elegido muestra solo sus opciones');
   const saved = json(run, 'currentEng().doc.constraints');
-  assert.ok(saved.some(c => c.type === 'PLATFORM' && !c.option), 'la fila nueva queda guardada con su tipo');
+  assert.equal(saved.length, before + 1, 'el tipo nuevo queda guardado sin tocar las demás restricciones');
+  assert.ok(saved.some(c => c.type === type && !c.option), 'la restricción nueva queda guardada con su tipo');
+});
+test('future outcomes are ranked by the order in which they are ticked, and unticking renumbers', () => {
+  const {w, run} = runtime(CASES[0]);
+  run("currentEng().stageId='S08';render()");
+  const grid = () => w.document.querySelector('[data-el="Process.future_outcomes"] [data-el-ordered]');
+  const tick = (v, on) => {const cb = grid().querySelector(`input[value="${v}"]`); cb.checked = on; cb.dispatchEvent(new w.Event('change', {bubbles: true}))};
+  [...grid().querySelectorAll('input:checked')].map(x => x.value).forEach(v => tick(v, false));
+  const codes = json(run, "uiSpecFor('Process.future_outcomes').options.map(o=>o.value)").slice(0, 3);
+  tick(codes[2], true); tick(codes[0], true); tick(codes[1], true);
+  assert.deepEqual(json(run, 'currentEng().doc.process.future_outcomes').map(x => [x.code, x.rank]), [[codes[2], 1], [codes[0], 2], [codes[1], 3]]);
+  tick(codes[2], false);
+  assert.deepEqual(json(run, 'currentEng().doc.process.future_outcomes').map(x => [x.code, x.rank]), [[codes[0], 1], [codes[1], 2]]);
+  assert.deepEqual([...grid().querySelectorAll('.el-rank')].map(x => x.textContent), ['1', '2'], 'las insignias muestran el orden');
 });
 // [AUNEA-UAT-CAPTURE-PAGES-010] END

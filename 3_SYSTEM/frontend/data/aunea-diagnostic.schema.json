@@ -932,6 +932,7 @@
             "type": "string"
           },
           "maxItems": 5,
+          "x-ordered": true,
           "x-field-id": "DF096",
           "description": "Fricciones prioritarias para el cliente, en orden.",
           "x-ref": "frictions"

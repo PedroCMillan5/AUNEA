@@ -602,12 +602,6 @@
   },
   "constraints": [
     {
-      "type": "PLATFORM"
-    },
-    {
-      "type": "SECURITY"
-    },
-    {
       "type": "OWNERSHIP"
     },
     {

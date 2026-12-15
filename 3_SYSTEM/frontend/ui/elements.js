@@ -74,7 +74,7 @@ function uiElementType(node){
     const it = node.items || {};
     if(it['x-ref'] || uiRefName(it) === 'PersonRef')return 'referencia';
     if(uiRefName(it) && uiDef(uiRefName(it))?.enum)return 'eleccion_multiple';
-    if(it.type === 'object' && it.properties?.code && Object.keys(it.properties).every(k => ['code', 'detail'].includes(k)))return 'eleccion_multiple';
+    if(it.type === 'object' && it.properties?.code && Object.keys(it.properties).every(k => ['code', 'detail', 'rank'].includes(k)))return 'eleccion_multiple';
     return 'tabla';
   }
   if(node.type === 'object' && node.properties?.code && Object.keys(node.properties).every(k => ['code', 'detail'].includes(k)))return 'eleccion';
@@ -114,11 +114,14 @@ function uiSpecFromNode(original, refs = {}){
     spec.detail = !!it.properties?.detail;
     spec.objects = it.type === 'object';
     spec.max = node.maxItems;
+    spec.ordered = !!it.properties?.rank;                    // se marca en orden de importancia
   }
   if(type === 'cantidad'){spec.quantity = uiRefName(node); spec.evidence = !!uiDef(spec.quantity)?.properties?.evidence}
   if(type === 'referencia'){
     spec.source = node['x-ref'] || node.items?.['x-ref'] || 'contacts';
     spec.multiple = node.type === 'array';
+    spec.ordered = !!node['x-ordered'];
+    spec.max = node.maxItems;
     spec.items = refs[spec.source] || [];
     if(uiRefName(node) === 'PersonRef')spec.source = 'contacts';
   }
@@ -135,6 +138,7 @@ function uiSpecFromNode(original, refs = {}){
         if(!col || cond?.const === undefined)continue;
         Object.assign(col, {type: 'eleccion', detail: false, dependsOn: srcKey, cases: {...col.cases, [cond.const]: uiOptionsFor(n)}});
         col.options = col.cases[cond.const];
+        spec.groupBy = srcKey; spec.groupOption = key;     // se puede presentar agrupada por la columna de la que depende
       }
     }
   }
@@ -156,6 +160,40 @@ function uiSegmented(id, options, value, part = 'value'){
 }
 function uiInput(id, value, {part = 'value', type = 'text', placeholder = '', min} = {}){
   return `<input type="${type}" id="${uiEsc(id)}__${part}" data-el-part="${part}" value="${uiEsc(value ?? '')}"${placeholder ? ` placeholder="${uiEsc(placeholder)}"` : ''}${min !== undefined ? ` min="${min}" step="any"` : ''}>`;
+}
+
+// Lo opcional no ocupa sitio: un enlace lo despliega. Si ya tiene valor, se ve.
+function uiReveal(label, inner, open){
+  return open ? inner : `<button type="button" class="el-link" data-el-reveal>${uiEsc(label)}</button><div class="el-revealed" hidden>${inner}</div>`;
+}
+// Evidencia del dato: una etiqueta pequeña que se cambia con un clic; no se rellena por defecto.
+function uiEvidenceCompact(id, value, part = 'evidence'){
+  const label = uiEvidenceOptions().find(o => String(o.value) === String(value ?? ''))?.label || 'sin indicar';
+  return `<div class="el-evidence">${uiReveal(`Evidencia: ${label}`, `<span class="unit-label">Evidencia</span>${uiSelect(id, uiEvidenceOptions(), value, {part, placeholder: 'Tipo de evidencia'})}`, false)}</div>`;
+}
+function uiDetailInput(id, part, value, other){
+  const input = `<div class="detail-wrap">${uiInput(id, value, {part, placeholder: other ? 'Especifica cuál' : 'Detalle'})}</div>`;
+  return uiReveal('+ añadir detalle', input, !!value || other);
+}
+function uiRanks(s, v){
+  const list = (v || []).map(x => (x && typeof x === 'object') ? x : {code: x});
+  const sorted = s.ordered && list.some(x => x.rank !== undefined) ? [...list].sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99)) : list;
+  return new Map(sorted.map((x, i) => [String(x.code ?? x.contact_id), {...x, rank: i + 1}]));
+}
+// Una restricción por fila se presenta agrupada por tipo solo si no se pierde nada: dentro de cada tipo, el mismo
+// detalle y la misma evidencia en todas sus filas (lo habitual). Si no, se muestra la tabla completa.
+function uiGroupable(s, rows){
+  if(!s.groupBy || s.columns.some(c => ![s.groupBy, s.groupOption, 'detail', 'evidence'].includes(c.key)))return false;
+  const by = new Map(), bare = new Map();
+  for(const r of rows || []){
+    // Un tipo sin opción junto a otras filas del mismo tipo con opción no se puede representar agrupado.
+    const k = r[s.groupBy], sig = JSON.stringify([r.detail ?? null, r.evidence ?? null]), noOpt = r[s.groupOption] === undefined;
+    if(bare.has(k) && (bare.get(k) || noOpt))return false;
+    bare.set(k, noOpt);
+    if(by.has(k) && by.get(k) !== sig)return false;
+    by.set(k, sig);
+  }
+  return true;
 }
 
 // ------------------------------------------------------------------ controles por tipo
@@ -181,22 +219,26 @@ const UI_CONTROLS = {
   eleccion: (s, v) => {
     const code = (v && typeof v === 'object') ? v.code : v, detail = (v && typeof v === 'object') ? v.detail : '';
     const control = s.options.length <= UI_SEGMENTED_MAX ? uiSegmented(s.id, s.options, code) : uiSelect(s.id, s.options, code);
-    return control + (s.detail ? `<div class="detail-wrap">${uiInput(s.id, detail, {part: 'detail', placeholder: String(code) === 'OTHER' ? 'Especifica cuál' : 'Detalle (opcional)'})}</div>` : '');
+    return control + (s.detail ? uiDetailInput(s.id, 'detail', detail, String(code) === 'OTHER') : '');
   },
   eleccion_multiple: (s, v) => {
-    const items = (v || []).map(x => (x && typeof x === 'object') ? x : {code: x});
-    const chosen = new Map(items.map(x => [String(x.code), x]));
+    const chosen = uiRanks(s, v);
     const chips = s.options.map(o => {
-      const on = chosen.has(String(o.value)), cid = `${s.id}__opt_${o.value}`;
-      return `<div class="choice"><input type="checkbox" id="${uiEsc(cid)}" data-el-part="value" value="${uiEsc(o.value)}"${on ? ' checked' : ''}><label for="${uiEsc(cid)}">${uiEsc(o.label)}</label></div>`;
+      const c = chosen.get(String(o.value)), cid = `${s.id}__opt_${o.value}`;
+      const rank = s.ordered && c ? `<span class="el-rank">${c.rank}</span>` : '';
+      return `<div class="choice"><input type="checkbox" id="${uiEsc(cid)}" data-el-part="value" value="${uiEsc(o.value)}"${c ? ` checked${s.ordered ? ` data-el-rank="${c.rank}"` : ''}` : ''}><label for="${uiEsc(cid)}">${rank}${uiEsc(o.label)}</label></div>`;
     }).join('');
-    const details = s.detail ? s.options.filter(o => chosen.has(String(o.value))).map(o =>
-      `<div class="detail-wrap el-option-detail"><span class="unit-label">${uiEsc(o.label)}</span>${uiInput(s.id, chosen.get(String(o.value)).detail, {part: `detail__${o.value}`, placeholder: String(o.value) === 'OTHER' ? 'Especifica cuál' : 'Detalle (opcional)'})}</div>`).join('') : '';
-    return `<div class="choice-grid">${chips}</div>${details}${s.max ? `<div class="field-help">Máximo ${s.max}.</div>` : ''}`;
+    const picked = s.options.filter(o => chosen.has(String(o.value)));
+    const wrap = o => `<div class="detail-wrap el-option-detail"><span class="unit-label">${uiEsc(o.label)}</span>${uiInput(s.id, chosen.get(String(o.value)).detail, {part: `detail__${o.value}`, placeholder: String(o.value) === 'OTHER' ? 'Especifica cuál' : 'Detalle'})}</div>`;
+    // Los detalles con valor (o «Otro») se ven; los demás, tras un único «+ añadir detalle».
+    const shown = picked.filter(o => chosen.get(String(o.value)).detail || String(o.value) === 'OTHER'), folded = picked.filter(o => !shown.includes(o));
+    const details = s.detail ? shown.map(wrap).join('') + (folded.length ? uiReveal('+ añadir detalle', folded.map(wrap).join(''), false) : '') : '';
+    const hint = [s.ordered ? 'Marca en orden de importancia.' : '', s.max ? `Máximo ${s.max}.` : ''].filter(Boolean).join(' ');
+    return `<div class="choice-grid${s.ordered ? ' el-ordered' : ''}"${s.ordered ? ' data-el-ordered' : ''}${s.max ? ` data-el-max="${s.max}"` : ''}>${chips}</div>${details}${hint ? `<div class="field-help">${uiEsc(hint)}</div>` : ''}`;
   },
   referencia: (s, v) => {
     const opts = s.items || [];
-    if(s.multiple)return UI_CONTROLS.eleccion_multiple({...s, options: opts, detail: false, max: undefined}, (v || []).map(x => (x && typeof x === 'object') ? x.contact_id : x));
+    if(s.multiple)return UI_CONTROLS.eleccion_multiple({...s, options: opts, detail: false}, (v || []).map(x => (x && typeof x === 'object') ? x.contact_id : x));
     const isPerson = s.source === 'contacts';
     const val = isPerson && v && typeof v === 'object' ? (v.contact_id || (v.role ? '__ROLE__' : '')) : v;
     const list = isPerson ? [...opts, {value: '__ROLE__', label: 'Aún no hay contacto: indicar solo el rol'}] : opts;
@@ -210,6 +252,7 @@ const UI_CONTROLS = {
       const control = options ? UI_CONTROLS.eleccion({...c, id, options}, val) : `<div class="field-help">${uiEsc(row[c.dependsOn] ? 'Sin opciones para este tipo: usa el detalle.' : 'Elige antes la columna anterior.')}</div>`;
       return `<div class="el el-eleccion" data-el="${uiEsc(id)}" data-el-type="eleccion" data-el-depends="${uiEsc(c.dependsOn)}">${control}</div>`;
     };
+    if(!s.single && uiGroupable(s, v))return UI_CONTROLS.agrupada(s, v);
     if(s.single)return `<div class="form-grid el-group" data-el-row="0">${s.columns.map(c => `<div class="field"><label>${uiEsc(c.label)}${c.required ? '<span class="required-mark">*</span>' : ''}</label>${cell(c, `${s.id}__0__${c.key}`, (v || {})[c.key])}</div>`).join('')}</div>`;
     const rows = Array.isArray(v) ? v : [];
     const cols = s.columns || [];
@@ -221,6 +264,25 @@ const UI_CONTROLS = {
     const cases = cols.filter(c => c.dependsOn).flatMap(c => ['', ...Object.keys(c.cases)].map(k =>
       `<template data-el-case-for="${uiEsc(c.key)}" data-el-case="${uiEsc(k)}">${cell(c, `${s.id}__${'__N__'}__${c.key}`, undefined, {[c.dependsOn]: k || undefined})}</template>`)).join('');
     return `<table class="el-table"><thead><tr>${head}<th></th></tr></thead><tbody>${body}</tbody></table>${rows.length ? '' : '<div class="field-help el-empty">Sin filas.</div>'}${template}${cases}<button type="button" class="btn btn-small" data-el-add-row>${uiEsc(s.addLabel || 'Añadir fila')}</button>`;
+  },
+  // Tabla con columna dependiente presentada por grupos: se marcan los tipos y, dentro de cada uno, sus opciones.
+  agrupada: (s, v) => {
+    const typeCol = s.columns.find(c => c.key === s.groupBy), optCol = s.columns.find(c => c.key === s.groupOption);
+    const rows = Array.isArray(v) ? v : [], by = new Map();
+    rows.forEach(r => {if(!by.has(r[s.groupBy]))by.set(r[s.groupBy], []); by.get(r[s.groupBy]).push(r)});
+    const chips = typeCol.options.map(o => {
+      const cid = `${s.id}__grp_${o.value}`;
+      return `<div class="choice"><input type="checkbox" id="${uiEsc(cid)}" data-el-part="group" value="${uiEsc(o.value)}"${by.has(o.value) ? ' checked' : ''}><label for="${uiEsc(cid)}">${uiEsc(o.label)}</label></div>`;
+    }).join('');
+    const blocks = typeCol.options.filter(o => by.has(o.value)).map(o => {
+      const list = by.get(o.value), options = optCol.cases[o.value] || [], picked = new Set(list.map(r => String(r[s.groupOption] ?? '')));
+      const opts = options.length ? `<div class="choice-grid">${options.map(x => {
+        const cid = `${s.id}__${o.value}__opt_${x.value}`;
+        return `<div class="choice"><input type="checkbox" id="${uiEsc(cid)}" data-el-part="opt__${uiEsc(o.value)}" value="${uiEsc(x.value)}"${picked.has(String(x.value)) ? ' checked' : ''}><label for="${uiEsc(cid)}">${uiEsc(x.label)}</label></div>`}).join('')}</div>` : '';
+      return `<div class="el-group-block" data-el-group="${uiEsc(o.value)}"><div class="el-group-title">${uiEsc(o.label)}</div>${opts}`
+        + `<div class="el-group-extra">${uiDetailInput(s.id, `detail__${o.value}`, list[0].detail, false)}${uiEvidenceCompact(s.id, list[0].evidence, `evidence__${o.value}`)}</div></div>`;
+    }).join('');
+    return `<div class="choice-grid">${chips}</div>${blocks}`;
   },
   calculado: (s, v) => {
     const empty = v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length);
@@ -237,14 +299,17 @@ function uiField(spec, value){
   const special = specials.find(x => x.value === value);
   const unknown = !!special;
   const cls = ['field', 'el', `el-${spec.type}`, spec.full || ['texto_largo', 'tabla', 'eleccion_multiple'].includes(spec.type) ? 'full' : '', spec.error ? 'field-pending' : '', spec.disabled ? 'el-disabled' : '', unknown ? 'el-unknown' : ''].filter(Boolean).join(' ');
-  const label = `<label${['texto', 'texto_largo', 'numero', 'fecha'].includes(spec.type) ? ` for="${uiEsc(spec.id)}__value"` : ''}>${uiEsc(spec.label)}${spec.required ? '<span class="required-mark" title="Campo obligatorio" aria-label="Campo obligatorio">*</span>' : ''}${spec.fid ? `<span class="canonical-id">${uiEsc(spec.fid)}</span>` : ''}</label>`;
-  const evidence = spec.evidence ? `<div class="el-evidence"><span class="unit-label">Evidencia</span>${uiSelect(spec.id, uiEvidenceOptions(), value?.evidence, {part: 'evidence', placeholder: 'Tipo de evidencia'})}</div>` : '';
+  // El ejemplo, las aclaraciones y el código del campo van en la ayuda «?»; debajo del control solo los hallazgos.
+  const notes = (spec.notes || []).filter(n => n.text), aside = notes.filter(n => n.key === 'clarification'), findings = notes.filter(n => n.key !== 'clarification');
+  const popId = `help_${String(spec.id).replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+  const helpBody = [spec.help ? `<div>${uiEsc(spec.help)}</div>` : '', ...aside.map(n => `<div>${uiEsc(n.text)}</div>`), spec.fid ? `<div class="internal-only">Código: ${uiEsc(spec.fid)}</div>` : ''].join('');
+  const helpIcon = helpBody ? `<button type="button" class="help-icon" data-help-toggle="${uiEsc(popId)}" aria-expanded="false" aria-controls="${uiEsc(popId)}" title="Ayuda">?</button><div class="help-popover" id="${uiEsc(popId)}" role="tooltip">${helpBody}</div>` : '';
+  const label = `<label${['texto', 'texto_largo', 'numero', 'fecha'].includes(spec.type) ? ` for="${uiEsc(spec.id)}__value"` : ''}>${uiEsc(spec.label)}${spec.required ? '<span class="required-mark" title="Campo obligatorio" aria-label="Campo obligatorio">*</span>' : ''}${spec.fid ? `<span class="canonical-id">${uiEsc(spec.fid)}</span>` : ''}${helpIcon}</label>`;
+  const evidence = spec.evidence ? uiEvidenceCompact(spec.id, value?.evidence) : '';
   const control = `<div class="el-control"${special ? ' hidden' : ''}>${UI_CONTROLS[spec.type](spec, special ? undefined : value)}${evidence}</div>`
     + specials.map(x => `<div class="readonly-box el-special" data-el-special="${uiEsc(x.value)}"${special === x ? '' : ' hidden'}>${uiEsc(x.label)}</div>`).join('');
   const unknownBtn = specials.length ? `<div class="el-specials">${specials.map(x => `<button type="button" class="btn btn-small btn-outline el-unknown-toggle${special === x ? ' active' : ''}" data-el-special-toggle="${uiEsc(x.value)}" aria-pressed="${special === x}">${uiEsc(x.label)}</button>`).join('')}</div>` : '';
-  const help = (spec.help ? `<div class="field-help">${uiEsc(spec.help)}</div>` : '')
-    // Notas del campo (aclaraciones y hallazgos de coherencia): las aporta la página, la hoja solo las dibuja.
-    + (spec.notes || []).filter(n => n.text).map(n => `<div class="field-help clarification-note" data-el-note="${uiEsc(n.key)}">${uiEsc(n.text)}</div>`).join('');
+  const help = findings.map(n => `<div class="field-help clarification-note" data-el-note="${uiEsc(n.key)}">${uiEsc(n.text)}</div>`).join('');
   const error = spec.error ? `<div class="el-error" role="alert">${uiEsc(spec.error)}</div>` : '';
   return `<div class="${cls}" data-el="${uiEsc(spec.id)}" data-el-type="${spec.type}"${spec.fid ? ` data-field="${uiEsc(String(spec.fid).replace('+', ' '))}"` : ''}${spec.disabled ? ' aria-disabled="true"' : ''}>${label}${control}${unknownBtn}${help}${error}</div>`;
 }
@@ -284,12 +349,23 @@ function uiReadField(root, spec){
         if(spec.source !== 'contacts')return v || undefined;
         return v === '__ROLE__' ? clean({role: part('role')}) : (v ? {contact_id: v} : undefined);
       }
-      const codes = [...box.querySelectorAll('input[type=checkbox][data-el-part="value"]:checked')].map(x => x.value);
+      const checked = [...box.querySelectorAll('input[type=checkbox][data-el-part="value"]:checked')];
+      if(spec.ordered)checked.sort((a, b) => (Number(a.dataset.elRank) || 99) - (Number(b.dataset.elRank) || 99));
+      const codes = checked.map(x => x.value);
       if(!codes.length)return undefined;              // nada marcado = sin dato (no una lista vacía)
       if(spec.type === 'referencia')return spec.source === 'contacts' ? codes.map(contact_id => ({contact_id})) : codes;
-      return spec.detail || spec.objects ? codes.map(code => clean({code, detail: part(`detail__${code}`)})) : codes;
+      return spec.detail || spec.objects ? codes.map((code, i) => clean({code, rank: spec.ordered ? i + 1 : undefined, detail: part(`detail__${code}`)})) : codes;
     }
     case 'tabla': {
+      if(box.querySelector('[data-el-part="group"]')){
+        const out = [];
+        for(const g of box.querySelectorAll('input[type=checkbox][data-el-part="group"]:checked')){
+          const type = g.value, common = {detail: part(`detail__${type}`), evidence: part(`evidence__${type}`)};
+          const opts = [...box.querySelectorAll(`input[type=checkbox][data-el-part="opt__${type}"]:checked`)].map(x => x.value);
+          (opts.length ? opts : [undefined]).forEach(option => out.push(clean({[spec.groupBy]: type, [spec.groupOption]: option, ...common})));
+        }
+        return out;
+      }
       const rows = [...box.querySelectorAll('[data-el-row]')].map(tr => {
         const row = {};
         for(const c of spec.columns){
@@ -338,6 +414,12 @@ if(typeof document !== 'undefined' && typeof document.addEventListener === 'func
       }
       return;
     }
+    const reveal = ev.target.closest?.('[data-el-reveal]');
+    if(reveal){
+      const next = reveal.nextElementSibling; reveal.hidden = true;
+      if(next){next.hidden = false; next.querySelector('input,textarea,summary')?.focus?.()}
+      return;
+    }
     const toggle = ev.target.closest?.('[data-el-special-toggle]');
     if(toggle){
       const box = toggle.closest('[data-el]'), on = !toggle.classList.contains('active');
@@ -369,6 +451,15 @@ if(typeof document !== 'undefined' && typeof document.addEventListener === 'func
     }
     if(!ev.target.closest?.('details.aunea-select'))document.querySelectorAll('details.aunea-select[open]').forEach(box => box.open = false);
   });
+  document.addEventListener('change', ev => {
+    const cb = ev.target, grid = cb?.closest?.('[data-el-ordered]');
+    if(!grid || cb.type !== 'checkbox')return;
+    const on = [...grid.querySelectorAll('input[type=checkbox]:checked')], max = Number(grid.dataset.elMax) || 0;
+    if(cb.checked && max && on.length > max){cb.checked = false; ev.stopImmediatePropagation(); return}
+    if(cb.checked)cb.dataset.elRank = String(Math.max(0, ...on.filter(x => x !== cb).map(x => Number(x.dataset.elRank) || 0)) + 1);
+    else delete cb.dataset.elRank;
+    on.filter(x => x.checked).sort((a, b) => Number(a.dataset.elRank) - Number(b.dataset.elRank)).forEach((x, i) => {x.dataset.elRank = String(i + 1)});
+  }, true);
   document.addEventListener('input', ev => {
     const search = ev.target.closest?.('[data-aunea-select-search]');
     if(!search)return;

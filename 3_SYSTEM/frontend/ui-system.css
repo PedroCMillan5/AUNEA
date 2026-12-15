@@ -720,7 +720,14 @@ body:has(.home-screen-marker) .app-shell{height:100vh;min-height:0;overflow:hidd
    CHANGE_RISK: MEDIUM.
 */
 [hidden]{display:none!important}
-.el .canonical-id{margin-left:auto}
+.el .canonical-id{display:none}  /* el código DF va en la ayuda «?»; no se muestra en la sesión */
+.el label .help-icon{margin-left:6px}
+.el-link{background:none;border:0;padding:4px 0;margin-top:4px;color:var(--system);font-size:var(--font-small);font-weight:600;cursor:pointer}.el-link:hover{text-decoration:underline}
+.el-evidence .el-link{margin-top:0;color:#7a6f66;font-size:var(--font-caption);font-weight:500}
+.el-rank{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-right:6px;border-radius:50%;background:var(--system);color:#fff;font-size:var(--font-caption);font-weight:800}
+.el-group-block{margin-top:10px;padding:10px 12px;border-left:3px solid var(--system-soft);background:#faf8f3;border-radius:var(--radius-sm)}
+.el-group-title{font-weight:700;font-size:var(--font-caption);margin-bottom:6px}
+.el-group-extra{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:flex-start}.el-group-extra>*{flex:0 1 auto}.el-group-extra .el-revealed{flex:1 1 320px}
 .el .compound-control{flex-wrap:wrap}.el .compound-control>input[type=number]{flex:0 1 160px}.el .compound-control>.canonical-aunea-select{flex:0 0 150px}.el .el-period{display:inline-flex;align-items:center;gap:8px}.el .el-period .canonical-aunea-select{flex:0 0 150px;min-width:150px}
 .el-evidence{display:flex;align-items:center;gap:8px;margin-top:7px}.el-evidence .canonical-aunea-select{flex:0 1 260px}
 .el-option-detail{display:flex;align-items:center;gap:8px}.el-option-detail .unit-label{flex:0 0 auto;min-width:120px}.el-option-detail input{flex:1}

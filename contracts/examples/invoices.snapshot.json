@@ -618,9 +618,6 @@
       "type": "OWNERSHIP"
     },
     {
-      "type": "PLATFORM"
-    },
-    {
       "type": "MUST_KEEP",
       "option": "HUMAN_DECISION"
     },
