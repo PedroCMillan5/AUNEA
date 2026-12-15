@@ -228,6 +228,7 @@
             "pages/comparison.js",
             "pages/session-display.js",
             "domain/process.js",
+            "ui/shell.js",
             "domain/internal-ai-pilot.js"
           ]
         },
@@ -788,6 +789,7 @@
             "pages/tobe-flow.js",
             "pages/comparison.js",
             "domain/process.js",
+            "ui/shell.js",
             "uat/visible.js",
             "domain/internal-ai-pilot.js",
             "pages/tobe-global.js"
@@ -1113,7 +1115,7 @@
       "path": "services/backend-client.js",
       "layer": "services",
       "blockId": "AUNEA-FE-BACKEND-DISCOVERY-060",
-      "lines": 114,
+      "lines": 154,
       "family": [
         "Transversal / engine"
       ],
@@ -1611,7 +1613,7 @@
       "path": "domain/economics.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-ECON-CAPTURE-030",
-      "lines": 568,
+      "lines": 610,
       "family": [
         "Sesión / PG01–PG09"
       ],
@@ -1947,7 +1949,7 @@
       "path": "pages/results-official.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-RESULTS-OFFICIAL-PAGES-410",
-      "lines": 441,
+      "lines": 484,
       "family": [
         "Resultados / PG10"
       ],
@@ -2871,7 +2873,7 @@
       "path": "ui/shell.js",
       "layer": "ui",
       "blockId": "AUNEA-FE-SHELL-NAV-010",
-      "lines": 262,
+      "lines": 334,
       "family": [
         "CRM / PG00",
         "Transversal / engine"
@@ -2881,8 +2883,10 @@
       "referencedCssClasses": [
         "arrow",
         "audit-line",
+        "aunea-ui-mt-12",
         "btn",
         "btn-danger",
+        "btn-outline",
         "btn-primary",
         "card",
         "code",
@@ -2890,6 +2894,7 @@
         "data-table",
         "empty",
         "field",
+        "field-help",
         "g4",
         "good",
         "grid",
@@ -2954,7 +2959,7 @@
       "path": "uat/visible.js",
       "layer": "uat",
       "blockId": "AUNEA-FE-UAT-VISIBLE-055",
-      "lines": 128,
+      "lines": 129,
       "family": [],
       "view": false,
       "inlineStyleAttributes": 0,
@@ -4418,6 +4423,7 @@
         "pages/results-official.js",
         "pages/comparison.js",
         "pages/session-display.js",
+        "ui/shell.js",
         "uat/visible.js"
       ],
       "frozenRisk": true,
@@ -4797,6 +4803,7 @@
         "pages/tobe-flow.js",
         "pages/comparison.js",
         "domain/process.js",
+        "ui/shell.js",
         "uat/visible.js",
         "domain/internal-ai-pilot.js",
         "pages/tobe-global.js"
@@ -7136,6 +7143,7 @@
         "pages/comparison.js",
         "pages/session-display.js",
         "domain/process.js",
+        "ui/shell.js",
         "domain/internal-ai-pilot.js"
       ],
       "frozenRisk": true,
@@ -19317,6 +19325,7 @@
           "pages/tobe-flow.js",
           "pages/comparison.js",
           "domain/process.js",
+          "ui/shell.js",
           "uat/visible.js",
           "domain/internal-ai-pilot.js",
           "pages/tobe-global.js"
@@ -19854,6 +19863,7 @@
           "pages/comparison.js",
           "pages/session-display.js",
           "domain/process.js",
+          "ui/shell.js",
           "domain/internal-ai-pilot.js"
         ],
         "status": "FROZEN_PROTECTED",
