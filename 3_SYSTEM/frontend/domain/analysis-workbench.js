@@ -513,9 +513,30 @@ function asisCoverageHtml(e,baseline){
   const inputIssues=inputs?inputs.filter(x=>x.status==='GAP'||x.status==='UNKNOWN_APPLICABILITY'):[];
   const blocked=inputIssues.filter(x=>x.status==='GAP'&&x.blocking);
   const uncertain=inputIssues.filter(x=>x.status==='UNKNOWN_APPLICABILITY');
-  const covered=inputs?inputs.filter(x=>x.status==='COVERED').length:0;
   const notApplicable=inputs?inputs.filter(x=>x.status==='NOT_APPLICABLE').length:0;
   const official=typeof currentDiagnosticOutput==='function'?currentDiagnosticOutput(e):null;
+  // La cobertura describe el CUESTIONARIO: una entrada material respondida puede seguir
+  // sin traer una medicion que el motor pueda anualizar (comentario EO07 de engines.py).
+  // Enseñar solo esa mitad dejaba leer «Gaps 0» mientras el motor de economia nombraba
+  // IN-E-02 e IN-E-04 como lo que le falta. Cada motor declara su pendiente a su manera:
+  // economia da los IDs de entrada, riesgo solo un estado y recomendacion un texto ya en
+  // castellano. Añadir un motor es añadir una fila. No se calcula nada aqui: los
+  // pendientes vienen resueltos del backend. 2026-12-15.
+  const MOTORES_PENDIENTE=[
+    {nombre:'Economía',ids:o=>normalizeArray(o?.economic_result?.missing_input_ids)},
+    {nombre:'Riesgo',avisos:o=>o?.risk_result?.status==='INPUT_GAP'
+      ?['no puede evaluar el riesgo con las entradas disponibles']:[]},
+    {nombre:'Recomendación',avisos:o=>normalizeArray(o?.recommendation?.missing_information)},
+  ];
+  const sinUsar=new Map(),avisosMotor=[];
+  for(const motor of MOTORES_PENDIENTE){
+    for(const id of (motor.ids?motor.ids(official):[]))
+      sinUsar.set(String(id),[...(sinUsar.get(String(id))||[]),motor.nombre]);
+    for(const texto of (motor.avisos?motor.avisos(official):[]))
+      if(texto)avisosMotor.push(motor.nombre+': '+texto);
+  }
+  const inutilizables=inputs?inputs.filter(x=>x.status==='COVERED'&&sinUsar.has(String(x.input_id))):[];
+  const covered=inputs?inputs.filter(x=>x.status==='COVERED'&&!sinUsar.has(String(x.input_id))).length:0;
   const decisions=typeof unresolvedEngineGates==='function'?unresolvedEngineGates(e):null;
   const decisionTotal=typeof ENGINE_GATE_CONTRACT!=='undefined'?ENGINE_GATE_CONTRACT.length:null;
   const decisionNames=(decisions||[]).map(d=>(typeof ENGINE_GATE_GUIDE!=='undefined'&&ENGINE_GATE_GUIDE[d.key]?.title)||d.label).filter(Boolean);
@@ -564,19 +585,31 @@ function asisCoverageHtml(e,baseline){
     :inputCoverage.status==='PARTIAL'
       ?'El backend identifica entradas no cubiertas o de aplicabilidad incierta. Los resultados que dependan de ellas necesitan revisión.'
     :inputCoverage.status==='COMPLETE'
-      ?'El backend no marca gaps críticos en este contrato de entradas. Esto no acredita por sí solo causalidad, conciliación temporal, ahorro ni viabilidad de implementación.'
+      ?(inutilizables.length||avisosMotor.length
+        ?'El cuestionario está respondido, pero los motores siguen pidiendo entradas: lo respondido no les da una medición que puedan usar. Mira el detalle antes de dar el diagnóstico por cerrado.'
+        :'El backend no marca gaps críticos en este contrato de entradas. Esto no acredita por sí solo causalidad, conciliación temporal, ahorro ni viabilidad de implementación.')
       :'El backend aún no ha evaluado suficientemente el contrato de entradas para esta versión.';
+  const incidencias=[
+    ...inputIssues.map(x=>'<li><b>'+esc(sourceName(x))+'</b> — '+
+      esc(x.status==='GAP'?'Fuente pendiente':'Aplicabilidad sin determinar')+
+      (x.blocking?' · Bloqueante cuando aplica':' · No bloqueante según el contrato')+'</li>'),
+    ...inutilizables.map(x=>'<li><b>'+esc(sourceName(x))+'</b> — '+
+      esc('Respondida, pero '+sinUsar.get(String(x.input_id)).join(' y ')+
+        ' no puede usarla: no hay una medición anualizable declarada')+'</li>'),
+  ];
   const coverageDetail=!inputs?'':
     '<div class="asis-coverage-facts"><span>Entradas evaluadas: '+inputs.length+'</span>'+
       '<span>Cubiertas: '+covered+'</span><span>No aplicables: '+notApplicable+'</span>'+
       '<span>Gaps: '+inputIssues.filter(x=>x.status==='GAP').length+'</span>'+
       '<span>Aplicabilidad incierta: '+uncertain.length+'</span>'+
-      '<span>Bloqueantes: '+blocked.length+'</span></div>'+
-    (inputIssues.length?'<details><summary>Ver fuentes no cubiertas y condiciones ('+inputIssues.length+')</summary><ul>'+
-      inputIssues.map(x=>'<li><b>'+esc(sourceName(x))+'</b> — '+
-        esc(x.status==='GAP'?'Fuente pendiente':'Aplicabilidad sin determinar')+
-        (x.blocking?' · Bloqueante cuando aplica':' · No bloqueante según el contrato')+'</li>').join('')+
-      '</ul></details>':'<p class="field-help">El contrato no registra gaps en esta evaluación; la validación de hipótesis económicas sigue siendo independiente.</p>');
+      '<span>Bloqueantes: '+blocked.length+'</span>'+
+      (inutilizables.length?'<span>Cubiertas que un motor no puede usar: '+inutilizables.length+'</span>':'')+
+      '</div>'+
+    (incidencias.length?'<details><summary>Ver fuentes no cubiertas y condiciones ('+incidencias.length+')</summary><ul>'+
+      incidencias.join('')+'</ul></details>'
+      :'<p class="field-help">El contrato no registra gaps en esta evaluación; la validación de hipótesis económicas sigue siendo independiente.</p>')+
+    (avisosMotor.length?'<ul class="field-help">'+
+      avisosMotor.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'');
   const decisionState=decisionTotal===null||!decisions?'No evaluado':
     decisions.length?'Decisiones pendientes':'Decisiones confirmadas';
   const decisionMessage=!decisions?'No se ha podido verificar el estado de las decisiones del consultor.':

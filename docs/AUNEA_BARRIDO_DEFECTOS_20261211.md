@@ -64,10 +64,22 @@ es la que yo describí. En la misma ejecución del caso de facturas:
 
 Las dos frases son ciertas a la vez: el cuestionario está respondido —los campos existen—
 pero la respuesta no produce una medición anualizable. El motor lo reconcilia y lo dice; el
-panel no, y sigue enseñando «Gaps 0». Es presentación, no regla: `missing_input_ids` ya
-viene calculado. Queda abierto como **D1b**.
+panel no, y seguía enseñando «Gaps 0».
 
-**Depende de:** código (presentación). No de una decisión del propietario.
+**D1b · CERRADO (2026-12-15).** El panel ya lo dice. Medido en pantalla con el expediente
+de facturas: `Cubiertas` baja de 49 a **47**, aparece **«Cubiertas que un motor no puede
+usar: 2»**, el desplegable nombra las preguntas que hay detrás —«Tiempo activo típico»,
+«Tiempo de espera asociado»— con el motivo *«Respondida, pero Economía no puede usarla: no
+hay una medición anualizable declarada»*, y el titular pasa a *«El cuestionario está
+respondido, pero los motores siguen pidiendo entradas»*. Cero errores de JavaScript.
+
+No se tocó el backend: la cobertura sigue diciendo `COMPLETE` y el motor `PARTIAL`, porque
+significan cosas distintas a propósito. Lo que cambió es que el panel enseña las dos.
+`Gaps`, `Bloqueantes` y `No aplicables` conservan su significado. Riesgo y recomendación
+sacan su propio aviso cuando declaran pendientes, para que añadir un motor sea añadir una
+fila.
+
+**Depende de:** nada. Cerrado.
 
 ### D2 · Dentro de un escenario, la economía ni se evalúa
 

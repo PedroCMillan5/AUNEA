@@ -171,7 +171,7 @@ const CATALOGO=[
  {n:'Poner numero al coste del proceso actual',
   necesita:'tiempos por paso y tarifas por actor',produce:'horas activas, espera, retrabajo y valor de capacidad',
   funciones:['economicBuilder','econAnnualTimeControl'],
-  falta:'el motor de economia no puede anualizar: se declara PARTIAL y nombra IN-E-02 e IN-E-04 como lo que le falta, con las cuatro cifras en null (no en cero). El panel de cobertura, en esa misma ejecucion, marca esas dos entradas como cubiertas y enseña «Gaps 0». Medido en Chromium con el expediente de facturas (defecto D1b)'},
+  falta:'el motor de economia no puede anualizar: se declara PARTIAL y nombra IN-E-02 e IN-E-04 como lo que le falta, con las cuatro cifras en null (no en cero). El panel ya lo dice desde el cierre de D1b. Lo que falta es el dato: el expediente no declara una medicion anualizable de trabajo activo ni de espera. Medido en Chromium con el expediente de facturas'},
  {n:'Proyectar y reconciliar tiempos',
   necesita:'tiempos del paso y del ciclo',produce:'proyeccion anual y aviso cuando paso y ciclo no cuadran',
   endpoints:['POST /v1/diagnostic/time-projection','POST /v1/diagnostic/time-reconciliation']},
