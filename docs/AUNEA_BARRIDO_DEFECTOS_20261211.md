@@ -271,7 +271,47 @@ nivel, y las tres cuestan igual. Lo único que cambia es el estado de la cotizac
 **No es un fallo del motor.** El catálogo precia por **nivel funcional**, no por nivel de
 IA: las tres opciones apuntan a la misma referencia de precio. El motor hace lo correcto.
 
-**Depende de:** una decisión tuya. Dijiste que darías la regla.
+~~**Depende de:** una decisión tuya. Dijiste que darías la regla.~~
+
+**CERRADO 2026-12-15 · RECTIFICACIÓN: no falta ninguna regla, y lo que te dije era falso.**
+Te pedí «la regla de precio por nivel de IA» y la di por ausente. Está gobernada y además
+implementada de punta a punta:
+
+| Pieza | Dónde | Qué dice |
+|---|---|---|
+| Base por nivel funcional | `REF_PRICING` | Los arquetipos System son **N1 1.200 € · N2 3.000 € · N3 4.500 € · N4 5.700 €**. No hay ni una sola fila con dimensión de IA. |
+| Tarifa del esfuerzo extra | `CFG-P02` | **400 €/jornada**, «commercial reference for explicitly estimated additional effort». |
+| Conversión | `CFG-P03` | 8 horas por jornada comercial, «only to convert explicit hour estimates». |
+| Sin recargo porcentual | nota de Pricing | «I1 requires explicit AI evaluation/configuration effort; **no percentage uplift is used**». |
+| Sin descuentos automáticos | `CFG-P05`, `CFG-P07` | Ni descuento ni rebaja por reutilización por defecto. |
+| Campos de entrada | `models.py:107-108` | `additional_effort_days` y `ai_effort_days`, que el motor valora a `CFG-P02` (`engines.py:529-537`). |
+| Formulario | Recomendación | «Jornadas adicionales a la base» y, con IA asistida, «Jornadas específicas de IA». |
+
+Así que **la regla es: base por nivel funcional, más jornadas estimadas de forma explícita a
+la tarifa vigente**. El grado de IA no cambia la base; cambia el trabajo, y ese trabajo se
+estima, no se recarga.
+
+Y hay una restricción que lo explica todo: `engines.py:664` **rechaza un alcance de
+implantación que no corresponda a la recomendación óptima** («El alcance corresponde a otra
+recomendación»). Las tres opciones comparadas son, por construcción, tres niveles de IA
+distintos, así que sólo la recomendada admite jornadas. Las otras dos devuelven la base del
+catálogo sin precio autorizado. **El motor hace lo correcto y el canon es coherente.**
+
+**Lo que sí era un defecto: la pantalla no decía nada de esto.** Ahora Escenarios lo explica
+cuando hay un empate real, nombra el nivel funcional, y sólo ofrece ir a estimar las jornadas
+cuando la recomendación es una de las tres. Medido contra el motor real con el expediente de
+facturas: las tres son `ACT03`/`ACT04`/`ACT05`, nivel **N3 · Gestión de excepciones**, producto
+`PROD-S-GEN`, **4.500 € y las tres bloqueadas**, y la recomendación es `ACT02`, así que la nota
+dice que ninguna de las tres puede cotizarse con jornadas mientras siga siéndolo.
+
+**Dos correcciones más a la tabla de arriba**, que salían de una medición anterior: los
+productos reales son `PROD-S-GEN` (no `OPT-SYS-N3-I*`), y en la medición de hoy **las tres
+están bloqueadas**, no una provisional.
+
+**Nota sobre `e.commercialScope`:** tiene tres lectores (`engine-adapter.js:429`,
+`results-official.js:79` y `:335`) y **ningún escritor** en todo el frontend, así que la
+comparación envía siempre `null`. Resulta ser el único valor que el motor aceptaría para una
+alternativa, así que no causa daño, pero es un campo vestigial. Queda apuntado, no tocado.
 
 ### D7 · El mensaje de puerta nombra la última condición, no la primera que falta
 
@@ -511,7 +551,8 @@ Conviene decirlo, porque la lista de arriba no da esa impresión:
 
 ## Lo que sigue dependiendo de ti
 
-1. **La regla de precio por nivel de IA** (D6). Dijiste que la darías.
+1. ~~**La regla de precio por nivel de IA** (D6)~~ · **ya no depende de ti**: la regla existe
+   y está implementada. Ver D6, con la rectificación de lo que te pedí por error.
 2. **Las tarifas de administración (256 h/año) y dirección (48 h/año)**: sin ellas el
    valor de capacidad se queda en parcial.
 3. **El tiempo y la frecuencia del reproceso** de una factura rechazada.

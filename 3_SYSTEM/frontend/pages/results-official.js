@@ -195,6 +195,7 @@ function scenariosPage(){
       +(pending?`<p class="field-help aunea-ui-mt-12">${pending===options.length?'Todavía no se ha calculado ninguna opción.':`Faltan ${pending} por calcular.`} ${sinMotor
         ?'El motor no está conectado y es quien calcula cobertura, riesgo y precio: aquí no puede aparecer nada hasta que responda. Pulsa «Comparar las tres opciones» para reintentar la conexión.'
         :'Pulsa «Comparar las tres opciones».'}</p>`:'')
+      +sameBasePriceNotice(e,o)
       +informativeCapacityNotice(o))
     +auneaUiLegacySection('Afinar una opción',
       'Opcional. Los supuestos futuros no hacen falta para ver la comparación: sirven para refinar una opción que ya está delante.',
@@ -230,6 +231,39 @@ function conCentimos(x){
     ?x.toLocaleString('es-ES',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2})
     :'';
 }
+
+// [AUNEA-FE-PRICE-SAME-BASE-720] START — Por qué las tres opciones comparten precio
+// PURPOSE: Las tres opciones salían con la misma cifra y ninguna explicación, así que parecía un
+//          fallo del catálogo. No lo es: la base del catálogo depende del NIVEL FUNCIONAL, no del
+//          grado de IA, y lo que separaría a las tres son jornadas estimadas de forma explícita
+//          (CFG-P02, sin recargo porcentual) que el motor sólo admite para la recomendación
+//          vigente (engines.py 664: «El alcance corresponde a otra recomendación»).
+// SOURCE: REF_PRICING, cuyos arquetipos System son N1..N4; CFG-P02/CFG-P03; engines.py 645-673.
+// INPUTS: diagnóstico y opciones calculadas. OUTPUTS: una nota, sólo cuando hay algo que explicar.
+// SIDE_EFFECTS: ninguno. CHANGE_RISK: LOW.
+// No se escribe aquí ninguna tarifa: la cifra por jornada la publica el backend en el desglose de
+// implantación y sólo se enseña allí.
+function sameBasePriceNotice(e,o){
+  const calculadas=(e?.scenarioResults||[]).filter(s=>solutionOptionCatalogue()
+    .some(x=>x.aiId===s.ai_level_id&&x.actionId===s.action_id));
+  const precios=calculadas.map(s=>s.quote?.one_off_eur).filter(v=>typeof v==='number'&&v>0);
+  // Sólo se explica un empate real entre al menos dos opciones calculadas.
+  if(precios.length<2||new Set(precios).size!==1)return '';
+  const niveles=new Set(calculadas.map(s=>s.functional_level_id).filter(Boolean));
+  if(niveles.size!==1)return '';
+  const nivel=[...niveles][0];
+  const rec=o?.recommendation||null;
+  const recomendada=rec?`${actionLabel(rec.action_id)} · ${aiLevelLabel(rec.ai_level_id)}`:null;
+  const esUnaDeLasTres=rec&&calculadas.some(s=>s.action_id===rec.action_id&&s.ai_level_id===rec.ai_level_id);
+  return `<div class="notice info aunea-ui-mt-12 same-base-price"><b>Las ${precios.length===2?'dos':'tres'} comparten precio porque comparten nivel funcional: ${esc(funcLevelLabel(nivel))}</b>`
+    +`<p class="field-help">El catálogo fija la base por <b>nivel funcional</b>, no por grado de IA. Con el mismo nivel, la base es la misma aunque cambie la inteligencia.</p>`
+    +`<p class="field-help">Lo que las separa son <b>jornadas estimadas de forma explícita</b>, no un recargo porcentual. El motor sólo admite esa estimación para la opción recomendada${recomendada?`, que ahora es <b>${esc(recomendada)}</b>`:''}: para una alternativa devuelve la base del catálogo sin precio autorizado.</p>`
+    +(esUnaDeLasTres
+      ?`<button type="button" class="btn btn-outline" data-page="recomendacion">Estimar las jornadas en Recomendación</button>`
+      :`<p class="field-help">La recomendación vigente no es ninguna de estas tres, así que ninguna puede cotizarse con jornadas mientras siga siéndolo.</p>`)
+    +`</div>`;
+}
+// [AUNEA-FE-PRICE-SAME-BASE-720] END
 
 function informativeCapacityNotice(o){
   const cap=typeof informativeLaborCapacity==='function'?informativeLaborCapacity(o):null;
