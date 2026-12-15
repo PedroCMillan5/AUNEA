@@ -39,7 +39,7 @@ _ES_LABELS = {
     "risk_level": {"R0": "Riesgo nulo", "R1": "Riesgo bajo", "R2": "Riesgo medio", "R3": "Riesgo crítico", "UNKNOWN": "Sin evaluar"},
     "risk_status": {"ASSESSED": "Evaluado", "CONTROL_GAP": "Brecha de control", "RISK_REASSESS_REQUIRED": "Requiere reevaluación", "UNKNOWN": "Sin evaluar"},
     "quote_status": {"READY": "Lista", "PROVISIONAL": "Provisional", "MANUAL_REVIEW": "Revisión manual", "BLOCKED": "Bloqueada"},
-    "scenario_status": {"COMPUTED": "Calculado", "BLOCKED": "Bloqueado"},
+    "scenario_status": {"COMPUTED": "Calculado", "BLOCKED": "Bloqueado", "MANUAL_REVIEW": "Revisión manual"},
     "scenario_type": {"OPTIMAL": "Óptimo", "OVERRIDE": "Alternativa", "ALTERNATIVE": "Alternativa"},
 }
 

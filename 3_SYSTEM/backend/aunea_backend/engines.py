@@ -737,8 +737,12 @@ class ScenarioComparator:
                 "coverage_changes": {pid:{"optimal":optimal.coverage_by_pain.get(pid),"compared":coverage.get(pid)} for pid in coverage if optimal.coverage_by_pain.get(pid)!=coverage.get(pid)}
             })
         cap_delta["included"]=sorted(included); cap_delta["blocked"]=sorted(blocked)
-        if i == "I3" or quote.status==QuoteStatus.BLOCKED:
+        # SG-06 blocks the scenario. SG-07 requires human review of critical
+        # actions while the automatic quote remains independently blocked.
+        if i == "I3":
             status="BLOCKED"
+        elif risk.residual_level == "R3" and not current_state:
+            status="MANUAL_REVIEW"
 
         assumptions=sorted(assumptions, key=lambda a:a.pain_id)
         assumption_payload=[a.model_dump(mode="json") for a in assumptions]
