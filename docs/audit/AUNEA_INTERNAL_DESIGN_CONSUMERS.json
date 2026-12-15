@@ -8,7 +8,7 @@
   ],
   "metrics": {
     "modules": 51,
-    "cssClasses": 1144,
+    "cssClasses": 1147,
     "classesCrossFile": 107,
     "repeatedSelectorContextGroups": 138,
     "documentedComponents": 20,
@@ -941,6 +941,7 @@
             "domain/completion.js",
             "pages/projects.js",
             "ui/shell.js",
+            "pages/internal-work-events.js",
             "domain/internal-ai-pilot.js"
           ]
         },
@@ -1773,7 +1774,7 @@
       "path": "domain/tobe-model.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-PG11-REVIEW-GATE-199",
-      "lines": 250,
+      "lines": 258,
       "family": [
         "Trabajo interno / PG11"
       ],
@@ -1975,7 +1976,7 @@
       "path": "domain/tobe-transactions.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-PG11-TRANSACTION-332",
-      "lines": 747,
+      "lines": 758,
       "family": [
         "Trabajo interno / PG11"
       ],
@@ -2040,7 +2041,7 @@
       "path": "pages/tobe.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PG11-GUIDED-NAV-266",
-      "lines": 1552,
+      "lines": 1603,
       "family": [
         "Trabajo interno / PG11"
       ],
@@ -2137,6 +2138,7 @@
         "tobe-decision-context",
         "tobe-decision-context-body",
         "tobe-decision-context-compact",
+        "tobe-decision-current",
         "tobe-design-evidence",
         "tobe-design-evidence-content",
         "tobe-design-fields",
@@ -2145,6 +2147,8 @@
         "tobe-design-workspace",
         "tobe-edit",
         "tobe-eyebrow",
+        "tobe-finding-head",
+        "tobe-finding-row",
         "tobe-flow-actions",
         "tobe-flow-start",
         "tobe-free-board",
@@ -2271,7 +2275,7 @@
       "path": "pages/comparison.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PG12-OVERLAY-VIEW-470",
-      "lines": 425,
+      "lines": 439,
       "family": [
         "Comparación / posterior"
       ],
@@ -2964,7 +2968,7 @@
       "path": "pages/internal-work-events.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-INTERNAL-WORK-EVENTS-381",
-      "lines": 983,
+      "lines": 1055,
       "family": [
         "Trabajo interno / PG11"
       ],
@@ -2975,14 +2979,18 @@
         "card",
         "chip",
         "confirmed",
+        "content",
+        "field",
         "hidden",
         "inspector",
         "notice",
         "on",
+        "section",
         "status",
         "tobe-ai-field-control",
         "tobe-artifact-compact",
         "tobe-artifact-field",
+        "tobe-completion",
         "tobe-free-board",
         "tobe-guided-tabs",
         "tobe-muted",
@@ -5734,6 +5742,7 @@
       "ruleOccurrences": 356,
       "runtimeConsumers": [
         "domain/process.js",
+        "pages/internal-work-events.js",
         "domain/internal-ai-pilot.js"
       ],
       "frozenRisk": true,
@@ -7064,6 +7073,7 @@
         "domain/completion.js",
         "pages/projects.js",
         "ui/shell.js",
+        "pages/internal-work-events.js",
         "domain/internal-ai-pilot.js"
       ],
       "frozenRisk": true,
@@ -13014,6 +13024,7 @@
         "domain/company.js",
         "pages/results.js",
         "ui/shell.js",
+        "pages/internal-work-events.js",
         "domain/internal-ai-pilot.js",
         "pages/tobe-global.js"
       ],
@@ -14598,7 +14609,8 @@
       ],
       "ruleOccurrences": 8,
       "runtimeConsumers": [
-        "pages/tobe.js"
+        "pages/tobe.js",
+        "pages/internal-work-events.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -14746,7 +14758,7 @@
       "ownerFiles": [
         "ui-system.css"
       ],
-      "ruleOccurrences": 2,
+      "ruleOccurrences": 3,
       "runtimeConsumers": [
         "pages/tobe.js"
       ],
@@ -14758,7 +14770,19 @@
       "ownerFiles": [
         "ui-system.css"
       ],
-      "ruleOccurrences": 2,
+      "ruleOccurrences": 3,
+      "runtimeConsumers": [
+        "pages/tobe.js"
+      ],
+      "frozenRisk": false,
+      "classification": "REFERENCED"
+    },
+    {
+      "className": "tobe-decision-current",
+      "ownerFiles": [
+        "ui-system.css"
+      ],
+      "ruleOccurrences": 3,
       "runtimeConsumers": [
         "pages/tobe.js"
       ],
@@ -14932,6 +14956,30 @@
         "pages/tobe.js",
         "pages/comparison.js",
         "pages/tobe-global.js"
+      ],
+      "frozenRisk": false,
+      "classification": "REFERENCED"
+    },
+    {
+      "className": "tobe-finding-head",
+      "ownerFiles": [
+        "ui-system.css"
+      ],
+      "ruleOccurrences": 2,
+      "runtimeConsumers": [
+        "pages/tobe.js"
+      ],
+      "frozenRisk": false,
+      "classification": "REFERENCED"
+    },
+    {
+      "className": "tobe-finding-row",
+      "ownerFiles": [
+        "ui-system.css"
+      ],
+      "ruleOccurrences": 3,
+      "runtimeConsumers": [
+        "pages/tobe.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -15936,7 +15984,7 @@
       "ownerFiles": [
         "ui-system.css"
       ],
-      "ruleOccurrences": 2,
+      "ruleOccurrences": 3,
       "runtimeConsumers": [
         "domain/tobe-transactions.js"
       ],
@@ -16056,7 +16104,7 @@
       "ownerFiles": [
         "ui-system.css"
       ],
-      "ruleOccurrences": 4,
+      "ruleOccurrences": 5,
       "runtimeConsumers": [
         "domain/tobe-transactions.js"
       ],
@@ -18785,7 +18833,7 @@
         },
         {
           "owner": "ui-system.css",
-          "line": 4964
+          "line": 4984
         }
       ]
     },
@@ -18798,7 +18846,7 @@
         },
         {
           "owner": "ui-system.css",
-          "line": 4975
+          "line": 4995
         }
       ]
     },
@@ -18811,7 +18859,7 @@
         },
         {
           "owner": "ui-system.css",
-          "line": 4976
+          "line": 4996
         }
       ]
     },
@@ -18928,7 +18976,7 @@
         },
         {
           "owner": "ui-system.css",
-          "line": 4625
+          "line": 4645
         }
       ]
     },
@@ -19498,6 +19546,7 @@
         ],
         "consumers": [
           "domain/process.js",
+          "pages/internal-work-events.js",
           "domain/internal-ai-pilot.js"
         ],
         "status": "FROZEN_PROTECTED",
@@ -19728,6 +19777,7 @@
           "domain/completion.js",
           "pages/projects.js",
           "ui/shell.js",
+          "pages/internal-work-events.js",
           "domain/internal-ai-pilot.js"
         ],
         "status": "FROZEN_PROTECTED",
@@ -20685,6 +20735,7 @@
           "domain/company.js",
           "pages/results.js",
           "ui/shell.js",
+          "pages/internal-work-events.js",
           "domain/internal-ai-pilot.js",
           "pages/tobe-global.js"
         ],
@@ -23786,7 +23837,7 @@
           },
           {
             "owner": "ui-system.css",
-            "line": 4964
+            "line": 4984
           }
         ],
         "cssClasses": [
@@ -23807,7 +23858,7 @@
           },
           {
             "owner": "ui-system.css",
-            "line": 4975
+            "line": 4995
           }
         ],
         "cssClasses": [
@@ -23828,7 +23879,7 @@
           },
           {
             "owner": "ui-system.css",
-            "line": 4976
+            "line": 4996
           }
         ],
         "cssClasses": [
@@ -24026,7 +24077,7 @@
           },
           {
             "owner": "ui-system.css",
-            "line": 4625
+            "line": 4645
           }
         ],
         "cssClasses": [
