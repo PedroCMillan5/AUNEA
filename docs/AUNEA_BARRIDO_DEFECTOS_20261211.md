@@ -81,7 +81,7 @@ fila.
 
 **Depende de:** nada. Cerrado.
 
-### D2 · Dentro de un escenario, la economía ni se evalúa
+### ~~D2 · Dentro de un escenario, la economía ni se evalúa~~ · CERRADO EN PARTE 2026-12-15
 
 **Qué falla.** Dentro de cada uno de los tres escenarios la economía dice
 `NOT_CALCULATED` / `NOT_EVALUATED`, con el valor de capacidad en `null`. (La ficha decía
@@ -92,6 +92,35 @@ ver la rectificación de D1. El diagnóstico dice `PARTIAL` y nombra sus dos hue
 y mira la economía de cualquiera de las tres tarjetas.
 
 **Depende de:** código.
+
+**Por qué está vacío, y por qué no es un fallo de cálculo.** Medido leyendo el canon:
+`engines.py:101` dice que EconomicsEngine «**never derives a formula from process-step
+times**» (DEC-034/065/068), y las horas anuales sólo entran por `DF080`→`ED04` y
+`DF081`→`ED06`, más `ED01` (`domain/analysis-workbench.js:106,118`). El expediente de
+facturas declara `ED14`, que es **una tarifa por hora, no horas**. Sin horas declaradas no
+hay capacidad oficial; `diagnostics.py:163` pasa ese resultado a los escenarios, así que las
+tres tarjetas heredan el vacío. El producto se niega a dar un número oficial a partir de un
+dato que nadie declaró, y hasta hoy lo hacía en silencio.
+
+**CERRADO EN PARTE 2026-12-15.** Por decisión del propietario («enseñar también la
+informativa»), Escenarios y Recomendación enseñan ahora la misma valoración orientativa que
+PG10 y la sección 5 del informe de cliente llevaban tiempo enseñando, **marcada**, y además
+dicen qué declarar. Medido en Chromium con backend real, expediente de facturas completo:
+
+| | Antes | Ahora |
+|---|---|---|
+| Escenarios | economía `NOT_EVALUATED`, retorno `No calculado`, sin ninguna explicación | 1 bloque: «Capacidad del proceso actual: 17.408 €/año (subtotal)» + tres marcas + qué declarar |
+| Recomendación | «Precio base» y nada más sobre el dinero | el mismo bloque, una vez |
+| Errores de JavaScript | — | 0 |
+
+Las tres marcas que la prueba no deja quitar: que es **orientativa**, que es del proceso de
+**hoy y no la mejora de ningún escenario**, y la nota del propio motor («No es gasto de caja,
+ahorro ni coste contable total»). Y la cifra se describe **igual que en el informe de
+cliente**: «cubre 544 de 848 horas y 3 de 6 actividades».
+
+**Lo que sigue vacío a propósito**: la economía *oficial* de cada escenario y el retorno. Eso
+no se llena enseñando una cifra orientativa, sino declarando horas anuales por rol. El bloque
+lleva al sitio donde se declara (etapa S07, `data-stage-nav`).
 
 ### D3 · Registrar un módulo en el sitio equivocado deja la aplicación en blanco, y los controles lo aprueban
 
@@ -345,12 +374,16 @@ Medido al registrar el módulo de juguete delante del shell: el manifiesto renum
 módulos** que vienen detrás. No rompe nada, pero convierte un cambio de una línea en un
 diff ruidoso.
 
-### D13 · El retorno de la inversión sale vacío
+### D13 · El retorno de la inversión sale vacío · EXPLICADO 2026-12-15
 
 `payback_months` es `null` en los tres escenarios de los tres casos. No es un fallo del
 cálculo: los expedientes no declaran una medición anualizable de trabajo activo, así que no
 hay valor de capacidad y no hay retorno que calcular. El motor lo dice (`PARTIAL`); lo que
 falta es el dato, no la fórmula.
+
+**2026-12-15.** Sigue vacío, y seguirá hasta que se declaren las horas, pero **ya no sin
+explicación**: el bloque de D2 dice en las dos pantallas por qué no hay retorno y qué hay que
+declarar para que lo haya. El `null` no se tapa con un cero ni con la cifra orientativa.
 
 ### D14 · Ninguna prueba ejercita los precios reales en Escenarios
 

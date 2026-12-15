@@ -159,7 +159,7 @@ function bindImplementationCost(){
 }
 // [AUNEA-FE-PG13-IMPLEMENTATION-625] END
 
-function recommendationPage(){const e=currentEng();if(!e)return noOfficial('Recomendación','La recomendación oficial sólo se muestra después de ejecutar el backend.');const o=currentDiagnosticOutput(e);if(!o)return noOfficial('Recomendación','El diagnóstico no existe o ya no corresponde al snapshot confirmado actual. Recalcula antes de continuar.');const r=o.recommendation||{},q=o.quote||{},record=typeof engagementOfRecord==='function'?engagementOfRecord(e):e,hot=(record.frictions||[]).filter(x=>x.status!=='SUPERSEDED').sort((a,b)=>Number(b.impact||0)-Number(a.impact||0)).slice(0,5);return pageTop('Recomendación','Recap de la reunión + recomendación estructurada del backend.',`<button class="btn" data-page="resultados">Ver resultados</button>`)+section('Recomendación óptima','La acción óptima no se sobrescribe; las alternativas se crean como escenarios.',`<div class="grid g4">${codedField('Acción',r.action_id,actionLabel(r.action_id))}${codedField('Nivel funcional',r.functional_level_id,funcLevelLabel(r.functional_level_id))}${codedField('IA',r.ai_level_id,aiLevelLabel(r.ai_level_id))}<div class="notice"><b>Precio base</b><br>${q.status==='BLOCKED'?'Sin precio autorizado':q.product_id==='PROD-A-P2'&&q.status==='PROVISIONAL'&&!q.one_off_eur?'Faltan jornadas':q.one_off_eur==null?'No disponible':eur(q.one_off_eur)}${quoteBlockReasons(q)}</div></div>${state.uiMode==='INTERNAL'?`<div class="notice info aunea-ui-mt-12"><strong>Racional interno:</strong> ${(r.rationale||[]).map(esc).join(' · ')||'Sin racional adicional.'}</div>`:''}`)+implementationEditor(e,o)+section('Puntos calientes','Se muestran desde las fricciones capturadas.',`<div class="result-list">${hot.map(x=>`<div class="result-item"><b>${esc(labelFrom('OS_FRICTION_TYPE',x.friction_type))}</b><p>${esc(x.observable_signal)} · Impacto ${esc(x.impact||'—')}/5</p></div>`).join('')||auneaEmptyMessage('Sin fricciones priorizadas.')}</div>`)+section('Resumen final de la reunión','Texto de devolución editable para cerrar la conversación sin perder el hilo.',`<textarea id="meetingRecap" class="aunea-ui-recap-input">${esc(e.meetingRecap||buildRecap(e,o))}</textarea>`,`<button class="btn btn-outline" id="saveRecap">Guardar resumen</button>`)}
+function recommendationPage(){const e=currentEng();if(!e)return noOfficial('Recomendación','La recomendación oficial sólo se muestra después de ejecutar el backend.');const o=currentDiagnosticOutput(e);if(!o)return noOfficial('Recomendación','El diagnóstico no existe o ya no corresponde al snapshot confirmado actual. Recalcula antes de continuar.');const r=o.recommendation||{},q=o.quote||{},record=typeof engagementOfRecord==='function'?engagementOfRecord(e):e,hot=(record.frictions||[]).filter(x=>x.status!=='SUPERSEDED').sort((a,b)=>Number(b.impact||0)-Number(a.impact||0)).slice(0,5);return pageTop('Recomendación','Recap de la reunión + recomendación estructurada del backend.',`<button class="btn" data-page="resultados">Ver resultados</button>`)+section('Recomendación óptima','La acción óptima no se sobrescribe; las alternativas se crean como escenarios.',`<div class="grid g4">${codedField('Acción',r.action_id,actionLabel(r.action_id))}${codedField('Nivel funcional',r.functional_level_id,funcLevelLabel(r.functional_level_id))}${codedField('IA',r.ai_level_id,aiLevelLabel(r.ai_level_id))}<div class="notice"><b>Precio base</b><br>${q.status==='BLOCKED'?'Sin precio autorizado':q.product_id==='PROD-A-P2'&&q.status==='PROVISIONAL'&&!q.one_off_eur?'Faltan jornadas':q.one_off_eur==null?'No disponible':eur(q.one_off_eur)}${quoteBlockReasons(q)}</div></div>${informativeCapacityNotice(o)}${state.uiMode==='INTERNAL'?`<div class="notice info aunea-ui-mt-12"><strong>Racional interno:</strong> ${(r.rationale||[]).map(esc).join(' · ')||'Sin racional adicional.'}</div>`:''}`)+implementationEditor(e,o)+section('Puntos calientes','Se muestran desde las fricciones capturadas.',`<div class="result-list">${hot.map(x=>`<div class="result-item"><b>${esc(labelFrom('OS_FRICTION_TYPE',x.friction_type))}</b><p>${esc(x.observable_signal)} · Impacto ${esc(x.impact||'—')}/5</p></div>`).join('')||auneaEmptyMessage('Sin fricciones priorizadas.')}</div>`)+section('Resumen final de la reunión','Texto de devolución editable para cerrar la conversación sin perder el hilo.',`<textarea id="meetingRecap" class="aunea-ui-recap-input">${esc(e.meetingRecap||buildRecap(e,o))}</textarea>`,`<button class="btn btn-outline" id="saveRecap">Guardar resumen</button>`)}
 function buildRecap(e,o){const record=typeof engagementOfRecord==='function'?engagementOfRecord(e):e,c=companyById(e.companyId),fs=(record.frictions||[]).filter(x=>x.status!=='SUPERSEDED').slice(0,4).map(x=>labelFrom('OS_FRICTION_TYPE',x.friction_type)).join(', ');return `Hemos revisado con ${c?.name||'el cliente'} el proceso ${record.answers?.DF011||e.title}. El flujo actual se ha estructurado en ${(record.processSteps||[]).filter(x=>x.status!=='SUPERSEDED').length} pasos y las principales fricciones identificadas son: ${fs||'pendientes de priorizar'}. La recomendación del motor es ${actionLabel(o.recommendation?.action_id)}, con nivel ${funcLevelLabel(o.recommendation?.functional_level_id)} e inteligencia ${aiLevelLabel(o.recommendation?.ai_level_id)}. Antes de cerrar propuesta deben revisarse las evidencias y gaps indicados.`}
 function noOfficial(title,msg){return pageTop(title,msg,`<button class="btn" data-page="diagnostico">Volver al diagnóstico</button>`)+auneaEmptyState('Resultado oficial pendiente','Conecta AUNEA Backend y calcula el diagnóstico. La interfaz no reproduce reglas de negocio en JavaScript.')}
 
@@ -194,7 +194,8 @@ function scenariosPage(){
       `<div class="option-grid">${options.map(x=>solutionOptionColumn(e,o,x)).join('')}</div>`
       +(pending?`<p class="field-help aunea-ui-mt-12">${pending===options.length?'Todavía no se ha calculado ninguna opción.':`Faltan ${pending} por calcular.`} ${sinMotor
         ?'El motor no está conectado y es quien calcula cobertura, riesgo y precio: aquí no puede aparecer nada hasta que responda. Pulsa «Comparar las tres opciones» para reintentar la conexión.'
-        :'Pulsa «Comparar las tres opciones».'}</p>`:''))
+        :'Pulsa «Comparar las tres opciones».'}</p>`:'')
+      +informativeCapacityNotice(o))
     +auneaUiLegacySection('Afinar una opción',
       'Opcional. Los supuestos futuros no hacen falta para ver la comparación: sirven para refinar una opción que ya está delante.',
       `<details class="step-group"><summary><span>Alternativas calculadas con supuestos propios</span><span class="conditional-tag">${(e.scenarioResults||[]).length}</span></summary>`
@@ -211,6 +212,48 @@ function quoteBlockReasons(q){
   if(!notas.length)return '';
   return `<ul class="field-help quote-reasons">${notas.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`;
 }
+// Qué se sabe del dinero cuando el business case oficial sale vacío.
+// El motor de economía sólo agrega filas declaradas y tiene prohibido derivar de los tiempos del
+// proceso (engines.py: «never derives a formula from process-step times», DEC-034/065/068), así que
+// sin horas declaradas no hay capacidad oficial, ni retorno, ni business case: ni en Recomendación
+// ni en ninguno de los escenarios. A la vez, el MISMO diagnóstico ya trae una valoración orientativa
+// del proceso actual, que PG10 y la sección 5 del informe de cliente llevan tiempo enseñando. Esto
+// la trae también aquí, donde sólo había un hueco, con tres marcas que no se pueden quitar sin que
+// la prueba muera: que es orientativa, que es del proceso de HOY y no la mejora de ningún escenario,
+// y que no es un ahorro. La frase de la nota la escribe el backend, no esta página. 2026-12-15.
+// eur() redondea a euros enteros a propósito, que es lo correcto para un importe anual como 17.408 €
+// pero no para un valor por caso: 9,07 € saldría como «9 €» y perdería el sentido. PG10 resuelve lo
+// mismo con su propio formateador de céntimos (pages/results-analysis.js), que es local y no se
+// puede reutilizar desde aquí.
+function conCentimos(x){
+  return typeof x==='number'&&Number.isFinite(x)
+    ?x.toLocaleString('es-ES',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2})
+    :'';
+}
+
+function informativeCapacityNotice(o){
+  const cap=typeof informativeLaborCapacity==='function'?informativeLaborCapacity(o):null;
+  if(!cap||cap.valueEur==null)return '';
+  const econ=o?.economic_result||null;
+  const faltanHoras=!econ||econ.annual_active_hours==null;
+  const titulo=cap.isSubtotal
+    ? `Capacidad del proceso actual: ${eur(cap.valueEur)}/año (subtotal)`
+    : `Capacidad del proceso actual: ${eur(cap.valueEur)}/año (orientativo)`;
+  const alcance=cap.isSubtotal
+    ? `<p class="field-help">Es un <b>subtotal</b>, no el total: ${cap.hours!=null&&cap.totalActiveHours!=null?'cubre '+num(cap.hours)+' de '+num(cap.totalActiveHours)+' horas y ':'cubre '}${num(cap.stepsValued)} de ${num(cap.stepCount)} actividades.${cap.pending.length?'<br>Sin valorar: '+esc(cap.pending.join(' · '))+'.':''}</p>`
+    : (cap.perCaseEur!=null?`<p class="field-help">Equivale a ${conCentimos(cap.perCaseEur)} por caso.</p>`:'');
+  const encargo=faltanHoras
+    ? `<p class="field-help">El business case oficial sigue vacío por otra cosa: hace falta declarar <b>horas anuales por rol</b> en un driver de trabajo activo (ED01–ED08). Esta cifra no lo sustituye ni lo alimenta.</p>`
+      +`<button type="button" class="btn btn-outline" data-stage-nav="S07">Declarar economía en la etapa 7</button>`
+    : '';
+  return `<div class="notice info aunea-ui-mt-12 econ-informative"><b>${esc(titulo)}</b>`
+    +`<p class="field-help">Es lo que hoy ocupa el proceso: <b>no es la mejora de ningún escenario</b> ni un ahorro de caja.</p>`
+    +alcance
+    +(cap.note?`<p class="field-help">${esc(cap.note)}</p>`:'')
+    +encargo
+    +`</div>`;
+}
+
 function scenarioBody(s){
   if(s?.implementation)return costBreakdown(s);
   if(!s)return'<p>—</p>';

@@ -565,3 +565,45 @@ function deleteEconomic(index){
   markDirty('Impacto eliminado');render();
 }
 // [AUNEA-FE-ECON-CAPTURE-030] END
+
+// [AUNEA-FE-ECON-INFORMATIVE-690] START — Lectura de la capacidad informativa del proceso
+// PURPOSE: Presentar lo que el backend ya calculó en process_labor_capacity, sin recalcular nada.
+// SOURCE: AUNEA-BE-PG10-CAPACITY-VALUATION-172 (session_time.py); DEC-021/032/033/034/050/068.
+// INPUTS: el diagnóstico vigente del expediente.
+// OUTPUTS: cifra orientativa, si es total o subtotal, y la nota del propio motor.
+// SIDE_EFFECTS: ninguna.
+// CHANGE_RISK: MEDIUM — presentar un subtotal como total sería inventar dinero no medido.
+// NOTE: el contrato del backend dice que este valor es «informative labour capacity value, never
+// cash cost, realized savings or official EconomicsResult». Por eso esto no alimenta el business
+// case: sólo sirve para que una pantalla vacía diga qué se sabe y qué falta. Se lee aquí, en el
+// dominio, y no por tercera vez en una página: ya se leía en pages/session-display.js (vista
+// cliente) y en pages/results-analysis.js (PG10). 2026-12-15.
+function informativeLaborCapacity(output){
+  const pt=output?.process_time_projection||null,plc=pt?.process_labor_capacity||null;
+  if(!plc)return null;
+  const n=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
+  const total=n(plc.annual_labor_capacity_value_eur);
+  const valued=n(plc.steps_valued);
+  // El backend deja el total en null mientras falte una tarifa única por rol, y publica aparte el
+  // subtotal de los pasos que sí pudo valorar. Son cosas distintas: enseñar el subtotal como si
+  // fuera el total es exactamente la cifra engañosa que no puede entrar en un informe.
+  const complete=plc.status==='COMPLETE'&&total!==null;
+  const subtotal=valued!==null&&valued>0?n(plc.covered_value_eur):null;
+  return {
+    complete,
+    valueEur:complete?total:subtotal,
+    isSubtotal:!complete,
+    perCaseEur:complete?n(plc.capacity_value_eur_per_case):null,
+    hours:complete?n(plc.covered_hours):(subtotal===null?null:n(plc.covered_hours)),
+    // Las horas totales vienen de la proyección, no de la valoración: la sección 5 del informe de
+    // cliente describe el subtotal como «cubre X de Y horas y N de M actividades», y las dos
+    // superficies tienen que contar lo mismo del mismo número.
+    totalActiveHours:n(pt?.annual_total_active_hours??pt?.annual_active_hours),
+    stepsValued:valued,
+    stepCount:n(plc.step_count),
+    reworkEur:n(plc.rework_separate_value_eur),
+    pending:normalizeArray(plc.unvalued_steps),
+    note:String(plc.note||'')
+  };
+}
+// [AUNEA-FE-ECON-INFORMATIVE-690] END
