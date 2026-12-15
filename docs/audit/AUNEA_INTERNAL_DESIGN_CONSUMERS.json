@@ -1027,7 +1027,7 @@
       "path": "core/state.js",
       "layer": "core",
       "blockId": "AUNEA-FE-CORE-STATE-020",
-      "lines": 825,
+      "lines": 826,
       "family": [
         "CRM / PG00"
       ],
@@ -1104,7 +1104,7 @@
       "path": "core/i18n.js",
       "layer": "core",
       "blockId": "AUNEA-FE-I18N-LABELS-010",
-      "lines": 159,
+      "lines": 187,
       "family": [],
       "view": false,
       "inlineStyleAttributes": 0,
@@ -1615,7 +1615,7 @@
       "path": "domain/economics.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-ECON-CAPTURE-030",
-      "lines": 610,
+      "lines": 613,
       "family": [
         "Sesión / PG01–PG09"
       ],
@@ -1951,7 +1951,7 @@
       "path": "pages/results-official.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-RESULTS-OFFICIAL-PAGES-410",
-      "lines": 484,
+      "lines": 686,
       "family": [
         "Resultados / PG10"
       ],
@@ -1968,6 +1968,7 @@
         "btn-small",
         "card",
         "card-pad",
+        "choice",
         "conditional-tag",
         "field",
         "field-help",
@@ -1979,6 +1980,7 @@
         "internal-tag",
         "metric",
         "notice",
+        "ok",
         "on",
         "optimal",
         "option-foot",
@@ -1992,6 +1994,7 @@
         "scenario-grid",
         "scenario-kpi",
         "scenario-kpis",
+        "selected",
         "status",
         "step-group",
         "toast",
@@ -2879,7 +2882,7 @@
       "path": "ui/shell.js",
       "layer": "ui",
       "blockId": "AUNEA-FE-SHELL-NAV-010",
-      "lines": 334,
+      "lines": 348,
       "family": [
         "CRM / PG00",
         "Transversal / engine"
@@ -2994,7 +2997,7 @@
       "path": "uat/endtoend-cases.js",
       "layer": "uat",
       "blockId": "AUNEA-UAT-ENDTOEND-110",
-      "lines": 290,
+      "lines": 305,
       "family": [],
       "view": false,
       "inlineStyleAttributes": 0,
@@ -5081,6 +5084,7 @@
         "domain/opportunity.js",
         "domain/risk.js",
         "domain/economics.js",
+        "pages/results-official.js",
         "domain/tobe-transactions.js",
         "pages/tobe.js",
         "domain/process.js"
@@ -5626,7 +5630,7 @@
         "styles.css",
         "ui-system.css"
       ],
-      "ruleOccurrences": 2,
+      "ruleOccurrences": 3,
       "runtimeConsumers": [
         "pages/diagnostic-stages.js",
         "domain/no-reask.js",
@@ -7127,7 +7131,7 @@
         "styles.css",
         "ui-system.css"
       ],
-      "ruleOccurrences": 36,
+      "ruleOccurrences": 37,
       "runtimeConsumers": [
         "core/state.js",
         "pages/diagnostic-stages.js",
@@ -8805,6 +8809,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
+        "pages/results-official.js",
         "pages/session-display.js"
       ],
       "frozenRisk": true,
@@ -13147,6 +13152,7 @@
         "core/state.js",
         "ui/renderer.js",
         "domain/economics.js",
+        "pages/results-official.js",
         "pages/tobe.js",
         "pages/tobe-review.js",
         "pages/comparison.js",
@@ -13800,7 +13806,7 @@
         "styles.css",
         "ui-system.css"
       ],
-      "ruleOccurrences": 7,
+      "ruleOccurrences": 8,
       "runtimeConsumers": [
         "ui/renderer.js",
         "pages/crm-companies.js",
@@ -19477,6 +19483,7 @@
           "domain/opportunity.js",
           "domain/risk.js",
           "domain/economics.js",
+          "pages/results-official.js",
           "domain/tobe-transactions.js",
           "pages/tobe.js",
           "domain/process.js"
