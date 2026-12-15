@@ -228,6 +228,7 @@
             "pages/comparison.js",
             "pages/session-display.js",
             "domain/process.js",
+            "pages/projects.js",
             "ui/shell.js",
             "domain/internal-ai-pilot.js"
           ]
@@ -454,6 +455,7 @@
             "pages/tobe-flow.js",
             "pages/comparison.js",
             "domain/process.js",
+            "pages/projects.js",
             "domain/internal-ai-pilot.js",
             "pages/tobe-global.js"
           ]
@@ -1102,7 +1104,7 @@
       "path": "core/i18n.js",
       "layer": "core",
       "blockId": "AUNEA-FE-I18N-LABELS-010",
-      "lines": 144,
+      "lines": 159,
       "family": [],
       "view": false,
       "inlineStyleAttributes": 0,
@@ -2842,7 +2844,7 @@
       "path": "domain/project.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-PROJECT-LINK-010",
-      "lines": 128,
+      "lines": 178,
       "family": [
         "Comparación / posterior"
       ],
@@ -2854,19 +2856,23 @@
       "path": "pages/projects.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PAGE-PROJECTS-010",
-      "lines": 47,
+      "lines": 124,
       "family": [
         "Comparación / posterior"
       ],
       "view": true,
       "inlineStyleAttributes": 0,
       "referencedCssClasses": [
+        "audit-line",
         "btn",
         "btn-primary",
         "field",
+        "field-help",
         "form-grid",
         "full",
-        "notice"
+        "good",
+        "notice",
+        "warn"
       ]
     },
     {
@@ -4101,6 +4107,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
+        "pages/projects.js",
         "ui/shell.js"
       ],
       "frozenRisk": true,
@@ -7143,6 +7150,7 @@
         "pages/comparison.js",
         "pages/session-display.js",
         "domain/process.js",
+        "pages/projects.js",
         "ui/shell.js",
         "domain/internal-ai-pilot.js"
       ],
@@ -7539,6 +7547,7 @@
       "runtimeConsumers": [
         "domain/analysis-workbench.js",
         "pages/session-display.js",
+        "pages/projects.js",
         "ui/shell.js"
       ],
       "frozenRisk": true,
@@ -17170,6 +17179,7 @@
         "pages/tobe-flow.js",
         "pages/comparison.js",
         "domain/process.js",
+        "pages/projects.js",
         "domain/internal-ai-pilot.js",
         "pages/tobe-global.js"
       ],
@@ -19863,6 +19873,7 @@
           "pages/comparison.js",
           "pages/session-display.js",
           "domain/process.js",
+          "pages/projects.js",
           "ui/shell.js",
           "domain/internal-ai-pilot.js"
         ],
@@ -20096,6 +20107,7 @@
         "consumers": [
           "domain/analysis-workbench.js",
           "pages/session-display.js",
+          "pages/projects.js",
           "ui/shell.js"
         ],
         "status": "FROZEN_PROTECTED",
@@ -21105,6 +21117,7 @@
           "pages/tobe-flow.js",
           "pages/comparison.js",
           "domain/process.js",
+          "pages/projects.js",
           "domain/internal-ai-pilot.js",
           "pages/tobe-global.js"
         ],
