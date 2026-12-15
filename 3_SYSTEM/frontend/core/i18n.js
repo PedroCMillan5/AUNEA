@@ -86,6 +86,14 @@ function businessEngineLabel(category,id,fallback=''){
   return fallback||key;
 }
 
+// Cómo se lee el sello de versión. Vive aquí, y no repetido en boot.js y en shell.js, para que
+// el texto que ve el consultor se cambie en un solo sitio. 2026-12-15.
+function auneaBuildLabel(){
+  if(typeof AUNEA_BUILD==='undefined')return '';
+  const [a,m,d]=AUNEA_BUILD.date.split('-');
+  return `${AUNEA_BUILD.digest} · ${d}/${m}/${a}`;
+}
+
 function engineRationaleEs(kind,text){
   const raw=String(text||'').trim();
   if(!raw)return '';

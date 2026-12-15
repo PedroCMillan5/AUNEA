@@ -7,6 +7,18 @@
 // OUTPUTS: Console interna o una de las superficies cliente independientes.
 // SIDE_EFFECTS: carga de schema canónico efectivo y comprobación HTTP sólo en Console.
 // CHANGE_RISK: HIGH.
+// El título de la pestaña lleva la huella del frontend que se está sirviendo. Es el único
+// sitio visible desde cualquier superficie que no entra en las capturas de las nueve páginas
+// congeladas, así que no re-bendice ninguna huella de píxel. Sirve para lo que el propietario
+// pedía: abrir la aplicación y saber si está viendo el código recién traído o una copia
+// anterior del navegador. La fecha es la del último cambio real del frontend.
+// El sello acompaña a la versión del producto, no la sustituye: runtime.test.cjs vigila que
+// v2.0.0 REVIEW no desaparezca del título, y el detalle completo vive en Admin / Auditoría.
+// Limitación: una pestaña estrecha recorta el final, así que el sello se lee al pasar el ratón
+// por encima o en Admin. 2026-12-15.
+if(typeof auneaBuildLabel==='function'&&auneaBuildLabel())
+  document.title=`AUNEA Internal v${AUNEA_PRODUCT_VERSION} ${AUNEA_PRODUCT_STATUS} · ${auneaBuildLabel()}`;
+
 // Shared windows deliberately do not boot the Console.
 if((location.hash==='#session'||location.hash==='#results')&&CLIENT_DISPLAY_PAUSED){bootPausedClientDisplay();}
 else if(location.hash==='#session'){bootSessionDisplay();}

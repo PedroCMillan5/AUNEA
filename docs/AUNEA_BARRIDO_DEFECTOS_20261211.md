@@ -274,7 +274,7 @@ es correcta; el problema es que es una línea pequeña debajo del título, no un
 
 **Depende de:** código.
 
-### D9 · La aplicación no dice qué versión es
+### ~~D9 · La aplicación no dice qué versión es~~ · CERRADO EN PARTE 2026-12-15
 
 **Qué falla.** No hay ningún sello de versión en pantalla y **ninguna** de las
 referencias a scripts lleva marca de versión. Sin recarga forzada el navegador reutiliza
@@ -284,6 +284,37 @@ de un cambio.
 **Cómo reproducirlo.** Abre la aplicación y busca la versión. No está.
 
 **Depende de:** código.
+
+**RECTIFICACIÓN.** La última frase de esta ficha es mía y **es falsa**. Escribí que la
+caché era «la causa técnica» de que dijeras «la veo igual». No lo era: las dos veces que lo
+dijiste no habías hecho `git pull`, y tú mismo me lo confirmaste. La causa real es que no
+había forma de saberlo desde la aplicación.
+
+**CERRADO EN PARTE 2026-12-15.** El sello existe y se ve. `tools/aunea-version.cjs` calcula
+una huella SHA-256 de los 54 ficheros que el navegador carga de verdad —`index.html`, las dos
+hojas de estilo y los 51 módulos del manifiesto— y la escribe en `core/version.js`. Medido en
+Chromium:
+
+| | Antes | Ahora |
+|---|---|---|
+| Título de la pestaña | `AUNEA Internal v2.0.0 REVIEW`, fijo en `index.html` | `AUNEA Internal v2.0.0 REVIEW · b24fb368 · 15/12/2026` |
+| Admin / Auditoría | tarjeta «Frontend · v2.0.0 · REVIEW» | la tarjeta añade el sello, y una sección **«Qué versión estás viendo»** dice qué hacer cuando no cambia |
+
+La pestaña se eligió porque es el único sitio visible desde cualquier superficie que **no**
+entra en las capturas `fullPage` de las nueve páginas congeladas: así el sello no re-bendice
+ninguna huella de píxel.
+
+`tests/sello-version.test.cjs` recalcula la huella importando el propio generador y falla si
+`core/version.js` no está al día, nombrando el remedio literal. No es teoría: me pasó mientras
+cerraba este bloque, al cambiar `boot.js` sin regenerar.
+
+**Lo que NO está hecho, y por qué.** La marca de versión en las referencias a scripts
+(`?v=`) sigue sin existir, **por decisión y no por olvido**:
+`tests/module-manifest.test.cjs:43` compara las rutas de `index.html` literalmente contra
+`module-manifest.json`, y el orden de carga de los 52 módulos es un contrato verificado;
+añadir una cadena de consulta lo rompería. Con el sello ya no hace falta adivinar: si tras
+traer cambios el sello es el mismo, el navegador está sirviendo una copia anterior y basta
+`Ctrl+Shift+R`. Automatizar eso exigiría tocar esa guarda, y no lo hago sin decidirlo aparte.
 
 ---
 
