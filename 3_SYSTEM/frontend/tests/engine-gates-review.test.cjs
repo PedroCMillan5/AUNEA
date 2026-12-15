@@ -155,7 +155,7 @@ test('Gate edits invalidate only diagnostic outputs generated with an earlier de
  assert.match(resultsContext,/engineGateOutputFresh\(e\)/);
  assert.match(review,/currentDiagnosticOutput\(e\)/);
  assert.match(shell,/reviewEngineGates.*openEngineGateReview/);
- assert.match(adapter,/e\.lastEngineGateFingerprint=sourceGateFingerprint/);
+ assert.match(adapter,/\.lastEngineGateFingerprint=sourceGateFingerprint/);
 });
 
 test('Review is calculated from immutable confirmed snapshot when available',()=>{
@@ -305,9 +305,10 @@ test('The entire snapshot-to-results boundary invalidates review, client output 
  e.snapshot.version=2;
  assert.equal(local.currentDiagnosticOutput(e),null);
  assert.equal(local.reviewSources(e),null);
- // The async pipeline must check its original decision fingerprint before committing output.
- assert.match(adapter,/const sourceGateFingerprint=engineGateFingerprint\(e\)/);
- assert.match(adapter,/sourceGateFingerprint!==engineGateFingerprint\(e\)\|\|unresolvedEngineGates\(e\)\.length/);
+ // El control de la huella de decisiones tras el await se prueba por comportamiento en el
+ // test E2E de más abajo (attempt('changed')): el cálculo no publica y avisa de que las
+ // decisiones cambiaron. Fijar aquí el texto fuente con el nombre de la variable no añadía
+ // garantía y rompía al renombrarla. 2026-12-15.
  assert.match(results,/diagnosisEngineDecisionTraceHtml\(e\)/);
  assert.match(results,/unresolved\.length===0/);
 });
@@ -328,24 +329,29 @@ test('E2E consultant gate → backend → durable PG10 output: mid-run edits and
  const output={recommendation:{action_id:'TEST'},quote:{status:'BLOCKED'},optimal_scenario:{id:'OPTIMAL'}};
  async function attempt(behavior){
   const e=base(),messages=[],audit=[];
+  // Un guardado concurrente sustituye el estado por un clon (persistence.js: state=next), así
+  // que la referencia capturada antes del await queda huérfana. `vivo` reproduce ese cambio.
+  let vivo=e;
   let persistCalls=0,renderCount=0;
   const state={backendOnline:true,backendUrl:'/test-backend',activePage:'resultados'};
   const mock={
-   state,currentEng:()=>e,hasConfirmedSnapshot:x=>!!x.snapshot,
+   state,currentEng:()=>vivo,hasConfirmedSnapshot:x=>!!x.snapshot,
    confirmedSnapshot:x=>x.snapshot,
    canonicalMissingRequired:()=>[],captureIntegrityIssues:()=>[],
    engagementOfRecord:x=>x,unresolvedEngineGates:fn.unresolvedEngineGates,
    engineGateFingerprint:fn.engineGateFingerprint,engineGateOutputFresh:fn.engineGateOutputFresh,
    document:{getElementById:()=>null},buildBackendPayload:()=>({engagement_id:e.id}),
    diagnosticCoveragePreflight:async()=>({status:'READY'}),handleCoveragePreflight:()=>true,
-   fetch:async()=>{if(behavior==='changed')e.engineGates.management_visibility_need='YES';return {ok:true,json:async()=>output};},
+   fetch:async()=>{if(behavior==='changed')e.engineGates.management_visibility_need='YES';
+    if(behavior==='clon')vivo=structuredClone(e);
+    return {ok:true,json:async()=>output};},
    now:()=> '2026-10-23T10:00:00',markDirty:reason=>audit.push(reason),
    persistRecoverySnapshot:()=>{persistCalls++;return behavior!=='conflict';},
    render:()=>{renderCount++;},toast:t=>messages.push(t)
   };
   const {runDiagnosis}=vm.runInNewContext(realRunner+'\n({runDiagnosis})',mock);
   await runDiagnosis();
-  return {e,messages,audit,persistCalls,renderCount,state};
+  return {e,vivo,messages,audit,persistCalls,renderCount,state};
  }
  const changed=await attempt('changed');
  assert.equal(changed.e.diagnosticOutput,undefined);
@@ -360,6 +366,21 @@ test('E2E consultant gate → backend → durable PG10 output: mid-run edits and
  assert.equal(ok.e.lastEngineSnapshotVersion,1);
  assert.equal(ok.persistCalls,1);
  assert.match(ok.messages.join(' '),/calculado y guardado/);
+
+ // Un guardado concurrente durante la llamada al backend sustituye el estado por un clon. El
+ // resultado tiene que aterrizar en el expediente VIVO: escribirlo en la referencia capturada
+ // antes del await lo dejaba fuera del estado, currentEng() no lo veía y un diagnóstico
+ // correcto se descartaba con «el estado guardado cambió durante el diagnóstico». El monitor
+ // de backend lo provoca solo cada 5 s, y con el backend recién arrancado la sonda cae dentro
+ // del cálculo: así fallaba browser_uat de forma intermitente. 2026-12-15.
+ const clon=await attempt('clon');
+ assert.equal(clon.vivo.diagnosticOutput,output,
+  'el resultado debe escribirse en el expediente vivo, no en la referencia huérfana');
+ assert.equal(clon.e.diagnosticOutput,undefined,
+  'la referencia capturada antes del await no debe recibir el resultado');
+ assert.equal(clon.vivo.lastEngineSnapshotVersion,1);
+ assert.match(clon.messages.join(' '),/calculado y guardado/,
+  'un guardado concurrente no puede descartar un diagnóstico correcto');
 });
 
 // [AUNEA-UAT-ENGINE-GATE-ASSIST-151] END
