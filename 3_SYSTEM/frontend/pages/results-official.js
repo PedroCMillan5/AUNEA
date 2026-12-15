@@ -176,6 +176,11 @@ function scenariosPage(){
 
   const options=solutionOptionCatalogue();
   const pending=options.filter(x=>!solutionOptionResult(e,o,x)).length;
+  // Sin motor las tarjetas decían «Pendiente de calcular» y el único aviso era un toast de 2,6 s:
+  // al desaparecer, la pantalla quedaba igual que antes de pulsar. Es el último estado medido
+  // de la sonda, que corre al arrancar y cada 5 s, así que puede ir por detrás; pulsar el botón
+  // vuelve a sondear y a pintar. El distintivo de la cabecera es el indicador vivo. 2026-12-15.
+  const sinMotor=state.backendOnline===false;
   // Nada se calcula al entrar: el consultor pide la comparación cuando la quiere.
   const action=pending
     ?`<button class="btn btn-primary" id="compareOptions">Comparar las tres opciones</button>`
@@ -187,7 +192,9 @@ function scenariosPage(){
     +section('Las tres formas de resolverlo',
       'El mismo alcance funcional, tres niveles de inteligencia. Cobertura, riesgo y precio los calcula el motor sobre el snapshot confirmado; la interfaz no estima nada.',
       `<div class="option-grid">${options.map(x=>solutionOptionColumn(e,o,x)).join('')}</div>`
-      +(pending?`<p class="field-help aunea-ui-mt-12">${pending===options.length?'Todavía no se ha calculado ninguna opción.':`Faltan ${pending} por calcular.`} Pulsa «Comparar las tres opciones».</p>`:''))
+      +(pending?`<p class="field-help aunea-ui-mt-12">${pending===options.length?'Todavía no se ha calculado ninguna opción.':`Faltan ${pending} por calcular.`} ${sinMotor
+        ?'El motor no está conectado y es quien calcula cobertura, riesgo y precio: aquí no puede aparecer nada hasta que responda. Pulsa «Comparar las tres opciones» para reintentar la conexión.'
+        :'Pulsa «Comparar las tres opciones».'}</p>`:''))
     +auneaUiLegacySection('Afinar una opción',
       'Opcional. Los supuestos futuros no hacen falta para ver la comparación: sirven para refinar una opción que ya está delante.',
       `<details class="step-group"><summary><span>Alternativas calculadas con supuestos propios</span><span class="conditional-tag">${(e.scenarioResults||[]).length}</span></summary>`
@@ -267,7 +274,11 @@ function solutionOptionResult(e,o,option){
 async function compareSolutionOptions(){
   let e=currentEng();const o=currentDiagnosticOutput(e);
   if(!o)return toast('Recalcula el diagnóstico vigente antes de comparar opciones.');
-  if(!state.backendOnline)return toast('Conecta el backend para comparar opciones.');
+  // El resto de la aplicación vuelve a sondear antes de rendirse (engine-adapter.js 344 y 367);
+  // aquí se daba por caído el motor con una bandera que puede llevar hasta 5 s caducada, así que
+  // pedía conectar un backend que ya estaba levantado. Se repinta para que la pantalla refleje
+  // lo recién medido en vez de dejar sólo un aviso que se va. 2026-12-15.
+  if(!state.backendOnline&&!(await checkBackend())){render();return toast('Conecta el backend para comparar opciones.')}
   const level=o.recommendation?.functional_level_id||null;
   const btn=document.getElementById('compareOptions');
   if(btn){btn.disabled=true;btn.textContent='Comparando…'}

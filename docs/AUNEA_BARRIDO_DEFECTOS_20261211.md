@@ -169,7 +169,7 @@ cualquiera de los cuatro enlaces la hace fallar, comprobado una a una.
 
 **Depende de:** código.
 
-### D5 · Sin motor conectado, el botón de comparar invita a pulsarlo y no hace nada
+### ~~D5 · Sin motor conectado, el botón de comparar invita a pulsarlo y no hace nada~~ · CERRADO 2026-12-15
 
 **Qué falla.** Medido con el diagnóstico ya calculado y el motor apagado:
 
@@ -188,6 +188,43 @@ desaparece.
 Escenarios y pulsa «Comparar las tres opciones».
 
 **Depende de:** código.
+
+**RECTIFICACIÓN 2026-12-15.** La frase «nunca llega a ser visible: ni en el instante del
+clic, ni a los 6 segundos, ni a los 15» era **falsa**. Medido de nuevo en Chromium: el aviso
+aparece a los 250 ms y desaparece a los 2,6 s, que es lo que dura cualquier toast
+(`core/state.js:587`). Mi sonda anterior lo miró cuando ya se había ido. El defecto era real
+pero más estrecho: el único canal era un aviso que se va, y al irse la pantalla quedaba
+indistinguible de «todavía no he pulsado».
+
+**Y había un segundo defecto debajo, que el primero tapaba.** `compareSolutionOptions` se
+rendía leyendo `state.backendOnline`, una bandera que la sonda refresca cada 5 s. El resto
+de la aplicación vuelve a sondear antes de rendirse (`engine-adapter.js` 344 y 367); aquí
+no. Con el motor levantado y la bandera aún en false, pedía conectar un backend que ya
+estaba funcionando.
+
+**CERRADO.** Dos cambios:
+
+1. El botón vuelve a sondear antes de negarse, como los otros tres puntos de llamada, y
+   repinta para que la pantalla refleje lo recién medido.
+2. La nota de pendientes dice el motivo y no se va: «El motor no está conectado y es quien
+   calcula cobertura, riesgo y precio: aquí no puede aparecer nada hasta que responda. Pulsa
+   «Comparar las tres opciones» para reintentar la conexión.»
+
+Medido en Chromium con la bandera caducada y el motor levantado:
+
+| | Antes | Ahora |
+|---|---|---|
+| Escenarios calculados | **0** | **3** |
+| Aviso | «Conecta el backend», 2,6 s | se calcula y la nota desaparece |
+| Nota en página | sin motivo | nombra el motor mientras falte |
+
+Limitación declarada: la nota refleja el último estado medido de la sonda, que corre al
+arrancar y cada 5 s, así que puede ir por detrás hasta el siguiente repintado. El
+distintivo de la cabecera (`core/state.js:314`) es el indicador vivo, y pulsar el botón
+vuelve a sondear.
+
+Prueba: `tests/escenarios-sin-motor.test.cjs`, bloque `AUNEA-UAT-SCENARIOS-NO-ENGINE-670`.
+Quitar cualquiera de las dos mitades la hace fallar, comprobado por separado.
 
 ### D6 · Las tres opciones cuestan lo mismo
 
