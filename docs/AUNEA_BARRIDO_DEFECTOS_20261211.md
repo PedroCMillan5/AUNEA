@@ -588,6 +588,34 @@ buscaba la palabra suelta, que también aparece en la cabecera «17.408 €/año
 frase que lo explica no mataba la prueba. Se fija ahora la frase entera «Es un subtotal, no el
 total», y la mutación sí la mata.
 
+### D21 · Las dos lagunas del Diagnóstico no explicaban su vacío — CERRADO 2026-12-16
+
+Las dos estaban localizadas desde el barrido como «No calculado» y «Sin datos». Medidas ahora en
+pantalla, una era otra cosa y la otra no era una laguna.
+
+**1 · «Retrabajo (valoración separada): No calculado»** (`results-analysis.js`). El backend deja
+`rework_separate_value_eur` en `null` mientras queden pasos sin valorar
+(`session_time.py:522`), **aunque las horas sí estén calculadas**: la proyección trae 54,4 h/año
+para el expediente de facturas. La tarjeta decía «No calculado» y nada más, justo al lado de una
+valoración laboral que sí explica su hueco con detalle. Ahora dice: *«54,4 h/año de retrabajo ya
+registradas. El importe falta por lo mismo que el total de capacidad: una tarifa por rol en los
+pasos que siguen sin valorar»*, y nombra los tres. Misma causa raíz que el subtotal de capacidad:
+las tarifas de ADMIN y MANAGER. Bloque `AUNEA-FE-PG10-REWORK-WHY-735`.
+
+**2 · El hallazgo sin magnitud** (`results.js`) decía *«Impacto específico no cuantificado en las
+fuentes relacionadas; no se estima ni se asigna uno nuevo»* y se quedaba ahí: explicaba qué NO hay
+y no qué lo cuantificaría. Ahora añade las tres fuentes que el propio cálculo consulta —tiempo
+adicional en la fricción enlazada, o espera o retrabajo registrados en sus pasos—. No se añade
+ninguna fuente nueva ni se estima nada. Bloque `AUNEA-FE-PG10-NO-MEASURE-WHY-736`.
+
+**Lo que resultó NO ser una laguna.** «Sin datos obligatorios pendientes en la captura» es el
+mensaje de que **no falta nada**, no el de un hueco. Queda rectificado aquí: el barrido lo contó
+como laguna y no lo era.
+
+**Verificación.** `tests/lagunas-diagnostico.test.cjs`, 3 pruebas, incluida una que comprueba que
+**no** se explica un hueco cuando el importe sí está calculado. Dos mutaciones, cada una mata sólo
+su prueba. Frontend 1190/1190. Medido en Chromium contra el motor real, cero errores de JavaScript.
+
 ## Lo que el barrido comprobó y está bien
 
 Conviene decirlo, porque la lista de arriba no da esa impresión:

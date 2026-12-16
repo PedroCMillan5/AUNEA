@@ -342,6 +342,15 @@ function pg10SynthesisHtml(record,data){
   const chosen=normalizeArray(record?.answers?.DF096).map(String);
   const known=chosen.length>0;
   const yearly=x=>typeof x==='number'&&Number.isFinite(x)?num(x)+' h/año':'Sin cálculo';
+  // [AUNEA-FE-PG10-NO-MEASURE-WHY-736] START
+  // El hallazgo sin magnitud decía qué NO hay y se quedaba ahí, sin decir qué lo cuantificaría.
+  // Las tres fuentes son exactamente las que se consultan abajo para construir `measures`:
+  // horas adicionales de la fricción enlazada, y espera o retrabajo en sus pasos. No se añade
+  // ninguna fuente nueva ni se estima nada: se nombra lo que el propio cálculo busca.
+  const sinMagnitudQue=()=>'Lo cuantificaría declarar tiempo adicional en la fricción enlazada, '+
+    'o que sus pasos registren espera o retrabajo en el mapa.';
+  // [AUNEA-FE-PG10-NO-MEASURE-WHY-736] END
+
   const items=detected.map(p=>{
     const trace=diagnosisTrace(record,p);
     const frictionIds=new Set(trace.frictions.map(f=>String(f.id)));
@@ -387,7 +396,8 @@ function pg10SynthesisHtml(record,data){
       (relatedRisks.length?'<small><b>Riesgos en los mismos pasos:</b> '+esc(relatedRisks.join(' · '))+'. Relación contextual, no causal.</small>':'')+
       (measures.length?'<div class="pg10-conclusion-measures"><b>Magnitudes relacionadas</b>'+
         measures.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>':
-        '<small>Impacto específico no cuantificado en las fuentes relacionadas; no se estima ni se asigna uno nuevo.</small>')+
+        '<small>Impacto específico no cuantificado en las fuentes relacionadas; no se estima ni se asigna uno nuevo. '+
+        esc(sinMagnitudQue())+'</small>')+
       '<small><b>Qué comprobar:</b> '+esc(need)+'</small>'+source+'</li>';
   });
   const client=known

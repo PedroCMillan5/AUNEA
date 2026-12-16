@@ -50,6 +50,25 @@ function diagnosisEconomicsHtml(econ,record,projection){
       ?'No se dispone del desglose por rol en este análisis. Actualiza el análisis con el AS-IS vigente.'
       :'El desglose por rol se mostrará cuando exista una valoración completa.')+'</p>';
 
+  // [AUNEA-FE-PG10-REWORK-WHY-735] START
+  // session_time.py:522 deja rework_separate_value_eur en null mientras haya pasos sin valorar,
+  // aunque las horas de retrabajo sí estén calculadas. La tarjeta decía «No calculado» y nada más,
+  // justo al lado de una valoración que sí explica su hueco con detalle. Aquí no se calcula nada:
+  // se dicen las horas que el backend ya trae y los pasos que él mismo deja sin valorar.
+  function reworkWhy(){
+    if(capacity?.rework_separate_value_eur!=null)return '';
+    const horas=typeof projection?.annual_rework_hours==='number'&&Number.isFinite(projection.annual_rework_hours)
+      ?projection.annual_rework_hours:null;
+    const pendientes=Array.isArray(capacity?.unvalued_steps)?capacity.unvalued_steps:[];
+    if(horas===null&&!pendientes.length)return '';
+    return '<small class="pg10-rework-why">'+
+      (horas!==null?'<b>'+esc(num(horas))+' h/año de retrabajo ya registradas.</b> ':'')+
+      'El importe falta por lo mismo que el total de capacidad: una tarifa por rol en los pasos que siguen sin valorar.'+
+      (pendientes.length?' Sin valorar: '+esc(pendientes.join(' · '))+'.':'')+
+      '</small>';
+  }
+  // [AUNEA-FE-PG10-REWORK-WHY-735] END
+
   const hasTools=inputs.some(x=>x.current_tool_cost_eur_annual!=null);
   const hasLoss=inputs.some(x=>x.direct_loss_eur_annual!=null);
   const hasCash=inputs.some(x=>x.realized_cash_saving_eur_annual!=null);
@@ -59,7 +78,7 @@ function diagnosisEconomicsHtml(econ,record,projection){
       '</strong><small>Coste actual. No se presupone eliminable.</small></div>'+
     '<div class="notice"><b>Retrabajo (valoración separada)</b><strong>'+
       esc(capacity?.rework_separate_value_eur==null?'No calculado':euroCents(capacity.rework_separate_value_eur)+'/año')+
-      '</strong><small>No se suma: podría solaparse con trabajo ya contabilizado.</small></div>'+
+      '</strong><small>No se suma: podría solaparse con trabajo ya contabilizado.</small>'+reworkWhy()+'</div>'+
     '<div class="notice"><b>Pérdidas directas / ahorro de caja realizado</b><strong>'+
       esc(((hasLoss&&Number(econ.direct_loss_eur_annual)>0)||(hasCash&&Number(econ.realized_cash_saving_eur_annual)>0))
         ?'Ver importes registrados':'Sin importe acreditado')+
