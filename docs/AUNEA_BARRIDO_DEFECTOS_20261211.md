@@ -541,6 +541,53 @@ página congelada cambió.
 
 ---
 
+### D20 · El business case oficial salía vacío porque el expediente declaraba tarifa, no horas — CERRADO 2026-12-16
+
+**Medido antes de tocar nada.** El expediente de facturas declaraba `rate:32` para un solo rol
+(`capacityRole:'FINANCE'`) y el sembrador construía con eso dos filas: `ED14` con la tarifa y
+`annual_active_hours:null`, y `ED12` con el coste de herramienta. `EconomicsEngine`
+(`engines.py:140-145`) suma `active` sólo de `annual_active_hours` y `wait` sólo de filas `ED13`,
+así que las dos salían `null`, el bloque EO07 marcaba `IN-E-02` e `IN-E-04` como
+cubiertas-pero-no-cuantificadas y el estado quedaba `PARTIAL`. No faltaba ninguna medición: el
+mapa del proceso ya calculaba 848 h/año de trabajo activo y 10.560 caso-horas de espera
+(`test_session_time.py:242` las fija con un cálculo a mano independiente). Lo que faltaba era
+declararlas en una fila de driver.
+
+**Lo que se declaró**, bloque `AUNEA-UAT-ECON-DECLARE-734`: una fila `ED01` sobre los seis pasos
+con 848 h y una fila `ED13` con 10.560 h, las dos **sin `capacity_cost_rate_eur_hour`**. En
+`engines.py:143-144` las horas y los euros son sumas independientes y la de euros descarta las
+filas sin tarifa, así que las horas entran completas y el euro no se mueve. Poner tarifa en esa
+fila habría afirmado un total que nadie ha declarado.
+
+**Antes y después, medido en Chromium contra el motor real (v0.8):**
+
+| | Antes | Ahora |
+|---|---|---|
+| Filas económicas | 2 | **4** |
+| `status` | `PARTIAL` | **`COMPLETE`** |
+| `annual_active_hours` | `null` | **848** |
+| `annual_wait_hours` | `null` | **10.560** |
+| `capacity_value_eur_annual` | `null` | `null` *(sin cambios, a propósito)* |
+| Entradas sin cuantificar | 2 | **0** |
+
+**Lo que NO cambia, y es el punto.** El euro sigue siendo el subtotal de 17.408 €/año sobre 544 de
+848 horas y 3 de 6 actividades, porque faltan las tarifas de ADMIN y MANAGER. El producto lo dice
+en Recomendación y en Escenarios, y se comprobó en pantalla que lo sigue diciendo después de
+cerrarse la laguna de horas. La espera se declara en horas y nunca en euros (regla 7 de
+PROJECT_RULES, DEC-032/033).
+
+**Dos guardas existentes saltaron y se resolvieron por su causa, no ablandándolas.**
+`uat-economia-declarada` prohíbe que el sembrador rellene una columna que el caso no declare: se
+añadió a `ORIGEN` el origen de las dos columnas nuevas, y la última comprobación pasó a exigir sólo
+las claves que cada caso declara (antes daba por hecho que todos declaran todas, lo que habría
+roto con los otros dos expedientes). Comprobado por mutación: si el sembrador afirma horas que un
+caso no declara, la guarda muere.
+
+**Y una debilidad de mi propia prueba, encontrada mutando.** Mi primera aserción del subtotal
+buscaba la palabra suelta, que también aparece en la cabecera «17.408 €/año (subtotal)»: borrar la
+frase que lo explica no mataba la prueba. Se fija ahora la frase entera «Es un subtotal, no el
+total», y la mutación sí la mata.
+
 ## Lo que el barrido comprobó y está bien
 
 Conviene decirlo, porque la lista de arriba no da esa impresión:

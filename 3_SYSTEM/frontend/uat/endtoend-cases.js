@@ -79,6 +79,27 @@ function uat3Seed(c){
       direct_loss_eur_annual:null,current_tool_cost_eur_annual:c.economics.toolAnnual,realized_cash_saving_eur_annual:null,
       evidence_type:'CLIENT_DECLARED',deduplication_key:null}
   ];
+  // [AUNEA-UAT-ECON-DECLARE-734] START
+  // La fila ED14 declara TARIFA por rol, no horas, asi que `active` y `wait` del motor oficial
+  // salian null y el business case quedaba vacio aunque el mapa ya tuviera las horas calculadas
+  // (engines.py:140-145). Un expediente que declara horas las declara aqui, en filas de driver.
+  // Sin `capacity_cost_rate_eur_hour`: la suma de euros descarta las filas sin tarifa
+  // (engines.py:143-144), asi que las horas entran completas y el euro sigue siendo el subtotal
+  // del unico rol con tarifa. Poner tarifa aqui afirmaria un total que nadie ha declarado.
+  if(c.economics.activeHours!=null){
+    economics.push({step_ids:steps.map(s=>s.id),driver_id:'ED01',annual_active_hours:c.economics.activeHours,
+      annual_wait_hours:null,capacity_cost_rate_eur_hour:null,direct_loss_eur_annual:null,
+      current_tool_cost_eur_annual:null,realized_cash_saving_eur_annual:null,
+      evidence_type:'CLIENT_DECLARED',deduplication_key:'UAT3-'+c.key+'-ED01'});
+  }
+  // La espera se declara en HORAS y nunca en euros: regla 7 de PROJECT_RULES y DEC-032/033.
+  if(c.economics.waitHours!=null){
+    economics.push({step_ids:steps.filter(s=>Number(s.wait_time)>0).map(s=>s.id),driver_id:'ED13',
+      annual_active_hours:null,annual_wait_hours:c.economics.waitHours,capacity_cost_rate_eur_hour:null,
+      direct_loss_eur_annual:null,current_tool_cost_eur_annual:null,realized_cash_saving_eur_annual:null,
+      evidence_type:'CLIENT_DECLARED',deduplication_key:'UAT3-'+c.key+'-ED13'});
+  }
+  // [AUNEA-UAT-ECON-DECLARE-734] END
   const engagement={id:engagementId,companyId,contactIds,opportunityId,title:'UAT integral · '+c.label,
     processName:answers.DF011,businessAreaId:c.businessAreaId,priority:c.priority,contextSummary:c.opportunity.notes,
     status:'Sesión 1',lifecycleLog:[{from:'Preparación',to:'Sesión 1',at:UAT3_DATE,reason:'Carga explícita de UAT integral'}],

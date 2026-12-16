@@ -81,6 +81,12 @@ test('las mediciones que el expediente SI declara siguen llegando',async()=>{
 const ORIGEN={
   capacity_cost_rate_eur_hour:'rate',
   current_tool_cost_eur_annual:'toolAnnual',
+  // 2026-12-16: el expediente de facturas declara sus HORAS anuales, que son las del propio mapa
+  // de proceso, para que el business case oficial deje de salir vacio. Siguen la misma regla que
+  // las demas columnas: solo pueden llegar si el caso las declara en su bloque economics. Los
+  // otros dos expedientes no las declaran, asi que para ellos siguen prohibidas.
+  annual_active_hours:'activeHours',
+  annual_wait_hours:'waitHours',
 };
 
 test('el sembrador solo rellena columnas que el caso declara en su propio JSON',async()=>{
@@ -102,9 +108,12 @@ test('el sembrador solo rellena columnas que el caso declara en su propio JSON',
           JSON.stringify(row.valores[columna]));
     }
     // Y lo que el caso si declara tiene que haber llegado, para que anular todo no pase.
-    for(const [columna,clave] of Object.entries(ORIGEN))
+    // Solo se exige de las claves que ESTE caso declara: no todas las columnas valen para todos.
+    for(const [columna,clave] of Object.entries(ORIGEN)){
+      if(declarado[clave]===undefined||declarado[clave]===null)continue;
       assert.ok(expedientes[i].rows.some(r=>Number(r.valores[columna])===Number(declarado[clave])),
         caso+' declara '+clave+'='+declarado[clave]+' y ninguna fila lo lleva en '+columna);
+    }
   }
 });
 // [AUNEA-FE-UAT-ECON-DECLARADA-640] END

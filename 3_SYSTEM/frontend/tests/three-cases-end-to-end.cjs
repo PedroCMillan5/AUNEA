@@ -223,7 +223,12 @@ function rellenarTobe(){
             d.economic_result.annual_active_hours,d.economic_result.capacity_value_eur_annual,
             r.sources.scenario.economics.status,buildResultsProjection(e).businessCase.priceAuthorized];
         });
-        assert.deepEqual(source,[2,4800,848,'PARTIAL',null,null,'NOT_CALCULATED',false]);
+        // 2026-12-16: el expediente declara ahora sus HORAS (ED01 848 h/año, ED13 10.560 h/año),
+        // que son las del propio mapa, no una estimación nueva. Por eso el motor pasa de PARTIAL
+        // a COMPLETE y annual_active_hours deja de ser null. Lo que NO cambia, y es el punto:
+        // capacity_value_eur_annual sigue null porque esas filas no llevan tarifa, y sólo FINANCE
+        // tiene una declarada. Declarar horas no autoriza un total en euros que nadie ha dado.
+        assert.deepEqual(source,[2,4800,848,'COMPLETE',848,null,'NOT_CALCULATED',false]);
         const pdfRequest=page.waitForRequest(r=>r.url().endsWith('/v1/deliverables/pdf')&&r.method()==='POST');
         const download=page.waitForEvent('download',{timeout:8000});
         await page.evaluate(()=>downloadQuotePdf());

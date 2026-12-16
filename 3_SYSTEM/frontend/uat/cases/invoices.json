@@ -461,7 +461,10 @@
     "toolBasis": "Licencia existente del ERP: atribución simulada de 80 €/mes a la actividad de registro de facturas. Sin asumir que sea eliminable.",
     "capacityRole": "FINANCE",
     "capacityHours": 1600,
-    "capacityPeriod": "YEAR"
+    "capacityPeriod": "YEAR",
+    "activeHours": 848,
+    "waitHours": 10560,
+    "hoursBasis": "Horas anuales del propio mapa de proceso de este expediente: 1.920 casos/año (DF021 160 × DF022 MONTH) sobre los seis pasos, con la parte condicional de la aprobación ajustada. No es una estimación nueva: es la proyección gobernada que el motor de tiempos calcula para este caso. Se declara como horas, sin tarifa, porque sólo FINANCE tiene tarifa declarada y las de ADMIN y MANAGER no existen."
   },
   "finding": [
     1,

@@ -118,4 +118,54 @@ test('sin las dos calculadas no se afirma nada',async t=>{
   const h=await enEscenarios(t,tres().slice(0,2));
   assert.equal(cuantas(h,'.ai-levels-equivalent'),0);
 });
+
+// 2026-12-16: el expediente de facturas pasa a declarar sus horas (ED01 848 h, ED13 10.560 h), asi
+// que el motor oficial responde COMPLETE con annual_active_hours=848 y, aun asi,
+// capacity_value_eur_annual=null, porque esas filas no llevan tarifa y solo FINANCE tiene una.
+// Medido en Chromium contra el motor real. El riesgo que esta prueba cierra: que al cerrarse la
+// laguna de horas el producto deje de llamar subtotal a los 17.408 EUR y se lea como el total.
+const CAPACIDAD_PARCIAL={process_labor_capacity:{status:'PARTIAL',annual_labor_capacity_value_eur:17408,
+  capacity_value_eur_per_case:9.07,covered_value_eur:17408,covered_hours:544,
+  steps_valued:3,step_count:6,
+  // El campo es unvalued_steps y el motor ya mete el motivo dentro de cada linea.
+  unvalued_steps:['Recibir factura PDF (falta tarifa unica por rol o tiempo anual)',
+    'Aprobar factura por direccion (falta tarifa unica por rol o tiempo anual)',
+    'Registrar en ERP y archivar expediente (falta tarifa unica por rol o tiempo anual)'],
+  note:'Valoracion orientativa de capacidad: no es gasto de caja, ahorro ni coste contable total.'},
+  annual_active_hours:848};
+
+test('con horas declaradas y una sola tarifa de rol, el euro sigue siendo subtotal',async t=>{
+  const h=await bootRuntime();
+  t.after(()=>h.close());
+  await seedCase(h);
+  sealSynthetic(h);
+  const opciones=tres();
+  const salida={optimal_scenario:opciones[0],quote:opciones[0].quote,
+    recommendation:{action_id:'ACT03',functional_level_id:'N3',ai_level_id:'I0'},
+    // Las horas ya estan cuantificadas y aun asi el euro no: es el estado real tras declararlas.
+    economic_result:{status:'COMPLETE',annual_active_hours:848,annual_wait_hours:10560,
+      capacity_value_eur_annual:null,missing_input_ids:[]},
+    process_time_projection:CAPACIDAD_PARCIAL};
+  h.w.eval(`(()=>{const e=currentEng();
+    e.diagnosticOutput=${JSON.stringify(salida)};
+    e.scenarioResults=${JSON.stringify(opciones)};
+    e.selectedScenarioIndex=0;
+    e.lastEngineSnapshotVersion=confirmedSnapshot(e).version;
+    if(typeof engineGateFingerprint==='function')e.lastEngineGateFingerprint=engineGateFingerprint(e);
+    render();})()`);
+  for(const ruta of ['recomendacion','escenarios']){
+    h.open(ruta);
+    const t0=texto(h);
+    // La palabra suelta no basta: aparece tambien en la cabecera «17.408 EUR/ano (subtotal)», asi
+    // que una prueba contra /subtotal/ sobrevive aunque se borre la frase que lo explica. Se fija
+    // la frase, que es lo que impide leer el importe como el total. Comprobado por mutacion.
+    assert.match(t0,/Es un .{0,20}subtotal.{0,20}, no el total/i,
+      ruta+': con horas declaradas el euro deja de explicarse como subtotal');
+    assert.match(t0,/cubre 544 de 848 horas y 3 de 6 actividades/,
+      ruta+': no se dice sobre cuanto cubre de verdad el importe');
+    assert.match(t0,/Aprobar factura por direccion/,
+      ruta+': no se nombran los pasos que siguen sin valorar');
+  }
+});
+
 // [AUNEA-UAT-ECON-ADOPT-733] END
