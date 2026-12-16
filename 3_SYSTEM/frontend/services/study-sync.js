@@ -337,6 +337,21 @@ const studySync=(()=>{
     // If the tab was closed before a response arrived, reconcile again on the next unlock.
     window.addEventListener('pagehide',()=>{proposal=null;backup=null});
   }
+  // [AUNEA-FE-SYNC-KEY-WARNING-730] START — Decir que perder la clave deja la copia del servidor muerta
+  // SOURCE: cipher() linea 105 y write() linea 135: al servidor solo sube el blob cifrado.
+  // remember() linea 150 ya deja escrito que ninguna clave se copia al respaldo JSON ni al servidor,
+  // asi que el JSON recupera los datos pero NO descifra lo que ya esta subido. El panel lo callaba.
+  // CHANGE_RISK: LOW. Solo texto: no toca el cifrado, la vinculacion ni el servidor.
+  function studySyncKeyWarning(){
+    return '<div class="notice warn"><b>Si pierdes el fichero de clave, la copia del servidor no se recupera</b>'
+      +'<p class="field-help">El servidor solo guarda el estudio <b>cifrado</b> y nunca recibe la clave:'
+      +' viaja únicamente dentro del fichero <code>.auneastudy</code> que descargas aquí. Sin ese fichero'
+      +' nadie puede descifrar lo que hay subido, ni tú, ni yo, ni el servidor.</p>'
+      +'<p class="field-help">La red que sí te salva es el <b>respaldo JSON</b> del botón 1: lleva los datos'
+      +' en claro, sin clave, así que con él puedes rehacer el estudio aunque pierdas la clave. Guarda los dos.</p>'
+      +'</div>';
+  }
+  // [AUNEA-FE-SYNC-KEY-WARNING-730] END
   function panel(){
     const e=currentEng(),link=links.get(e?.id);
     const known=e&&localStorage.getItem(marker(e.id));
@@ -351,6 +366,7 @@ const studySync=(()=>{
       'El servidor guarda versiones cifradas del estudio y de sus registros vinculados. Solo una sesión puede enviar cambios.',
       '<p><b>'+esc(e?.title||e?.processName||'Selecciona un estudio para activar el guardado compartido.')+'</b></p>'+
       '<p>Guarda el respaldo JSON y la clave en privado. La clave permite recuperar la última versión en otro navegador conectado al mismo servidor. Al cerrar la pestaña tendrás que abrirla de nuevo.</p>'+
+      studySyncKeyWarning()+
       startButtons+linked+' <button class="btn" id="openStudyKey">Abrir clave de estudio</button>'+
       '<p role="status" id="studySyncStatus">'+esc(details)+'</p>'+
       '<p id="studyPreview"></p><button class="btn btn-primary" id="takeStudySync" hidden>Tomar edición</button>');
