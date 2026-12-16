@@ -1,31 +1,45 @@
 {
   "status": "STATIC_INVENTORY_GENERATED",
-  "generatedAt": "2026-12-10T08:06:33.603Z",
+  "generatedAt": "2026-12-16T11:49:06.374Z",
   "branch": "Confirm checked-out branch/HEAD with git rev-parse",
   "scope": "Non-archived repository tree; does not prove runtime or visual equivalence",
   "counts": {
-    "activeFiles": 396,
+    "activeFiles": 446,
     "archivedFiles": 14,
-    "frontendFiles": 195,
-    "backendFiles": 86,
+    "frontendFiles": 217,
+    "backendFiles": 95,
     "workflows": 8,
-    "runtimeModules": 50,
-    "runtimeLines": 18828,
-    "frontendTests": 101,
-    "backendTests": 42,
-    "indexedBlockIds": 572,
-    "indexedPaths": 201,
+    "runtimeModules": 52,
+    "runtimeLines": 21693,
+    "frontendTests": 121,
+    "backendTests": 43,
+    "indexedBlockIds": 643,
+    "indexedPaths": 231,
     "frozenPages": 9
   },
   "modules": [
     {
+      "path": "3_SYSTEM/frontend/core/version.js",
+      "layer": "core",
+      "lines": 11,
+      "bytes": 677,
+      "sha256": "a51c7d3b8ca8e8fe30253bd0904696db96c456589b0ae394e46303ca758049a2",
+      "functions": 0,
+      "domReferences": 0,
+      "inlineStyleAttributes": 0,
+      "block_ids": [
+        "AUNEA-FE-BUILD-STAMP-680"
+      ],
+      "unbalancedBlockCounts": false
+    },
+    {
       "path": "3_SYSTEM/frontend/core/state.js",
       "layer": "core",
-      "lines": 813,
-      "bytes": 56327,
-      "sha256": "f12f5bd9ec8c9df172f613ff3e5980a6929fbb8e350cb07a29569708c10ff674",
+      "lines": 826,
+      "bytes": 56803,
+      "sha256": "61bf39d13a61fc36080dbf05050f14aeb1a63c25509927650572cf3def26e1c6",
       "functions": 75,
-      "domReferences": 140,
+      "domReferences": 141,
       "inlineStyleAttributes": 0,
       "block_ids": [
         "AUNEA-FE-CORE-STATE-020",
@@ -44,10 +58,10 @@
     {
       "path": "3_SYSTEM/frontend/core/i18n.js",
       "layer": "core",
-      "lines": 118,
-      "bytes": 5762,
-      "sha256": "2886c7a2de0f9ed7949f7ad897689d643173c580c8cde5ddd2532dff38fb5470",
-      "functions": 3,
+      "lines": 193,
+      "bytes": 10608,
+      "sha256": "d7fe87a5decc416eccb4def1e7164e0ba3593239de3f6e3ccac19b044cc70d0e",
+      "functions": 4,
       "domReferences": 0,
       "inlineStyleAttributes": 0,
       "block_ids": [
@@ -58,14 +72,16 @@
     {
       "path": "3_SYSTEM/frontend/services/backend-client.js",
       "layer": "services",
-      "lines": 99,
-      "bytes": 4327,
-      "sha256": "698505db80a1058fb3ce05bf06711de6f2e5b85d3f73197ef2352f7db172673c",
-      "functions": 6,
+      "lines": 154,
+      "bytes": 7142,
+      "sha256": "80c467ba93ae37773702d479cd1bf427bc6c8da839e3023c371d62a3943c2c41",
+      "functions": 11,
       "domReferences": 2,
       "inlineStyleAttributes": 0,
       "block_ids": [
-        "AUNEA-FE-BACKEND-DISCOVERY-060"
+        "AUNEA-FE-BACKEND-DISCOVERY-060",
+        "AUNEA-FE-EXECUTION-HTTP-617",
+        "AUNEA-FE-SYSTEM-GATES-700"
       ],
       "unbalancedBlockCounts": false
     },
@@ -148,14 +164,15 @@
     {
       "path": "3_SYSTEM/frontend/domain/company.js",
       "layer": "domain",
-      "lines": 179,
-      "bytes": 10092,
-      "sha256": "93971f481c2f903e3cc7da73fc300c46d9959387954105367a6097a503dab63f",
-      "functions": 16,
+      "lines": 211,
+      "bytes": 12201,
+      "sha256": "3affce7facb7d9be17ab835eddb7bcfa8dc732ec67eeb3c8ff05fcd5cfebac23",
+      "functions": 19,
       "domReferences": 8,
       "inlineStyleAttributes": 0,
       "block_ids": [
-        "AUNEA-FE-CRM-COMPANY-010"
+        "AUNEA-FE-CRM-COMPANY-010",
+        "AUNEA-FE-CRM-LINKS-615"
       ],
       "unbalancedBlockCounts": false
     },
@@ -204,10 +221,10 @@
     {
       "path": "3_SYSTEM/frontend/domain/engagement.js",
       "layer": "domain",
-      "lines": 213,
-      "bytes": 10530,
-      "sha256": "d3b2465ea09233addd670cd176b2061cc1538d66bc084659131b5defd88ea91d",
-      "functions": 17,
+      "lines": 220,
+      "bytes": 10939,
+      "sha256": "0e71a8b7da0bbe21739a9250cb2fdfdc3bc8d5f6475b4174f8963555393185ad",
+      "functions": 18,
       "domReferences": 0,
       "inlineStyleAttributes": 0,
       "block_ids": [
@@ -276,17 +293,19 @@
     {
       "path": "3_SYSTEM/frontend/domain/economics.js",
       "layer": "domain",
-      "lines": 568,
-      "bytes": 48054,
-      "sha256": "d017b6d49685869ec6314d46e402fa430ddaa7af47cc84178f8f40f6eebef743",
-      "functions": 24,
+      "lines": 638,
+      "bytes": 52463,
+      "sha256": "09c5127dfc3b88b5ee9b9a1c619b266a11cf2578f073bc4e95156b26ff31e3d8",
+      "functions": 27,
       "domReferences": 62,
       "inlineStyleAttributes": 0,
       "block_ids": [
         "AUNEA-FE-ECON-CAPTURE-030",
         "AUNEA-FE-ECON-DERIVATION-035",
+        "AUNEA-FE-ECON-ADOPT-HOURS-732",
         "AUNEA-FE-ECON-OVERLAP-036",
-        "AUNEA-FE-ECON-CANDIDATE-RECONCILE-116"
+        "AUNEA-FE-ECON-CANDIDATE-RECONCILE-116",
+        "AUNEA-FE-ECON-INFORMATIVE-690"
       ],
       "unbalancedBlockCounts": false
     },
@@ -314,9 +333,9 @@
     {
       "path": "3_SYSTEM/frontend/domain/analysis-workbench.js",
       "layer": "domain",
-      "lines": 683,
-      "bytes": 51975,
-      "sha256": "ed631f234c90768afe112aa70c222b20e8c7e2023cb1e8632059350789080817",
+      "lines": 716,
+      "bytes": 54172,
+      "sha256": "bb80bd2b7fe01eb0d4a794ddecf5da59246f4e7a3630260b82d53d496626e38c",
       "functions": 20,
       "domReferences": 1,
       "inlineStyleAttributes": 0,
@@ -346,10 +365,10 @@
     {
       "path": "3_SYSTEM/frontend/domain/result-context.js",
       "layer": "domain",
-      "lines": 21,
-      "bytes": 1760,
-      "sha256": "477c86463ea4d92531dd08edb3d0f70124ace741aedfcd2fee93c9e028c187f0",
-      "functions": 2,
+      "lines": 26,
+      "bytes": 2211,
+      "sha256": "9546655cc50892f792d8f1f693d56f199788d0e27d1eecedb80e612b7d31d4b3",
+      "functions": 3,
       "domReferences": 0,
       "inlineStyleAttributes": 0,
       "block_ids": [
@@ -360,25 +379,29 @@
     {
       "path": "3_SYSTEM/frontend/domain/tobe-model.js",
       "layer": "domain",
-      "lines": 138,
-      "bytes": 9767,
-      "sha256": "cdc935e995f54189c3862369714ab3c5cdef56cd29277713c4010dac38da3ffb",
-      "functions": 11,
+      "lines": 258,
+      "bytes": 17565,
+      "sha256": "d1c2cb7e6bb64aee9cc52d6b36a01a62262847793d41c0b5d085d0c8c0814e75",
+      "functions": 21,
       "domReferences": 0,
       "inlineStyleAttributes": 0,
       "block_ids": [
         "AUNEA-FE-PG11-REVIEW-GATE-199",
         "AUNEA-FE-PG11-SINGLE-DECISION-356",
-        "AUNEA-FE-PG11-HUMAN-GATE-225"
+        "AUNEA-FE-PG11-REQUIRED-FIELDS-590",
+        "AUNEA-FE-PG11-TIME-COMPARISON-600",
+        "AUNEA-FE-PG11-PENDING-FIELD-594",
+        "AUNEA-FE-PG11-HUMAN-GATE-225",
+        "AUNEA-FE-DESIGN-LINK-616"
       ],
       "unbalancedBlockCounts": false
     },
     {
       "path": "3_SYSTEM/frontend/pages/results.js",
       "layer": "pages",
-      "lines": 596,
-      "bytes": 53209,
-      "sha256": "3a541cd54039ba1ad8c3f303ecbbd180a4c7adcc91b4f479e68ebae611b722ce",
+      "lines": 621,
+      "bytes": 54997,
+      "sha256": "7b86a703430791c2c136f7873e9a5e2487edf7a3d71384911232735677b4826b",
       "functions": 22,
       "domReferences": 20,
       "inlineStyleAttributes": 0,
@@ -389,6 +412,7 @@
         "AUNEA-FE-PG10-NUMERIC-SUMMARY-171",
         "AUNEA-FE-WORKFLOW-READINESS-153",
         "AUNEA-FE-PG10-WORKSPACE-167",
+        "AUNEA-FE-PG10-NO-MEASURE-WHY-736",
         "AUNEA-FE-RESULT-GATE-TRACE-151",
         "AUNEA-FE-PG10-MAP-NAV-160"
       ],
@@ -397,15 +421,16 @@
     {
       "path": "3_SYSTEM/frontend/pages/results-analysis.js",
       "layer": "pages",
-      "lines": 188,
-      "bytes": 17464,
-      "sha256": "35f029751b1575e3c14156c948f96df2b454c884c6e3c2d7cfbad2916cacdfc0",
-      "functions": 2,
+      "lines": 209,
+      "bytes": 19060,
+      "sha256": "5e8d83d45d5523ec8638433ab4b0d67e43d92a8af727bcdf4cf4e6fa61b4e1e9",
+      "functions": 3,
       "domReferences": 0,
       "inlineStyleAttributes": 0,
       "block_ids": [
         "AUNEA-FE-PG10-ANALYSIS-UX-166",
         "AUNEA-FE-PG10-OPERATING-COST-172",
+        "AUNEA-FE-PG10-REWORK-WHY-735",
         "AUNEA-FE-PG10-ECON-SOURCE-CONCILIATION-174",
         "AUNEA-FE-PG10-RISK-EXPLANATION-172"
       ],
@@ -414,15 +439,19 @@
     {
       "path": "3_SYSTEM/frontend/pages/results-official.js",
       "layer": "pages",
-      "lines": 228,
-      "bytes": 27062,
-      "sha256": "f14e3a81ef5cb2306c156685f1269fe455709e1bbcab2a23510576893f34be8d",
-      "functions": 19,
-      "domReferences": 11,
+      "lines": 760,
+      "bytes": 62713,
+      "sha256": "b482e0e8f7e39f2dffe549845abf0f27d1e4d8b408146c159ff75f1b7feafb7a",
+      "functions": 39,
+      "domReferences": 13,
       "inlineStyleAttributes": 0,
       "block_ids": [
         "AUNEA-FE-RESULTS-OFFICIAL-PAGES-410",
+        "AUNEA-FE-PG13-IMPLEMENTATION-625",
+        "AUNEA-FE-PRICE-SAME-BASE-720",
+        "AUNEA-FE-OPTION-AUTHORITY-733",
         "AUNEA-FE-SCENARIO-OPTIONS-520",
+        "AUNEA-FE-SCENARIO-DECISION-627",
         "AUNEA-FE-SCENARIO-PRESETS-152"
       ],
       "unbalancedBlockCounts": false
@@ -430,10 +459,10 @@
     {
       "path": "3_SYSTEM/frontend/domain/tobe-transactions.js",
       "layer": "domain",
-      "lines": 747,
-      "bytes": 49676,
-      "sha256": "b732b38082c459afcc68904bb80ea2bf01fcd407b2b7d8e9b2a3d1bd7289a595",
-      "functions": 24,
+      "lines": 758,
+      "bytes": 50495,
+      "sha256": "f74871b6f714816e27fee9f47b532b6a8244284e69034ea4ec0306de9184fdcc",
+      "functions": 25,
       "domReferences": 36,
       "inlineStyleAttributes": 0,
       "block_ids": [
@@ -451,16 +480,17 @@
     {
       "path": "3_SYSTEM/frontend/pages/tobe.js",
       "layer": "pages",
-      "lines": 1353,
-      "bytes": 95654,
-      "sha256": "532b0d6f7734fca4371a275734a0d68a5e9d4d964435e6c415b7cf4cd902bd8f",
-      "functions": 33,
-      "domReferences": 21,
+      "lines": 1603,
+      "bytes": 113342,
+      "sha256": "12966e6101fb1883b1e978c64b4aafeb9ec7394fd59dd00444f89c430bbd97cb",
+      "functions": 43,
+      "domReferences": 26,
       "inlineStyleAttributes": 2,
       "block_ids": [
         "AUNEA-FE-PG11-EDIT-AUDIT-298",
         "AUNEA-FE-PG11-PENDING-PANEL-531",
         "AUNEA-FE-PG11-CANONICAL-CONTROLS-251",
+        "AUNEA-FE-PG11-REQUIRED-MARK-591",
         "AUNEA-FE-PG11-ARTIFACT-PROVENANCE-312",
         "AUNEA-FE-PG11-FIELD-GUIDANCE-246",
         "AUNEA-FE-PG11-TRANSFORMATION-UX-258",
@@ -478,11 +508,13 @@
         "AUNEA-FE-PG11-INTEGRATION-PROJECTION-341",
         "AUNEA-FE-PG11-TIME-REVIEW-352",
         "AUNEA-FE-PG11-UNIFIED-DECISIONS-357",
+        "AUNEA-FE-PG11-FOCUSED-DISCLOSURE-598",
         "AUNEA-FE-PG11-ONE-WORKBENCH-365",
         "AUNEA-FE-PG11-DESIGN-COMPOSITION-310",
         "AUNEA-FE-PG11-SOURCE-RECONCILE-466",
         "AUNEA-FE-PG11-CONTEXT-289",
-        "AUNEA-FE-PG11-GUIDED-NAV-266"
+        "AUNEA-FE-PG11-GUIDED-NAV-266",
+        "AUNEA-FE-PG11-ASSISTANT-595"
       ],
       "unbalancedBlockCounts": false
     },
@@ -490,8 +522,8 @@
       "path": "3_SYSTEM/frontend/pages/tobe-review.js",
       "layer": "pages",
       "lines": 451,
-      "bytes": 29710,
-      "sha256": "90f3f7d2c7ef4b0726152e6316ec1db94b0d574456b333704ef4cb7c5ff0e255",
+      "bytes": 29747,
+      "sha256": "0bef4cfd5113f36a455f2f42158c2be13f9e55be14bb19882c4b4a85c30340b2",
       "functions": 9,
       "domReferences": 0,
       "inlineStyleAttributes": 0,
@@ -509,9 +541,9 @@
     {
       "path": "3_SYSTEM/frontend/pages/tobe-flow.js",
       "layer": "pages",
-      "lines": 503,
-      "bytes": 31206,
-      "sha256": "3d86ceed34f44c7f3f9a33746cf541d159bad1650c8ce19d63a1ba0655bb270b",
+      "lines": 507,
+      "bytes": 31520,
+      "sha256": "ee51eac43dc14ef7d5b75fbda08ada449d79d9c63619f854a557a9ba750bf1b5",
       "functions": 22,
       "domReferences": 2,
       "inlineStyleAttributes": 0,
@@ -528,15 +560,16 @@
     {
       "path": "3_SYSTEM/frontend/pages/comparison.js",
       "layer": "pages",
-      "lines": 409,
-      "bytes": 27109,
-      "sha256": "dbbacab2581f12f9e25177359334e20dce6478a8498ba90206da01a0d424028c",
-      "functions": 17,
-      "domReferences": 16,
+      "lines": 534,
+      "bytes": 36081,
+      "sha256": "a48f872c597894a461ecc5bfd1ce504c0fe7576ec8f5d48dd3627bfa6fea16c3",
+      "functions": 23,
+      "domReferences": 18,
       "inlineStyleAttributes": 1,
       "block_ids": [
         "AUNEA-FE-PG12-OVERLAY-MODEL-469",
         "AUNEA-FE-PG12-OVERLAY-VIEW-470",
+        "AUNEA-FE-PG12-IMPACT-624",
         "AUNEA-FE-PG12-OVERLAY-EVENTS-471"
       ],
       "unbalancedBlockCounts": false
@@ -544,14 +577,15 @@
     {
       "path": "3_SYSTEM/frontend/domain/output-review.js",
       "layer": "domain",
-      "lines": 38,
-      "bytes": 2368,
-      "sha256": "9e37510cb8c14cf73b78fc7646f46ced710130a1408189b434102006d1fb53f1",
-      "functions": 6,
+      "lines": 127,
+      "bytes": 8280,
+      "sha256": "6272154a66479f2bdd96d28ca085197330ce3132c59e1db411afc725eefba573",
+      "functions": 13,
       "domReferences": 0,
       "inlineStyleAttributes": 0,
       "block_ids": [
-        "AUNEA-FE-OUTPUT-REVIEW-010"
+        "AUNEA-FE-OUTPUT-REVIEW-010",
+        "AUNEA-FE-REVIEW-SYNC-606"
       ],
       "unbalancedBlockCounts": false
     },
@@ -614,11 +648,11 @@
     {
       "path": "3_SYSTEM/frontend/pages/session-display.js",
       "layer": "pages",
-      "lines": 205,
-      "bytes": 23147,
-      "sha256": "355a5050f9d96d209d2629692fce2a37b83c0dff3277fe2c8b37e38b88aa1722",
-      "functions": 25,
-      "domReferences": 24,
+      "lines": 415,
+      "bytes": 34491,
+      "sha256": "1d5377230cad265ec762bb92af2e7c5ea2954d83496b3e258f9552515967144e",
+      "functions": 30,
+      "domReferences": 25,
       "inlineStyleAttributes": 3,
       "block_ids": [
         "AUNEA-FE-PAGE-SESSION-DISPLAY-010",
@@ -681,11 +715,11 @@
     {
       "path": "3_SYSTEM/frontend/services/engine-adapter.js",
       "layer": "services",
-      "lines": 481,
-      "bytes": 36420,
-      "sha256": "a86ae4bac7d5eb8f56a0d696f9d480cad895f2213c0a3038b6ef175cd4d56c69",
+      "lines": 520,
+      "bytes": 39377,
+      "sha256": "b16c8050827a71f12b4078308082a20be95588ca37e871d0b8e416125138b2b0",
       "functions": 24,
-      "domReferences": 6,
+      "domReferences": 7,
       "inlineStyleAttributes": 0,
       "block_ids": [
         "AUNEA-FE-ENGINE-ADAPTER-020",
@@ -711,69 +745,89 @@
     {
       "path": "3_SYSTEM/frontend/domain/project.js",
       "layer": "domain",
-      "lines": 51,
-      "bytes": 5207,
-      "sha256": "e7d95d3eff3a181b6930fd5200a5348cacec64509068fb7860c905623c2e8bb3",
-      "functions": 8,
+      "lines": 178,
+      "bytes": 13089,
+      "sha256": "f59e6b17e06e073ce5686b1114a50d0d51ebe8285cc898b224e9b919b8d04149",
+      "functions": 17,
       "domReferences": 0,
       "inlineStyleAttributes": 0,
       "block_ids": [
-        "AUNEA-FE-PROJECT-LINK-010"
+        "AUNEA-FE-PROJECT-LINK-010",
+        "AUNEA-FE-SYSBUILD-GATE-710"
       ],
       "unbalancedBlockCounts": false
     },
     {
       "path": "3_SYSTEM/frontend/pages/projects.js",
       "layer": "pages",
-      "lines": 53,
-      "bytes": 10597,
-      "sha256": "8ce56da276472e77bc62bd388f4ab3bc71e6f2107b707f95644f31a4fd6f1b40",
-      "functions": 9,
-      "domReferences": 8,
+      "lines": 124,
+      "bytes": 14538,
+      "sha256": "1c1434ae38f366db4fc4dcce90556c2ceabc100166cfae8ec0fd170542c5f56c",
+      "functions": 15,
+      "domReferences": 9,
       "inlineStyleAttributes": 0,
       "block_ids": [
-        "AUNEA-FE-PAGE-PROJECTS-010"
+        "AUNEA-FE-PAGE-PROJECTS-010",
+        "AUNEA-FE-SYSBUILD-PANEL-711"
       ],
       "unbalancedBlockCounts": false
     },
     {
       "path": "3_SYSTEM/frontend/ui/shell.js",
       "layer": "ui",
-      "lines": 260,
-      "bytes": 25958,
-      "sha256": "6d71db67072c8cba972e1d5ccebe9f74b9b3f73b789ba192f2fec2a3b8154fb6",
-      "functions": 14,
-      "domReferences": 71,
+      "lines": 348,
+      "bytes": 32850,
+      "sha256": "ab2797a47520dc36bc852bffd5bd51b15f046136e6be52e205af5d2a9f02d969",
+      "functions": 20,
+      "domReferences": 73,
       "inlineStyleAttributes": 0,
       "block_ids": [
         "AUNEA-FE-SHELL-NAV-010",
         "AUNEA-FE-PAGE-STUDIES-010",
         "AUNEA-FE-PAGE-HOME-010",
-        "AUNEA-FE-USER-COPY-150"
+        "AUNEA-FE-USER-COPY-150",
+        "AUNEA-FE-SYSTEM-PANELS-701",
+        "AUNEA-FE-SCENARIO-SELECTION-628"
       ],
       "unbalancedBlockCounts": false
     },
     {
       "path": "3_SYSTEM/frontend/services/persistence.js",
       "layer": "services",
-      "lines": 213,
-      "bytes": 12487,
-      "sha256": "f55e60daacad6591e419f37cb0c3a47e7038b7b6e428d6684d7fd9b182168312",
-      "functions": 11,
-      "domReferences": 17,
+      "lines": 331,
+      "bytes": 19747,
+      "sha256": "47326b6de6365958ca648423026f583cf46102aa10941f12d1dddb940783a94e",
+      "functions": 18,
+      "domReferences": 22,
       "inlineStyleAttributes": 0,
       "block_ids": [
         "AUNEA-FE-PERSIST-050",
-        "AUNEA-FE-PERSIST-SYNC-051"
+        "AUNEA-FE-PERSIST-SYNC-051",
+        "AUNEA-FE-RECOVERY-COPY-603"
+      ],
+      "unbalancedBlockCounts": false
+    },
+    {
+      "path": "3_SYSTEM/frontend/services/study-sync.js",
+      "layer": "services",
+      "lines": 415,
+      "bytes": 21722,
+      "sha256": "1394dbc2531b83a7f49fb71fa5204f11753d24555ce2c2feee59ee5ed4a9542d",
+      "functions": 31,
+      "domReferences": 13,
+      "inlineStyleAttributes": 0,
+      "block_ids": [
+        "AUNEA-FE-STUDY-SYNC-608",
+        "AUNEA-FE-SYNC-KEY-WARNING-730"
       ],
       "unbalancedBlockCounts": false
     },
     {
       "path": "3_SYSTEM/frontend/uat/visible.js",
       "layer": "uat",
-      "lines": 128,
-      "bytes": 10295,
-      "sha256": "2db9103811262fcf3d366b097171e65c4500234db5b1fb1e0c343dcceeb508d0",
+      "lines": 129,
+      "bytes": 10375,
+      "sha256": "b3c99c20b369d631259ef27544434e2eed242ee1bf988bb22c4950e3a2597fb6",
       "functions": 7,
       "domReferences": 10,
       "inlineStyleAttributes": 0,
@@ -785,14 +839,16 @@
     {
       "path": "3_SYSTEM/frontend/uat/endtoend-cases.js",
       "layer": "uat",
-      "lines": 283,
-      "bytes": 22882,
-      "sha256": "54d6ec4aca6f8108f693b35c33181cb30293b44a4cd9ec246af77a1b43c05bb3",
-      "functions": 11,
+      "lines": 377,
+      "bytes": 28374,
+      "sha256": "c15c2600fa8d0a3587312941491335eb4380b53fbc28852baa4005d8bf6a7271",
+      "functions": 15,
       "domReferences": 9,
       "inlineStyleAttributes": 0,
       "block_ids": [
         "AUNEA-UAT-ENDTOEND-110",
+        "AUNEA-UAT-ECON-DECLARE-734",
+        "AUNEA-FE-UAT-INVOICE-RECLOSE-701",
         "AUNEA-UAT-ENDTOEND-115"
       ],
       "unbalancedBlockCounts": false
@@ -800,11 +856,11 @@
     {
       "path": "3_SYSTEM/frontend/pages/internal-work-events.js",
       "layer": "pages",
-      "lines": 843,
-      "bytes": 48138,
-      "sha256": "f3d60ca19a1493806310edef0fe137347f10bb74a673e980e380ec51c358e22d",
-      "functions": 3,
-      "domReferences": 122,
+      "lines": 1055,
+      "bytes": 60815,
+      "sha256": "d3a88618da76f6bd23eecf92253117106d2083058a1e0db74ec46bfa90792964",
+      "functions": 7,
+      "domReferences": 171,
       "inlineStyleAttributes": 0,
       "block_ids": [
         "AUNEA-FE-INTERNAL-WORK-EVENTS-381",
@@ -812,11 +868,14 @@
         "AUNEA-FE-PG11-DRAFT-CLICK-181",
         "AUNEA-FE-PG11-CANVAS-MODE-250",
         "AUNEA-FE-PG11-ARTIFACT-OTHER-252",
+        "AUNEA-FE-PG11-ASSISTANT-EVENTS-596",
         "AUNEA-FE-PG11-GUIDED-ACTIONS-264",
         "AUNEA-FE-PG11-OPTIMIZATION-RECHECK-315",
         "AUNEA-FE-PG11-GUIDED-INSPECTOR-253",
         "AUNEA-FE-PG11-TRANSFORMATION-LIVE-259",
+        "AUNEA-FE-PG11-AUTO-ADVANCE-599",
         "AUNEA-FE-PG11-AUTOSAVE-530",
+        "AUNEA-FE-PG11-ASSISTANT-LIVE-601",
         "AUNEA-FE-PG11-SELECT-206",
         "AUNEA-FE-PG11-FLOW-ACTIONS-229",
         "AUNEA-FE-PG11-FLOW-DRAG-247",
@@ -873,11 +932,11 @@
     {
       "path": "3_SYSTEM/frontend/boot.js",
       "layer": "boot",
-      "lines": 32,
-      "bytes": 1979,
-      "sha256": "9f86605e868d8be46723574e8217c03ded370fefc6b8dc5c94d8309f031aea91",
+      "lines": 44,
+      "bytes": 2938,
+      "sha256": "cc063abffacd5abaa1b2f85b64ed8df1941e4cca0e56261a8640df9d42c3f14f",
       "functions": 0,
-      "domReferences": 1,
+      "domReferences": 2,
       "inlineStyleAttributes": 0,
       "block_ids": [
         "AUNEA-FE-BOOT-INIT-010"
@@ -901,9 +960,9 @@
       "note": "Repetición de selector no equivale a duplicación eliminable; revisar cascada, responsive y páginas FROZEN."
     },
     "3_SYSTEM/frontend/ui-system.css": {
-      "lines": 5108,
-      "bytes": 319724,
-      "rules": 2709,
+      "lines": 5192,
+      "bytes": 325510,
+      "rules": 2754,
       "repeatedSelectorContextGroups": 115,
       "extraRepeatedOccurrences": 125,
       "topRepeated": [
@@ -1182,6 +1241,11 @@
       },
       {
         "owner": "3_SYSTEM/frontend/core/state.js",
+        "consumer": "3_SYSTEM/frontend/services/study-sync.js",
+        "reference": "isClientDisplay"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/state.js",
         "consumer": "3_SYSTEM/frontend/domain/internal-ai-pilot.js",
         "reference": "isClientDisplay"
       },
@@ -1202,6 +1266,16 @@
       },
       {
         "owner": "3_SYSTEM/frontend/core/state.js",
+        "consumer": "3_SYSTEM/frontend/services/study-sync.js",
+        "reference": "isProcessEditorWindow"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/state.js",
+        "consumer": "3_SYSTEM/frontend/uat/endtoend-cases.js",
+        "reference": "isProcessEditorWindow"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/state.js",
         "consumer": "3_SYSTEM/frontend/boot.js",
         "reference": "isProcessEditorWindow"
       },
@@ -1217,12 +1291,22 @@
       },
       {
         "owner": "3_SYSTEM/frontend/core/state.js",
+        "consumer": "3_SYSTEM/frontend/services/study-sync.js",
+        "reference": "blankState"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/state.js",
         "consumer": "3_SYSTEM/frontend/boot.js",
         "reference": "migrateLoadedState"
       },
       {
         "owner": "3_SYSTEM/frontend/core/state.js",
         "consumer": "3_SYSTEM/frontend/pages/diagnostic-stages.js",
+        "reference": "saveState"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/state.js",
+        "consumer": "3_SYSTEM/frontend/pages/results-official.js",
         "reference": "saveState"
       },
       {
@@ -1237,7 +1321,27 @@
       },
       {
         "owner": "3_SYSTEM/frontend/core/state.js",
+        "consumer": "3_SYSTEM/frontend/domain/output-review.js",
+        "reference": "saveState"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/state.js",
         "consumer": "3_SYSTEM/frontend/pages/session-display.js",
+        "reference": "saveState"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/state.js",
+        "consumer": "3_SYSTEM/frontend/domain/project.js",
+        "reference": "saveState"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/state.js",
+        "consumer": "3_SYSTEM/frontend/pages/projects.js",
+        "reference": "saveState"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/state.js",
+        "consumer": "3_SYSTEM/frontend/ui/shell.js",
         "reference": "saveState"
       },
       {
@@ -1308,11 +1412,6 @@
       {
         "owner": "3_SYSTEM/frontend/core/state.js",
         "consumer": "3_SYSTEM/frontend/domain/tobe-model.js",
-        "reference": "markDirty"
-      },
-      {
-        "owner": "3_SYSTEM/frontend/core/state.js",
-        "consumer": "3_SYSTEM/frontend/pages/results-official.js",
         "reference": "markDirty"
       },
       {
@@ -1422,7 +1521,17 @@
       },
       {
         "owner": "3_SYSTEM/frontend/core/state.js",
+        "consumer": "3_SYSTEM/frontend/services/engine-adapter.js",
+        "reference": "audit"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/state.js",
         "consumer": "3_SYSTEM/frontend/services/persistence.js",
+        "reference": "audit"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/state.js",
+        "consumer": "3_SYSTEM/frontend/services/study-sync.js",
         "reference": "audit"
       },
       {
@@ -1468,11 +1577,6 @@
       {
         "owner": "3_SYSTEM/frontend/core/state.js",
         "consumer": "3_SYSTEM/frontend/domain/project.js",
-        "reference": "id"
-      },
-      {
-        "owner": "3_SYSTEM/frontend/core/state.js",
-        "consumer": "3_SYSTEM/frontend/pages/projects.js",
         "reference": "id"
       },
       {
@@ -1583,6 +1687,11 @@
       {
         "owner": "3_SYSTEM/frontend/core/state.js",
         "consumer": "3_SYSTEM/frontend/services/persistence.js",
+        "reference": "now"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/state.js",
+        "consumer": "3_SYSTEM/frontend/services/study-sync.js",
         "reference": "now"
       },
       {
@@ -1748,6 +1857,11 @@
       {
         "owner": "3_SYSTEM/frontend/core/state.js",
         "consumer": "3_SYSTEM/frontend/ui/shell.js",
+        "reference": "esc"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/state.js",
+        "consumer": "3_SYSTEM/frontend/services/study-sync.js",
         "reference": "esc"
       },
       {
@@ -1987,6 +2101,11 @@
       },
       {
         "owner": "3_SYSTEM/frontend/core/state.js",
+        "consumer": "3_SYSTEM/frontend/services/backend-client.js",
+        "reference": "currentEng"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/state.js",
         "consumer": "3_SYSTEM/frontend/pages/diagnostic-stages.js",
         "reference": "currentEng"
       },
@@ -2057,6 +2176,11 @@
       },
       {
         "owner": "3_SYSTEM/frontend/core/state.js",
+        "consumer": "3_SYSTEM/frontend/domain/output-review.js",
+        "reference": "currentEng"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/state.js",
         "consumer": "3_SYSTEM/frontend/pages/session-display.js",
         "reference": "currentEng"
       },
@@ -2072,6 +2196,11 @@
       },
       {
         "owner": "3_SYSTEM/frontend/core/state.js",
+        "consumer": "3_SYSTEM/frontend/domain/project.js",
+        "reference": "currentEng"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/state.js",
         "consumer": "3_SYSTEM/frontend/pages/projects.js",
         "reference": "currentEng"
       },
@@ -2083,6 +2212,11 @@
       {
         "owner": "3_SYSTEM/frontend/core/state.js",
         "consumer": "3_SYSTEM/frontend/services/persistence.js",
+        "reference": "currentEng"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/state.js",
+        "consumer": "3_SYSTEM/frontend/services/study-sync.js",
         "reference": "currentEng"
       },
       {
@@ -2137,6 +2271,11 @@
       },
       {
         "owner": "3_SYSTEM/frontend/core/state.js",
+        "consumer": "3_SYSTEM/frontend/domain/output-review.js",
+        "reference": "companyById"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/state.js",
         "consumer": "3_SYSTEM/frontend/pages/crm-companies.js",
         "reference": "companyById"
       },
@@ -2153,11 +2292,6 @@
       {
         "owner": "3_SYSTEM/frontend/core/state.js",
         "consumer": "3_SYSTEM/frontend/pages/crm-opportunities.js",
-        "reference": "companyById"
-      },
-      {
-        "owner": "3_SYSTEM/frontend/core/state.js",
-        "consumer": "3_SYSTEM/frontend/pages/session-display.js",
         "reference": "companyById"
       },
       {
@@ -2472,12 +2606,22 @@
       },
       {
         "owner": "3_SYSTEM/frontend/core/state.js",
+        "consumer": "3_SYSTEM/frontend/pages/results-official.js",
+        "reference": "normalizeArray"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/state.js",
         "consumer": "3_SYSTEM/frontend/domain/process.js",
         "reference": "normalizeArray"
       },
       {
         "owner": "3_SYSTEM/frontend/core/state.js",
         "consumer": "3_SYSTEM/frontend/services/engine-adapter.js",
+        "reference": "normalizeArray"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/state.js",
+        "consumer": "3_SYSTEM/frontend/pages/projects.js",
         "reference": "normalizeArray"
       },
       {
@@ -2602,6 +2746,11 @@
       },
       {
         "owner": "3_SYSTEM/frontend/core/state.js",
+        "consumer": "3_SYSTEM/frontend/services/study-sync.js",
+        "reference": "render"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/state.js",
         "consumer": "3_SYSTEM/frontend/uat/visible.js",
         "reference": "render"
       },
@@ -2618,6 +2767,16 @@
       {
         "owner": "3_SYSTEM/frontend/core/state.js",
         "consumer": "3_SYSTEM/frontend/domain/no-reask.js",
+        "reference": "setPage"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/state.js",
+        "consumer": "3_SYSTEM/frontend/pages/results-official.js",
+        "reference": "setPage"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/state.js",
+        "consumer": "3_SYSTEM/frontend/pages/comparison.js",
         "reference": "setPage"
       },
       {
@@ -2737,6 +2896,11 @@
       },
       {
         "owner": "3_SYSTEM/frontend/core/state.js",
+        "consumer": "3_SYSTEM/frontend/services/study-sync.js",
+        "reference": "workspace"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/state.js",
         "consumer": "3_SYSTEM/frontend/pages/diagnostic-stages.js",
         "reference": "insCard"
       },
@@ -2843,6 +3007,16 @@
       {
         "owner": "3_SYSTEM/frontend/core/state.js",
         "consumer": "3_SYSTEM/frontend/ui/shell.js",
+        "reference": "section"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/state.js",
+        "consumer": "3_SYSTEM/frontend/services/persistence.js",
+        "reference": "section"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/state.js",
+        "consumer": "3_SYSTEM/frontend/services/study-sync.js",
         "reference": "section"
       },
       {
@@ -3042,6 +3216,11 @@
       },
       {
         "owner": "3_SYSTEM/frontend/core/state.js",
+        "consumer": "3_SYSTEM/frontend/services/study-sync.js",
+        "reference": "toast"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/state.js",
         "consumer": "3_SYSTEM/frontend/uat/visible.js",
         "reference": "toast"
       },
@@ -3206,9 +3385,59 @@
         "reference": "engineLabel"
       },
       {
+        "owner": "3_SYSTEM/frontend/core/i18n.js",
+        "consumer": "3_SYSTEM/frontend/pages/results-official.js",
+        "reference": "businessEngineLabel"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/i18n.js",
+        "consumer": "3_SYSTEM/frontend/pages/session-display.js",
+        "reference": "businessEngineLabel"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/i18n.js",
+        "consumer": "3_SYSTEM/frontend/ui/shell.js",
+        "reference": "auneaBuildLabel"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/i18n.js",
+        "consumer": "3_SYSTEM/frontend/boot.js",
+        "reference": "auneaBuildLabel"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/i18n.js",
+        "consumer": "3_SYSTEM/frontend/pages/results-official.js",
+        "reference": "engineRationaleEs"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/core/i18n.js",
+        "consumer": "3_SYSTEM/frontend/pages/projects.js",
+        "reference": "engineRationaleEs"
+      },
+      {
         "owner": "3_SYSTEM/frontend/services/backend-client.js",
         "consumer": "3_SYSTEM/frontend/services/schema.js",
         "reference": "startBackendMonitor"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/backend-client.js",
+        "consumer": "3_SYSTEM/frontend/domain/project.js",
+        "reference": "postExecutionCommand"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/backend-client.js",
+        "consumer": "3_SYSTEM/frontend/ui/shell.js",
+        "reference": "readBackendRegistry"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/backend-client.js",
+        "consumer": "3_SYSTEM/frontend/ui/shell.js",
+        "reference": "readBackendAuditRuns"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/backend-client.js",
+        "consumer": "3_SYSTEM/frontend/ui/shell.js",
+        "reference": "runBackendAcceptance"
       },
       {
         "owner": "3_SYSTEM/frontend/services/schema.js",
@@ -3492,6 +3721,11 @@
       },
       {
         "owner": "3_SYSTEM/frontend/ui/renderer.js",
+        "consumer": "3_SYSTEM/frontend/pages/results-official.js",
+        "reference": "auneaUiFeedbackMessage"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/ui/renderer.js",
         "consumer": "3_SYSTEM/frontend/pages/comparison.js",
         "reference": "auneaUiFeedbackMessage"
       },
@@ -3502,6 +3736,11 @@
       },
       {
         "owner": "3_SYSTEM/frontend/ui/renderer.js",
+        "consumer": "3_SYSTEM/frontend/pages/results-official.js",
+        "reference": "auneaUiTableRow"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/ui/renderer.js",
         "consumer": "3_SYSTEM/frontend/pages/comparison.js",
         "reference": "auneaUiTableRow"
       },
@@ -3509,6 +3748,11 @@
         "owner": "3_SYSTEM/frontend/ui/renderer.js",
         "consumer": "3_SYSTEM/frontend/pages/projects.js",
         "reference": "auneaUiTableRow"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/ui/renderer.js",
+        "consumer": "3_SYSTEM/frontend/pages/results-official.js",
+        "reference": "auneaUiDataTable"
       },
       {
         "owner": "3_SYSTEM/frontend/ui/renderer.js",
@@ -3523,6 +3767,11 @@
       {
         "owner": "3_SYSTEM/frontend/ui/renderer.js",
         "consumer": "3_SYSTEM/frontend/pages/results.js",
+        "reference": "auneaUiMetric"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/ui/renderer.js",
+        "consumer": "3_SYSTEM/frontend/pages/results-official.js",
         "reference": "auneaUiMetric"
       },
       {
@@ -3638,6 +3887,11 @@
       {
         "owner": "3_SYSTEM/frontend/domain/no-reask.js",
         "consumer": "3_SYSTEM/frontend/uat/visible.js",
+        "reference": "activeSteps"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/no-reask.js",
+        "consumer": "3_SYSTEM/frontend/uat/endtoend-cases.js",
         "reference": "activeSteps"
       },
       {
@@ -4061,6 +4315,21 @@
         "reference": "migrateCompaniesToCrmRecord"
       },
       {
+        "owner": "3_SYSTEM/frontend/domain/company.js",
+        "consumer": "3_SYSTEM/frontend/services/study-sync.js",
+        "reference": "crmStudyRecords"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/company.js",
+        "consumer": "3_SYSTEM/frontend/services/study-sync.js",
+        "reference": "validateStudyCRM"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/company.js",
+        "consumer": "3_SYSTEM/frontend/domain/engagement.js",
+        "reference": "crmStudyReferences"
+      },
+      {
         "owner": "3_SYSTEM/frontend/domain/contact.js",
         "consumer": "3_SYSTEM/frontend/core/state.js",
         "reference": "contactFullName"
@@ -4342,13 +4611,28 @@
       },
       {
         "owner": "3_SYSTEM/frontend/domain/engagement.js",
-        "consumer": "3_SYSTEM/frontend/pages/projects.js",
+        "consumer": "3_SYSTEM/frontend/pages/session-display.js",
+        "reference": "frozenCopy"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/engagement.js",
+        "consumer": "3_SYSTEM/frontend/domain/project.js",
         "reference": "frozenCopy"
       },
       {
         "owner": "3_SYSTEM/frontend/domain/engagement.js",
         "consumer": "3_SYSTEM/frontend/core/state.js",
         "reference": "migrateLegacyPrematureClosures"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/engagement.js",
+        "consumer": "3_SYSTEM/frontend/uat/endtoend-cases.js",
+        "reference": "buildConfirmedSnapshot"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/engagement.js",
+        "consumer": "3_SYSTEM/frontend/uat/endtoend-cases.js",
+        "reference": "snapshotFingerprint"
       },
       {
         "owner": "3_SYSTEM/frontend/domain/engagement.js",
@@ -4422,6 +4706,11 @@
       },
       {
         "owner": "3_SYSTEM/frontend/domain/engagement.js",
+        "consumer": "3_SYSTEM/frontend/uat/endtoend-cases.js",
+        "reference": "confirmedSnapshot"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/engagement.js",
         "consumer": "3_SYSTEM/frontend/pages/internal-work-events.js",
         "reference": "confirmedSnapshot"
       },
@@ -4469,6 +4758,16 @@
         "owner": "3_SYSTEM/frontend/domain/engagement.js",
         "consumer": "3_SYSTEM/frontend/services/engine-adapter.js",
         "reference": "engagementOfRecord"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/engagement.js",
+        "consumer": "3_SYSTEM/frontend/uat/endtoend-cases.js",
+        "reference": "engagementOfRecord"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/engagement.js",
+        "consumer": "3_SYSTEM/frontend/domain/tobe-model.js",
+        "reference": "studyReferences"
       },
       {
         "owner": "3_SYSTEM/frontend/domain/engagement.js",
@@ -4592,6 +4891,31 @@
       },
       {
         "owner": "3_SYSTEM/frontend/domain/economics.js",
+        "consumer": "3_SYSTEM/frontend/services/engine-adapter.js",
+        "reference": "economicTimeRequest"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/economics.js",
+        "consumer": "3_SYSTEM/frontend/uat/endtoend-cases.js",
+        "reference": "economicTimeRequest"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/economics.js",
+        "consumer": "3_SYSTEM/frontend/services/engine-adapter.js",
+        "reference": "economicTimeProjection"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/economics.js",
+        "consumer": "3_SYSTEM/frontend/pages/results-official.js",
+        "reference": "economicAutoFilledDriversText"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/economics.js",
+        "consumer": "3_SYSTEM/frontend/pages/results-analysis.js",
+        "reference": "economicDriverUi"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/economics.js",
         "consumer": "3_SYSTEM/frontend/core/state.js",
         "reference": "migrateEconomicInputsToDriverShape"
       },
@@ -4644,6 +4968,11 @@
         "owner": "3_SYSTEM/frontend/domain/economics.js",
         "consumer": "3_SYSTEM/frontend/domain/process.js",
         "reference": "deleteEconomic"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/economics.js",
+        "consumer": "3_SYSTEM/frontend/pages/results-official.js",
+        "reference": "informativeLaborCapacity"
       },
       {
         "owner": "3_SYSTEM/frontend/domain/process-lifecycle.js",
@@ -4792,6 +5121,11 @@
       },
       {
         "owner": "3_SYSTEM/frontend/domain/process-lifecycle.js",
+        "consumer": "3_SYSTEM/frontend/uat/endtoend-cases.js",
+        "reference": "confirmClosingAsIs"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/process-lifecycle.js",
         "consumer": "3_SYSTEM/frontend/domain/process.js",
         "reference": "isAsisConsoleLocked"
       },
@@ -4808,6 +5142,11 @@
       {
         "owner": "3_SYSTEM/frontend/domain/process-lifecycle.js",
         "consumer": "3_SYSTEM/frontend/domain/process.js",
+        "reference": "guardAsisMutation"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/process-lifecycle.js",
+        "consumer": "3_SYSTEM/frontend/uat/endtoend-cases.js",
         "reference": "guardAsisMutation"
       },
       {
@@ -4848,6 +5187,11 @@
       {
         "owner": "3_SYSTEM/frontend/domain/analysis-workbench.js",
         "consumer": "3_SYSTEM/frontend/pages/results-official.js",
+        "reference": "solutionOptionCatalogue"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/analysis-workbench.js",
+        "consumer": "3_SYSTEM/frontend/pages/session-display.js",
         "reference": "solutionOptionCatalogue"
       },
       {
@@ -4968,6 +5312,11 @@
       {
         "owner": "3_SYSTEM/frontend/domain/result-context.js",
         "consumer": "3_SYSTEM/frontend/domain/output-review.js",
+        "reference": "currentDiagnosticOutput"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/result-context.js",
+        "consumer": "3_SYSTEM/frontend/pages/session-display.js",
         "reference": "currentDiagnosticOutput"
       },
       {
@@ -5102,6 +5451,51 @@
       },
       {
         "owner": "3_SYSTEM/frontend/domain/tobe-model.js",
+        "consumer": "3_SYSTEM/frontend/pages/internal-work-events.js",
+        "reference": "tobeActivityDesignIssue"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/tobe-model.js",
+        "consumer": "3_SYSTEM/frontend/pages/tobe.js",
+        "reference": "tobeRequiredFields"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/tobe-model.js",
+        "consumer": "3_SYSTEM/frontend/pages/tobe-flow.js",
+        "reference": "tobeTimeNeedsSource"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/tobe-model.js",
+        "consumer": "3_SYSTEM/frontend/pages/tobe.js",
+        "reference": "tobeMinutesInput"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/tobe-model.js",
+        "consumer": "3_SYSTEM/frontend/pages/comparison.js",
+        "reference": "tobeDocumentedTime"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/tobe-model.js",
+        "consumer": "3_SYSTEM/frontend/pages/tobe.js",
+        "reference": "tobeTimeLabels"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/tobe-model.js",
+        "consumer": "3_SYSTEM/frontend/pages/comparison.js",
+        "reference": "tobeTimeLabels"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/tobe-model.js",
+        "consumer": "3_SYSTEM/frontend/pages/tobe.js",
+        "reference": "tobePendingFieldKey"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/tobe-model.js",
+        "consumer": "3_SYSTEM/frontend/pages/internal-work-events.js",
+        "reference": "tobePendingFieldKey"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/tobe-model.js",
         "consumer": "3_SYSTEM/frontend/pages/tobe.js",
         "reference": "tobeReviewBlockers"
       },
@@ -5119,6 +5513,21 @@
         "owner": "3_SYSTEM/frontend/domain/tobe-model.js",
         "consumer": "3_SYSTEM/frontend/pages/internal-work-events.js",
         "reference": "advanceTobeStatus"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/tobe-model.js",
+        "consumer": "3_SYSTEM/frontend/domain/output-review.js",
+        "reference": "reviewedDesignReference"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/tobe-model.js",
+        "consumer": "3_SYSTEM/frontend/domain/project.js",
+        "reference": "reviewedDesignReference"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/tobe-model.js",
+        "consumer": "3_SYSTEM/frontend/domain/project.js",
+        "reference": "specificationNotes"
       },
       {
         "owner": "3_SYSTEM/frontend/pages/results.js",
@@ -5178,6 +5587,11 @@
       {
         "owner": "3_SYSTEM/frontend/pages/results.js",
         "consumer": "3_SYSTEM/frontend/pages/results-official.js",
+        "reference": "eur"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/pages/results.js",
+        "consumer": "3_SYSTEM/frontend/pages/comparison.js",
         "reference": "eur"
       },
       {
@@ -5242,6 +5656,11 @@
       },
       {
         "owner": "3_SYSTEM/frontend/pages/results-official.js",
+        "consumer": "3_SYSTEM/frontend/ui/shell.js",
+        "reference": "bindImplementationCost"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/pages/results-official.js",
         "consumer": "3_SYSTEM/frontend/pages/results.js",
         "reference": "scenarioBody"
       },
@@ -5249,6 +5668,31 @@
         "owner": "3_SYSTEM/frontend/pages/results-official.js",
         "consumer": "3_SYSTEM/frontend/ui/shell.js",
         "reference": "solutionOptionResult"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/pages/results-official.js",
+        "consumer": "3_SYSTEM/frontend/pages/session-display.js",
+        "reference": "quoteScenarioName"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/pages/results-official.js",
+        "consumer": "3_SYSTEM/frontend/ui/shell.js",
+        "reference": "scenarioIsCurrent"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/pages/results-official.js",
+        "consumer": "3_SYSTEM/frontend/ui/shell.js",
+        "reference": "scenarioTitle"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/pages/results-official.js",
+        "consumer": "3_SYSTEM/frontend/ui/shell.js",
+        "reference": "bindScenarioDecision"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/pages/results-official.js",
+        "consumer": "3_SYSTEM/frontend/ui/shell.js",
+        "reference": "createScenario"
       },
       {
         "owner": "3_SYSTEM/frontend/pages/results-official.js",
@@ -5279,6 +5723,11 @@
         "owner": "3_SYSTEM/frontend/domain/tobe-transactions.js",
         "consumer": "3_SYSTEM/frontend/pages/internal-work-events.js",
         "reference": "tobeUndoAlternative"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/tobe-transactions.js",
+        "consumer": "3_SYSTEM/frontend/pages/tobe.js",
+        "reference": "tobeOpportunityContext"
       },
       {
         "owner": "3_SYSTEM/frontend/domain/tobe-transactions.js",
@@ -5452,6 +5901,11 @@
       },
       {
         "owner": "3_SYSTEM/frontend/pages/tobe.js",
+        "consumer": "3_SYSTEM/frontend/pages/internal-work-events.js",
+        "reference": "tobeCoherencePanel"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/pages/tobe.js",
         "consumer": "3_SYSTEM/frontend/domain/tobe-transactions.js",
         "reference": "tobeCanvasHtml"
       },
@@ -5462,18 +5916,28 @@
       },
       {
         "owner": "3_SYSTEM/frontend/pages/tobe.js",
+        "consumer": "3_SYSTEM/frontend/domain/tobe-model.js",
+        "reference": "tobeIntegrationProjection"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/pages/tobe.js",
         "consumer": "3_SYSTEM/frontend/pages/session-display.js",
         "reference": "tobeIntegrationProjection"
       },
       {
         "owner": "3_SYSTEM/frontend/pages/tobe.js",
-        "consumer": "3_SYSTEM/frontend/pages/projects.js",
-        "reference": "tobeIntegrationProjection"
+        "consumer": "3_SYSTEM/frontend/pages/internal-work-events.js",
+        "reference": "refreshTobeTimeReview"
       },
       {
         "owner": "3_SYSTEM/frontend/pages/tobe.js",
         "consumer": "3_SYSTEM/frontend/domain/internal-ai-pilot.js",
         "reference": "tobeDecisionSourceSummaryHtml"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/pages/tobe.js",
+        "consumer": "3_SYSTEM/frontend/pages/internal-work-events.js",
+        "reference": "tobeCurrentChoice"
       },
       {
         "owner": "3_SYSTEM/frontend/pages/tobe.js",
@@ -5494,6 +5958,16 @@
         "owner": "3_SYSTEM/frontend/pages/tobe.js",
         "consumer": "3_SYSTEM/frontend/pages/internal-work-events.js",
         "reference": "tobeGuidedNavHtml"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/pages/tobe.js",
+        "consumer": "3_SYSTEM/frontend/pages/internal-work-events.js",
+        "reference": "tobeAssistantLive"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/pages/tobe.js",
+        "consumer": "3_SYSTEM/frontend/pages/internal-work-events.js",
+        "reference": "tobeAssistantActivityState"
       },
       {
         "owner": "3_SYSTEM/frontend/pages/tobe-review.js",
@@ -5662,6 +6136,11 @@
       },
       {
         "owner": "3_SYSTEM/frontend/pages/tobe-flow.js",
+        "consumer": "3_SYSTEM/frontend/pages/comparison.js",
+        "reference": "tobeFlowOwner"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/pages/tobe-flow.js",
         "consumer": "3_SYSTEM/frontend/domain/tobe-transactions.js",
         "reference": "tobeMutableFlow"
       },
@@ -5712,6 +6191,11 @@
       },
       {
         "owner": "3_SYSTEM/frontend/pages/tobe-flow.js",
+        "consumer": "3_SYSTEM/frontend/pages/internal-work-events.js",
+        "reference": "tobeFlowItemId"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/pages/tobe-flow.js",
         "consumer": "3_SYSTEM/frontend/domain/tobe-transactions.js",
         "reference": "tobeFlowItem"
       },
@@ -5754,6 +6238,11 @@
         "owner": "3_SYSTEM/frontend/pages/tobe-flow.js",
         "consumer": "3_SYSTEM/frontend/pages/internal-work-events.js",
         "reference": "tobeFlowItemName"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/pages/tobe-flow.js",
+        "consumer": "3_SYSTEM/frontend/pages/comparison.js",
+        "reference": "tobeFutureCatalogValue"
       },
       {
         "owner": "3_SYSTEM/frontend/pages/tobe-flow.js",
@@ -5827,6 +6316,21 @@
       },
       {
         "owner": "3_SYSTEM/frontend/pages/comparison.js",
+        "consumer": "3_SYSTEM/frontend/pages/results-official.js",
+        "reference": "designCostSource"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/pages/comparison.js",
+        "consumer": "3_SYSTEM/frontend/pages/results-official.js",
+        "reference": "designEconomicsInput"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/pages/comparison.js",
+        "consumer": "3_SYSTEM/frontend/pages/results-official.js",
+        "reference": "internalProjection"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/pages/comparison.js",
         "consumer": "3_SYSTEM/frontend/pages/internal-work-events.js",
         "reference": "registerPg12Interactions"
       },
@@ -5843,6 +6347,11 @@
       {
         "owner": "3_SYSTEM/frontend/domain/output-review.js",
         "consumer": "3_SYSTEM/frontend/pages/results.js",
+        "reference": "currentOutputReview"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/output-review.js",
+        "consumer": "3_SYSTEM/frontend/pages/internal-work-events.js",
         "reference": "currentOutputReview"
       },
       {
@@ -5872,6 +6381,26 @@
       },
       {
         "owner": "3_SYSTEM/frontend/domain/output-review.js",
+        "consumer": "3_SYSTEM/frontend/services/persistence.js",
+        "reference": "approvedOutputReview"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/output-review.js",
+        "consumer": "3_SYSTEM/frontend/pages/results.js",
+        "reference": "reviewPriceAuthorized"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/output-review.js",
+        "consumer": "3_SYSTEM/frontend/pages/results-official.js",
+        "reference": "reviewPriceAuthorized"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/output-review.js",
+        "consumer": "3_SYSTEM/frontend/pages/session-display.js",
+        "reference": "reviewPriceAuthorized"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/output-review.js",
         "consumer": "3_SYSTEM/frontend/pages/internal-work-events.js",
         "reference": "createOutputReview"
       },
@@ -5879,6 +6408,41 @@
         "owner": "3_SYSTEM/frontend/domain/output-review.js",
         "consumer": "3_SYSTEM/frontend/pages/internal-work-events.js",
         "reference": "advanceOutputReview"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/output-review.js",
+        "consumer": "3_SYSTEM/frontend/domain/tobe-model.js",
+        "reference": "reviewDigest"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/output-review.js",
+        "consumer": "3_SYSTEM/frontend/pages/results-official.js",
+        "reference": "reviewRequest"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/output-review.js",
+        "consumer": "3_SYSTEM/frontend/domain/project.js",
+        "reference": "reviewRequest"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/output-review.js",
+        "consumer": "3_SYSTEM/frontend/pages/internal-work-events.js",
+        "reference": "approveReviewedOutput"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/output-review.js",
+        "consumer": "3_SYSTEM/frontend/pages/results-official.js",
+        "reference": "checkReviewIntegrity"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/output-review.js",
+        "consumer": "3_SYSTEM/frontend/domain/project.js",
+        "reference": "checkReviewIntegrity"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/output-review.js",
+        "consumer": "3_SYSTEM/frontend/pages/session-display.js",
+        "reference": "verifyReviewedOutput"
       },
       {
         "owner": "3_SYSTEM/frontend/pages/session-display.js",
@@ -5902,8 +6466,28 @@
       },
       {
         "owner": "3_SYSTEM/frontend/pages/session-display.js",
-        "consumer": "3_SYSTEM/frontend/pages/projects.js",
-        "reference": "approvedTobeForClient"
+        "consumer": "3_SYSTEM/frontend/pages/results.js",
+        "reference": "buildResultsProjection"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/pages/session-display.js",
+        "consumer": "3_SYSTEM/frontend/pages/results-official.js",
+        "reference": "buildResultsProjection"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/pages/session-display.js",
+        "consumer": "3_SYSTEM/frontend/domain/output-review.js",
+        "reference": "buildResultsProjection"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/pages/session-display.js",
+        "consumer": "3_SYSTEM/frontend/domain/output-review.js",
+        "reference": "reviewClientContent"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/pages/session-display.js",
+        "consumer": "3_SYSTEM/frontend/pages/results.js",
+        "reference": "resultsModePage"
       },
       {
         "owner": "3_SYSTEM/frontend/pages/session-display.js",
@@ -5968,6 +6552,11 @@
       {
         "owner": "3_SYSTEM/frontend/domain/process.js",
         "consumer": "3_SYSTEM/frontend/domain/tobe-transactions.js",
+        "reference": "processDecisionStep"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/process.js",
+        "consumer": "3_SYSTEM/frontend/pages/tobe.js",
         "reference": "processDecisionStep"
       },
       {
@@ -6103,6 +6692,11 @@
       {
         "owner": "3_SYSTEM/frontend/domain/process.js",
         "consumer": "3_SYSTEM/frontend/pages/comparison.js",
+        "reference": "drawProcessGraph"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/process.js",
+        "consumer": "3_SYSTEM/frontend/pages/session-display.js",
         "reference": "drawProcessGraph"
       },
       {
@@ -6247,7 +6841,7 @@
       },
       {
         "owner": "3_SYSTEM/frontend/services/engine-adapter.js",
-        "consumer": "3_SYSTEM/frontend/pages/projects.js",
+        "consumer": "3_SYSTEM/frontend/domain/project.js",
         "reference": "buildBackendPayload"
       },
       {
@@ -6282,8 +6876,18 @@
       },
       {
         "owner": "3_SYSTEM/frontend/domain/project.js",
+        "consumer": "3_SYSTEM/frontend/services/study-sync.js",
+        "reference": "validateStudyProjects"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/project.js",
         "consumer": "3_SYSTEM/frontend/pages/projects.js",
         "reference": "projectSource"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/project.js",
+        "consumer": "3_SYSTEM/frontend/pages/projects.js",
+        "reference": "specificationMatchesReview"
       },
       {
         "owner": "3_SYSTEM/frontend/domain/project.js",
@@ -6297,8 +6901,13 @@
       },
       {
         "owner": "3_SYSTEM/frontend/domain/project.js",
+        "consumer": "3_SYSTEM/frontend/pages/projects.js",
+        "reference": "requestProjectSpecification"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/project.js",
         "consumer": "3_SYSTEM/frontend/core/state.js",
-        "reference": "recordImplementationDecision"
+        "reference": "confirmImplementation"
       },
       {
         "owner": "3_SYSTEM/frontend/domain/project.js",
@@ -6316,14 +6925,54 @@
         "reference": "projectLearning"
       },
       {
+        "owner": "3_SYSTEM/frontend/domain/project.js",
+        "consumer": "3_SYSTEM/frontend/pages/projects.js",
+        "reference": "requestSystemBuildPlan"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/project.js",
+        "consumer": "3_SYSTEM/frontend/pages/projects.js",
+        "reference": "requestSystemBuildPackage"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/domain/project.js",
+        "consumer": "3_SYSTEM/frontend/pages/projects.js",
+        "reference": "systemBuildPlanForSpec"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/pages/projects.js",
+        "consumer": "3_SYSTEM/frontend/domain/project.js",
+        "reference": "currentSpecification"
+      },
+      {
         "owner": "3_SYSTEM/frontend/pages/projects.js",
         "consumer": "3_SYSTEM/frontend/ui/shell.js",
         "reference": "bindProjectPages"
       },
       {
         "owner": "3_SYSTEM/frontend/ui/shell.js",
+        "consumer": "3_SYSTEM/frontend/uat/visible.js",
+        "reference": "serverAcceptanceSection"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/ui/shell.js",
         "consumer": "3_SYSTEM/frontend/core/state.js",
         "reference": "postBind"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/ui/shell.js",
+        "consumer": "3_SYSTEM/frontend/pages/results-official.js",
+        "reference": "chooseScenario"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/persistence.js",
+        "consumer": "3_SYSTEM/frontend/services/study-sync.js",
+        "reference": "normalizeRecoveredState"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/persistence.js",
+        "consumer": "3_SYSTEM/frontend/services/study-sync.js",
+        "reference": "recoveryIds"
       },
       {
         "owner": "3_SYSTEM/frontend/services/persistence.js",
@@ -6357,6 +7006,11 @@
       },
       {
         "owner": "3_SYSTEM/frontend/services/persistence.js",
+        "consumer": "3_SYSTEM/frontend/services/study-sync.js",
+        "reference": "persistRecoverySnapshot"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/persistence.js",
         "consumer": "3_SYSTEM/frontend/uat/visible.js",
         "reference": "persistRecoverySnapshot"
       },
@@ -6371,14 +7025,169 @@
         "reference": "persistRecoverySnapshot"
       },
       {
+        "owner": "3_SYSTEM/frontend/services/persistence.js",
+        "consumer": "3_SYSTEM/frontend/ui/shell.js",
+        "reference": "recoveryCopyPanel"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/persistence.js",
+        "consumer": "3_SYSTEM/frontend/ui/shell.js",
+        "reference": "bindRecoveryCopy"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/study-sync.js",
+        "consumer": "3_SYSTEM/frontend/core/state.js",
+        "reference": "call"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/study-sync.js",
+        "consumer": "3_SYSTEM/frontend/core/i18n.js",
+        "reference": "call"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/study-sync.js",
+        "consumer": "3_SYSTEM/frontend/pages/diagnostic-stages.js",
+        "reference": "call"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/study-sync.js",
+        "consumer": "3_SYSTEM/frontend/ui/renderer.js",
+        "reference": "call"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/study-sync.js",
+        "consumer": "3_SYSTEM/frontend/domain/no-reask.js",
+        "reference": "call"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/study-sync.js",
+        "consumer": "3_SYSTEM/frontend/domain/risk.js",
+        "reference": "call"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/study-sync.js",
+        "consumer": "3_SYSTEM/frontend/domain/economics.js",
+        "reference": "call"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/study-sync.js",
+        "consumer": "3_SYSTEM/frontend/domain/analysis-workbench.js",
+        "reference": "call"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/study-sync.js",
+        "consumer": "3_SYSTEM/frontend/pages/tobe.js",
+        "reference": "call"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/study-sync.js",
+        "consumer": "3_SYSTEM/frontend/domain/process.js",
+        "reference": "call"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/study-sync.js",
+        "consumer": "3_SYSTEM/frontend/services/engine-adapter.js",
+        "reference": "call"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/study-sync.js",
+        "consumer": "3_SYSTEM/frontend/uat/endtoend-cases.js",
+        "reference": "call"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/study-sync.js",
+        "consumer": "3_SYSTEM/frontend/domain/internal-ai-pilot.js",
+        "reference": "call"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/study-sync.js",
+        "consumer": "3_SYSTEM/frontend/services/engine-adapter.js",
+        "reference": "status"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/study-sync.js",
+        "consumer": "3_SYSTEM/frontend/core/state.js",
+        "reference": "summary"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/study-sync.js",
+        "consumer": "3_SYSTEM/frontend/services/persistence.js",
+        "reference": "saved"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/study-sync.js",
+        "consumer": "3_SYSTEM/frontend/domain/economics.js",
+        "reference": "preview"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/study-sync.js",
+        "consumer": "3_SYSTEM/frontend/ui/shell.js",
+        "reference": "detach"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/study-sync.js",
+        "consumer": "3_SYSTEM/frontend/services/persistence.js",
+        "reference": "detach"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/study-sync.js",
+        "consumer": "3_SYSTEM/frontend/services/backend-client.js",
+        "reference": "writerHeaders"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/study-sync.js",
+        "consumer": "3_SYSTEM/frontend/pages/results-official.js",
+        "reference": "writerHeaders"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/study-sync.js",
+        "consumer": "3_SYSTEM/frontend/domain/output-review.js",
+        "reference": "writerHeaders"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/study-sync.js",
+        "consumer": "3_SYSTEM/frontend/services/engine-adapter.js",
+        "reference": "writerHeaders"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/study-sync.js",
+        "consumer": "3_SYSTEM/frontend/services/backend-client.js",
+        "reference": "connected"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/study-sync.js",
+        "consumer": "3_SYSTEM/frontend/ui/shell.js",
+        "reference": "panel"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/services/study-sync.js",
+        "consumer": "3_SYSTEM/frontend/ui/shell.js",
+        "reference": "bind"
+      },
+      {
         "owner": "3_SYSTEM/frontend/uat/endtoend-cases.js",
         "consumer": "3_SYSTEM/frontend/uat/visible.js",
         "reference": "uat3Seed"
       },
       {
         "owner": "3_SYSTEM/frontend/uat/endtoend-cases.js",
+        "consumer": "3_SYSTEM/frontend/core/state.js",
+        "reference": "reconcileUat3Annotations"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/uat/endtoend-cases.js",
         "consumer": "3_SYSTEM/frontend/boot.js",
         "reference": "reconcileLoadedUat3InvoiceFlow"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/uat/endtoend-cases.js",
+        "consumer": "3_SYSTEM/frontend/services/engine-adapter.js",
+        "reference": "invoiceUatReclosure"
+      },
+      {
+        "owner": "3_SYSTEM/frontend/uat/endtoend-cases.js",
+        "consumer": "3_SYSTEM/frontend/services/engine-adapter.js",
+        "reference": "confirmInvoiceUatReclosure"
       },
       {
         "owner": "3_SYSTEM/frontend/pages/internal-work-events.js",
@@ -6503,11 +7312,6 @@
       {
         "owner": "3_SYSTEM/frontend/pages/tobe-global.js",
         "consumer": "3_SYSTEM/frontend/pages/tobe.js",
-        "reference": "tobeGlobalLinksForStep"
-      },
-      {
-        "owner": "3_SYSTEM/frontend/pages/tobe-global.js",
-        "consumer": "3_SYSTEM/frontend/pages/tobe.js",
         "reference": "tobeGlobalOverviewHtml"
       },
       {
@@ -6520,7 +7324,7 @@
     "note": "Lexical function references only, not an evaluated runtime call graph."
   },
   "styleConsumers": {
-    "classes": 1130,
+    "classes": 1147,
     "sharedBetweenCss": [
       {
         "className": "app-shell",
@@ -6599,6 +7403,8 @@
           "3_SYSTEM/frontend/domain/process.js",
           "3_SYSTEM/frontend/pages/projects.js",
           "3_SYSTEM/frontend/ui/shell.js",
+          "3_SYSTEM/frontend/services/persistence.js",
+          "3_SYSTEM/frontend/services/study-sync.js",
           "3_SYSTEM/frontend/uat/visible.js",
           "3_SYSTEM/frontend/domain/internal-ai-pilot.js",
           "3_SYSTEM/frontend/pages/tobe-global.js"
@@ -6895,6 +7701,7 @@
           "3_SYSTEM/frontend/services/schema.js",
           "3_SYSTEM/frontend/pages/diagnostic-stages.js",
           "3_SYSTEM/frontend/ui/renderer.js",
+          "3_SYSTEM/frontend/pages/results.js",
           "3_SYSTEM/frontend/pages/results-official.js",
           "3_SYSTEM/frontend/pages/session-display.js",
           "3_SYSTEM/frontend/ui/shell.js",
@@ -6913,6 +7720,7 @@
         "staticConsumers": [
           "3_SYSTEM/frontend/core/state.js",
           "3_SYSTEM/frontend/services/schema.js",
+          "3_SYSTEM/frontend/pages/results.js",
           "3_SYSTEM/frontend/pages/results-official.js",
           "3_SYSTEM/frontend/pages/session-display.js",
           "3_SYSTEM/frontend/domain/internal-ai-pilot.js"
@@ -6974,6 +7782,7 @@
           "3_SYSTEM/frontend/domain/process.js",
           "3_SYSTEM/frontend/pages/projects.js",
           "3_SYSTEM/frontend/ui/shell.js",
+          "3_SYSTEM/frontend/services/study-sync.js",
           "3_SYSTEM/frontend/uat/visible.js",
           "3_SYSTEM/frontend/pages/internal-work-events.js",
           "3_SYSTEM/frontend/domain/internal-ai-pilot.js",
@@ -7001,6 +7810,7 @@
           "3_SYSTEM/frontend/pages/tobe-flow.js",
           "3_SYSTEM/frontend/pages/comparison.js",
           "3_SYSTEM/frontend/domain/process.js",
+          "3_SYSTEM/frontend/ui/shell.js",
           "3_SYSTEM/frontend/uat/visible.js",
           "3_SYSTEM/frontend/pages/internal-work-events.js",
           "3_SYSTEM/frontend/domain/internal-ai-pilot.js",
@@ -7108,7 +7918,7 @@
           "3_SYSTEM/frontend/styles.css",
           "3_SYSTEM/frontend/ui-system.css"
         ],
-        "occurrences": 7,
+        "occurrences": 8,
         "staticConsumers": [
           "3_SYSTEM/frontend/ui/renderer.js",
           "3_SYSTEM/frontend/pages/crm-companies.js",
@@ -7354,7 +8164,7 @@
           "3_SYSTEM/frontend/styles.css",
           "3_SYSTEM/frontend/ui-system.css"
         ],
-        "occurrences": 95,
+        "occurrences": 96,
         "staticConsumers": [
           "3_SYSTEM/frontend/core/state.js",
           "3_SYSTEM/frontend/pages/diagnostic-stages.js",
@@ -7420,7 +8230,7 @@
           "3_SYSTEM/frontend/styles.css",
           "3_SYSTEM/frontend/ui-system.css"
         ],
-        "occurrences": 36,
+        "occurrences": 37,
         "staticConsumers": [
           "3_SYSTEM/frontend/core/state.js",
           "3_SYSTEM/frontend/pages/diagnostic-stages.js",
@@ -7440,8 +8250,12 @@
           "3_SYSTEM/frontend/pages/tobe.js",
           "3_SYSTEM/frontend/pages/tobe-review.js",
           "3_SYSTEM/frontend/pages/tobe-flow.js",
+          "3_SYSTEM/frontend/pages/comparison.js",
           "3_SYSTEM/frontend/pages/session-display.js",
           "3_SYSTEM/frontend/domain/process.js",
+          "3_SYSTEM/frontend/pages/projects.js",
+          "3_SYSTEM/frontend/ui/shell.js",
+          "3_SYSTEM/frontend/services/study-sync.js",
           "3_SYSTEM/frontend/pages/internal-work-events.js",
           "3_SYSTEM/frontend/domain/internal-ai-pilot.js"
         ],
@@ -7508,7 +8322,7 @@
           "3_SYSTEM/frontend/styles.css",
           "3_SYSTEM/frontend/ui-system.css"
         ],
-        "occurrences": 2,
+        "occurrences": 3,
         "staticConsumers": [
           "3_SYSTEM/frontend/pages/diagnostic-stages.js",
           "3_SYSTEM/frontend/domain/no-reask.js",
@@ -7743,10 +8557,12 @@
           "3_SYSTEM/frontend/pages/tobe.js",
           "3_SYSTEM/frontend/pages/tobe-review.js",
           "3_SYSTEM/frontend/pages/tobe-flow.js",
+          "3_SYSTEM/frontend/pages/comparison.js",
           "3_SYSTEM/frontend/pages/session-display.js",
           "3_SYSTEM/frontend/domain/process.js",
           "3_SYSTEM/frontend/pages/projects.js",
           "3_SYSTEM/frontend/ui/shell.js",
+          "3_SYSTEM/frontend/services/study-sync.js",
           "3_SYSTEM/frontend/uat/visible.js",
           "3_SYSTEM/frontend/pages/internal-work-events.js",
           "3_SYSTEM/frontend/domain/internal-ai-pilot.js",
@@ -7788,6 +8604,7 @@
         "staticConsumers": [
           "3_SYSTEM/frontend/domain/analysis-workbench.js",
           "3_SYSTEM/frontend/pages/session-display.js",
+          "3_SYSTEM/frontend/pages/projects.js",
           "3_SYSTEM/frontend/ui/shell.js"
         ],
         "verification": "Static text candidate only: dynamic classes and frozen views may be unobserved."
@@ -7806,11 +8623,15 @@
           "3_SYSTEM/frontend/domain/economics.js",
           "3_SYSTEM/frontend/domain/analysis-workbench.js",
           "3_SYSTEM/frontend/pages/results.js",
+          "3_SYSTEM/frontend/pages/results-official.js",
           "3_SYSTEM/frontend/domain/tobe-transactions.js",
           "3_SYSTEM/frontend/pages/tobe.js",
           "3_SYSTEM/frontend/pages/tobe-review.js",
           "3_SYSTEM/frontend/pages/tobe-flow.js",
+          "3_SYSTEM/frontend/pages/comparison.js",
           "3_SYSTEM/frontend/domain/process.js",
+          "3_SYSTEM/frontend/pages/projects.js",
+          "3_SYSTEM/frontend/services/study-sync.js",
           "3_SYSTEM/frontend/domain/internal-ai-pilot.js",
           "3_SYSTEM/frontend/pages/tobe-global.js"
         ],
@@ -9881,6 +10702,69 @@
         "verification": "Static text candidate only: dynamic classes and frozen views may be unobserved."
       },
       {
+        "className": "tobe-task-guide-progress",
+        "styles": [
+          "3_SYSTEM/frontend/ui-system.css"
+        ],
+        "occurrences": 2,
+        "staticConsumers": [],
+        "verification": "Static text candidate only: dynamic classes and frozen views may be unobserved."
+      },
+      {
+        "className": "tobe-task-guide-steps",
+        "styles": [
+          "3_SYSTEM/frontend/ui-system.css"
+        ],
+        "occurrences": 4,
+        "staticConsumers": [],
+        "verification": "Static text candidate only: dynamic classes and frozen views may be unobserved."
+      },
+      {
+        "className": "tobe-task-guide-result",
+        "styles": [
+          "3_SYSTEM/frontend/ui-system.css"
+        ],
+        "occurrences": 1,
+        "staticConsumers": [],
+        "verification": "Static text candidate only: dynamic classes and frozen views may be unobserved."
+      },
+      {
+        "className": "tobe-assistant-now",
+        "styles": [
+          "3_SYSTEM/frontend/ui-system.css"
+        ],
+        "occurrences": 1,
+        "staticConsumers": [],
+        "verification": "Static text candidate only: dynamic classes and frozen views may be unobserved."
+      },
+      {
+        "className": "tobe-assistant-how",
+        "styles": [
+          "3_SYSTEM/frontend/ui-system.css"
+        ],
+        "occurrences": 2,
+        "staticConsumers": [],
+        "verification": "Static text candidate only: dynamic classes and frozen views may be unobserved."
+      },
+      {
+        "className": "tobe-assistant-left",
+        "styles": [
+          "3_SYSTEM/frontend/ui-system.css"
+        ],
+        "occurrences": 2,
+        "staticConsumers": [],
+        "verification": "Static text candidate only: dynamic classes and frozen views may be unobserved."
+      },
+      {
+        "className": "tobe-assistant-steps",
+        "styles": [
+          "3_SYSTEM/frontend/ui-system.css"
+        ],
+        "occurrences": 4,
+        "staticConsumers": [],
+        "verification": "Static text candidate only: dynamic classes and frozen views may be unobserved."
+      },
+      {
         "className": "tobe-ai-inline-actions",
         "styles": [
           "3_SYSTEM/frontend/ui-system.css"
@@ -10129,8 +11013,8 @@
   "codeHotspots": [
     {
       "path": "3_SYSTEM/frontend/ui-system.css",
-      "lines": 5108,
-      "bytes": 319724
+      "lines": 5192,
+      "bytes": 325510
     },
     {
       "path": "3_SYSTEM/frontend/domain/process.js",
@@ -10139,8 +11023,13 @@
     },
     {
       "path": "3_SYSTEM/frontend/tests/uat-browser-smoke.cjs",
-      "lines": 1721,
-      "bytes": 111885
+      "lines": 1762,
+      "bytes": 114901
+    },
+    {
+      "path": "3_SYSTEM/frontend/pages/tobe.js",
+      "lines": 1603,
+      "bytes": 113342
     },
     {
       "path": "3_SYSTEM/frontend/domain/internal-ai-pilot.js",
@@ -10149,18 +11038,18 @@
     },
     {
       "path": "3_SYSTEM/frontend/tests/internal-work-p0.test.cjs",
-      "lines": 1426,
-      "bytes": 85775
-    },
-    {
-      "path": "3_SYSTEM/frontend/pages/tobe.js",
-      "lines": 1353,
-      "bytes": 95654
+      "lines": 1449,
+      "bytes": 87416
     },
     {
       "path": "3_SYSTEM/frontend/tests/pg11-global-overview.test.cjs",
-      "lines": 1320,
-      "bytes": 76194
+      "lines": 1315,
+      "bytes": 75899
+    },
+    {
+      "path": "3_SYSTEM/frontend/pages/internal-work-events.js",
+      "lines": 1055,
+      "bytes": 60815
     },
     {
       "path": "3_SYSTEM/frontend/ui/renderer.js",
@@ -10168,14 +11057,24 @@
       "bytes": 76651
     },
     {
-      "path": "3_SYSTEM/frontend/pages/internal-work-events.js",
-      "lines": 843,
-      "bytes": 48138
+      "path": "3_SYSTEM/frontend/core/state.js",
+      "lines": 826,
+      "bytes": 56803
     },
     {
-      "path": "3_SYSTEM/frontend/core/state.js",
-      "lines": 813,
-      "bytes": 56327
+      "path": "3_SYSTEM/backend/aunea_backend/engines.py",
+      "lines": 787,
+      "bytes": 45792
+    },
+    {
+      "path": "3_SYSTEM/frontend/pages/results-official.js",
+      "lines": 760,
+      "bytes": 62713
+    },
+    {
+      "path": "3_SYSTEM/frontend/domain/tobe-transactions.js",
+      "lines": 758,
+      "bytes": 50495
     },
     {
       "path": "3_SYSTEM/backend/tests/test_internal_ai_global.py",
@@ -10183,19 +11082,14 @@
       "bytes": 37164
     },
     {
-      "path": "3_SYSTEM/frontend/domain/tobe-transactions.js",
-      "lines": 747,
-      "bytes": 49676
-    },
-    {
       "path": "3_SYSTEM/frontend/domain/analysis-workbench.js",
-      "lines": 683,
-      "bytes": 51975
+      "lines": 716,
+      "bytes": 54172
     },
     {
-      "path": "3_SYSTEM/backend/aunea_backend/engines.py",
-      "lines": 676,
-      "bytes": 38759
+      "path": "3_SYSTEM/frontend/tests/uat-full-runtime-v1.test.cjs",
+      "lines": 678,
+      "bytes": 42876
     },
     {
       "path": "3_SYSTEM/frontend/domain/no-reask.js",
@@ -10208,24 +11102,29 @@
       "bytes": 56208
     },
     {
+      "path": "3_SYSTEM/frontend/domain/economics.js",
+      "lines": 638,
+      "bytes": 52463
+    },
+    {
       "path": "3_SYSTEM/frontend/domain/process-lifecycle.js",
       "lines": 633,
       "bytes": 41683
     },
     {
-      "path": "3_SYSTEM/frontend/tests/uat-full-runtime-v1.test.cjs",
-      "lines": 618,
-      "bytes": 39327
-    },
-    {
       "path": "3_SYSTEM/frontend/pages/results.js",
-      "lines": 596,
-      "bytes": 53209
+      "lines": 621,
+      "bytes": 54997
     },
     {
-      "path": "3_SYSTEM/frontend/domain/economics.js",
-      "lines": 568,
-      "bytes": 48054
+      "path": "3_SYSTEM/frontend/tests/pg11-future-flow.test.cjs",
+      "lines": 589,
+      "bytes": 34968
+    },
+    {
+      "path": "3_SYSTEM/frontend/tests/pg11-guided-inline.test.cjs",
+      "lines": 579,
+      "bytes": 35212
     },
     {
       "path": "3_SYSTEM/backend/aunea_backend/internal_ai_review.py",
@@ -10233,14 +11132,9 @@
       "bytes": 33346
     },
     {
-      "path": "3_SYSTEM/frontend/tests/pg11-guided-inline.test.cjs",
-      "lines": 565,
-      "bytes": 33770
-    },
-    {
-      "path": "3_SYSTEM/frontend/tests/pg11-future-flow.test.cjs",
-      "lines": 538,
-      "bytes": 31094
+      "path": "3_SYSTEM/frontend/pages/comparison.js",
+      "lines": 534,
+      "bytes": 36081
     },
     {
       "path": "3_SYSTEM/backend/aunea_backend/session_time.py",
@@ -10253,14 +11147,19 @@
       "bytes": 29812
     },
     {
-      "path": "3_SYSTEM/frontend/pages/tobe-flow.js",
-      "lines": 503,
-      "bytes": 31206
+      "path": "3_SYSTEM/frontend/services/engine-adapter.js",
+      "lines": 520,
+      "bytes": 39377
     },
     {
-      "path": "3_SYSTEM/frontend/tests/process-v1.test.cjs",
-      "lines": 501,
-      "bytes": 31998
+      "path": "3_SYSTEM/frontend/pages/tobe-flow.js",
+      "lines": 507,
+      "bytes": 31520
+    },
+    {
+      "path": "3_SYSTEM/backend/aunea_backend/api.py",
+      "lines": 503,
+      "bytes": 25572
     },
     {
       "path": "3_SYSTEM/backend/tests/test_session_time.py",
@@ -10273,14 +11172,14 @@
       "bytes": 32657
     },
     {
+      "path": "3_SYSTEM/frontend/tests/process-v1.test.cjs",
+      "lines": 492,
+      "bytes": 31390
+    },
+    {
       "path": "3_SYSTEM/frontend/tests/internal-ai-pilot-review.test.cjs",
       "lines": 484,
       "bytes": 29184
-    },
-    {
-      "path": "3_SYSTEM/frontend/services/engine-adapter.js",
-      "lines": 481,
-      "bytes": 36420
     },
     {
       "path": "3_SYSTEM/frontend/styles.css",
@@ -10290,7 +11189,12 @@
     {
       "path": "3_SYSTEM/frontend/pages/tobe-review.js",
       "lines": 451,
-      "bytes": 29710
+      "bytes": 29747
+    },
+    {
+      "path": "3_SYSTEM/frontend/tests/runtime.test.cjs",
+      "lines": 437,
+      "bytes": 34668
     },
     {
       "path": "3_SYSTEM/frontend/tests/economic-builder-v1.test.cjs",
@@ -10303,29 +11207,9 @@
       "bytes": 24125
     },
     {
-      "path": "3_SYSTEM/frontend/tests/runtime.test.cjs",
-      "lines": 424,
-      "bytes": 33832
-    },
-    {
-      "path": "3_SYSTEM/frontend/tests/no-reask-v1.test.cjs",
+      "path": "3_SYSTEM/frontend/pages/session-display.js",
       "lines": 415,
-      "bytes": 34212
-    },
-    {
-      "path": "3_SYSTEM/frontend/tests/renderer-v1.test.cjs",
-      "lines": 412,
-      "bytes": 25719
-    },
-    {
-      "path": "3_SYSTEM/frontend/pages/comparison.js",
-      "lines": 409,
-      "bytes": 27109
-    },
-    {
-      "path": "3_SYSTEM/frontend/tests/design-system-common.test.cjs",
-      "lines": 401,
-      "bytes": 24923
+      "bytes": 34491
     }
   ],
   "indexedPaths": {
@@ -10380,6 +11264,7 @@
       "3_SYSTEM/frontend/tests/results-mode-v1.test.cjs",
       "3_SYSTEM/frontend/tests/runtime-harness.cjs",
       "3_SYSTEM/frontend/tests/tobe-constraints.test.cjs",
+      "3_SYSTEM/frontend/tests/tobe-time-comparison.test.cjs",
       "3_SYSTEM/frontend/tests/tobe-v1.test.cjs"
     ]
   },
