@@ -20,7 +20,16 @@ module.exports=async function setupPg11Journey({kind,backend,caso='invoices',pas
        // La aprobación sintética declara su ruta de rechazo como la real: vuelve a Finanzas.
        :i===2&&kind==='invoice'?{type:'MANUAL_OVERRIDE',condition:'Dirección no aprueba la factura',destination_step:'P1',owner:'FINANCE'}:undefined}));
      e.frictions=e.frictions.slice(0,1).map(f=>({...f,affected_steps:['P1'],client_label:'Reintroducción duplicada',frequency:f.frequency?.mode==='percent'?{...f.frequency,period:''}:f.frequency,time_attribution:{mode:'INCLUDED',step_id:'P1'}}));
-     e.risks=e.risks.slice(0,1).map(r=>({...r,step_ids:['P1']}));e.economicInputs=e.economicInputs.map(x=>({...x,step_ids:['P1']}));
+     e.risks=e.risks.slice(0,1).map(r=>({...r,step_ids:['P1']}));
+     // Reapuntar TODAS las filas economicas a P1 convertia la fila de espera en una afirmacion
+     // falsa: P1 no registra espera, y el backend lo rechaza con razon («cuantifica espera sin una
+     // espera registrada en los pasos vinculados»). Una fila que cuantifica espera se apunta a los
+     // pasos recortados que SI la registran, y si el recorte no deja ninguno, la fila se cae: un
+     // expediente recortado no puede conservar un impacto que sus pasos ya no sostienen.
+     const conEspera=e.processSteps.filter(s=>Number(s.wait_time)>0).map(s=>s.id);
+     e.economicInputs=e.economicInputs
+       .filter(x=>x.annual_wait_hours==null||conEspera.length>0)
+       .map(x=>({...x,step_ids:x.annual_wait_hours!=null?conEspera:['P1']}));
      e.answers.DF051=[];e.answers.DF075=['FINAL_DECISION'];e.answerDetails=e.answerDetails||{};e.answerDetails.DF075__steps=['P3'];
    }
    // Los seis pasos reales no se reescriben: el expediente ya declara sus rutas, sus fricciones y
