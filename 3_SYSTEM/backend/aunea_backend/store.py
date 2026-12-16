@@ -123,9 +123,15 @@ class SQLiteStore:
         with self._connect() as con:
             con.execute("BEGIN IMMEDIATE")
             require_writer(con, base.engagement_id)
-            con.execute("INSERT OR REPLACE INTO scenario_outputs VALUES (?,?,?,?,?)",
-                        (base.engagement_id, base.input_snapshot_hash, base.rule_bundle_version,
-                         scenario.scenario_id, scenario.model_dump_json()))
+            key = (base.engagement_id, base.input_snapshot_hash, base.rule_bundle_version, scenario.scenario_id)
+            con.execute("INSERT OR IGNORE INTO scenario_outputs VALUES (?,?,?,?,?)",
+                        (*key, scenario.model_dump_json()))
+            row = con.execute("SELECT payload_json FROM scenario_outputs WHERE engagement_id=? "
+                              "AND input_hash=? AND rule_bundle_version=? AND scenario_id=?", key).fetchone()
+            saved = ScenarioResult.model_validate_json(row[0])
+            if saved != scenario.model_copy(update={"scenario_name":saved.scenario_name}):
+                raise ValueError("Ha cambiado la base de la comparación. Revisa el diagnóstico.")
+            return saved
 
     def matches_scenario(self, base: DiagnosticOutput, scenario: ScenarioResult) -> bool:
         with self._connect() as con:

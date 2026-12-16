@@ -1321,15 +1321,17 @@ test('contract: the recommendation page reads results and never edits them',()=>
   }
 });
 
-test('contract: scenarios are created in Escenarios and chosen in Cotización',()=>{
+test('contract: PG14 and Cotización share a single selection for review',()=>{
   const scenarios=pageBody(officialPages,'scenariosPage');
   assert.match(scenarios,/id="newScenario"/);
   assert.ok(!scenarios.includes('quoteScenario'),
-    'choosing the quoted scenario belongs to Cotización, not Escenarios');
+    'the quote selector is rendered only in Cotización');
   const quote=pageBody(officialPages,'quotePage');
   // The select is built through the shared control helper, not as raw markup.
   assert.match(quote,/auneaSelectControl\('quoteScenario'/);
-  assert.match(shell,/by\('quoteScenario'\)\.onchange=\(\)=>\{currentEng\(\)\.selectedScenarioIndex=/);
+  assert.match(shell,/by\('quoteScenario'\)\.onchange=\(\)=>chooseScenario\(/);
+  assert.match(pageBody(officialPages,'bindScenarioDecision'),/chooseScenario\(index\)/);
+  assert.match(pageBody(shell,'chooseScenario'),/e\.selectedScenarioIndex=index/);
   // The review reads that same choice as its source, so the two cannot drift apart.
   assert.match(fs.readFileSync(path.join(root,'domain/output-review.js'),'utf8'),
     /e\?\.selectedScenarioIndex\s*\?\?\s*0/);

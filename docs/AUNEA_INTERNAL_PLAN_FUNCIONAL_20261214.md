@@ -61,6 +61,16 @@ El caso sintético de facturas usa los seis pasos completos de `uat/cases/invoic
 
 El importe de implantación es la estimación para el cliente. La comparación de varias soluciones y la recuperación con caja acreditada pertenecen a F3. El coste interno de entrega, margen de AUNEA y precio autorizado corresponden a F4. Los importes de las pruebas son sintéticos.
 
+## F3 · Comparar y elegir en PG14 · 15/12/2026 · REVIEW
+
+1. Abre **Escenarios** con el diagnóstico vigente. Puedes conservar el proceso actual como referencia o calcular las tres opciones del catálogo. La matriz presenta el óptimo primero y mantiene visible la decisión seleccionada. Las capacidades bloqueadas y los hallazgos sin resolver se identifican por separado.
+2. Pulsa **Estimar implantación** desde una opción compatible. PG13 toma su acción, nivel e IA. Introduce únicamente el alcance de esa opción y guárdalo en PG14. Cada variante conserva su desglose y la versión de TO-BE. Si cambia el diseño, la estimación anterior queda como referencia histórica. Un cambio de alcance, acción o autoridad exige reevaluar los controles.
+3. En una estimación guardada pulsa **Simular recuperación**. Registra el ahorro de caja anual realizable, su evidencia y su fundamento por hallazgo cubierto. Usa el importe neto de los nuevos gastos y evita repetir un gasto en varios hallazgos. El motor calcula la recuperación simple con inversión inicial y caja mensual positiva cuando lo permite la cotización. Una hipótesis sigue siendo una simulación. La espera, la capacidad y la pérdida evitable son magnitudes separadas.
+4. Si hay tiempos o pérdidas asignados al hallazgo, se pueden introducir horas futuras o factor de reducción, espera futura y fracción de pérdida evitable. La hipótesis de tiempo se aplica una sola vez al conjunto de partidas del hallazgo. Si falta la distribución de horas entre tarifas distintas, la valoración queda pendiente. Los cambios por actividad del TO-BE vinculado siguen en PG12. Las opciones sin vínculo no heredan sus beneficios.
+5. Pulsa **Seleccionar** para llevar esa alternativa a Cotización y Revisión humana. Puedes volver al óptimo. El escenario, la selección y la aprobación son decisiones distintas. El guardado del estudio en el navegador sigue sujeto a las limitaciones de DEC-055.
+
+Fuente de cálculo y comparación en Diagnostic Master v1.2, reglas SG-02/03/06/07/08, SE-01 a SE-10, SR, SP, DELTA y TCO-06. Los controles de publicación y la autorización del precio siguen vigentes.
+
 ## Referencias
 
 [Reglas](../PROJECT_RULES.md) · [Índice técnico](../CODE_BLOCK_INDEX.md) · [Arquitectura de partida](AUNEA_INTERNAL_FASE4_20261214.md) · [Simulador v1.14, apartados 36–41](https://docs.google.com/document/d/1aPc5BIKBxvhsxJQIt-MkgQPEJWUX9PaJuxU2h2bh3SM/edit) · [DEC-034, 041, 048, 050, 052, 054, 055, 065, 068, 074 y 075](https://docs.google.com/document/d/1OU8K48Dh4tEHmZYKDKllujcIxlPk7xKKvsh0LspbBuk/edit).

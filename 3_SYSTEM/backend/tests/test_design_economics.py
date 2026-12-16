@@ -4,7 +4,7 @@
 import pytest
 from pydantic import ValidationError
 from aunea_backend.design_economics import Activity, DesignEconomicsRequest, project_design
-from aunea_backend.models import CommercialScope, EconomicInput, EngagementInput, Evidence, PainObservation, ScenarioRequest
+from aunea_backend.models import CostSource, CommercialScope, EconomicInput, EngagementInput, Evidence, PainObservation, ScenarioRequest, ScenarioAssumption
 from aunea_backend.orchestrator import Orchestrator
 
 
@@ -76,4 +76,46 @@ def test_scoped_cost_counts_days_once_and_keeps_optimum():
         service.preview_cost(eng,base,request)
     with pytest.raises(ValidationError):
         CommercialScope(additional_effort_days=-1)
+
+
+def test_scenario_recovery_requires_priced_scope_and_explicit_cash():
+    eng, base, design = example()
+    cash = ScenarioAssumption(pain_id="P03", realized_cash_saving_eur_annual=1560, rationale="Fin de contrato")
+    service = Orchestrator().diagnostics
+    req = ScenarioRequest(scenario_name="Piloto", assumptions=[cash])
+    _, unpriced = service.compare(eng, req, base)
+    assert unpriced.payback_months is None
+    req.cost_source = CostSource.model_validate(design.model_dump(include={"source_snapshot_version","tobe_version","input_snapshot_hash"}))
+    req.commercial_scope = CommercialScope(scope_bounded=True, integrations_known=True, tool_tco_current=True,
+        data_migration_bounded=True, additional_effort_days=3, ai_effort_days=0, support_monthly_eur=40,
+        tool_cost_monthly_eur=10, external_one_off_eur=200, discount_or_credit_eur=100)
+    _, priced = service.compare(eng, req, base)
+    assert priced.payback_months == round(priced.quote.one_off_eur / 130, 2)
+    assert priced.delta_vs_optimal["one_off_eur"] is None
+    req.scenario_name = "Otro nombre"
+    assert service.compare(eng,req,base)[1].scenario_id == priced.scenario_id
+    req.assumptions.append(cash)
+    with pytest.raises(ValueError):
+        service.compare(eng,req,base)
+    req.assumptions = [cash.model_copy(update={"rationale":""})]
+    with pytest.raises(ValueError):
+        service.compare(eng,req,base)
+
+
+def test_one_future_time_per_pain_across_multiple_rows():
+    eng = EngagementInput(engagement_id="F3", process_instance_id="P1", process_name="Registro",
+        evidence=[Evidence(evidence_id="E",type="MEASURED")],
+        pains=[PainObservation(pain_id="P03",state="CONFIRMED",evidence_ids=["E"])])
+    eng.economics=[EconomicInput(driver_id=driver,pain_id="P03",step_ids=["P1"],annual_active_hours=hours,
+        capacity_cost_rate_eur_hour=rate,evidence_type="MEASURED",deduplication_key=driver)
+        for driver,hours,rate in [("ED02",80,30),("ED04",40,40)]]
+    req=ScenarioRequest(scenario_name="Piloto",assumptions=[ScenarioAssumption(
+        pain_id="P03",future_active_hours=60,rationale="Medición")])
+    result=Orchestrator().compare(eng,req)[1]
+    assert result.economics.annual_active_hours==60
+    assert result.economics.capacity_value_eur_annual is None
+    assert result.payback_months is None
+    req.assumptions[0].explicit_reduction_factor=0.5
+    with pytest.raises(ValueError):
+        Orchestrator().compare(eng,req)
 # [AUNEA-UAT-DESIGN-ECONOMICS-626] END

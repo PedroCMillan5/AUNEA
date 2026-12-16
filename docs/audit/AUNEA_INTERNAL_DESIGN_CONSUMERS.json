@@ -228,6 +228,7 @@
             "pages/comparison.js",
             "pages/session-display.js",
             "domain/process.js",
+            "pages/projects.js",
             "ui/shell.js",
             "domain/internal-ai-pilot.js"
           ]
@@ -454,6 +455,7 @@
             "pages/tobe-flow.js",
             "pages/comparison.js",
             "domain/process.js",
+            "pages/projects.js",
             "domain/internal-ai-pilot.js",
             "pages/tobe-global.js"
           ]
@@ -1025,7 +1027,7 @@
       "path": "core/state.js",
       "layer": "core",
       "blockId": "AUNEA-FE-CORE-STATE-020",
-      "lines": 825,
+      "lines": 826,
       "family": [
         "CRM / PG00"
       ],
@@ -1102,7 +1104,7 @@
       "path": "core/i18n.js",
       "layer": "core",
       "blockId": "AUNEA-FE-I18N-LABELS-010",
-      "lines": 144,
+      "lines": 187,
       "family": [],
       "view": false,
       "inlineStyleAttributes": 0,
@@ -1613,7 +1615,7 @@
       "path": "domain/economics.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-ECON-CAPTURE-030",
-      "lines": 610,
+      "lines": 613,
       "family": [
         "Sesión / PG01–PG09"
       ],
@@ -1949,7 +1951,7 @@
       "path": "pages/results-official.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-RESULTS-OFFICIAL-PAGES-410",
-      "lines": 484,
+      "lines": 686,
       "family": [
         "Resultados / PG10"
       ],
@@ -1966,6 +1968,7 @@
         "btn-small",
         "card",
         "card-pad",
+        "choice",
         "conditional-tag",
         "field",
         "field-help",
@@ -1977,6 +1980,7 @@
         "internal-tag",
         "metric",
         "notice",
+        "ok",
         "on",
         "optimal",
         "option-foot",
@@ -1990,6 +1994,7 @@
         "scenario-grid",
         "scenario-kpi",
         "scenario-kpis",
+        "selected",
         "status",
         "step-group",
         "toast",
@@ -2799,7 +2804,7 @@
       "path": "services/engine-adapter.js",
       "layer": "services",
       "blockId": "AUNEA-FE-ENGINE-ADAPTER-020",
-      "lines": 494,
+      "lines": 520,
       "family": [
         "Transversal / engine"
       ],
@@ -2842,7 +2847,7 @@
       "path": "domain/project.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-PROJECT-LINK-010",
-      "lines": 128,
+      "lines": 178,
       "family": [
         "Comparación / posterior"
       ],
@@ -2854,26 +2859,30 @@
       "path": "pages/projects.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PAGE-PROJECTS-010",
-      "lines": 47,
+      "lines": 124,
       "family": [
         "Comparación / posterior"
       ],
       "view": true,
       "inlineStyleAttributes": 0,
       "referencedCssClasses": [
+        "audit-line",
         "btn",
         "btn-primary",
         "field",
+        "field-help",
         "form-grid",
         "full",
-        "notice"
+        "good",
+        "notice",
+        "warn"
       ]
     },
     {
       "path": "ui/shell.js",
       "layer": "ui",
       "blockId": "AUNEA-FE-SHELL-NAV-010",
-      "lines": 334,
+      "lines": 348,
       "family": [
         "CRM / PG00",
         "Transversal / engine"
@@ -2988,7 +2997,7 @@
       "path": "uat/endtoend-cases.js",
       "layer": "uat",
       "blockId": "AUNEA-UAT-ENDTOEND-110",
-      "lines": 290,
+      "lines": 356,
       "family": [],
       "view": false,
       "inlineStyleAttributes": 0,
@@ -4101,6 +4110,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
+        "pages/projects.js",
         "ui/shell.js"
       ],
       "frozenRisk": true,
@@ -5074,6 +5084,7 @@
         "domain/opportunity.js",
         "domain/risk.js",
         "domain/economics.js",
+        "pages/results-official.js",
         "domain/tobe-transactions.js",
         "pages/tobe.js",
         "domain/process.js"
@@ -5619,7 +5630,7 @@
         "styles.css",
         "ui-system.css"
       ],
-      "ruleOccurrences": 2,
+      "ruleOccurrences": 3,
       "runtimeConsumers": [
         "pages/diagnostic-stages.js",
         "domain/no-reask.js",
@@ -7120,7 +7131,7 @@
         "styles.css",
         "ui-system.css"
       ],
-      "ruleOccurrences": 36,
+      "ruleOccurrences": 37,
       "runtimeConsumers": [
         "core/state.js",
         "pages/diagnostic-stages.js",
@@ -7143,6 +7154,7 @@
         "pages/comparison.js",
         "pages/session-display.js",
         "domain/process.js",
+        "pages/projects.js",
         "ui/shell.js",
         "domain/internal-ai-pilot.js"
       ],
@@ -7539,6 +7551,7 @@
       "runtimeConsumers": [
         "domain/analysis-workbench.js",
         "pages/session-display.js",
+        "pages/projects.js",
         "ui/shell.js"
       ],
       "frozenRisk": true,
@@ -8796,6 +8809,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
+        "pages/results-official.js",
         "pages/session-display.js"
       ],
       "frozenRisk": true,
@@ -13138,6 +13152,7 @@
         "core/state.js",
         "ui/renderer.js",
         "domain/economics.js",
+        "pages/results-official.js",
         "pages/tobe.js",
         "pages/tobe-review.js",
         "pages/comparison.js",
@@ -13791,7 +13806,7 @@
         "styles.css",
         "ui-system.css"
       ],
-      "ruleOccurrences": 7,
+      "ruleOccurrences": 8,
       "runtimeConsumers": [
         "ui/renderer.js",
         "pages/crm-companies.js",
@@ -17170,6 +17185,7 @@
         "pages/tobe-flow.js",
         "pages/comparison.js",
         "domain/process.js",
+        "pages/projects.js",
         "domain/internal-ai-pilot.js",
         "pages/tobe-global.js"
       ],
@@ -19467,6 +19483,7 @@
           "domain/opportunity.js",
           "domain/risk.js",
           "domain/economics.js",
+          "pages/results-official.js",
           "domain/tobe-transactions.js",
           "pages/tobe.js",
           "domain/process.js"
@@ -19863,6 +19880,7 @@
           "pages/comparison.js",
           "pages/session-display.js",
           "domain/process.js",
+          "pages/projects.js",
           "ui/shell.js",
           "domain/internal-ai-pilot.js"
         ],
@@ -20096,6 +20114,7 @@
         "consumers": [
           "domain/analysis-workbench.js",
           "pages/session-display.js",
+          "pages/projects.js",
           "ui/shell.js"
         ],
         "status": "FROZEN_PROTECTED",
@@ -21105,6 +21124,7 @@
           "pages/tobe-flow.js",
           "pages/comparison.js",
           "domain/process.js",
+          "pages/projects.js",
           "domain/internal-ai-pilot.js",
           "pages/tobe-global.js"
         ],

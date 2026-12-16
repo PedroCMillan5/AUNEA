@@ -226,7 +226,8 @@ function postBind(){
   if(by('nextStage'))by('nextStage').onclick=()=>{const e=currentEng(),i=schema.flow.findIndex(x=>x.Stage_ID===e.stageId);if(typeof blockStageAdvance==='function'&&blockStageAdvance(e))return;if(i<schema.flow.length-1){e.stageId=schema.flow[i+1].Stage_ID;markDirty();render()}};
   if(by('saveRecap'))by('saveRecap').onclick=()=>{currentEng().meetingRecap=by('meetingRecap').value;markDirty('Resumen final de reunión actualizado');toast('Resumen guardado en el estudio.')};
   if(by('costScope')||by('saveCostScenario'))bindImplementationCost();
-  if(by('newScenario'))by('newScenario').onclick=createScenario;
+  if(by('scenarioDecision'))bindScenarioDecision(by('scenarioDecision'));
+  if(by('newScenario'))by('newScenario').onclick=()=>createScenario();
   if(by('compareOptions'))by('compareOptions').onclick=compareSolutionOptions;
   // Elegir una opción fija el escenario que se cotiza: el mismo índice que Cotización ya gobierna.
   document.querySelectorAll('[data-pick-option]').forEach(b=>b.onclick=()=>{
@@ -236,11 +237,10 @@ function postBind(){
     if(!result)return toast('Calcula esa opción antes de elegirla.');
     const index=[o?.optimal_scenario,...(e.scenarioResults||[])].indexOf(result);
     if(index<0)return toast('Esa opción ya no corresponde al diagnóstico vigente.');
-    e.selectedScenarioIndex=index;
     markDirty('Opción de solución elegida: '+solutionOptionLabel(option.aiId));
-    render();
+    chooseScenario(index);
   });
-  if(by('quoteScenario'))by('quoteScenario').onchange=()=>{currentEng().selectedScenarioIndex=+by('quoteScenario').value;markDirty('Escenario de cotización seleccionado');render()};
+  if(by('quoteScenario'))by('quoteScenario').onchange=()=>chooseScenario(+by('quoteScenario').value);
   if(by('printQuote'))by('printQuote').onclick=downloadQuotePdf;if(by('createProject'))by('createProject').onclick=createProjectFromEngagement;
   if(by('checkBackend'))by('checkBackend').onclick=async()=>{await checkBackend();render();toast(state.backendOnline?'Backend disponible.':'Backend no disponible en '+state.backendUrl)};
   document.querySelectorAll('[data-system-gate]').forEach(b=>b.onclick=async()=>{
@@ -332,3 +332,16 @@ function bindCrm(){
   on('[data-opportunity-study]',el=>createStudyFromOpportunity(el.dataset.opportunityStudy));
 }
 // [AUNEA-FE-SHELL-NAV-010] END
+// [AUNEA-FE-SCENARIO-SELECTION-628] START — PG14 / Cotización
+// SOURCE: DEC-050/055. INPUT: selected position. OUTPUT: stored scenario relation.
+// SIDE_EFFECTS: local save with rollback. CHANGE_RISK: HIGH.
+function chooseScenario(index){
+  const e=currentEng(),o=currentDiagnosticOutput(e);
+  const s=[o?.optimal_scenario,...(e.scenarioResults||[])][index];
+  if(!o||!scenarioIsCurrent(e,s)){render();return toast('La alternativa ya no está vigente. Revisa la implantación.');}
+  const before=e.selectedScenarioIndex;
+  e.selectedScenarioIndex=index;
+  if(!saveState('Seleccionar '+scenarioTitle(s,index)))e.selectedScenarioIndex=before;
+  render();
+}
+// [AUNEA-FE-SCENARIO-SELECTION-628] END

@@ -88,11 +88,11 @@ class RiskInput(BaseModel):
 
 class ScenarioAssumption(BaseModel):
     pain_id: str
-    future_active_hours: float | None = Field(default=None, ge=0)
-    future_wait_hours: float | None = Field(default=None, ge=0)
-    explicit_reduction_factor: float | None = Field(default=None, ge=0, le=1)
-    preventable_loss_fraction: float | None = Field(default=None, ge=0, le=1)
-    realized_cash_saving_eur_annual: float | None = Field(default=None, ge=0)
+    future_active_hours: float | None = Field(default=None, allow_inf_nan=False, ge=0)
+    future_wait_hours: float | None = Field(default=None, allow_inf_nan=False, ge=0)
+    explicit_reduction_factor: float | None = Field(default=None, allow_inf_nan=False, ge=0, le=1)
+    preventable_loss_fraction: float | None = Field(default=None, allow_inf_nan=False, ge=0, le=1)
+    realized_cash_saving_eur_annual: float | None = Field(default=None, allow_inf_nan=False, ge=0)
     # RT_SCENARIO_PAIN provenance: future-state assumptions must remain explainable.
     rationale: str | None = None
     confidence_type: str = "HYPOTHESIS"
@@ -212,6 +212,15 @@ class Recommendation(BaseModel):
 class Quote(BaseModel):
     product_id: str | None = None
     product_option_id: str | None = None
+    missing_effort: Literal["IMPLEMENTATION","AI"] | None = None
+
+    @model_serializer(mode="wrap")
+    def serialize_quote(self, handler):
+        result = handler(self)
+        if self.missing_effort is None:
+            result.pop("missing_effort", None)
+        return result
+
     one_off_eur: float = 0
     recurring_monthly_eur: float = 0
     tool_cost_monthly_eur: float = 0

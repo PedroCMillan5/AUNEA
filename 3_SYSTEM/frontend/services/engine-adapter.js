@@ -241,13 +241,18 @@ function engineGateCard(c,e){
     +savedNote+'<small>Confirma Sí o No solo cuando dispongas de fundamento. Pendiente no equivale a No.</small></div></section>';
 }
 function openEngineGateReview(){
-  const e=currentEng();if(!e)return;
-  const openedSnapshotVersion=confirmedSnapshot(e)?.version||null;
-  const body='<div class="engine-review-intro"><p><b>Decisiones técnicas del consultor — '+ENGINE_GATE_CONTRACT.length+' preguntas.</b> No son campos pendientes del cliente ni nuevas preguntas de captura.</p>'+
+  const opened=currentEng();if(!opened)return;
+  const openedSnapshotVersion=confirmedSnapshot(opened)?.version||null,openedGates=engineGateFingerprint(opened);
+  const repair=typeof invoiceUatReclosure==='function'?invoiceUatReclosure(opened):null;
+  const reviewed=repair?repair.review:opened;
+  const notice=repair?'<div class="engine-review-intro"><p><b>El cierre anterior de esta UAT omitió el rechazo de Dirección.</b></p>'+
+    '<p>Si Dirección aprueba, la factura pasa a «'+esc(repair.register)+'». Si la rechaza, vuelve a Finanzas para «'+esc(repair.validate)+'».</p>'+
+    '<p>Al confirmar, se guardará un nuevo cierre AS-IS con las dos rutas. Se conserva la versión anterior. Revisa las cinco respuestas antes de calcular.</p></div>':'';
+  const body=notice+'<div class="engine-review-intro"><p><b>Decisiones técnicas del consultor — '+ENGINE_GATE_CONTRACT.length+' preguntas.</b> No son campos pendientes del cliente ni nuevas preguntas de captura.</p>'+
     '<p><b>Cómo completarlas:</b> revisa la información recuperada, comprueba lo que falta y selecciona Sí o No únicamente cuando tengas un fundamento. AUNEA recupera los datos del AS-IS confirmado y puede proponer una respuesta, pero no la marca por ti. Una propuesta no es una respuesta confirmada.</p>'
     +'<p>Si falta información, deja la decisión pendiente. Una decisión que el consultor asuma sin evidencia capturada se conservará como criterio propio, no como hecho verificado. No se ejecutarán los motores ni se guardarán respuestas parciales como confirmadas.</p></div>'
-    +'<div class="engine-review-list">'+ENGINE_GATE_CONTRACT.map(c=>engineGateCard(c,e)).join('')+'</div>';
-  openModal('Decisiones del consultor',body,()=>{
+    +'<div class="engine-review-list">'+ENGINE_GATE_CONTRACT.map(c=>engineGateCard(c,reviewed)).join('')+'</div>';
+  openModal(repair?'Confirmar las dos rutas de aprobación':'Decisiones del consultor',body,async()=>{
     const staged={},missing=[];
     document.querySelectorAll('[data-engine-gate]').forEach(x=>{
       const key=x.dataset.engineGate;
@@ -260,10 +265,29 @@ function openEngineGateReview(){
       if(first&&typeof first.scrollIntoView==='function')first.scrollIntoView({block:'center',behavior:'smooth'});
       return;
     }
-    const current=confirmedSnapshot(e);
-    if(!current||current.version!==openedSnapshotVersion){
+    if(repair&&repair.review._sessionTimeProjection?.requestKey&&
+      repair.review._sessionTimeProjection.requestKey!==JSON.stringify(economicTimeRequest(repair.review))){
+      // El mapa de PG08 puede tener aún los tiempos del circuito sin rechazo.
+      const save=document.getElementById('modalSave');
+      save.disabled=true;
+      try{await economicTimeProjection(repair.review)}
+      catch{toast('No se pudieron actualizar los tiempos del mapa. Revisa la conexión y vuelve a confirmar.');return}
+      finally{save.disabled=false}
+      if(!save.isConnected)return;
+    }
+    let e=currentEng(),current=e&&confirmedSnapshot(e);
+    if(!current||e.id!==opened.id||current.version!==openedSnapshotVersion||engineGateFingerprint(e)!==openedGates){
       toast('El AS-IS ha cambiado desde que abriste la revisión. Ábrela de nuevo para decidir sobre el snapshot vigente.');
       closeModal();return;
+    }
+    if(repair){
+      closeModal();
+      if(!confirmInvoiceUatReclosure(e,repair))return;
+      e=currentEng();current=e&&confirmedSnapshot(e);
+      if(!current||e.id!==opened.id||current.version!==repair.preview.version||
+        captureIntegrityIssues(engagementOfRecord(e)).length){
+        toast('Revisa el nuevo cierre del AS-IS antes de calcular.');return;
+      }
     }
     // Each decision retains whether it came from a source-backed proposal,
     // a contextual review or a consultant assertion without sufficient capture evidence.
@@ -284,7 +308,7 @@ function openEngineGateReview(){
       toast('No se pudo guardar la confirmación. No se ejecutará el diagnóstico.');render();return;
     }
     closeModal();runDiagnosis();
-  },'Confirmar decisiones y calcular recomendación');
+  },repair?'Confirmar y calcular recomendación':'Confirmar decisiones y calcular recomendación');
 }
 // [AUNEA-FE-ENGINE-GATE-ASSIST-151] END
 function evidenceTypeBackend(v){return ({EV01:'MEASURED',EV02:'CLIENT_DECLARED',EV03:'AUNEA_ESTIMATE',EV04:'HYPOTHESIS',EV05:'SPECIFIC_BENCHMARK',EV06:'AUNEA_ESTIMATE',EV07:'AUNEA_ESTIMATE',MEASURED:'MEASURED',CLIENT_DECLARED:'CLIENT_DECLARED',AUNEA_ESTIMATE:'AUNEA_ESTIMATE',SPECIFIC_BENCHMARK:'SPECIFIC_BENCHMARK',HYPOTHESIS:'HYPOTHESIS'})[v]||null}
@@ -429,7 +453,9 @@ function buildBackendPayload(engagement){
   if(e.commercialScope)payload.commercial_scope={...e.commercialScope};
   return payload;
 }
-async function runDiagnosis(){const e=currentEng();if(!e)return;if(!hasConfirmedSnapshot(e))return toast('Confirma el cierre del proceso actual en Validación y cierre antes de calcular en Trabajo interno.');if(!state.backendOnline&&!(await checkBackend())){state.activePage='resultados';render();toast('Backend no conectado: no se publican resultados oficiales.');return}const gaps=canonicalMissingRequired(e);if(gaps.length){state.activePage='resultados';render();toast(`Captura incompleta: ${gaps.slice(0,5).join(', ')}`);return}const captureIssues=typeof captureIntegrityIssues==='function'?captureIntegrityIssues(engagementOfRecord(e)):[];if(captureIssues.length){state.activePage='resultados';render();toast('No se ha recalculado: '+(captureIssues[0].message||captureIssues[0].label||'hay una inconsistencia de captura pendiente.'));return}if(unresolvedEngineGates(e).length){openEngineGateReview();return}
+async function runDiagnosis(){const e=currentEng();if(!e)return;if(!hasConfirmedSnapshot(e))return toast('Confirma el cierre del proceso actual en Validación y cierre antes de calcular en Trabajo interno.');if(!state.backendOnline&&!(await checkBackend())){state.activePage='resultados';render();toast('Backend no conectado: no se publican resultados oficiales.');return}const gaps=canonicalMissingRequired(e);if(gaps.length){state.activePage='resultados';render();toast(`Captura incompleta: ${gaps.slice(0,5).join(', ')}`);return}const captureIssues=typeof captureIntegrityIssues==='function'?captureIntegrityIssues(engagementOfRecord(e)):[];if(captureIssues.length){
+    if(typeof invoiceUatReclosure==='function'&&invoiceUatReclosure(e))return openEngineGateReview();
+    state.activePage='resultados';render();toast('No se ha recalculado: '+(captureIssues[0].message||captureIssues[0].label||'hay una inconsistencia de captura pendiente.'));return}if(unresolvedEngineGates(e).length){openEngineGateReview();return}
   const sourceSnapshot=confirmedSnapshot(e);
   if(!sourceSnapshot)return toast('El AS-IS debe estar confirmado antes de calcular.');
   // Both the AS-IS and the consultant's five-decision bundle must remain the

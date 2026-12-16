@@ -92,11 +92,71 @@ test('single UAT loads complete, traverses PG01-PG09 and hands off to internal w
  const saved=w.localStorage.getItem('aunea_internal_v1');
  assert.ok(saved,'single UAT must persist');
  const reloaded=buildRuntime(saved);
+ // The fixture omits boot.js. Exercise its real migrations on both the current
+ // shape and old UAT metadata while keeping PG09's sealed record untouched.
+ const seal=reloaded.run('JSON.stringify(confirmedSnapshot(currentEng()))');
+ reloaded.run('migrateLoadedState()');
+ assert.ok(reloaded.run('hasConfirmedSnapshot(currentEng())'));
+ reloaded.run("currentEng().answerDetails.DF074__step=currentEng().processSteps[4].id;currentEng().frictions[0].frequency.period='case';migrateLoadedState()");
+ assert.equal(reloaded.run('JSON.stringify(confirmedSnapshot(currentEng()))'),seal);
+ assert.ok(reloaded.run('allProcessLayersConfirmed(currentEng())'));
+ assert.equal(reloaded.run('currentEng().economicInputs[0].annual_active_hours'),null);
+
  assert.equal(reloaded.run("state.engagements.filter(e=>e.id.startsWith('UAT3-CASE-')).length"),1);
  assert.equal(reloaded.run("state.engagements.find(e=>e.id.startsWith('UAT3-CASE-')).confirmedAsIs"),true);
  assert.deepEqual(errors.filter(x=>/TypeError|ReferenceError|SyntaxError/.test(x)),[],'runtime console errors: '+errors.join(' / '));
  dom.window.close();reloaded.dom.window.close();
 });
+test('PG10 recupera el rechazo ausente de un cierre UAT antiguo solo al confirmar y usa la nueva versión',async()=>{
+ const {dom,w,run}=buildRuntime();
+ try{
+  await run('loadSingleUat()');
+  run("state.activePage='diagnostico';currentEng().stageId='S09';render()");
+  w.document.querySelector('[data-confirm-df017-final]').click();
+  w.document.getElementById('confirmClosingAsIs').click();
+  // El cierre antiguo omitía el rechazo. Al arrancar, solo el mapa editable se reparaba.
+  const prior=run(`(()=>{
+    const e=currentEng(),old=recoveryClone(confirmedSnapshot(e));
+    for(const row of [old,e]){
+      row.processSteps[4].exception_path=null;row.processSteps[4]._ui.has_decision=false;
+    }
+    e.confirmedSnapshots=[old];
+    e.engineGates=Object.fromEntries(ENGINE_GATE_CONTRACT.map(c=>[c.key,c.key==='existing_tool_can_close'?'YES':'NO']));
+    e.engineGateReview={snapshotVersion:old.version,decisions:Object.fromEntries(ENGINE_GATE_CONTRACT.map(c=>[c.key,{answer:e.engineGates[c.key]}]))};
+    reconcileLoadedUat3InvoiceFlow();
+    persistRecoverySnapshot('fixture UAT antigua');
+    state.backendOnline=true;state.activePage='resultados';render();
+    return JSON.stringify(old);
+  })()`);
+  assert.equal(run("invoiceUatReclosure({...currentEng(),uatProvenance:null})"),null);
+  assert.match(run('captureIntegrityIssues(engagementOfRecord(currentEng()))[0].message'),/Aprobación y necesita destino en ambas rutas/);
+  const payloads=[];
+  w.fetch=async (url,options)=>{
+    if(String(url).endsWith('/v1/diagnostic/coverage'))payloads.push(JSON.parse(options.body));
+    return {ok:false,text:async()=>'Fin de la prueba de entrega al motor'};
+  };
+  const button=()=>w.document.getElementById('runDiag');
+  assert.equal(button().textContent,'Calcular recomendación oficial');
+  button().click();
+  assert.match(w.document.getElementById('modalRoot').textContent,/vuelve a Finanzas/);
+  w.document.getElementById('modalCancel').click();
+  assert.equal(run('JSON.stringify(confirmedSnapshot(currentEng()))'),prior);
+  assert.equal(payloads.length,0);
+  button().click();
+  w.document.getElementById('modalSave').click();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(payloads.length,1);
+  const steps=payloads[0].questionnaire_answers._process_steps;
+  assert.equal(steps[4].exception_path.destination_step,steps[1].id);
+  assert.equal(steps[4].normal_next_step,steps[5].id);
+  const saved=JSON.parse(w.localStorage.getItem('aunea_internal_v1')).engagements[0];
+  assert.equal(saved.confirmedSnapshots.length,2);
+  assert.equal(JSON.stringify(saved.confirmedSnapshots[0]),prior);
+  assert.equal(saved.engineGateReview.snapshotVersion,saved.confirmedSnapshots[1].version);
+  assert.equal(run('invoiceUatReclosure(currentEng())'),null);
+ }finally{dom.window.close()}
+});
+
 test('PG09 blocks cross-layer source conflicts and stale time projections',async()=>{
  const {w,dom,run}=buildRuntime();
  run("state.activePage='uat';render()");
