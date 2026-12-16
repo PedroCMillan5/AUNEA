@@ -150,10 +150,10 @@ const CATALOGO=[
   endpoints:['POST /v1/diagnostic/pain-candidates','POST /v1/diagnostic/risk-candidates',
              'POST /v1/diagnostic/asis-analysis']},
  {n:'Decir que falta para poder cerrar',
-  necesita:'la captura en curso',produce:'la lista de campos obligatorios pendientes',
+  necesita:'la captura en curso',
+  produce:'la lista de campos obligatorios pendientes. Responde «esta respondido», no «la respuesta sirve para calcular»: esa segunda pregunta la contestan los motores, y el panel de cobertura la enseña desde el cierre de D1b',
   endpoints:['POST /v1/diagnostic/coverage'],
-  funciones:['engagementCompletion','completionBlockers','completionEngineGates'],
-  falta:'declara «cubierto» cuando el campo existe, aunque no lleve una medicion usable (defecto D3)'},
+  funciones:['engagementCompletion','completionBlockers','completionEngineGates']},
  {n:'Enseñar al cliente lo que se esta capturando, en vivo',
   necesita:'la sesion abierta',produce:'una ventana aparte, sin la consola interna',
   funciones:['buildSessionSnapshot','publishSessionSnapshot']},
@@ -171,7 +171,7 @@ const CATALOGO=[
  {n:'Poner numero al coste del proceso actual',
   necesita:'tiempos por paso y tarifas por actor',produce:'horas activas, espera, retrabajo y valor de capacidad',
   funciones:['economicBuilder','econAnnualTimeControl'],
-  falta:'el motor de economia no puede anualizar: se declara PARTIAL y nombra IN-E-02 e IN-E-04 como lo que le falta, con las cuatro cifras en null (no en cero). El panel ya lo dice desde el cierre de D1b. Lo que falta es el dato: el expediente no declara una medicion anualizable de trabajo activo ni de espera. Medido en Chromium con el expediente de facturas'},
+  falta:'el motor de economia no puede anualizar: se declara PARTIAL y nombra IN-E-02 e IN-E-04 como lo que le falta, con las cuatro cifras en null (no en cero). El panel ya lo dice desde el cierre de D1b. Lo que falta es el dato: el expediente no declara una medicion anualizable de trabajo activo ni de espera. Medido en Chromium con el expediente de facturas. La cifra informativa del mapa de proceso si se ensena, marcada como tal, desde el cierre de D13'},
  {n:'Proyectar y reconciliar tiempos',
   necesita:'tiempos del paso y del ciclo',produce:'proyeccion anual y aviso cuando paso y ciclo no cuadran',
   endpoints:['POST /v1/diagnostic/time-projection','POST /v1/diagnostic/time-reconciliation']},
@@ -197,7 +197,8 @@ const CATALOGO=[
  {n:'Revisar las intervenciones propuestas',
   necesita:'intervenciones sobre el AS-IS',produce:'revision y reconciliacion de lo propuesto',
   endpoints:['POST /v1/diagnostic/interventions/review',
-             'POST /v1/diagnostic/interventions/reconcile-review']},
+             'POST /v1/diagnostic/interventions/reconcile-review'],
+  deliberada:'PG11 ya reconcilia las propuestas por su cuenta (internal-ai-pilot.js 518-557, con su estado INCOMPATIBLE que la vista global lee en internal-ai-global-quality.js 137), y los dos endpoints estan marcados en su propio contrato como review-only, «NOT official PG14», sin escritura ni publicacion (api.py 300-320). Enchufarlos seria un segundo camino en paralelo para algo que ya se hace'},
  {n:'Comparar como funciona hoy y como funcionaria',
   necesita:'AS-IS sellado y TO-BE revisado',produce:'el mismo mapa con los cambios encima, y que cambia en cada actividad',
   rutas:['comparacion'],funciones:['tobeComparisonDetail'],
@@ -207,12 +208,12 @@ const CATALOGO=[
  {n:'Contrastar tres escenarios',
   necesita:'el diagnostico calculado',produce:'sin IA, asistida y con agente, con su cobertura y su riesgo',
   rutas:['escenarios'],endpoints:['POST /v1/scenarios/compare'],
-  falta:'las tres dan el mismo precio: el catalogo no distingue por nivel de IA. Regla de negocio tuya (defecto D11)'},
+  falta:'las tres siguen dando el mismo precio porque el catalogo precia por nivel funcional y no por grado de IA; la pantalla ya explica por que y a que nivel, y donde se estiman las jornadas. Lo que queda es del catalogo de precios, no de la pantalla (defecto D6, cerrado con rectificacion: no faltaba ninguna regla)'},
  {n:'Presentar lo que el motor recomienda y su precio',
   necesita:'un escenario elegido',produce:'la recomendacion y el importe autorizado',
   rutas:['recomendacion'],funciones:['diagnosisRecommendationHtml'],
   endpoints:['POST /v1/engagements/{engagement_id}/implementation-cost'],
-  falta:'cuando Pricing bloquea el precio da doce razones concretas y la pantalla no enseña ninguna (defecto D5)'},
+  nota:'cuando Pricing bloquea el precio, la pantalla ensena el motivo que da el motor (D4, cerrado 2026-12-15)'},
  {n:'Firmar la revision humana',
   necesita:'diagnostico, escenario y TO-BE de la misma version',
   produce:'la unica firma que autoriza enseñar algo al cliente',
@@ -258,7 +259,7 @@ const CATALOGO=[
  {n:'Guardar una copia de seguridad cifrada antes de conciliar',
   necesita:'un expediente cargado',produce:'una copia cifrada que el servidor guarda sin poder leerla',
   endpoints:['POST /v1/recovery/copies','GET /v1/recovery/copies/{locator}'],
-  falta:'si se pierde el fichero .auneastudy la copia es irrecuperable: el servidor no tiene la clave y no hay reinicio de contraseña'},
+  nota:'perder el fichero .auneastudy deja la copia subida sin forma de descifrarse, y el panel ya lo avisa con el respaldo JSON como red (bloque 730)'},
  {n:'Comprobar el estado del sistema',
   necesita:'nada',produce:'version del backend y del paquete de reglas',
   rutas:['admin'],endpoints:['GET /health']},
@@ -316,9 +317,11 @@ function estadoDe(f){
   const sinPuerta=eps.length&&eps.every(e=>!e.puerta)&&!(f.rutas||[]).length;
   // Si ademas hay nota escrita, se conserva: «sin puerta» a secas pierde el matiz de que
   // el endpoint esta verificado y funcionando, que es justo lo que duele.
-  if(sinPuerta)return ['sin puerta','ninguna pantalla lo llama'+(f.falta?' — '+f.falta:'')];
+  if(sinPuerta)return f.deliberada
+    ?['sin puerta','ninguna pantalla lo llama, y es deliberado — '+f.deliberada]
+    :['sin puerta','ninguna pantalla lo llama'+(f.falta?' — '+f.falta:'')];
   if(f.falta)return ['parcial',f.falta];
-  return ['completa',''];
+  return ['completa',f.nota||''];
 }
 function donde(f){
   const r=(f.rutas||[]).map(x=>etiqueta.get(x)).filter(Boolean);
@@ -378,7 +381,8 @@ D+='construido y no se puede usar.\n\n';
 for(const x of CATALOGO){
   if(x.g){D+=`\n## ${x.g}\n\n| Funcionalidad | Que necesita | Que produce | Donde se usa | Lo ejecuta | Estado | Protegida |\n|---|---|---|---|---|---|---|\n`;continue;}
   const f=filas.find(y=>y.n===x.n),[e,por]=f.estado;
-  const marca=e==='completa'?'completa':e==='parcial'?`**a medias** — ${por}`:`**sin puerta** — ${por}`;
+  const marca=e==='completa'?(por?`completa — ${por}`:'completa'):
+    e==='parcial'?`**a medias** — ${por}`:`**sin puerta** — ${por}`;
   D+=`| **${f.n}** | ${f.necesita} | ${f.produce} | ${donde(f)} | ${ejecuta(f)} | ${marca} | ${protegida(f)} |\n`;
 }
 
@@ -391,11 +395,18 @@ D+='\n## Lo que se puede romper sin que nadie se entere\n\n';
 
 D+='\n## Lo que hay que hacer, salido de la columna de estado\n\n';
 for(const e of ['sin puerta','parcial']){
-  const g=filas.filter(x=>x.estado[0]===e); if(!g.length)continue;
+  const g=filas.filter(x=>x.estado[0]===e&&!x.deliberada); if(!g.length)continue;
   D+=`\n### ${e==='sin puerta'?'Construido y sin puerta':'A medias'} · ${g.length}\n\n`;
   g.forEach(f=>{D+=`- **${f.n}** — ${f.estado[1]}\n`;});
 }
+{
+  const d=filas.filter(x=>x.deliberada);
+  if(d.length){
+    D+=`\n### No se enchufa, y es una decision tomada · ${d.length}\n\n`;
+    d.forEach(f=>{D+=`- **${f.n}** — ${f.deliberada}\n`;});
+  }
+}
 
-fs.writeFileSync(path.join(RAIZ,'docs/AUNEA_FUNCIONALIDADES.md'),D);
+fs.writeFileSync(process.env.AUNEA_FUNCIONALIDADES_OUT||path.join(RAIZ,'docs/AUNEA_FUNCIONALIDADES.md'),D);
 console.log(`funcionalidades: ${filas.length} | completas: ${cuenta('completa')} | a medias: ${cuenta('parcial')} | sin puerta: ${cuenta('sin puerta')}`);
 console.log(`cubren ${vistas.rutas.size} rutas, ${vistas.endpoints.size} endpoints y ${vistas.transiciones.size} transiciones`);

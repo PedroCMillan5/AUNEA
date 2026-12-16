@@ -255,7 +255,12 @@ vuelve a sondear.
 Prueba: `tests/escenarios-sin-motor.test.cjs`, bloque `AUNEA-UAT-SCENARIOS-NO-ENGINE-670`.
 Quitar cualquiera de las dos mitades la hace fallar, comprobado por separado.
 
-### D6 · Las tres opciones cuestan lo mismo
+### ~~D6 · Las tres opciones cuestan lo mismo~~ · CERRADO 2026-12-15, con rectificación
+
+> La tabla que sigue es **la observación original y sus cifras eran mías y estaban mal**: los
+> productos reales son `PROD-S-GEN` y hoy las tres están bloqueadas. La medición buena, y la
+> rectificación de que no faltaba ninguna regla, están más abajo en esta misma ficha.
+
 
 **Qué falla.** Medido con el motor real, caso de facturas:
 
@@ -453,9 +458,15 @@ Y tres cosas que sólo aparecieron al recorrerlo con el motor de verdad:
   implementation contract», «Resolve remaining TBDs…»). No los traduzco: son texto que escribe
   el motor, no un catálogo, y esta superficie es interna. Queda apuntado.
 
-**Sigue sin puerta una**: la revisión de intervenciones. Es delicada porque PG11 ya reconcilia
-intervenciones en el frontend, así que enchufarla a ciegas podría duplicar o contradecir lo que
-ya hace.
+**La que sigue sin puerta, la revisión de intervenciones, pasa a ser una decisión tomada, no un
+pendiente (2026-12-16).** Medido antes de decidirlo: PG11 ya reconcilia las propuestas por su
+cuenta en `domain/internal-ai-pilot.js:518-557`, con su propio estado `INCOMPATIBLE` que la vista
+global lee en `domain/internal-ai-global-quality.js:137`; y los dos endpoints del servidor están
+marcados en su propio contrato como *review-only*, «NOT official PG14», sin escritura y sin
+publicación (`aunea_backend/api.py:300-320`). Enchufarlos sería un segundo camino en paralelo
+para algo que ya se hace, que es justo lo que la regla de no sobrearquitectar prohíbe. El
+catálogo lo registra en su propio apartado, fuera de la lista de trabajo pendiente, para que no
+quede como un pendiente eterno.
 
 
 El 49 %. La más llamativa: el **System Builder**, que ya convierte una especificación de
