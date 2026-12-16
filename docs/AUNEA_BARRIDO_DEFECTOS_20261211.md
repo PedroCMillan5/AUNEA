@@ -646,6 +646,20 @@ como laguna y no lo era.
 **no** se explica un hueco cuando el importe sí está calculado. Dos mutaciones, cada una mata sólo
 su prueba. Frontend 1190/1190. Medido en Chromium contra el motor real, cero errores de JavaScript.
 
+### D22 · La puerta F0 lleva el número de módulos a mano y caduca sola — CERRADO 2026-12-16
+
+**Encontrado porque me falló a mí.** El trabajo de D3/D12 dejó `inventory` en rojo: la puerta
+exigía `runtimeModules !== 50` cuando el manifiesto tiene **52**. Mi cambio no añadió ni quitó
+módulos; el número llevaba caducado desde que se añadieron dos.
+
+Es la misma enfermedad que D12: **un número duplicado en un segundo sitio**. Ya lo había tocado
+una vez, cuando exigía 46 y había 50, y lo subí a 50 a mano: un parche que garantizaba volver a
+caducar. La puerta deriva ahora el número del propio manifiesto, que es la única fuente, así que
+añadir un módulo no vuelve a romperla y seguir sin registrarlo sí.
+
+Comprobado aquí con la misma expresión que ejecuta CI: 52 módulos, 52 en el manifiesto, 9 páginas
+congeladas, 0 errores, puerta en verde.
+
 ## Lo que el barrido comprobó y está bien
 
 Conviene decirlo, porque la lista de arriba no da esa impresión:
