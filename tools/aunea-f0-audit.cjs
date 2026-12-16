@@ -43,7 +43,7 @@ for(const line of index.split(/\r?\n/)){
 }
 const warnings=[],errors=[];
 if(scripts.length!==manifest.length||scripts.some((s,i)=>s!==manifest[i].path))errors.push('index.html / module-manifest.json load-order mismatch');
-if(!manifest.every((m,i)=>m.order===i+1))errors.push('manifest order not contiguous');
+if(manifest.some(m=>'order' in m))errors.push('manifest carries the retired `order` field');
 const moduleRows=manifest.map(m=>{
   const p='3_SYSTEM/frontend/'+m.path;
   if(!byPath.has(p)){errors.push('missing manifest module: '+p);return {path:p,layer:m.layer,missing:true};}

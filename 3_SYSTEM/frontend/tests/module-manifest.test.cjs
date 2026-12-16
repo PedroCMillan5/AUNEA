@@ -70,7 +70,12 @@ test('module filenames carry no version suffix', () => {
 });
 
 test('manifest order values are contiguous and start at 1', () => {
-  assert.deepEqual(modules.map(m => m.order), modules.map((_, i) => i + 1));
+  // 2026-12-16: el campo `order` se retira. Solo existia para comprobarse contra su propio
+  // indice, no lo leia nadie mas, y obligaba a renumerar los modulos posteriores en cada
+  // insercion: un cambio de una linea se convertia en un diff de nueve. El orden es la
+  // posicion en el array, y el contrato real lo fija la prueba de index.html de aqui arriba.
+  assert.deepEqual(modules.filter(m => 'order' in m), [],
+    'module-manifest.json ya no lleva `order`: el orden es la posicion en el array');
 });
 
 test('internal-work event registration is separated from views and loaded before boot',()=>{
@@ -161,5 +166,56 @@ test('F5 audit: no duplicate same-file function declarations can silently shadow
   }
   assert.deepEqual(violations,[],violations.join(String.fromCharCode(10)));
 });
+
+// [AUNEA-FE-SHELL-ORDER-GUARD-737] START
+// El mapa `pages` de ui/shell.js es un const de modulo: sus valores se resuelven cuando shell.js
+// se carga, no cuando se pulsa la ruta. Un modulo que define una de esas funciones y se registra
+// DESPUES de shell.js deja la aplicacion en blanco («entregaPage is not defined» → «pages is not
+// defined» → 0 caracteres). Nada lo documentaba y ningun control lo verificaba: al registrar un
+// modulo de juguete al final del orden, los dos controles pasaron igual. Medido el 11/12.
+// La regla no es «antes del shell» a secas: las rutas escritas como metodo, pasos(){...}, se
+// resuelven al llamarlas, y por eso hay modulos de pages despues del shell que funcionan.
+test('toda funcion referenciada por valor en el mapa pages se carga antes de ui/shell.js', () => {
+  const shell = fs.readFileSync(path.join(root, 'ui/shell.js'), 'utf8');
+  const abre = shell.indexOf('const pages={');
+  assert.notEqual(abre, -1, 'ui/shell.js ya no declara el mapa pages: revisar esta guarda');
+  const cierra = shell.indexOf('\n};', abre);
+  assert.notEqual(cierra, -1, 'no se encuentra el cierre del mapa pages');
+  const literal = shell.slice(abre + 'const pages={'.length, cierra);
+  // clave:identificador. Deja fuera a proposito las claves escritas como metodo.
+  const porValor = [...literal.matchAll(/(?:^|[,{\s])([a-zA-Z]\w*)\s*:\s*([A-Za-z_$][\w$]*)\s*(?=[,\n}])/g)]
+    .map(m => ({ ruta: m[1], fn: m[2] }));
+  assert.ok(porValor.length >= 10,
+    `el extractor solo ve ${porValor.length} rutas por valor: el formato del mapa ha cambiado`);
+
+  const posicion = new Map(modules.map((m, i) => [m.path, i]));
+  const posShell = posicion.get('ui/shell.js');
+  assert.equal(typeof posShell, 'number', 'ui/shell.js no esta en el manifiesto');
+
+  // Donde se define cada funcion, buscado en los propios modulos declarados.
+  const define = new Map();
+  for (const m of modules) {
+    const code = fs.readFileSync(path.join(root, m.path), 'utf8');
+    for (const d of code.matchAll(/^\s*(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/gm))
+      // El propio shell define algunas (homePage, studiesPage): valen si estan antes del literal.
+      if (!define.has(d[1])) define.set(d[1], { ruta: m.path, pos: d.index });
+  }
+
+  const problemas = [];
+  for (const { ruta, fn } of porValor) {
+    const donde = define.get(fn);
+    if (!donde) { problemas.push(`${ruta}: ${fn}() no lo define ningun modulo del manifiesto`); continue; }
+    if (donde.ruta === 'ui/shell.js') {
+      if (donde.pos > abre)
+        problemas.push(`${ruta}: ${fn}() se declara en ui/shell.js DESPUES del mapa pages`);
+      continue;
+    }
+    if (posicion.get(donde.ruta) > posShell)
+      problemas.push(`${ruta}: ${fn}() vive en ${donde.ruta}, que se carga DESPUES de ui/shell.js; ` +
+        'el mapa pages se evaluaria con la funcion sin definir y la aplicacion arrancaria en blanco');
+  }
+  assert.deepEqual(problemas, [], problemas.join(String.fromCharCode(10)));
+});
+// [AUNEA-FE-SHELL-ORDER-GUARD-737] END
 
 // [AUNEA-UAT-MODULE-MANIFEST-010] END

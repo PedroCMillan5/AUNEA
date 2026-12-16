@@ -122,7 +122,7 @@ cliente**: «cubre 544 de 848 horas y 3 de 6 actividades».
 no se llena enseñando una cifra orientativa, sino declarando horas anuales por rol. El bloque
 lleva al sitio donde se declara (etapa S07, `data-stage-nav`).
 
-### D3 · Registrar un módulo en el sitio equivocado deja la aplicación en blanco, y los controles lo aprueban
+### D3 · ~~Registrar un módulo en el sitio equivocado deja la aplicación en blanco, y los controles lo aprueban~~ · CERRADO 2026-12-16
 
 **Qué falla.** Añadir una página nueva son seis apuntes declarativos. Uno de ellos tiene
 una condición de orden que **nada documenta y ningún control verifica**: el módulo tiene
@@ -141,7 +141,29 @@ errores**.
 El coste real es bajo —6 ficheros, 5 de ellos de una línea— pero hay una trampa que
 rompe todo y que los controles no ven.
 
-**Depende de:** código (un control que lo verifique) y documentación.
+**Depende de:** código (un control que lo verifique) y documentación. ✅ **Las dos cosas, hechas.**
+
+> **CERRADO 2026-12-16.** La regla real no era «antes del shell» a secas, y eso importa: el mapa
+> `pages` es un `const` de módulo, así que una ruta escrita **por valor** (`ruta:miPagina`) se
+> resuelve al cargar `ui/shell.js`, mientras que una escrita **como método**
+> (`ruta(){return miPagina()}`) se resuelve al llamarla. Por eso hay dos módulos de `pages`
+> cargados *después* del shell que funcionan sin problema, y por eso una regla escrita como
+> «siempre antes del shell» habría sido falsa.
+>
+> El control existe ahora: bloque `AUNEA-FE-SHELL-ORDER-GUARD-737`, en
+> `tests/module-manifest.test.cjs`. Extrae del propio `ui/shell.js` las 14 rutas referenciadas por
+> valor, busca en qué módulo se define cada función y exige que ese módulo venga antes del shell
+> en el manifiesto; si la define el propio shell, que esté antes del literal. El mensaje nombra la
+> ruta, la función, el fichero y qué pasaría.
+>
+> **Reproducido para comprobar que muerde.** Registré otra vez el módulo de juguete después del
+> shell: los **12 controles previos del manifiesto siguen pasando** y sólo la guarda nueva lo caza,
+> con el mensaje *«entrega: entregaPage() vive en pages/entrega-juguete.js, que se carga DESPUÉS de
+> ui/shell.js; el mapa pages se evaluaría con la función sin definir y la aplicación arrancaría en
+> blanco»*. Es exactamente el hueco que esta ficha describía.
+>
+> La documentación va en el `note` del propio `module-manifest.json`, que es lo que abre quien
+> añade un módulo: los seis puntos de registro y la trampa, con el nombre de la guarda.
 
 ---
 
@@ -482,11 +504,19 @@ llama~~. El módulo de entrega al cliente que pediste está en buena parte const
 con el expediente de facturas: **10 decisiones de componente, 14 tareas y un prompt de 3.455
 caracteres**. Las cifras buenas son las de abajo.
 
-### D12 · Insertar un módulo renumera ocho posteriores
+### D12 · ~~Insertar un módulo renumera ocho posteriores~~ · CERRADO 2026-12-16
 
 Medido al registrar el módulo de juguete delante del shell: el manifiesto renumeró **8
 módulos** que vienen detrás. No rompe nada, pero convierte un cambio de una línea en un
 diff ruidoso.
+
+> **CERRADO 2026-12-16.** El campo `order` se ha retirado de los 52 módulos. Al medir sus
+> consumidores resultó que **sólo existía para comprobarse contra su propio índice**: una aserción
+> en `module-manifest.test.cjs` y una línea en `tools/aunea-f0-audit.cjs`, las dos verificando que
+> `order === i+1`. No lo leía nada más. El orden siempre ha sido la posición en el array, y el
+> contrato real lo fija la prueba que compara `index.html` contra la lista. Insertar un módulo es
+> ahora una línea en cada sitio, sin renumerar nada. Las dos comprobaciones se han invertido: ahora
+> fallan si el campo reaparece.
 
 ### D13 · El retorno de la inversión sale vacío · EXPLICADO 2026-12-15
 
