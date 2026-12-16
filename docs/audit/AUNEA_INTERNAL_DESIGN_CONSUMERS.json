@@ -1815,7 +1815,7 @@
       "path": "pages/results.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-RESULTS-VIEW-010",
-      "lines": 611,
+      "lines": 621,
       "family": [
         "Resultados / PG10"
       ],
@@ -1914,7 +1914,7 @@
       "path": "pages/results-analysis.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PG10-ANALYSIS-UX-166",
-      "lines": 190,
+      "lines": 209,
       "family": [
         "Resultados / PG10"
       ],
