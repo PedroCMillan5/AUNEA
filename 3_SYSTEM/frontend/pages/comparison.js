@@ -245,8 +245,9 @@ function tobeComparisonPage(){
   const e=currentEng(),snap=typeof confirmedSnapshot==='function'?confirmedSnapshot(e):null,p=latestTobe(e);
   if(!snap||!p||!['REVIEWED','APPROVED_FOR_CLIENT','PUBLISHED'].includes(p.status))
     return pageTop('AS-IS vs TO-BE','La comparación reutiliza las fuentes versionadas; no captura datos nuevos.',
-      '<button class="btn" data-page="tobe">Volver a TO-BE</button>')+
-      auneaEmptyState('TO-BE revisado requerido','La comparación se habilita cuando el TO-BE ha pasado revisión humana.');
+      trabajoInternoFaltaBoton(e)||'<button class="btn" data-page="tobe">Volver a TO-BE</button>')+
+      auneaEmptyState('Falta un paso antes de poder comparar',
+        trabajoInternoFaltaTexto(e)||'La comparación se habilita cuando el TO-BE ha pasado revisión humana.');
   const source=tobeProposalSnapshot(e,p);
   if(!source)return pageTop('AS-IS vs TO-BE','No se encuentra el AS-IS de origen.',
     '<button class="btn" data-page="tobe">Volver a TO-BE</button>')+

@@ -5,8 +5,13 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'..');
 const code=fs.readFileSync(path.join(root,'pages/comparison.js'),'utf8');
-const timing=fs.readFileSync(path.join(root,'domain/tobe-model.js'),'utf8')
+const tobeModel=fs.readFileSync(path.join(root,'domain/tobe-model.js'),'utf8');
+const timing=tobeModel
   .match(/\/\/ \[AUNEA-FE-PG11-TIME-COMPARISON-600\] START[\s\S]*?\/\/ \[AUNEA-FE-PG11-TIME-COMPARISON-600\] END/)[0];
+// 16/12: la puerta de PG12 nombra ahora el primer eslabon que falta, asi que este runtime aislado
+// tiene que cargar tambien a su dueno. Sin el, la pagina fallaba con «no esta definido».
+const primerFalta=tobeModel
+  .match(/\/\/ \[AUNEA-FE-GATE-FIRST-MISSING-738\] START[\s\S]*?\/\/ \[AUNEA-FE-GATE-FIRST-MISSING-738\] END/)[0];
 const process=fs.readFileSync(path.join(root,'domain/process.js'),'utf8');
 // Load the real shared semantic owner in the isolated PG12 runtime harness.
 const semanticCore=fs.readFileSync(path.join(root,'core/state.js'),'utf8');
@@ -102,7 +107,7 @@ function harness(){
     auneaEmptyState:()=>'<p>Esperando revisión</p>',
     state:{activePage:'comparacion'}
   };
-  const api=vm.runInNewContext(semanticBlock+'\n'+regionBlock+'\n'+disclosureBlock+'\n'+modeBlock+'\n'+dataBlock+'\n'+timing+'\n'+code+
+  const api=vm.runInNewContext(semanticBlock+'\n'+regionBlock+'\n'+disclosureBlock+'\n'+modeBlock+'\n'+dataBlock+'\n'+timing+'\n'+primerFalta+'\n'+code+
     ';({pg12OverlayModel,pg12OverlayHtml,pg12ComparisonCounters,pg12CountAuditHtml,pg12OriginalSignals,tobeComparisonPage})',context);
   return {api,proposal,engagement,nativeCalls,context};
 }
@@ -174,7 +179,10 @@ test('PG12 blocks comparison until human review',()=>{
   const {api,proposal}=harness();
   proposal.status='DRAFT';
   assert.doesNotMatch(api.tobeComparisonPage(),/class="process-graph-board"/);
-  assert.match(api.tobeComparisonPage(),/Esperando revisión/);
+  // 16/12: la puerta nombra ahora el primer eslabon que falta en vez de un texto unico. En este
+  // runtime aislado auneaEmptyState es un sustituto, asi que lo que se puede comprobar aqui es el
+  // boton, que es la sustancia: la puerta apunta al paso que de verdad falta, no al TO-BE.
+  assert.match(api.tobeComparisonPage(),/data-page="diagnostico">Ir al diagnóstico/);
 });
 test('PG12 counters are exclusive and respond to real transformation/added-step changes',()=>{
   const {api,proposal,engagement}=harness();

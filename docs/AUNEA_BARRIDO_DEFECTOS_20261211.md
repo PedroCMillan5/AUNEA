@@ -340,7 +340,7 @@ están bloqueadas**, no una provisional.
 comparación envía siempre `null`. Resulta ser el único valor que el motor aceptaría para una
 alternativa, así que no causa daño, pero es un campo vestigial. Queda apuntado, no tocado.
 
-### D7 · El mensaje de puerta nombra la última condición, no la primera que falta
+### ~~D7 · El mensaje de puerta nombra la última condición, no la primera que falta~~ · CERRADO 2026-12-16
 
 **Qué falla.** Comparación da **el mismo mensaje en los cinco estados previos**
 —«El TO-BE revisado es necesario»— incluso cuando **no hay ningún proceso capturado**.
@@ -352,7 +352,15 @@ causas distintas. Sólo el TO-BE distingue cuatro situaciones.
 
 **Depende de:** código.
 
-### D8 · Sin diagnóstico vigente, Escenarios deja explorar y lo advierte sólo en el subtítulo
+**Cerrado 2026-12-16.** Un solo lector, `trabajoInternoPrimerFalta`
+(`domain/tobe-model.js`, bloque `AUNEA-FE-GATE-FIRST-MISSING-738`), devuelve **la primera**
+condición que falta de las cinco, con su frase y un botón que lleva a resolverla. Lo consumen
+Comparación, Revisión humana, Modo Resultados y Decisión e implementación, que antes repetían
+el mismo mensaje en los cinco estados. Sin proceso capturado ya dice «No hay ningún paso
+capturado todavía. Captura el proceso en el diagnóstico de 90 minutos.» Acreditado por
+`tests/puertas-primer-eslabon.test.cjs`, 5 pruebas, con un `bootRuntime()` por estado.
+
+### ~~D8 · Sin diagnóstico vigente, Escenarios deja explorar y lo advierte sólo en el subtítulo~~ · CERRADO 2026-12-16
 
 > **Rectificación.** Escribí primero que en este estado el TO-BE y Escenarios pintaban
 > 5,2 y 4,5 mil caracteres «sin un solo mensaje de puerta». Lo medí después y **era
@@ -369,6 +377,12 @@ es correcta; el problema es que es una línea pequeña debajo del título, no un
 **Cómo reproducirlo.** Confirma el AS-IS, no calcules el diagnóstico, abre Escenarios.
 
 **Depende de:** código.
+
+**Cerrado 2026-12-16.** La advertencia deja de ser una línea pequeña bajo el título: ahora es
+un aviso visible encima del contenido explorable —«Esto todavía no es la comparación de
+escenarios»— que dice que sin diagnóstico calculado no hay cobertura, ni riesgo residual, ni
+precio, y que lo de debajo son puntos del AS-IS, no alternativas valoradas. El botón pasa a
+ser primario, «Calcular el diagnóstico». Bloque `AUNEA-FE-SCENARIOS-GATE-739`.
 
 ### ~~D9 · La aplicación no dice qué versión es~~ · CERRADO EN PARTE 2026-12-15
 

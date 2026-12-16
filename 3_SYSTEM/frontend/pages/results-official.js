@@ -174,8 +174,19 @@ function scenariosPage(){
   const e=currentEng();
   if(!e)return noOfficial('Escenarios','Se necesita una recomendación óptima calculada antes de comparar alternativas.');
   const o=currentDiagnosticOutput(e);
+  // [AUNEA-FE-SCENARIOS-GATE-739] START
+  // Sin diagnóstico vigente esta página pintaba 4.568 caracteres explorables y el aviso iba en el
+  // subtítulo: una línea pequeña bajo el título, no una puerta, así que la pantalla parecía
+  // completa. El contenido sí es legítimo —sale del snapshot confirmado— y por eso no se retira:
+  // lo que faltaba era decir arriba, y sin poder pasarlo por alto, que nada de esto es la
+  // comparación oficial. Medido el 11/12 (D8).
   if(!o)return pageTop('Escenarios','Explora alternativas condicionadas; la cotización y los ahorros oficiales exigen diagnóstico vigente.',
-      `<button class="btn" data-page="resultados">Consultar análisis AS-IS</button>`)
+      `<button class="btn btn-primary" data-page="resultados">Calcular el diagnóstico</button>`)
+    +'<div class="notice warn"><b>Esto todavía no es la comparación de escenarios</b>'
+    +'<p class="field-help">Sin el diagnóstico calculado no hay cobertura, ni riesgo residual, ni precio: '
+    +'lo que viene debajo son puntos del AS-IS confirmado y direcciones a contrastar, no alternativas valoradas. '
+    +'Calcula el diagnóstico y vuelve para comparar las tres opciones de verdad.</p></div>'
+    // [AUNEA-FE-SCENARIOS-GATE-739] END
     +section('Puntos críticos y oportunidades','Basado únicamente en el snapshot confirmado.',asisPointCardsHtml(asisAnalysisSource(e)))
     +section('Tres alternativas a contrastar','Sin cálculos futuros ni precios mientras no existan supuestos y propuesta canónica.',asisDirectionCardsHtml(e));
 

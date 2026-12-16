@@ -601,7 +601,9 @@ function outputReviewPage(){
   const history=last?`<details class="card card-pad"><summary>Consultar revisión autorizada v${esc(last.version)} · Solo lectura</summary>
     <p>Esta copia conserva lo aprobado. Consultarla no publica resultados ni cambia la alternativa seleccionada.</p>
     ${resultsModePage(last.publishedView||{...last.authorizedView,publishedAt:last.approvedAt},true)}</details>`:'';
-  if(!sources)return pageTop('Revisión humana','Confirma el AS-IS, calcula el diagnóstico y aprueba el TO-BE de esa versión antes de revisar resultados.')+history;
+  if(!sources)return pageTop('Revisión humana',
+    trabajoInternoFaltaTexto(e)||'Aprueba el TO-BE de la versión vigente antes de revisar resultados.',
+    trabajoInternoFaltaBoton(e))+history;
   const priceReady=reviewPriceAuthorized({sources,includePrice:true});
   const priceControl=priceReady
     ?'<label><input type="checkbox" id="authorizeResultsPrice"> Autorizar el precio en la vista cliente y el PDF</label>'

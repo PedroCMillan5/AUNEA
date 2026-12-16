@@ -3,6 +3,45 @@ const TOBE_TRANSFORMATIONS=Object.freeze(['Se mantiene','Se modifica','Se elimin
 const TOBE_PUBLICATION_STATES=Object.freeze(['DRAFT','REVIEWED','APPROVED_FOR_CLIENT','PUBLISHED']);
 function tobeHistory(e){return e.tobeProposals||(e.tobeProposals=[])}
 function latestTobe(e){const h=e?.tobeProposals||[];return h[h.length-1]||null}
+
+// [AUNEA-FE-GATE-FIRST-MISSING-738] START
+// Las puertas del trabajo interno daban el MISMO mensaje en todos los estados previos: Comparación
+// decía «El TO-BE revisado es necesario» incluso sin un solo paso capturado, y lo mismo en Revisión
+// humana, Modo Resultados y Decisión. El consultor leía que le falta el eslabón final cuando lo que
+// le falta es el primero. Un solo lector que recorre la cadena en orden y devuelve el PRIMER
+// eslabón que falta, en vez de cuatro mensajes repetidos en cuatro páginas. Medido el 11/12 (D7).
+function trabajoInternoPrimerFalta(e){
+  const snap=typeof confirmedSnapshot==='function'?confirmedSnapshot(e):null;
+  const pasos=(e?.processSteps||[]).length;
+  if(!pasos)return {que:'No hay ningún paso capturado todavía.',
+    hacer:'Captura el proceso en el diagnóstico de 90 minutos.',ruta:'diagnostico',boton:'Ir al diagnóstico'};
+  if(!snap)return {que:'El AS-IS no está confirmado.',
+    hacer:'Ciérralo en el diagnóstico para sellar la versión que alimenta el trabajo interno.',
+    ruta:'diagnostico',boton:'Confirmar el AS-IS'};
+  if(!(typeof currentDiagnosticOutput==='function'?currentDiagnosticOutput(e):null))
+    return {que:'El diagnóstico no está calculado sobre ese AS-IS.',
+      hacer:'Calcúlalo en Diagnóstico: el TO-BE y la comparación parten de él.',
+      ruta:'resultados',boton:'Ir a Diagnóstico'};
+  const p=latestTobe(e);
+  if(!p)return {que:'No existe ningún TO-BE.',hacer:'Crea el borrador del proceso futuro.',
+    ruta:'tobe',boton:'Crear el TO-BE'};
+  if(p.status==='DRAFT')return {que:'El TO-BE sigue en borrador.',
+    hacer:'Configura las actividades pendientes y márcalo como revisado.',ruta:'tobe',boton:'Volver al TO-BE'};
+  if(!['REVIEWED','APPROVED_FOR_CLIENT','PUBLISHED'].includes(p.status))
+    return {que:'El TO-BE está en un estado que no habilita el siguiente paso: '+String(p.status)+'.',
+      hacer:'Revísalo en la página del TO-BE.',ruta:'tobe',boton:'Volver al TO-BE'};
+  return null;
+}
+// Lo que las páginas pintan: una frase con qué falta y qué hacer, y un botón que lleva allí.
+function trabajoInternoFaltaTexto(e){
+  const f=trabajoInternoPrimerFalta(e);
+  return f?f.que+' '+f.hacer:'';
+}
+function trabajoInternoFaltaBoton(e){
+  const f=trabajoInternoPrimerFalta(e);
+  return f?'<button class="btn" data-page="'+attr(f.ruta)+'">'+esc(f.boton)+'</button>':'';
+}
+// [AUNEA-FE-GATE-FIRST-MISSING-738] END
 function tobeEditable(p){return !!p&&p.status==='DRAFT'}
 function tobeSourceSteps(e){const snap=typeof confirmedSnapshot==='function'?confirmedSnapshot(e):null;return (snap?.processSteps||[]).filter(x=>x.status!=='SUPERSEDED')}
 function createTobeDraft(e){const snap=typeof confirmedSnapshot==='function'?confirmedSnapshot(e):null;if(!e||!snap)return null;const h=tobeHistory(e),p={version:h.length+1,status:'DRAFT',sourceSnapshotVersion:snap.version,createdAt:now(),updatedAt:now(),items:tobeSourceSteps(e).map((s,i)=>({id:`TOBE-${h.length+1}-${i+1}`,sourceStepId:s.id||'',sourceStepName:s.name||s.step_name||`Paso ${i+1}`,transformation:'',problemResolved:'',futureActor:labelFrom('OS_ACTOR_ROLE',s.actor)||'',tool:labelFrom('OS_TOOL_CATEGORY',s.tool)||'',inputs:Array.isArray(s.inputs)?[...s.inputs]:(s.inputs||[]),outputs:Array.isArray(s.outputs)?[...s.outputs]:(s.outputs||[]),

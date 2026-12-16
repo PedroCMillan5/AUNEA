@@ -28,7 +28,9 @@ function implementationPage(){
   const e=currentEng(),review=approvedOutputReview(e),s=currentSpecification(e),ready=projectDecisionReadiness(e),labels={DRAFT:'Borrador',REVIEWED:'Revisado',APPROVED_FOR_CLIENT:'Aprobado para cliente',PUBLISHED:'Publicado'};
   // Una página con puerta dice por qué está cerrada dentro de la superficie, como hace Modo
   // Resultados. Dejarla en blanco con el motivo escondido en el subtítulo parecía un fallo.
-  if(!review)return pageTop('Decisión e implementación','Aprueba los resultados antes de preparar la implementación.','<button class="btn" data-page="revision">Revisión humana</button>')
+  if(!review)return pageTop('Decisión e implementación',
+    trabajoInternoFaltaTexto(e)||'Aprueba los resultados antes de preparar la implementación.',
+    trabajoInternoFaltaBoton(e)||'<button class="btn" data-page="revision">Revisión humana</button>')
     +auneaEmptyState('Falta aprobar los resultados',
       'El proyecto nace de una decisión sobre resultados aprobados. Aprueba la revisión humana de esta versión y vuelve aquí para generar la especificación y registrar la decisión.');
   const actions=`<button class="btn" data-page="modoresultados">Presentar resultados</button>${ready.ok?'<button class="btn btn-primary" id="decideImplementation">Registrar decisión de implementar y crear proyecto en preparación</button>':''}`;

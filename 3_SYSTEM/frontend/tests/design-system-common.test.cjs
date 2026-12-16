@@ -277,7 +277,10 @@ test('PG12 and Projects share the semantic empty-state renderer with unchanged H
   assert.equal(build('Resultado oficial pendiente',
     'Conecta AUNEA Backend y calcula el diagnóstico. La interfaz no reproduce reglas de negocio en JavaScript.'),
     '<div class="empty"><h2>Resultado oficial pendiente</h2><p>Conecta AUNEA Backend y calcula el diagnóstico. La interfaz no reproduce reglas de negocio en JavaScript.</p></div>');
-  assert.match(comparison,/auneaEmptyState\('TO-BE revisado requerido'/);
+  // 16/12: el titulo cambio al cerrar D7. La puerta ya no dice siempre «TO-BE revisado»: nombra
+  // el primer eslabon que falta, que puede ser capturar el proceso. Se fija que siga usando el
+  // mismo renderizador compartido, que es lo que esta prueba vigila, no el texto concreto.
+  assert.match(comparison,/auneaEmptyState\('Falta un paso antes de poder comparar'/);
   assert.match(projects,/auneaEmptyState\('Aún no hay proyectos'/);
   assert.equal(build('<riesgo>','Datos & estados'),
     '<div class="empty"><h2>&lt;riesgo&gt;</h2><p>Datos &amp; estados</p></div>');
