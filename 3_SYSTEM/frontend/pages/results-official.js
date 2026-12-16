@@ -201,6 +201,7 @@ function scenariosPage(){
       +(pending?`<p class="field-help aunea-ui-mt-12">${pending===options.length?'Todavía no se ha calculado ninguna opción.':`Faltan ${pending} por calcular.`} ${sinMotor
         ?'El motor no está conectado y es quien calcula cobertura, riesgo y precio: aquí no puede aparecer nada hasta que responda. Pulsa «Comparar las tres opciones» para reintentar la conexión.'
         :'Pulsa «Comparar las tres opciones».'}</p>`:'')
+      +aiLevelsEquivalentNotice(e,o)
       +sameBasePriceNotice(e,o)
       +informativeCapacityNotice(o))
     +auneaUiLegacySection('Detalle de los cálculos',
@@ -249,6 +250,33 @@ function conCentimos(x){
 // SIDE_EFFECTS: ninguno. CHANGE_RISK: LOW.
 // No se escribe aquí ninguna tarifa: la cifra por jornada la publica el backend en el desglose de
 // implantación y sólo se enseña allí.
+// [AUNEA-FE-OPTION-AUTHORITY-733] START — Decir cuando dos opciones son la misma para el motor
+// PURPOSE: _caps_for (engines.py 585-596) sólo bloquea capacidades de IA cuando el nivel es I0.
+//          Entre «asistida por IA» y «con agente acotado» no hay ni una línea de diferencia: mismas
+//          capacidades, misma cobertura y, con el mismo nivel funcional, mismo precio. El consultor
+//          estaba comparando dos columnas que el motor trata como una, y nadie se lo decía.
+// SOURCE: capability_delta.included de cada escenario calculado; REF_LEVEL_AI.Decision_Authority.
+// INPUTS: los escenarios ya calculados. No se calcula nada aquí.
+// OUTPUTS: una nota, sólo cuando los dos conjuntos de capacidades coinciden de verdad.
+// CHANGE_RISK: LOW.
+function aiLevelsEquivalentNotice(e,o){
+  const conIa=solutionOptionCatalogue().filter(x=>x.aiId==='I1'||x.aiId==='I2');
+  if(conIa.length<2)return '';
+  const caps=conIa.map(x=>{
+    const r=solutionOptionResult(e,o,x);
+    return r?normalizeArray(r.capability_delta?.included).map(String).sort():null;
+  });
+  // Sin las dos calculadas no hay nada que afirmar, y un conjunto vacío no demuestra igualdad.
+  if(caps.some(c=>!c||!c.length))return '';
+  if(caps[0].join('|')!==caps[1].join('|'))return '';
+  const nombres=conIa.map(x=>solutionOptionLabel(x.aiId));
+  return `<div class="notice info aunea-ui-mt-12 ai-levels-equivalent">`
+    +`<b>Para el motor, ${esc(nombres[0])} y ${esc(nombres[1])} acreditan las mismas capacidades</b>`
+    +`<p class="field-help">Las ${caps[0].length} capacidades son idénticas en las dos, así que la cobertura y el riesgo también salen iguales. No es un fallo del cálculo: el nivel de inteligencia no cambia qué capacidades se acreditan.</p>`
+    +`<p class="field-help">Lo que de verdad las separa es <b>qué puede decidir cada una</b>, en la fila de arriba: una sólo asiste y la otra actúa dentro de límites, con registro y control humano. Elige por autoridad y controles, no por lo que el sistema puede hacer.</p>`
+    +`</div>`;
+}
+// [AUNEA-FE-OPTION-AUTHORITY-733] END
 function sameBasePriceNotice(e,o){
   const calculadas=(e?.scenarioResults||[]).filter(s=>solutionOptionCatalogue()
     .some(x=>x.aiId===s.ai_level_id&&x.actionId===s.action_id));
@@ -282,8 +310,10 @@ function informativeCapacityNotice(o){
   const alcance=cap.isSubtotal
     ? `<p class="field-help">Es un <b>subtotal</b>, no el total: ${cap.hours!=null&&cap.totalActiveHours!=null?'cubre '+num(cap.hours)+' de '+num(cap.totalActiveHours)+' horas y ':'cubre '}${num(cap.stepsValued)} de ${num(cap.stepCount)} actividades.${cap.pending.length?'<br>Sin valorar: '+esc(cap.pending.join(' · '))+'.':''}</p>`
     : (cap.perCaseEur!=null?`<p class="field-help">Equivale a ${conCentimos(cap.perCaseEur)} por caso.</p>`:'');
+  const autorrelleno=typeof economicAutoFilledDriversText==='function'?economicAutoFilledDriversText():'';
   const encargo=faltanHoras
-    ? `<p class="field-help">El business case oficial sigue vacío por otra cosa: hace falta declarar <b>horas anuales por rol</b> en un driver de trabajo activo (ED01–ED08). Esta cifra no lo sustituye ni lo alimenta.</p>`
+    ? `<p class="field-help">El business case oficial sigue vacío por otra cosa: falta una <b>fila de impacto con horas anuales</b>. Esta cifra no lo sustituye ni lo alimenta.</p>`
+      +`<p class="field-help"><b>No hace falta que inventes ninguna hora.</b> En la etapa 7, elige los pasos y el impacto ${autorrelleno?esc(autorrelleno):'de trabajo activo'}: las horas anuales entran solas desde el mapa que ya capturaste. Tú declaras la tarifa por hora y la evidencia.</p>`
       +`<button type="button" class="btn btn-outline" data-stage-nav="S07">Declarar economía en la etapa 7</button>`
     : '';
   return `<div class="notice info aunea-ui-mt-12 econ-informative"><b>${esc(titulo)}</b>`
@@ -422,11 +452,21 @@ function solutionOptionColumn(e,o,option){
     :r.quote?.one_off_eur==null?'<span class="field-help">No disponible</span>'
     :`<b>${eur(r.quote.one_off_eur)}</b>${r.quote.status==='PROVISIONAL'?'<span class="field-help"> Provisional</span>':''}${r.payback_months!=null?`<span class="field-help">Retorno en ${num(r.payback_months)} meses</span>`:''}`;
   const priceWhy=r?quoteBlockReasons(r.quote):'';
+  // [AUNEA-FE-OPTION-AUTHORITY-733] START — Qué puede decidir cada nivel, del catálogo gobernado
+  // SOURCE: REF_LEVEL_AI.Decision_Authority. Es el único campo que distingue I1 de I2: _caps_for
+  // (engines.py 585-596) sólo bloquea capacidades de IA cuando el nivel es I0, así que asistida y
+  // agente acotado incluyen exactamente las mismas. Si el catálogo no trae el campo, no hay fila.
+  const autoridadCruda=(schema?.tables?.REF_LEVEL_AI||[])
+    .find(x=>x.AI_Level_ID===option.aiId)?.Decision_Authority||'';
+  const autoridad=autoridadCruda
+    ?businessEngineLabel('decision_authority',option.aiId,autoridadCruda):'';
+  // [AUNEA-FE-OPTION-AUTHORITY-733] END
   const pick=r?`<button class="btn btn-small ${chosen?'btn-primary':'btn-outline'}" data-pick-option="${attr(option.aiId)}">${chosen?'Opción elegida':'Elegir esta opción'}</button>`:'';
   return `<div class="card option-card${chosen?' is-chosen':''}" data-option="${attr(option.aiId)}">
     <header class="option-head"><span class="tobe-eyebrow">${esc(option.aiId)}</span>
       <h3>${esc(solutionOptionLabel(option.aiId))}</h3>
       <p class="field-help">${esc(option.approach)}</p></header>
+    ${autoridad?row('Qué puede decidir','<span class="field-help">'+esc(autoridad)+'</span>'):''}
     ${row('Cuándo aplica','<span class="field-help">'+esc(option.condition)+'</span>')}
     ${row('Qué resuelve',solves)}
     ${row('Qué aporta',adds)}

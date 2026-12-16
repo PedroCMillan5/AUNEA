@@ -558,6 +558,39 @@ Conviene decirlo, porque la lista de arriba no da esa impresión:
 - **1.111 pruebas** de frontend y **493** de backend en verde, siete trabajos de CI en
   éxito.
 
+### D19 · Para el motor, «asistida por IA» y «con agente acotado» son la misma opción
+
+**Hallazgo nuevo (2026-12-16), no estaba escrito en ninguna parte.** Al plantear el cierre de
+«Contrastar tres escenarios» fui a ver qué separa de verdad a las tres opciones, y lo que separa
+a dos de ellas es: nada que el motor calcule.
+
+`_caps_for` (`aunea_backend/engines.py:585-596`) bloquea capacidades de IA en un solo caso:
+
+```
+if ("I1" in ai_rel or "I2" in ai_rel) and i == "I0" and c.role in {"CONDITIONAL_AI","SUPPORTING_AI"}:
+```
+
+Es decir, **sólo cuando el nivel es I0**. No hay una línea que distinga I1 de I2. Consecuencia
+medida: las dos acreditan el mismo conjunto de capacidades, dan la misma cobertura por hallazgo y,
+con el mismo nivel funcional, el mismo precio de `REF_PRICING`. Las dos columnas del comparador
+salen idénticas salvo el nombre.
+
+**No es un fallo del motor.** El catálogo sí las distingue, pero en un campo que el motor no usa
+para calcular: `REF_LEVEL_AI.Decision_Authority` — I1 *«Assist only; no autonomous business
+decision»*, I2 *«Bounded authority with logging and human-control rules»*. La diferencia es de
+autoridad y de controles, no de capacidades acreditadas.
+
+**CERRADO EN PARTE 2026-12-16.** Lo que era de código ya está: cada opción enseña qué puede
+decidir, traducido del campo gobernado, y cuando las dos coinciden de verdad en capacidades la
+pantalla lo dice una vez y remite a esa fila (bloque 733). Antes el consultor comparaba dos
+columnas iguales sin saber por qué.
+
+**Lo que queda es tuyo**, y no lo toco: si el precio debe variar por grado de IA, o si *con agente
+acotado* no debería ofrecerse como tercera opción mientras el motor no la distinga de *asistida*,
+son decisiones de negocio. Mientras tanto se ofrecen las tres, con la equivalencia dicha.
+
+**Depende de:** decisión del propietario.
+
 ---
 
 ## Lo que sigue dependiendo de ti
@@ -570,3 +603,5 @@ Conviene decirlo, porque la lista de arriba no da esa impresión:
 4. **La aceptación visual en tu Windows con Edge**, que ninguna ejecución automática
    sustituye.
 5. **Un expediente de cliente real**: los tres casos son sintéticos.
+6. **Si el precio debe variar por grado de IA**, y si *con agente acotado* debe seguir
+   ofreciéndose mientras el motor no la distinga de *asistida por IA* (D19).

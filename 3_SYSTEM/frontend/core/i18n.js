@@ -66,6 +66,12 @@ const BUSINESS_LABELS_ES = Object.freeze({
     P15:'Fragmentación de herramientas', P16:'Falta de trazabilidad', P17:'Desequilibrio de capacidad o carga',
     P18:'Brechas de comunicación con cliente', P19:'Fuga de costes', P20:'Conocimiento concentrado en personas'
   }),
+  decision_authority: Object.freeze({
+    I0:'Ninguna más allá de las reglas predefinidas.',
+    I1:'Sólo asiste; ninguna decisión de negocio autónoma.',
+    I2:'Autoridad acotada, con registro y reglas de control humano.',
+    I3:'Autonomía avanzada; sólo futuro, no es el punto de partida.'
+  }),
   capability: Object.freeze({
     CAP001:'Entrada estructurada',
     CAP002:'Validación de campos',

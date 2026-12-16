@@ -132,7 +132,12 @@ test('mientras no haya horas declaradas, dice qué declarar y lleva a la etapa 7
   const h=await arranca(t,{capacity:PARCIAL});
   for(const r of RUTAS){
     h.open(r);
-    assert.match(texto(h),/horas anuales por rol/i,`${r} dice qué falta declarar`);
+    // Redacción revisada el 16/12: la frase anterior («horas anuales por rol») hacía creer
+    // que había que inventarlas. Se fija la sustancia, no aquella frase.
+    assert.match(texto(h),/falta una .{0,20}fila de impacto con horas anuales/i,
+      `${r} dice qué falta declarar`);
+    assert.match(texto(h),/entran solas desde el mapa/i,
+      `${r} dice de dónde salen las horas, para no pedir que se inventen`);
     assert.ok(h.w.document.querySelector('.econ-informative [data-stage-nav="S07"]'),
       `${r} tiene que llevar a donde se declara, no sólo nombrarlo`);
   }

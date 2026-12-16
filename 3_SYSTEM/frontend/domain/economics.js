@@ -109,6 +109,31 @@ function economicProjectionForDriver(projection,driver){
   return null;
 }
 
+// [AUNEA-FE-ECON-ADOPT-HOURS-732] START — Qué drivers rellenan sus horas solos, preguntándoselo al código
+// PURPOSE: El aviso del coste vacío pedía «declarar horas anuales por rol en un driver de trabajo
+//          activo (ED01–ED08)». Quien lo lee entiende que le piden horas que no tiene, cuando la
+//          verdad es que economicProjectionForDriver ya las rellena desde la proyección del mapa.
+//          Y «ED01–ED08» era más ancho que la verdad: de esos ocho sólo tres tienen autorelleno.
+// SOURCE: economicProjectionForDriver (arriba, en este mismo fichero); REF_ECON_DRIVER.
+// INPUTS: ninguno; sondea la propia función con una proyección sintética completa.
+// OUTPUTS: los ids con autorelleno y sus etiquetas en castellano.
+// SIDE_EFFECTS: ninguno.
+// CHANGE_RISK: LOW. Si mañana alguien añade un driver al autorelleno, el aviso lo dice solo.
+function economicAutoFilledDrivers(){
+  // Una proyección sintética con las tres magnitudes disponibles: lo que devuelva la función
+  // para cada driver del catálogo es, por definición, la lista que el producto autorellena.
+  const sonda={available:true,active:1,wait:1,rework:1};
+  const ids=(schema?.tables?.REF_ECON_DRIVER||[]).map(x=>x.Economic_Driver_ID).filter(Boolean);
+  return ids.filter(id=>economicProjectionForDriver(sonda,id)!==null);
+}
+function economicAutoFilledDriversText(){
+  const ids=economicAutoFilledDrivers();
+  if(!ids.length)return '';
+  const nombres=ids.map(id=>econDriverLabel(id)+' ('+id+')');
+  return nombres.length===1?nombres[0]
+    :nombres.slice(0,-1).join(', ')+' o '+nombres[nombres.length-1];
+}
+// [AUNEA-FE-ECON-ADOPT-HOURS-732] END
 function economicDriverUi(driver){
   const activeTime=new Set(['ED01','ED02','ED03','ED04','ED05','ED06','ED07','ED08']);
   const directLoss=new Set(['ED09','ED10','ED11']);
