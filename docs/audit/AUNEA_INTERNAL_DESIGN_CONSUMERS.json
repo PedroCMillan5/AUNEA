@@ -230,6 +230,7 @@
             "domain/process.js",
             "pages/projects.js",
             "ui/shell.js",
+            "services/study-sync.js",
             "domain/internal-ai-pilot.js"
           ]
         },
@@ -284,6 +285,7 @@
             "domain/process.js",
             "pages/projects.js",
             "ui/shell.js",
+            "services/study-sync.js",
             "uat/visible.js",
             "pages/internal-work-events.js",
             "domain/internal-ai-pilot.js",
@@ -418,6 +420,7 @@
             "domain/process.js",
             "pages/projects.js",
             "ui/shell.js",
+            "services/study-sync.js",
             "uat/visible.js",
             "pages/internal-work-events.js",
             "domain/internal-ai-pilot.js",
@@ -456,6 +459,7 @@
             "pages/comparison.js",
             "domain/process.js",
             "pages/projects.js",
+            "services/study-sync.js",
             "domain/internal-ai-pilot.js",
             "pages/tobe-global.js"
           ]
@@ -496,6 +500,7 @@
             "domain/process.js",
             "pages/projects.js",
             "ui/shell.js",
+            "services/study-sync.js",
             "uat/visible.js",
             "pages/internal-work-events.js",
             "domain/internal-ai-pilot.js",
@@ -2951,7 +2956,7 @@
       "path": "services/study-sync.js",
       "layer": "services",
       "blockId": "AUNEA-FE-STUDY-SYNC-608",
-      "lines": 399,
+      "lines": 415,
       "family": [],
       "view": false,
       "inlineStyleAttributes": 0,
@@ -2959,9 +2964,13 @@
         "active",
         "btn",
         "btn-primary",
+        "field-help",
+        "notice",
         "on",
+        "red",
         "status",
-        "tab"
+        "tab",
+        "warn"
       ]
     },
     {
@@ -7156,6 +7165,7 @@
         "domain/process.js",
         "pages/projects.js",
         "ui/shell.js",
+        "services/study-sync.js",
         "domain/internal-ai-pilot.js"
       ],
       "frozenRisk": true,
@@ -8730,6 +8740,7 @@
         "domain/process.js",
         "pages/projects.js",
         "ui/shell.js",
+        "services/study-sync.js",
         "uat/visible.js",
         "pages/internal-work-events.js",
         "domain/internal-ai-pilot.js",
@@ -12466,9 +12477,11 @@
         "styles.css"
       ],
       "ruleOccurrences": 2,
-      "runtimeConsumers": [],
+      "runtimeConsumers": [
+        "services/study-sync.js"
+      ],
       "frozenRisk": false,
-      "classification": "REVIEW_DYNAMIC_OR_HTML"
+      "classification": "REFERENCED"
     },
     {
       "className": "required",
@@ -17186,6 +17199,7 @@
         "pages/comparison.js",
         "domain/process.js",
         "pages/projects.js",
+        "services/study-sync.js",
         "domain/internal-ai-pilot.js",
         "pages/tobe-global.js"
       ],
@@ -19882,6 +19896,7 @@
           "domain/process.js",
           "pages/projects.js",
           "ui/shell.js",
+          "services/study-sync.js",
           "domain/internal-ai-pilot.js"
         ],
         "status": "FROZEN_PROTECTED",
@@ -20523,6 +20538,7 @@
           "domain/process.js",
           "pages/projects.js",
           "ui/shell.js",
+          "services/study-sync.js",
           "uat/visible.js",
           "pages/internal-work-events.js",
           "domain/internal-ai-pilot.js",
@@ -21125,6 +21141,7 @@
           "pages/comparison.js",
           "domain/process.js",
           "pages/projects.js",
+          "services/study-sync.js",
           "domain/internal-ai-pilot.js",
           "pages/tobe-global.js"
         ],
