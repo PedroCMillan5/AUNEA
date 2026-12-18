@@ -1958,7 +1958,7 @@
       "path": "pages/results-official.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-RESULTS-OFFICIAL-PAGES-410",
-      "lines": 846,
+      "lines": 850,
       "family": [
         "Resultados / PG10"
       ],
@@ -2545,7 +2545,7 @@
       "path": "pages/session-display.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PAGE-SESSION-DISPLAY-010",
-      "lines": 415,
+      "lines": 418,
       "family": [
         "Sesión / PG01–PG09"
       ],
