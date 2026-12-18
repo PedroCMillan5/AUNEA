@@ -1,8 +1,8 @@
 {
-  "source_head": "03f09d30622109eba1194e9538f98fdad168682b",
-  "generated_at": "2026-12-16T15:06:38.739997+00:00",
+  "source_head": "a8307b78c2a1ff579de31a843152b5e5aa80cd48",
+  "generated_at": "2026-12-18T11:34:47.943321+00:00",
   "checks": {
-    "backend_pytest": "success",
+    "backend_pytest": "failure",
     "frontend_node": "success",
     "chromium_ua": "failure"
   },
