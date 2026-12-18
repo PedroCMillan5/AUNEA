@@ -67,6 +67,34 @@ function asisBranchingStep(s){
     ||(typeof processDecisionStep==='function'&&processDecisionStep(s));
 }
 // [AUNEA-FE-ASIS-BRANCH-TYPE-550] END
+
+// [AUNEA-FE-ASIS-EXCEPTION-COST-749] START
+// Una ruta de excepción declarada sin nada que cueste recorrerla deja el diagnóstico corto en
+// cualquier proceso: el AS-IS dice «cuando se rechaza vuelve a X» y a la vez que ese reproceso
+// no lleva tiempo y no ocurre nunca, y PG09 lo confirmaba sin decir una palabra. Es la otra
+// mitad de la puerta 550: allí se exige que la segunda ruta exista, aquí que esté medida o
+// declarada expresamente sin coste. Medido el 18/12/2026.
+// SOURCE: DF039 «Tiempo de retrabajo», DF040 «Frecuencia de error/repetición» y DF043 «Ruta de
+//         excepción» del modelo de paso gobernado.
+// Misma lectura de «este paso declara un fallo» que domain/process-suggestions.js:50, para que
+// las dos no puedan discrepar.
+function asisStepDeclaresFailureCost(s){
+  return Number(s?.rework_time||0)>0||Number(s?.error_rate?.value??s?.error_rate??0)>0;
+}
+// La declaración expresa vive dentro de la propia ruta, así que viaja con el paso al snapshot y
+// no hace falta ningún estado paralelo.
+function asisExceptionCostDeclared(s){
+  return s?.exception_path?.no_extra_cost===true;
+}
+function asisExceptionCostIssue(s,i){
+  const dest=s?.exception_path?.destination_step;
+  if(!dest||String(dest)==='__PENDING__')return null;
+  if(asisStepDeclaresFailureCost(s)||asisExceptionCostDeclared(s))return null;
+  return `La ruta alternativa de "${s.step_name||'Paso '+(i+1)}" no tiene coste declarado: `+
+    `di cuánto tiempo lleva rehacerlo y cada cuánto pasa, o marca que esa ruta no añade tiempo `+
+    `ni se repite.`;
+}
+// [AUNEA-FE-ASIS-EXCEPTION-COST-749] END
 function processLayerIntegrityIssues(e,key){
   if(!e)return [{layer:key||'map',message:'No hay un estudio activo.'}];
   const steps=typeof activeSteps==='function'?activeSteps(e):(e.processSteps||[]).filter(x=>x.status!=='SUPERSEDED');
@@ -84,6 +112,10 @@ function processLayerIntegrityIssues(e,key){
         push(ASIS_BRANCHING_STEP_TYPES.includes(String(s.step_type||''))
           ?`"${s.step_name||'Paso '+(i+1)}" es de tipo ${s.step_type==='ST05'?'Aprobación':'Decisión / bifurcación'} y necesita destino en ambas rutas: di qué pasa cuando no se aprueba o no se cumple la condición —volver a un paso anterior o terminar el expediente—, o cambia el tipo del paso si de verdad tiene una sola salida.`
           :`La decisión "${s.step_name||'Paso '+(i+1)}" necesita destino en ambas rutas.`);
+      // [AUNEA-FE-ASIS-EXCEPTION-COST-749] START
+      const costIssue=asisExceptionCostIssue(s,i);
+      if(costIssue)push(costIssue);
+      // [AUNEA-FE-ASIS-EXCEPTION-COST-749] END
       const er=s.error_rate&&typeof s.error_rate==='object'?s.error_rate:null;
       if(er?.mode==='percent'&&Number(er.value)>100)push(`El porcentaje de error de "${s.step_name||'Paso '+(i+1)}" debe estar entre 0 y 100.`);
       if(er?.mode==='count'&&Number(er.value)>0&&!er.period)push(`La frecuencia en casos de "${s.step_name||'Paso '+(i+1)}" necesita periodo.`);

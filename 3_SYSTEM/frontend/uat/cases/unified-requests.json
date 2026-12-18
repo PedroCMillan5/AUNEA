@@ -263,7 +263,9 @@
       "yes": 3,
       "no": 4,
       "condition": "La petición compromete gasto superior a 2.000 euros",
-      "exceptionCondition": "La petición no compromete gasto superior a 2.000 euros"
+      "exceptionCondition": "La petición no compromete gasto superior a 2.000 euros",
+      "noExtraCost": true,
+      "noExtraCostBasis": "La ruta NO clasifica hacia otro camino: no se rehace este paso."
     },
     {
       "name": "Validar presupuesto excepcional",
@@ -295,7 +297,9 @@
       "next": 4,
       "no": "END",
       "exceptionType": "AMOUNT_THRESHOLD",
-      "exceptionCondition": "El presupuesto excepcional no se aprueba"
+      "exceptionCondition": "El presupuesto excepcional no se aprueba",
+      "noExtraCost": true,
+      "noExtraCostBasis": "La ruta NO termina el proceso: no hay nada que rehacer en este paso."
     },
     {
       "name": "Crear registro único y asignar responsable",

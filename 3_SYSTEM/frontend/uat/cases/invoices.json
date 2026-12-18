@@ -288,7 +288,9 @@
       "yes": 4,
       "no": 5,
       "condition": "Importe superior a 1.500 euros o discrepancia contractual",
-      "exceptionCondition": "Importe de hasta 1.500 euros y sin discrepancia"
+      "exceptionCondition": "Importe de hasta 1.500 euros y sin discrepancia",
+      "noExtraCost": true,
+      "noExtraCostBasis": "La ruta NO lleva al registro sin aprobación: es otro camino del proceso, no rehacer este paso."
     },
     {
       "name": "Aprobar factura por dirección",
@@ -322,7 +324,9 @@
       "no": 1,
       "exceptionType": "MANUAL_OVERRIDE",
       "exceptionCondition": "Dirección no aprueba la factura",
-      "exceptionOwner": "FINANCE"
+      "exceptionOwner": "FINANCE",
+      "noExtraCost": true,
+      "noExtraCostBasis": "El rechazo devuelve el expediente a Finanzas: el coste de rehacerlo lo llevan los pasos a los que vuelve, en sus propios tiempos."
     },
     {
       "name": "Registrar en ERP y archivar expediente",

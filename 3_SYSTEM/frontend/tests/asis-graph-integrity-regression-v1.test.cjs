@@ -34,7 +34,9 @@ const ctx={
 vm.createContext(ctx);vm.runInContext(code,ctx);
 const step=(id,next,type='ST02',alternate=null)=>({
   id,status:'ACTIVE',step_name:'Paso '+id,step_type:type,actor:'ADMIN',
-  normal_next_step:next,exception_path:alternate?{destination_step:alternate}:null
+  // 2026-12-18: `no_extra_cost` lo exige el bloque 749 para una ruta declarada; esta prueba
+  // comprueba que las rutas resuelven en el grafo, no su coste.
+  normal_next_step:next,exception_path:alternate?{destination_step:alternate,no_extra_cost:true}:null
 });
 function engagement(steps){return {processSteps:steps,frictions:[],risks:[],economicInputs:[],answers:{DF014:'Inicio',DF015:'Fin'}}}
 test('a missing stored edge inside a branched map is a pending destination, not an implied next step',()=>{

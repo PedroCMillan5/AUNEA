@@ -269,6 +269,8 @@ function exceptionControl(s,e){
     <div class="field"><label>Condición / criterio de salida</label><input id="step_exc_condition" value="${attr(x.condition||'')}" placeholder="Ej. No cumple requisitos"></div>
     <div class="field"><label>Tipo de excepción</label>${auneaDropdownControl('step_exc_type',types,x.type||'','Sin clasificación adicional')}</div>
     <div class="field full"><label>Responsable de la excepción</label>${datalistControl('step_exc_owner','OS_ACTOR_ROLE',x.owner||'','Rol responsable',processContextValues(e,'OS_ACTOR_ROLE'))}</div>
+    <div class="field full" data-exception-cost="1"><label class="choice"><input type="checkbox" id="step_exc_no_extra_cost"${x.no_extra_cost===true?' checked':''}> Esta ruta no añade tiempo ni se repite</label>
+      <div class="field-help">Márcalo sólo si lo has comprobado con el cliente. Si no, declara arriba el <b>tiempo de retrabajo</b> y la <b>frecuencia de error/repetición</b> del paso: sin una cosa o la otra, el AS-IS no se confirma.</div></div>
   </div></div>`;
 }
 
@@ -290,7 +292,10 @@ function stepOwnerEditSignature(raw){
     error:[Number(error.value||0),v(error.mode||'percent'),Number(error.value||0)>0&&error.mode==='count'?v(error.period):''],
     decision:!!decide,criteria:decide?many(s.decision_criteria):[],
     next:v(s.normal_next_step),exception:decide&&s.exception_path?[
-      v(s.exception_path.type),v(s.exception_path.condition),v(s.exception_path.destination_step),v(s.exception_path.owner)
+      v(s.exception_path.type),v(s.exception_path.condition),v(s.exception_path.destination_step),v(s.exception_path.owner),
+      // 2026-12-18: sin esto, marcar o desmarcar «esta ruta no anade tiempo» no cambiaba la firma
+      // y el guardado se trataba como un no-op: la declaracion se perdia en silencio.
+      v(s.exception_path.no_extra_cost===true)
     ]:[],
     notes:v(s.notes).trim(),
     detail:[v(details.inputs),v(details.outputs),decide?v(details.decision_criteria):'',
@@ -378,6 +383,7 @@ function openStepModal(stepId=null,linkFromStepId=null,preset=null){
     const errorMode=document.getElementById('step_error_mode').value,errorPeriod=document.getElementById('step_error_period').value;
     s.error_rate={value:Number(document.getElementById('step_error').value||0),mode:errorMode,period:errorMode==='count'?errorPeriod:''};
     const nextVal=document.getElementById('step_next').value;
+    const excNoCost=document.getElementById('step_exc_no_extra_cost')?.checked===true;
     const et=document.getElementById('step_exc_type').value,ec=document.getElementById('step_exc_condition').value.trim(),ed=document.getElementById('step_exc_dest').value,eo=resolveCatalogInput(document.getElementById('step_exc_owner'));
     if(!s.step_name||s.step_name.length<3||!s.step_type||!s.actor)return invalidStep('Nombre (mín. 3 caracteres), tipo y responsable son obligatorios.','step_name');
     if(!Number.isFinite(s.occurrences_per_case)||s.occurrences_per_case<0)return invalidStep('Veces por caso debe ser un número igual o mayor que 0.','step_occ');
@@ -391,7 +397,7 @@ function openStepModal(stepId=null,linkFromStepId=null,preset=null){
     // A real unchanged save must preserve all layer confirmations and derived evidence.
     // Compare the canonical fields, not UI unit formatting or modal disclosure state.
     s.normal_next_step=hasDecisionNow?nextVal:(nextVal==='__NEW__'?'':nextVal);
-    s.exception_path=hasDecisionNow?{type:et,condition:ec,destination_step:ed,owner:eo}:null;
+    s.exception_path=hasDecisionNow?{type:et,condition:ec,destination_step:ed,owner:eo,no_extra_cost:excNoCost}:null;
     s.notes=document.getElementById('step_notes').value.trim();
     if(existing&&nextVal!=='__NEW__'&&ed!=='__NEW__'
       &&stepOwnerEditSignature(existing)===stepOwnerEditSignature(s)){
@@ -403,7 +409,7 @@ function openStepModal(stepId=null,linkFromStepId=null,preset=null){
     if(hasDecisionNow&&yesDestination==='__NEW__'){const draft=blankDecisionDestination();e.processSteps.push(draft);yesDestination=draft.id;createdDestinations.push(draft.id)}
     if(hasDecisionNow&&noDestination==='__NEW__'){const draft=blankDecisionDestination();e.processSteps.push(draft);noDestination=draft.id;createdDestinations.push(draft.id)}
     s.normal_next_step=hasDecisionNow?yesDestination:(nextVal==='__NEW__'?'':nextVal);
-    s.exception_path=hasDecisionNow?{type:et,condition:ec,destination_step:noDestination,owner:eo}:null;s.notes=document.getElementById('step_notes').value.trim();
+    s.exception_path=hasDecisionNow?{type:et,condition:ec,destination_step:noDestination,owner:eo,no_extra_cost:excNoCost}:null;s.notes=document.getElementById('step_notes').value.trim();
     if(existing){Object.assign(existing,s);audit(`Paso editado ${existing.id}`)}else{e.processSteps.push(s);audit(`Paso creado ${s.id}`);if(linkFromStepId){const origin=e.processSteps.find(x=>x.id===linkFromStepId);if(origin)origin.normal_next_step=s.id}}if(typeof advanceEngagementTo==='function')advanceEngagementTo(e,'Sesión 1','captura de proceso');invalidateProcessLayersSafe(e,'map');e.diagnosticOutput=null;e.updatedAt=now();markDirty('Paso guardado');
     const persisted=typeof persistRecoverySnapshot==='function'
       ?persistRecoverySnapshot('paso-guardado',{allowStepCommit:true}):true;

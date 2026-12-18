@@ -20,6 +20,10 @@ const seederSrc=fs.readFileSync(path.join(root,'uat/endtoend-cases.js'),'utf8');
 
 const branchBlock=lifecycleSrc.match(
   /\/\/ \[AUNEA-FE-ASIS-BRANCH-TYPE-550\] START[\s\S]*?\/\/ \[AUNEA-FE-ASIS-BRANCH-TYPE-550\] END/)?.[0];
+// 2026-12-18: processLayerIntegrityIssues llama tambien al bloque 749 (coste de la ruta de
+// excepcion). Este arnes corta bloques del fichero, asi que hay que traerlo o la funcion no existe.
+const costBlock=lifecycleSrc.match(
+  /\/\/ \[AUNEA-FE-ASIS-EXCEPTION-COST-749\] START[\s\S]*?\/\/ \[AUNEA-FE-ASIS-EXCEPTION-COST-749\] END/)?.[0];
 const integrity=lifecycleSrc.match(/function processLayerIntegrityIssues\(e,key\)[\s\S]*?\n\}\n/)?.[0];
 const decisionStep=processSrc.match(/function processDecisionStep\(s\)[\s\S]*?\n\}/)?.[0];
 
@@ -28,7 +32,7 @@ function harness(){
     normalizeArray:v=>Array.isArray(v)?v:(v==null||v===''?[]:[v]),
     activeSteps:e=>(e.processSteps||[]).filter(s=>s.status!=='SUPERSEDED')};
   vm.createContext(ctx);
-  vm.runInContext([decisionStep,branchBlock,integrity].join('\n'),ctx);
+  vm.runInContext([decisionStep,branchBlock,costBlock,integrity].join('\n'),ctx);
   return steps=>{
     ctx.caso={processSteps:steps};
     return JSON.parse(vm.runInContext(
@@ -67,7 +71,10 @@ test('declarar el rechazo desbloquea: volviendo atrás o terminando el expedient
     paso('S1',{normal_next_step:'S2'}),
     paso('S2',{step_name:'Validar',normal_next_step:'S3'}),
     paso('S3',{step_name:'Aprobar por dirección',step_type:'ST05',actor:'MANAGER',
-      normal_next_step:'S4',exception_path:{type:'MANUAL_OVERRIDE',
+      // 2026-12-18: el bloque 749 exige que una ruta declarada traiga su coste. Esta prueba va
+      // de que la ruta resuelva, no de cuanto cuesta, asi que el fixture declara que no anade
+      // tiempo, igual que haria el consultor tras comprobarlo con el cliente.
+      normal_next_step:'S4',exception_path:{type:'MANUAL_OVERRIDE',no_extra_cost:true,
         condition:'Dirección no aprueba',destination_step:destino,owner:'FINANCE'}}),
     paso('S4',{step_name:'Registrar en ERP'})];
   assert.deepEqual(check(conSalida('S2')),[],'un bucle hacia atrás es una salida válida');

@@ -262,7 +262,9 @@
       "yes": 3,
       "no": 5,
       "condition": "Stock suficiente y referencia correcta",
-      "exceptionCondition": "Stock insuficiente o referencia de cliente inconsistente"
+      "exceptionCondition": "Stock insuficiente o referencia de cliente inconsistente",
+      "noExtraCost": true,
+      "noExtraCostBasis": "La ruta NO lleva a otro camino del proceso, no a rehacer esta comprobación."
     },
     {
       "name": "Crear ticket único del pedido en ERP",

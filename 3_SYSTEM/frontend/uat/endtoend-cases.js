@@ -16,8 +16,18 @@ function uat3Step(c,step,i){
   const next=step.next==='END'?'__END__':Number.isInteger(step.next)?ids(step.next):ids(i+1);
   const noDestination=step.no==='END'?'__END__':Number.isInteger(step.no)?ids(step.no):null;
   let exception_path=null;
-  if(isDecision&&noDestination)exception_path={type:step.exceptionType||'OTHER',
-    condition:step.exceptionCondition||'No cumple la condición afirmativa',destination_step:noDestination,owner:step.exceptionOwner||step.actor};
+  // 2026-12-18: una ruta alternativa declarada tiene que decir lo que cuesta recorrerla (DF039 y
+  // DF040 del propio paso) o declarar expresamente que no anade nada. El expediente lo declara;
+  // el sembrador no lo inventa, igual que no inventa las respuestas de riesgo.
+  if(isDecision&&noDestination){
+    if(step.noExtraCost===undefined&&!Number(step.rework||0)&&!Number(step.error||0))
+      throw new Error('El paso "'+step.name+'" declara ruta alternativa sin coste ni declaracion: '+
+        'anade `noExtraCost` al expediente, o un retrabajo o una frecuencia de error.');
+    exception_path={type:step.exceptionType||'OTHER',
+      condition:step.exceptionCondition||'No cumple la condición afirmativa',destination_step:noDestination,
+      owner:step.exceptionOwner||step.actor,
+      ...(step.noExtraCost===undefined?{}:{no_extra_cost:step.noExtraCost===true})};
+  }
   return {id,status:'ACTIVE',step_name:step.name,step_type:step.type,actor:step.actor,tool:step.tool,
     inputs:step.inputs,outputs:step.outputs,applies_to:{mode:share===100?'ALL':'PERCENT',value:share,condition:''},occurrences_per_case:1,
     active_time:step.active,wait_time:step.wait,rework_time:step.rework,error_rate:{mode:'percent',value:step.error,period:'case'},
@@ -194,11 +204,14 @@ function reconcileLoadedUat3InvoiceFlow(e=(state.engagements||[]).find(x=>x.id==
   // Completar solo destinos ausentes. Nunca reemplazar una ruta elegida por el consultor.
   if(approval._ui?.has_decision!==true){approval._ui={...(approval._ui||{}),has_decision:true};changed=true}
   if(!approval.exception_path?.destination_step){
+    // 2026-12-18: la recuperacion tiene que restaurar tambien la declaracion de coste de la ruta
+    // (bloque 749). Sin ella el mapa recuperado volvia con la ruta puesta y sin coste declarado,
+    // asi que PG09 no lo confirmaba: el expediente declara `noExtraCost` en este paso.
     approval.exception_path={type:'MANUAL_OVERRIDE',condition:'Dirección no aprueba la factura',
-      destination_step:validate.id,owner:'FINANCE'};changed=true}
+      destination_step:validate.id,owner:'FINANCE',no_extra_cost:true};changed=true}
   if(!approval.normal_next_step){approval.normal_next_step=register.id;changed=true}
   if(!decision.normal_next_step){decision.normal_next_step=approval.id;changed=true}
-  if(!decision.exception_path?.destination_step){decision.exception_path={...(decision.exception_path||{}),destination_step:register.id};changed=true}
+  if(!decision.exception_path?.destination_step){decision.exception_path={...(decision.exception_path||{}),destination_step:register.id,no_extra_cost:true};changed=true}
   if(changed)e.updatedAt=now();
   return changed;
 }
