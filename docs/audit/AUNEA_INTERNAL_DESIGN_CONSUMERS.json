@@ -722,6 +722,7 @@
             "domain/risk.js",
             "domain/economics.js",
             "domain/analysis-workbench.js",
+            "domain/tobe-model.js",
             "pages/results.js",
             "pages/results-official.js",
             "domain/tobe-transactions.js",
@@ -1800,13 +1801,14 @@
       "path": "domain/tobe-model.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-PG11-REVIEW-GATE-199",
-      "lines": 258,
+      "lines": 297,
       "family": [
         "Trabajo interno / PG11"
       ],
       "view": false,
       "inlineStyleAttributes": 0,
       "referencedCssClasses": [
+        "btn",
         "confirmed",
         "on"
       ]
@@ -1815,7 +1817,7 @@
       "path": "pages/results.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-RESULTS-VIEW-010",
-      "lines": 621,
+      "lines": 623,
       "family": [
         "Resultados / PG10"
       ],
@@ -1956,7 +1958,7 @@
       "path": "pages/results-official.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-RESULTS-OFFICIAL-PAGES-410",
-      "lines": 760,
+      "lines": 771,
       "family": [
         "Resultados / PG10"
       ],
@@ -2310,7 +2312,7 @@
       "path": "pages/comparison.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PG12-OVERLAY-VIEW-470",
-      "lines": 534,
+      "lines": 535,
       "family": [
         "Comparación / posterior"
       ],
@@ -2864,7 +2866,7 @@
       "path": "pages/projects.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PAGE-PROJECTS-010",
-      "lines": 124,
+      "lines": 126,
       "family": [
         "Comparación / posterior"
       ],
@@ -4753,6 +4755,7 @@
         "domain/risk.js",
         "domain/economics.js",
         "domain/analysis-workbench.js",
+        "domain/tobe-model.js",
         "pages/results.js",
         "pages/results-official.js",
         "domain/tobe-transactions.js",
@@ -19313,6 +19316,7 @@
           "domain/risk.js",
           "domain/economics.js",
           "domain/analysis-workbench.js",
+          "domain/tobe-model.js",
           "pages/results.js",
           "pages/results-official.js",
           "domain/tobe-transactions.js",
