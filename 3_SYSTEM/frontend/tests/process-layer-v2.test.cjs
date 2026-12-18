@@ -167,7 +167,10 @@ test('a decision creates one temporary branch level and nested decisions are blo
 });
 
 test('Impact page summarizes the applicable driver values and blocks incomplete records',()=>{
-  assert.match(econ,/Coste de capacidad por hora/);
+  // 2026-12-18: la etiqueta pasa a ser la que define la fuente gobernada, DF076 «Coste de
+  // capacidad por hora DEL ROL». Las dos palabras importan: en Recomendacion conviven este coste
+  // por hora, que declara el cliente, y el precio por hora de implantacion, que es nuestro.
+  assert.match(econ,/Coste de capacidad por hora del rol/);
   assert.match(econ,/Coste anual de herramientas|coste anual de herramientas/i);
   assert.match(process,/Con evidencia/);
   assert.match(process,/Sin inconsistencias pendientes/);

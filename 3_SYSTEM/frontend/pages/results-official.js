@@ -50,12 +50,16 @@ function jornadaComercialVigente(){
   return typeof c?.hours_per_commercial_day==='number'&&c.hours_per_commercial_day>0
     ?c.hours_per_commercial_day:null;
 }
+// 2026-12-18: en esta misma pantalla conviven dos euros por hora distintos — el precio de
+// implantacion de AUNEA y el coste operativo por hora de los roles del cliente — y ninguno decia
+// de quien era. Aqui se nombra siempre el primero.
 function ayudaHoras(){
   const tarifa=tarifaHoraVigente(),jornada=jornadaComercialVigente();
+  const quien=' Es el precio de implantación de AUNEA, no un coste del cliente.';
   if(tarifa==null&&jornada==null)
-    return 'En horas. La tarifa vigente aparece en el desglose al calcular.';
-  return 'En horas'+(tarifa!=null?', a '+esc(eur(tarifa))+' cada una':'')+'.'+
-    (jornada!=null?' '+esc(num(jornada))+' horas equivalen a una jornada comercial.':'');
+    return 'En horas de trabajo nuestro. El precio por hora aparece en el desglose al calcular.'+quien;
+  return 'En horas de trabajo nuestro'+(tarifa!=null?', a '+esc(eur(tarifa))+' cada una':'')+'.'+
+    (jornada!=null?' '+esc(num(jornada))+' horas equivalen a una jornada comercial.':'')+quien;
 }
 // Equivalencia en jornadas de un esfuerzo en horas. Devuelve '' cuando no hay jornada declarada o
 // el esfuerzo es cero: no se dice «0 jornadas», que seria falso para una hora suelta.
@@ -128,7 +132,7 @@ function implementationEditor(e,o){
     '<input id="cost_'+key+'" name="'+key+'" type="number" step="0.01" min="0" required placeholder="Pendiente" value="'+attr(values[key]??'')+'">'+
     (ayuda?'<div class="field-help">'+ayuda+'</div>':'')+'</div>';
   const flag=(key,title)=>'<label class="check"><input name="'+key+'" type="checkbox"'+(values[key]===true?' checked':'')+'> '+title+'</label>';
-  return section('Coste de implantación',esc(actionLabel(target.action_id))+' · '+esc(aiLevelLabel(target.ai_level_id))+' · TO-BE v'+ctx.source.tobe_version+' · Incluye solo los importes de la solución propuesta. Indica 0 cuando hayas comprobado que un concepto no aplica.',
+  return section('Coste de implantación',esc(actionLabel(target.action_id))+' · '+esc(aiLevelLabel(target.ai_level_id))+' · TO-BE v'+ctx.source.tobe_version+' · Incluye solo los importes de la solución propuesta. Son horas de trabajo nuestro a nuestro precio: nada que ver con las horas ni con los costes por hora del proceso del cliente. Indica 0 cuando hayas comprobado que un concepto no aplica.',
     (variant?'<button class="btn btn-small" id="costOptimal">Volver a la recomendación óptima</button>':'')+
     '<form id="costScope" class="internal-only"><div class="form-grid">'+
       // [AUNEA-FE-EFFORT-HOURS-746] START
@@ -373,7 +377,7 @@ function informativeCapacityNotice(o){
       +`<button type="button" class="btn btn-outline" data-stage-nav="S07">Declarar economía en la etapa 7</button>`
     : '';
   return `<div class="notice info aunea-ui-mt-12 econ-informative"><b>${esc(titulo)}</b>`
-    +`<p class="field-help">Es lo que hoy ocupa el proceso: <b>no es la mejora de ningún escenario</b> ni un ahorro de caja.</p>`
+    +`<p class="field-help">Es el <b>coste operativo del proceso</b>: lo que hoy ocupa, valorado con los <b>costes por hora que declara el cliente</b> para cada rol. No es la mejora de ningún escenario, ni un ahorro de caja, ni tiene relación con nuestro precio de implantación.</p>`
     +alcance
     +(cap.note?`<p class="field-help">${esc(cap.note)}</p>`:'')
     +encargo

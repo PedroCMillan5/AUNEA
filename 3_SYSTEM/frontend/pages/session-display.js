@@ -359,7 +359,10 @@ function impactoCliente(p){
         :'Parcial: cubre '+horas(cap.coveredHours)+' de '+horas(pt.activeHours)+
           ' horas y '+horas(cap.stepsValued)+' de '+horas(cap.stepCount)+' actividades.'));
   }
-  const notas=[pt.note,cap&&cap.note].filter(Boolean)
+  // 2026-12-18: esta cifra se calcula con los costes por hora que el propio cliente declara por
+  // cada rol. Decirlo evita que se lea como un precio nuestro, y deja claro que no la inventamos.
+  const origen=cap?'Calculado con los costes por hora facilitados por vuestro equipo para cada rol.':'';
+  const notas=[pt.note,cap&&cap.note,origen].filter(Boolean)
     .map(x=>'<p class="ins-note">'+esc(x)+'</p>').join('');
   return '<div class="grid g3 aunea-ui-mt-12">'+bloques.join('')+'</div>'+notas;
 }

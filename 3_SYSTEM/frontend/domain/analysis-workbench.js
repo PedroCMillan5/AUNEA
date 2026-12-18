@@ -285,7 +285,7 @@ function asisConfirmedDataHtml(e){
   const economyInfo=x=>{
     const parts=[];
     if(x.capacity_cost_rate_eur_hour!=null&&['ED01','ED02','ED03','ED04','ED05','ED06','ED07','ED08','ED14'].includes(x.driver_id))
-      parts.push(n(x.capacity_cost_rate_eur_hour)+' €/h');
+      parts.push(n(x.capacity_cost_rate_eur_hour)+' €/h del rol');
     if(x.driver_id==='ED14'&&x.value!=null)parts.push(n(x.value)+' '+(x.unit||'')+' / '+({month:'mes',year:'año',week:'semana',day:'día'}[x.period]||'periodo declarado'));
     if(x.driver_id==='ED12'&&x.current_tool_cost_eur_annual!=null)parts.push(n(x.current_tool_cost_eur_annual)+' €/año de herramientas');
     if(x.driver_id==='ED05'&&x.annual_active_hours!=null&&x.annual_active_hours!==0)parts.push(n(x.annual_active_hours)+' h/año de retrabajo');

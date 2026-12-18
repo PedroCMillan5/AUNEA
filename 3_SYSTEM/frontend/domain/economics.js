@@ -19,7 +19,7 @@ const ECON_DRIVER_LABELS_ES=Object.freeze({
   ED11:'Penalización / pérdida evitable',
   ED12:'Coste de herramientas',
   ED13:'Tiempo de espera',
-  ED14:'Coste de capacidad por hora',
+  ED14:'Coste de capacidad por hora del rol',
   ED15:'Volumen de casos'
 });
 function econDriverLabel(driverId){
@@ -466,7 +466,7 @@ function addEconomic(preselectedSteps=[],editIndex=null,forceSuggestedScope=fals
       <div class="field full"><label>Tipo de evidencia</label>${econDropdown('econEvidence',economicEvidenceOptions(existing?.evidence_type),existing?.evidence_type||'','Selecciona…')}</div>
     </div></details>
     <details class="step-group" open id="economicValueGroup"><summary>3. Valor económico cuando proceda</summary><div class="form-grid">
-      <div class="field" data-econ-ui="rate"><label>Coste de capacidad por hora</label><div class="compound-control"><input id="econRate" value="${attr(existing?.capacity_cost_rate_eur_hour??'')}" type="number" min="0" step="any" inputmode="decimal" placeholder="0"><span class="unit-label">€/h</span></div><div class="field-help">Valor de capacidad del perfil. No equivale por sí solo a ahorro de caja.</div></div>
+      <div class="field" data-econ-ui="rate"><label>Coste de capacidad por hora del rol</label><div class="compound-control"><input id="econRate" value="${attr(existing?.capacity_cost_rate_eur_hour??'')}" type="number" min="0" step="any" inputmode="decimal" placeholder="0"><span class="unit-label">€/h</span></div><div class="field-help">Valor de capacidad del perfil, declarado por el cliente. No es nuestro precio por hora, y no equivale por sí solo a ahorro de caja.</div></div>
       <div class="field" data-econ-ui="capacity-meta"><label>Rol / recurso</label>${econDropdown('econRole',[{value:'',label:'Selecciona…'},...roleOptions],existing?.role_or_resource||'','Selecciona…')}</div>
       <div class="field" data-econ-ui="capacity-meta"><label>Capacidad práctica/productiva del rol</label><div class="compound-control"><input id="econCapacityValue" value="${attr(existing?.value??'')}" type="number" min="0" step="any" inputmode="decimal" placeholder="0"><span class="unit-label">h</span></div><div class="field-help">Horas prácticas disponibles del mismo rol y periodo; no se presupone ningún porcentaje de utilización.</div></div>
       <div class="field" data-econ-ui="capacity-meta"><label>Periodo de la capacidad práctica</label>${econDropdown('econCapacityPeriod',[{value:'',label:'Selecciona…'},...capacityPeriodOptions],existing?.period||'','Selecciona…')}</div>
