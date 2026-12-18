@@ -1685,7 +1685,7 @@
       "path": "domain/process-lifecycle.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-PROC-LIFECYCLE-030",
-      "lines": 633,
+      "lines": 665,
       "family": [
         "Sesión / PG01–PG09"
       ],
@@ -2605,7 +2605,7 @@
       "path": "domain/process.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-PROC-EDITOR-020",
-      "lines": 2078,
+      "lines": 2084,
       "family": [
         "Sesión / PG01–PG09"
       ],
@@ -3008,7 +3008,7 @@
       "path": "uat/endtoend-cases.js",
       "layer": "uat",
       "blockId": "AUNEA-UAT-ENDTOEND-110",
-      "lines": 425,
+      "lines": 438,
       "family": [],
       "view": false,
       "inlineStyleAttributes": 0,
