@@ -61,7 +61,11 @@ async function main(){
       ?.textContent.includes('1,5 min menos'));
     await page.locator('#saveTobe').click();
     await json(page,()=>{state.activePage='comparacion';render();});
-    assert.match(await page.locator('#content').innerText(),/TO-BE revisado requerido/,
+    // 2026-12-11 (D7): las cuatro puertas del trabajo interno daban el mismo mensaje en todos los
+    // estados previos. Ahora un solo lector nombra el PRIMER eslabon que falta, asi que en DRAFT
+    // la comparacion dice «El TO-BE sigue en borrador», no «TO-BE revisado requerido». Lo que esta
+    // asercion fija es lo mismo: que DRAFT no abre PG12 y que la pantalla dice por que.
+    assert.match(await page.locator('#content').innerText(),/El TO-BE sigue en borrador/,
       'DRAFT must not be accessible in PG12');
     await json(page,()=>{
       const e=currentEng(),p=latestTobe(e);
@@ -203,8 +207,17 @@ async function main(){
     await page.locator('#pg12ImpactTable').waitFor();
     assert.match(await page.locator('#pg12Impact').innerText(),/Comparación parcial/);
     await page.locator('.pg12-secondary [data-page="recomendacion"]').click();
-    assert.match(await page.locator('#content').innerText(),/Riesgo crítico R3/);
-    assert.equal(await page.locator('#costScope').count(),0);
+    // 2026-12-16: el sembrador derivaba critical_trigger de impact===5 y daba por hecho
+    // sensitive_or_high_impact, asi que este expediente salia R3 y PricingEngine bloqueaba TODA
+    // cotizacion: ninguna de las tres opciones mostraba precio. Con las dos respuestas declaradas
+    // tal cual, el riesgo residual es R2 y la cotizacion deja de estar bloqueada, asi que el
+    // formulario de coste SI se ofrece. Lo que esta asercion fija sigue siendo lo mismo: que la
+    // pantalla refleje el riesgo residual gobernado y que el formulario siga a ese veredicto.
+    const recomendacion=await page.locator('#content').innerText();
+    assert.doesNotMatch(recomendacion,/Riesgo crítico R3/,
+      'el riesgo residual declarado es R2: no debe anunciarse riesgo critico');
+    assert.equal(await page.locator('#costScope').count(),1,
+      'sin riesgo critico, el coste de implantacion debe poder estimarse');
     await json(page,()=>setPage('comparacion'));
     const after=await json(page,()=>JSON.stringify(confirmedSnapshot(currentEng())));
     assert.equal(after,original,'PG12 must never change pinned AS-IS');
@@ -297,7 +310,9 @@ async function main(){
     await page.locator('.pg12-secondary [data-page="recomendacion"]').click();
     const scope=page.locator('#costScope');
     await scope.waitFor({timeout:4000});
-    for(const [field,value] of Object.entries({additional_effort_days:3,external_one_off_eur:200,
+    // 2026-12-18: el esfuerzo se estima en HORAS a 100 EUR (CFG-P02), por decision del
+    // propietario. 24 h son las mismas 3 jornadas de antes a la jornada comercial de 8 h.
+    for(const [field,value] of Object.entries({additional_effort_hours:24,external_one_off_eur:200,
         discount_or_credit_eur:100,support_monthly_eur:40,tool_cost_monthly_eur:10}))
       await scope.locator('[name="'+field+'"]').fill(String(value));
     for(const flag of await scope.locator('[type="checkbox"]').all())await flag.check();
@@ -305,7 +320,8 @@ async function main(){
     await scope.locator('[type="submit"]').click();
     const preview=await (await response).json();
     assert.ok(preview.implementation,JSON.stringify(preview).slice(0,250));
-    assert.equal(preview.quote.one_off_eur,preview.implementation.daily_rate_eur*3+100);
+    // 2026-12-18: 24 h x la tarifa por hora, mas los 200 EUR externos menos los 100 de credito.
+    assert.equal(preview.quote.one_off_eur,preview.implementation.hourly_rate_eur*24+100);
     assert.equal(preview.quote.tco_12m_eur,preview.quote.one_off_eur+600);
     await page.locator('#costOutput details > summary').click();
     await page.locator('#costOutput .internal-only').screenshot({path:path.join(evidence,'pg13-cost.png')});
@@ -316,7 +332,7 @@ async function main(){
     assert.equal(await json(page,()=>currentEng().scenarioResults.at(-1).scenario_id),preview.scenario_id);
     await page.reload();
     await page.waitForFunction(()=>typeof currentEng==='function'&&currentEng()?.scenarioResults?.length);
-    assert.equal(await json(page,()=>currentEng().scenarioResults.at(-1).implementation.commercial_scope.additional_effort_days),3);
+    assert.equal(await json(page,()=>currentEng().scenarioResults.at(-1).implementation.commercial_scope.additional_effort_hours),24);
     await page.evaluate(()=>setPage('escenarios'));
     const matrix=page.locator('#scenarioMatrix');
     await matrix.locator('[data-simulate="1"]').click();
@@ -328,11 +344,15 @@ async function main(){
     await page.locator('#modalSave').click();
     await matrix.locator('[data-scenario-select="2"]').click({timeout:6000});
     const selected=await json(page,()=>currentEng().scenarioResults[1]);
-    assert.equal(selected.payback_months,10);
-    assert.equal(selected.quote.tco_36m_eur,3100);
+    // 2026-12-18: con la tarifa por hora (100 EUR, CFG-P02) las 24 h de implantacion valen 2400
+    // EUR en vez de los 1200 de 3 jornadas a 400, asi que la inversion inicial sube a 2500 y con
+    // ella el retorno y el coste a 36 meses. Las cifras son del motor, no inventadas aqui.
+    assert.equal(selected.quote.one_off_eur,2500);
+    assert.equal(selected.payback_months,19.23);
+    assert.equal(selected.quote.tco_36m_eur,4300);
     assert.equal(await json(page,()=>currentEng().selectedScenarioIndex),2);
     assert.equal(await json(page,()=>JSON.stringify(currentDiagnosticOutput(currentEng()).optimal_scenario)),optimum);
-    assert.match(await matrix.innerText(),/10 meses/);
+    assert.match(await matrix.innerText(),/19,2 meses/);
     await page.locator('#toast.show').waitFor({state:'hidden'});
     await page.locator('#scenarioDecision').screenshot({path:path.join(evidence,'pg14-selection.png')});
     await page.locator('#scenarioDecision .table-wrap').evaluate(el=>el.scrollTop=el.scrollHeight);
@@ -354,14 +374,15 @@ async function main(){
     await page.waitForFunction(()=>currentEng().scenarioResults.length===6,null,{timeout:10000});
     const assisted=await json(page,()=>currentEng().scenarioResults.findIndex(s=>s.ai_level_id==='I1')+1);
     await matrix.locator('[data-estimate="'+assisted+'"]').click({timeout:5000});
-    assert.equal(await page.locator('#cost_additional_effort_days').inputValue(),'');
-    await page.locator('#cost_ai_effort_days').fill('1');
-    for(const field of await page.locator('#costScope input[type=number]:not([name=ai_effort_days])').all())await field.fill('0');
+    assert.equal(await page.locator('#cost_additional_effort_hours').inputValue(),'');
+    await page.locator('#cost_ai_effort_hours').fill('8');
+    for(const field of await page.locator('#costScope input[type=number]:not([name=ai_effort_hours])').all())await field.fill('0');
     const pricing=page.waitForResponse(r=>r.url().endsWith('/implementation-cost'));
     await page.locator('#costScope [type=submit]').click();
     const assistedPreview=await (await pricing).json();
     assert.equal(assistedPreview.action_id,'ACT04',JSON.stringify(assistedPreview).slice(0,200));
-    assert.equal(assistedPreview.implementation.ai_eur,assistedPreview.implementation.daily_rate_eur);
+    // 2026-12-18: 8 horas de IA x la tarifa por hora. Antes era 1 jornada x la tarifa diaria.
+    assert.equal(assistedPreview.implementation.ai_eur,assistedPreview.implementation.hourly_rate_eur*8);
     assert.equal(assistedPreview.risk.status,'RISK_REASSESS_REQUIRED');
     assert.deepEqual(errors,[],'no uncaught runtime errors');
     console.log('PG12_CHROMIUM_ACCEPTANCE_PASS: native maps, SÍ/NO, selection, audit, backend metrics, immutable source, persistence, added/removed states');
