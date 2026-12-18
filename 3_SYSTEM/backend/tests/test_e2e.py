@@ -49,13 +49,16 @@ def test_e2e_03_i1_requires_explicit_effort_no_percentage_uplift():
     eng=EngagementInput(
         engagement_id="E2E-03",process_instance_id="P3",process_name="Triage",evidence=[ev()],
         pains=[PainObservation(pain_id="P05",state="CONFIRMED",evidence_ids=["E1"])],risks=[risk()],
-        requires_unstructured_ai_assistance=True,commercial_scope=base_scope(ai_effort_days=2)
+        requires_unstructured_ai_assistance=True,commercial_scope=base_scope(ai_effort_hours=16)
     )
     out=Orchestrator().diagnose(eng)
     assert out.recommendation.ai_level_id=="I1"
-    eng0=eng.model_copy(update={"requires_unstructured_ai_assistance":False,"commercial_scope":base_scope(ai_effort_days=0)})
+    eng0=eng.model_copy(update={"requires_unstructured_ai_assistance":False,"commercial_scope":base_scope(ai_effort_hours=0)})
     out0=Orchestrator().diagnose(eng0)
-    assert round(out.quote.one_off_eur-out0.quote.one_off_eur,2)==800
+    # 2026-12-18: 16 h x 100 EUR/hora = 1600. Antes eran 2 jornadas x 400 EUR = 800. Es la
+    # misma cantidad de esfuerzo medida en horas; lo que cambia es la tarifa, por decision del
+    # propietario (CFG-P02).
+    assert round(out.quote.one_off_eur-out0.quote.one_off_eur,2)==1600
 
 
 def test_e2e_04_i2_r2_manual_review():
@@ -63,7 +66,7 @@ def test_e2e_04_i2_r2_manual_review():
         engagement_id="E2E-04",process_instance_id="P4",process_name="Exceptions",evidence=[ev()],
         pains=[PainObservation(pain_id="P10",state="CONFIRMED",evidence_ids=["E1"])],
         risks=[risk(impact=4,material_financial_or_compliance=True)],requires_bounded_agent_action=True,
-        commercial_scope=base_scope(additional_effort_days=2)
+        commercial_scope=base_scope(additional_effort_hours=16)
     )
     out=Orchestrator().diagnose(eng)
     assert out.recommendation.ai_level_id=="I2"

@@ -93,15 +93,17 @@ def run_canonical_uat() -> dict[str, Any]:
     eng3 = EngagementInput(
         engagement_id="E2E-03", process_instance_id="P3", process_name="Triage", evidence=[_ev()],
         pains=[PainObservation(pain_id="P05", state="CONFIRMED", evidence_ids=["E1"])], risks=[_risk()],
-        requires_unstructured_ai_assistance=True, commercial_scope=_scope(ai_effort_days=2),
+        requires_unstructured_ai_assistance=True, commercial_scope=_scope(ai_effort_hours=16),
     )
     o3 = Orchestrator(); a3 = o3.diagnose(eng3)
-    eng3_no_ai = eng3.model_copy(update={"requires_unstructured_ai_assistance": False, "commercial_scope": _scope(ai_effort_days=0)})
+    eng3_no_ai = eng3.model_copy(update={"requires_unstructured_ai_assistance": False, "commercial_scope": _scope(ai_effort_hours=0)})
     a3_no_ai = Orchestrator().diagnose(eng3_no_ai)
-    fixtures.append(_fixture("E2E-03", "I1 requiere esfuerzo explícito, no uplift porcentual", "P05 confirmado; I1=true; 2 días AI explícitos", [
+    fixtures.append(_fixture("E2E-03", "I1 requiere esfuerzo explícito, no uplift porcentual", "P05 confirmado; I1=true; 16 horas de IA explícitas", [
         _assertion("A-011", "ACT04", a3.recommendation.action_id, ["RULE_RECOMMENDATION", "RULE_LEVEL_AI"]),
         _assertion("A-012", "I1", a3.recommendation.ai_level_id, ["RULE_LEVEL_AI AI-01"]),
-        _assertion("A-013", 800.0, round(a3.quote.one_off_eur - a3_no_ai.quote.one_off_eur, 2), ["CFG_PRICING_POLICY", "REQ-REC-001"]),
+        # 2026-12-18: 16 h x 100 EUR/hora = 1600. Antes 2 jornadas x 400 EUR = 800. El mismo
+        # esfuerzo medido en horas, con la tarifa que el propietario fijo en CFG-P02.
+        _assertion("A-013", 1600.0, round(a3.quote.one_off_eur - a3_no_ai.quote.one_off_eur, 2), ["CFG_PRICING_POLICY", "REQ-REC-001"]),
         _assertion("A-014", True, a3.quote.one_off_eur > a3_no_ai.quote.one_off_eur, ["RULE_PRICING"]),
         _assertion("A-015", "I1", a3.optimal_scenario.ai_level_id, ["RULE_SCENARIO_COMPARATOR"]),
     ]))
@@ -110,7 +112,7 @@ def run_canonical_uat() -> dict[str, Any]:
         engagement_id="E2E-04", process_instance_id="P4", process_name="Exceptions", evidence=[_ev()],
         pains=[PainObservation(pain_id="P10", state="CONFIRMED", evidence_ids=["E1"])],
         risks=[_risk(impact=4, material_financial_or_compliance=True)], requires_bounded_agent_action=True,
-        commercial_scope=_scope(additional_effort_days=2),
+        commercial_scope=_scope(additional_effort_hours=16),
     )
     o4 = Orchestrator(); a4 = o4.diagnose(eng4); _, alt4 = o4.compare(eng4, ScenarioRequest(scenario_name="I1", ai_level_id="I1"))
     fixtures.append(_fixture("E2E-04", "I2 + R2 exige revisión manual", "P10 confirmado; acción acotada; riesgo material R2", [

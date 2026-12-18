@@ -4,7 +4,7 @@
 //          siempre y derivaba critical_trigger de impact===5. RiskEngine._level
 //          (engines.py:279) devolvia entonces R3, y PricingEngine (engines.py:556) bloquea todo
 //          precio con R3, asi que las tres opciones de Escenarios decian «Sin precio autorizado».
-//          Ademas, las seis celdas que presentan Quote.missing_effort decian «Faltan jornadas» a
+//          Ademas, las seis celdas que presentan Quote.missing_effort decian «Faltan horas» a
 //          secas, perdiendo la distincion entre implantacion e IA que el motor si hace.
 // SOURCE: uat/cases/*.json (risks[].sensitive, risks[].criticalTrigger);
 //         aunea_backend/engines.py 279-281, 556, 559-561.
@@ -87,19 +87,22 @@ test('el riesgo sembrado lleva las respuestas del expediente, no las del sembrad
   }finally{h.close();}
 });
 
-test('las celdas sin importe dicen que jornadas faltan, no «Faltan jornadas» a secas',async()=>{
+// 2026-12-18: el esfuerzo se estima en HORAS por decision del propietario (CFG-P02 pasa a
+// 100 EUR/hora), asi que estas celdas dicen «Faltan horas ...». Lo que la prueba fija sigue
+// siendo lo mismo: que digan QUE esfuerzo falta, no «Faltan ...» a secas.
+test('las celdas sin importe dicen que horas faltan, no «Faltan horas» a secas',async()=>{
   const h=await bootRuntime();
   try{
     assert.equal(h.w.eval("scenarioMissingEffortLabel({missing_effort:'AI'})"),
-      'Faltan jornadas de IA');
+      'Faltan horas de IA');
     assert.equal(h.w.eval("scenarioMissingEffortLabel({missing_effort:'IMPLEMENTATION'})"),
-      'Faltan jornadas de implantación');
+      'Faltan horas de implantación');
     assert.equal(h.w.eval("scenarioMissingEffortLabel({status:'PROVISIONAL'})"),'',
-      'sin jornadas pendientes no se dice nada');
+      'sin horas pendientes no se dice nada');
   }finally{h.close();}
 });
 
-test('la comparacion dice donde se estiman las jornadas que faltan',async()=>{
+test('la comparacion dice donde se estiman las horas que faltan',async()=>{
   const h=await bootRuntime();
   try{
     await seedCase(h);await sealSynthetic(h);
@@ -119,9 +122,9 @@ test('la comparacion dice donde se estiman las jornadas que faltan',async()=>{
       if(typeof engineGateFingerprint==='function')e.lastEngineGateFingerprint=engineGateFingerprint(e);
       state.activePage='escenarios';render();})()`);
     const t=texto(h);
-    assert.match(t,/Faltan jornadas de implantación/,'la columna de implantacion no lo dice');
-    assert.match(t,/Faltan jornadas de IA/,'la columna de IA no lo dice');
-    assert.match(t,/esperan jornadas estimadas/,'no dice que las columnas vacias esperan jornadas');
+    assert.match(t,/Faltan horas de implantación/,'la columna de implantacion no lo dice');
+    assert.match(t,/Faltan horas de IA/,'la columna de IA no lo dice');
+    assert.match(t,/esperan horas estimadas/,'no dice que las columnas vacias esperan horas');
     assert.match(t,/las de implantación y las de IA/,'no nombra las dos clases que faltan');
     assert.match(t,/Coste de implantación/,'no dice donde se declaran');
   }finally{h.close();}

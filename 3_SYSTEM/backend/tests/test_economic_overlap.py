@@ -112,12 +112,18 @@ def test_three_uat3_economic_claims_are_distinct_declarations_not_fabricated_sav
     for filename in ("invoices.json","unified-requests.json","email-orders.json"):
         case=json.loads((directory/filename).read_text(encoding="utf-8"))
         cost=case["economics"]["toolAnnual"]
-        rate=case["economics"]["rate"]
+        # 2026-12-16: el expediente declara una tarifa POR ROL (`rates`), no un unico `rate` para
+        # todo el proceso, porque su mapa usa dos o tres actores. El producto construye una fila
+        # de capacidad por rol, asi que la prueba construye lo mismo.
+        rates=case["economics"]["rates"]
+        assert rates, case["key"]+": no declara tarifas por rol"
         rows=[
-            EconomicInput(driver_id="ED14", capacity_cost_rate_eur_hour=rate,
-                          annual_active_hours=0, annual_wait_hours=0,
-                          direct_loss_eur_annual=0, realized_cash_saving_eur_annual=0,
-                          evidence_type="CLIENT_DECLARED"),
+            *[EconomicInput(driver_id="ED14", capacity_cost_rate_eur_hour=rate, role_or_resource=role,
+                            annual_active_hours=0, annual_wait_hours=0,
+                            direct_loss_eur_annual=0, realized_cash_saving_eur_annual=0,
+                            evidence_type="CLIENT_DECLARED",
+                            deduplication_key=case["key"]+"-ED14-"+role)
+              for role, rate in rates.items()],
             EconomicInput(driver_id="ED12",current_tool_cost_eur_annual=cost,
                           annual_active_hours=0, annual_wait_hours=0,
                           direct_loss_eur_annual=0, realized_cash_saving_eur_annual=0,

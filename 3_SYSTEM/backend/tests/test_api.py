@@ -6,7 +6,11 @@ def test_health_and_registry():
     h=c.get('/health')
     assert h.status_code==200 and h.json()['status']=='ok'
     r=c.get('/registry/status').json()
-    assert r['version']=='v0.8' and r['tables']>=10 and r['rows']>=80
+    # 2026-12-18: v0.9 al pasar la tarifa de esfuerzo de 400 EUR/jornada a 100 EUR/hora
+    # (CFG-P02). Un cambio de regla de precio sube la version del paquete: el producto coteja la
+    # version del diagnostico contra la que el servidor tiene cargada, y sin subirla ese cotejo
+    # no veria el cambio.
+    assert r['version']=='v0.9' and r['tables']>=10 and r['rows']>=80
 
 def test_pg11_alternatives_status_is_current_and_read_only():
     from aunea_backend.tobe_optimization import PG11_ALTERNATIVES_CONTRACT
@@ -64,3 +68,23 @@ def test_risk_candidates_are_review_only_and_keep_source_steps():
     assert approval["step_ids"]==["S2"]
     assert any(x["title"]=="Error operativo por datos" and x["step_ids"]==["S1"] for x in items)
     assert all("category" not in x and "likelihood_1_5" not in x and "impact_1_5" not in x for x in items)
+
+
+def test_cfg_p02_es_tarifa_por_hora_y_decision_propia():
+    """La tarifa del esfuerzo es 100 EUR/HORA y ya no esta anclada al mercado.
+
+    2026-12-18: hasta hoy CFG-P02 valia 400 EUR/day con Rule_Type
+    INTERNAL_RULE_MARKET_ANCHORED y Source_IDs apuntando al referente de Malt.
+    El propietario fijo la tarifa en 100 EUR/hora, lo que la separa de ese
+    referente: pasa a ser una decision de precio suya. CFG-P03 (8 h/jornada)
+    sigue en 8 pero ya no interviene en el precio, solo en la equivalencia que
+    la pantalla presenta. Si alguien devuelve la tarifa a jornadas, aqui muere.
+    """
+    from aunea_backend.registry import load_registry
+    pol = {r["Policy_ID"]: r for r in load_registry()["tables"]["CFG_PRICING_POLICY"]}
+    p02 = pol["CFG-P02"]
+    assert float(p02["Value"]) == 100.0, p02
+    assert p02["Unit"] == "EUR/hour", p02
+    assert "MARKET_ANCHORED" not in (p02.get("Rule_Type") or ""), p02
+    assert "MALT" not in (p02.get("Source_IDs") or "").upper(), p02
+    assert float(pol["CFG-P03"]["Value"]) == 8.0, pol["CFG-P03"]

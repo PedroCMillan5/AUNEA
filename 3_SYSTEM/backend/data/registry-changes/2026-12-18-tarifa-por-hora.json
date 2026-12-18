@@ -1,0 +1,27 @@
+{
+  "_why": "Decision de precio del propietario, 18/12/2026: el esfuerzo adicional se estima y se cobra por HORA a 100 EUR, en lugar de por jornada a 400 EUR. A la jornada comercial de 8 h que el catalogo ya declara (CFG-P03) eso equivale a 800 EUR/jornada, el doble del referente de mercado que era la fuente de esta tarifa, asi que deja de estar anclada al mercado y pasa a ser una decision interna de precio. CFG-P03 se mantiene y pasa a usarse para mostrar la equivalencia en jornadas de un esfuerzo estimado en horas.",
+  "version": "v0.9",
+  "tables": {
+    "CFG_PRICING_POLICY": [
+      {
+        "idField": "Policy_ID",
+        "id": "CFG-P02",
+        "set": {
+          "Policy_Name": ["Reference addon day rate", "Reference addon hour rate"],
+          "Value": [400, 100],
+          "Unit": ["EUR/day", "EUR/hour"],
+          "Rule_Type": ["INTERNAL_RULE_MARKET_ANCHORED", "INTERNAL_RULE"],
+          "Source_IDs": ["SRC-MKT-MALT-BIZ-001; SRC-MKT-MALT-STRAT-001; SRC-MKT-MALT-PM-001", "SRC-AUNEA-DEC-001"],
+          "Interpretation": ["Commercial reference for explicitly estimated additional effort; not an employee cost rate and not a market transaction price.", "Commercial hourly reference for explicitly estimated additional effort, set by the owner on 2026-12-18. No longer anchored to the Malt market benchmark: at the 8-hour commercial day in CFG-P03 it is 800 EUR/day, about twice that benchmark. Not an employee cost rate and not a market transaction price."]
+        }
+      },
+      {
+        "idField": "Policy_ID",
+        "id": "CFG-P03",
+        "set": {
+          "Interpretation": ["Used only to convert explicit hour estimates to commercial days.", "Commercial day length. Effort is estimated and priced in hours (CFG-P02); this value only converts that estimate into an equivalent number of commercial days for presentation."]
+        }
+      }
+    ]
+  }
+}

@@ -524,20 +524,23 @@ class PricingEngine:
             elif product == "PROD-A-P1":
                 one=self._required_num(self.ref_price,"PR-A02","Reference_Price","Value")
             elif product == "PROD-A-P2":
-                # This product is priced entirely by days. Add the effort once below.
+                # This product is priced entirely by estimated effort. Add it once below.
                 one=0.0
-                if scope.additional_effort_days <= 0:
+                if scope.additional_effort_hours <= 0:
                     notes.append("Optimization effort must be explicitly estimated.")
             else:
                 one=self._base(rec.functional_level_id)
-            day_rate=self._cfg_num("CFG-P02")
+            # 2026-12-18: CFG-P02 es EUR/HORA, no EUR/jornada. CFG-P03 (8 h/jornada) ya no
+            # interviene en el precio: solo sirve para presentar la equivalencia en jornadas.
+            hour_rate=self._cfg_num("CFG-P02")
         except PricingConfigurationError as exc:
             return self._blocked_configuration_quote(product,rec,exc)
-        effort=scope.additional_effort_days*day_rate
-        ai=scope.ai_effort_days*day_rate if rec.ai_level_id == "I1" else 0.0
+        effort=scope.additional_effort_hours*hour_rate
+        ai=scope.ai_effort_hours*hour_rate if rec.ai_level_id == "I1" else 0.0
         if breakdown is not None:
             breakdown.update(base_eur=round(one,2), effort_eur=round(effort,2), ai_eur=round(ai,2),
-                             daily_rate_eur=day_rate,
+                             hourly_rate_eur=hour_rate,
+                             hours_per_commercial_day=self._cfg_num("CFG-P03"),
                              monthly_eur=round(scope.support_monthly_eur+scope.tool_cost_monthly_eur,2))
         one += effort + scope.external_one_off_eur + ai
         one -= scope.discount_or_credit_eur
@@ -548,16 +551,16 @@ class PricingEngine:
         if not scope.scope_bounded: status=QuoteStatus.PROVISIONAL; notes.append("Scope/Definition of Done not fully bounded.")
         if product == "PROD-S-GEN" and not scope.integrations_known: status=QuoteStatus.PROVISIONAL; notes.append("Integrations are not fully known.")
         if not scope.tool_tco_current and product == "PROD-S-GEN": status=QuoteStatus.PROVISIONAL; notes.append("Tool/vendor TCO must be refreshed at quote date.")
-        if product=="PROD-A-P2" and scope.additional_effort_days<=0:
+        if product=="PROD-A-P2" and scope.additional_effort_hours<=0:
             status=QuoteStatus.PROVISIONAL
-        if rec.ai_level_id == "I1" and scope.ai_effort_days <= 0:
+        if rec.ai_level_id == "I1" and scope.ai_effort_hours <= 0:
             status=QuoteStatus.PROVISIONAL; notes.append("I1 requires explicit AI evaluation/configuration effort; no percentage uplift is used.")
         if risk.residual_level == "R2" and rec.ai_level_id == "I2": status=QuoteStatus.MANUAL_REVIEW; notes.append("I2/R2 requires manual control and pricing review.")
         if risk.residual_level == "R3" or rec.ai_level_id == "I3": status=QuoteStatus.BLOCKED; notes.append("Critical risk or I3 prevents automatic quote readiness.")
         return Quote(
             product_id=product, product_option_id=self._option(rec.functional_level_id,rec.ai_level_id),
-            missing_effort=("IMPLEMENTATION" if product=="PROD-A-P2" and not scope.additional_effort_days
-                            else "AI" if rec.ai_level_id=="I1" and not scope.ai_effort_days else None),
+            missing_effort=("IMPLEMENTATION" if product=="PROD-A-P2" and not scope.additional_effort_hours
+                            else "AI" if rec.ai_level_id=="I1" and not scope.ai_effort_hours else None),
             one_off_eur=round(one,2), recurring_monthly_eur=round(recurring,2), tool_cost_monthly_eur=round(tools,2),
             tco_12m_eur=round(one+12*(recurring+tools),2), tco_36m_eur=round(one+36*(recurring+tools),2),
             status=status, pricing_confidence="HIGH" if status==QuoteStatus.READY else "MEDIUM", notes=notes
@@ -699,11 +702,11 @@ class ScenarioComparator:
             quote=self.pricing.run(ctx,rec,risk,scope,breakdown=parts)
             if not parts or quote.product_id not in {"PROD-S-GEN","PROD-A-P2"} or quote.status==QuoteStatus.BLOCKED:
                 raise ValueError("No hay una cotización de implantación habilitada para esta acción.")
-            if quote.product_id=="PROD-A-P2" and not scope.additional_effort_days:
+            if quote.product_id=="PROD-A-P2" and not scope.additional_effort_hours:
                 raise ValueError("Indica las jornadas de optimización.")
-            if i=="I1" and not scope.ai_effort_days:
+            if i=="I1" and not scope.ai_effort_hours:
                 raise ValueError("Indica las jornadas de configuración y evaluación de IA.")
-            if i!="I1" and scope.ai_effort_days:
+            if i!="I1" and scope.ai_effort_hours:
                 raise ValueError("La recomendación vigente no incluye jornadas de IA asistida.")
             if scope.discount_or_credit_eur > sum(parts[k] for k in ("base_eur","effort_eur","ai_eur"))+scope.external_one_off_eur:
                 raise ValueError("El descuento supera la inversión inicial.")

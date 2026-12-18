@@ -57,7 +57,7 @@ def test_scoped_cost_counts_days_once_and_keeps_optimum():
     eng, base, design = example()
     before = base.model_dump()
     scope = CommercialScope(scope_bounded=True, integrations_known=True, tool_tco_current=True,
-        data_migration_bounded=True, additional_effort_days=3, ai_effort_days=0,
+        data_migration_bounded=True, additional_effort_hours=24, ai_effort_hours=0,
         support_monthly_eur=40, tool_cost_monthly_eur=10, external_one_off_eur=200,
         discount_or_credit_eur=100)
     request = ScenarioRequest(scenario_name="Implantación", commercial_scope=scope,
@@ -66,7 +66,9 @@ def test_scoped_cost_counts_days_once_and_keeps_optimum():
     estimate = service.preview_cost(eng,base,request)
     parts = estimate.implementation
     assert estimate.quote.product_id == "PROD-A-P2"
-    assert estimate.quote.one_off_eur == 3*parts.daily_rate_eur+100
+    # 2026-12-18: 24 h en vez de 3 jornadas, y la tarifa es por hora (CFG-P02). La aritmetica
+    # sigue siendo la misma: esfuerzo x tarifa, mas los 100 EUR de gastos menos descuento.
+    assert estimate.quote.one_off_eur == 24*parts.hourly_rate_eur+100
     assert estimate.quote.tco_12m_eur == estimate.quote.one_off_eur+600
     assert estimate.quote.tco_36m_eur == estimate.quote.one_off_eur+1800
     assert estimate.payback_months is None and base.model_dump() == before
@@ -75,7 +77,7 @@ def test_scoped_cost_counts_days_once_and_keeps_optimum():
     with pytest.raises(ValueError):
         service.preview_cost(eng,base,request)
     with pytest.raises(ValidationError):
-        CommercialScope(additional_effort_days=-1)
+        CommercialScope(additional_effort_hours=-1)
 
 
 def test_scenario_recovery_requires_priced_scope_and_explicit_cash():
@@ -87,7 +89,7 @@ def test_scenario_recovery_requires_priced_scope_and_explicit_cash():
     assert unpriced.payback_months is None
     req.cost_source = CostSource.model_validate(design.model_dump(include={"source_snapshot_version","tobe_version","input_snapshot_hash"}))
     req.commercial_scope = CommercialScope(scope_bounded=True, integrations_known=True, tool_tco_current=True,
-        data_migration_bounded=True, additional_effort_days=3, ai_effort_days=0, support_monthly_eur=40,
+        data_migration_bounded=True, additional_effort_hours=24, ai_effort_hours=0, support_monthly_eur=40,
         tool_cost_monthly_eur=10, external_one_off_eur=200, discount_or_credit_eur=100)
     _, priced = service.compare(eng, req, base)
     assert priced.payback_months == round(priced.quote.one_off_eur / 130, 2)

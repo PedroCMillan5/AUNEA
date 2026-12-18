@@ -19,7 +19,9 @@ const {bootRuntime,seedCase,sealSynthetic}=require('./runtime-harness.cjs');
 const texto=h=>h.w.document.body.textContent.replace(/\s+/g,' ');
 
 // Lo que devuelven de verdad los tres endpoints (api.py 214, 383, 232 y store.py 229).
-const REGISTRO={version:'v0.8',tables:11,rows:191};
+// 2026-12-18: v0.9 al pasar la tarifa de esfuerzo a 100 EUR/hora (CFG-P02). Los recuentos no
+// cambian: la herramienta del registro solo cambia valores y falla si cambia la forma.
+const REGISTRO={version:'v0.9',tables:11,rows:191};
 const TRAZA=[{id:1,engagement_id:'E1',engine:'EconomicsEngine',input_hash:'abcdef0123456789',
   output_hash:'9876543210fedcba',status:'COMPLETED',created_at:'2026-12-15T10:00:00'}];
 const ACEPTACION={suite:'canonical',isolated:true,fixture_count:12,assertion_count:48,
@@ -90,10 +92,10 @@ test('las tres capacidades tienen puerta, cada una donde le toca', async (t)=>{
 test('el clic lee el registro del servidor y lo enseña', async (t)=>{
   const h=await enAdmin(t);
   serviranda(h,{'/registry/status':REGISTRO});
-  conReglas(h,'v0.8');
+  conReglas(h,'v0.9');
   await pulsa(h,'registry',/Reglas del servidor/);
   const t1=texto(h);
-  assert.match(t1,/Reglas del servidor: v0\.8/);
+  assert.match(t1,/Reglas del servidor: v0\.9/);
   assert.match(t1,/11 tablas y 191 filas/);
   // Los recuentos no son comparables con los del navegador: decirlo es parte de la honestidad.
   assert.match(t1,/No son comparables con las de este navegador/);
@@ -104,14 +106,14 @@ test('coteja la versión del servidor con la que calculó el diagnóstico', asyn
   const h=await enAdmin(t);
   serviranda(h,{'/registry/status':REGISTRO});
 
-  conReglas(h,'v0.8');
+  conReglas(h,'v0.9');
   await pulsa(h,'registry',/Reglas del servidor/);
   assert.match(texto(h),/las mismas reglas que el servidor tiene cargadas ahora/);
   assert.doesNotMatch(texto(h),/vuelve a calcularlo/);
 
   // El caso que de verdad importa: el diagnóstico se calculó con otras reglas.
   conReglas(h,'v0.7');
-  assert.match(texto(h),/se calculó con v0\.7 y el servidor tiene cargado v0\.8/);
+  assert.match(texto(h),/se calculó con v0\.7 y el servidor tiene cargado v0\.9/);
   assert.match(texto(h),/vuelve a calcularlo antes de enseñar nada/);
   assert.equal(h.errors.length,0,h.errors.join(' | '));
 });

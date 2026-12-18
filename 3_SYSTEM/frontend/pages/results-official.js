@@ -33,6 +33,46 @@ function currentImplementation(e){
   const draft=implementationPreview?.key===key&&matches(implementationPreview.result)?implementationPreview:null;
   return {source,key,saved,draft,target};
 }
+// [AUNEA-FE-EFFORT-HOURS-746] START
+// SOURCE: CFG-P02 (tarifa por hora) y CFG-P03 (jornada comercial), que el backend publica en el
+// desglose como hourly_rate_eur y hours_per_commercial_day. Aqui no se escribe ninguna cifra.
+// Un solo lector para las dos cosas que la pantalla dice del esfuerzo: como se mide y a cuantas
+// jornadas equivale. Antes el esfuerzo se pedia y se presentaba en jornadas a 400 EUR; desde el
+// 18/12/2026 se estima en horas a la tarifa que el propietario fijo en CFG-P02.
+function tarifaHoraVigente(){
+  const c=currentImplementation(currentEng())?.saved?.implementation
+    ||currentImplementation(currentEng())?.draft?.result?.implementation;
+  return typeof c?.hourly_rate_eur==='number'?c.hourly_rate_eur:null;
+}
+function jornadaComercialVigente(){
+  const c=currentImplementation(currentEng())?.saved?.implementation
+    ||currentImplementation(currentEng())?.draft?.result?.implementation;
+  return typeof c?.hours_per_commercial_day==='number'&&c.hours_per_commercial_day>0
+    ?c.hours_per_commercial_day:null;
+}
+function ayudaHoras(){
+  const tarifa=tarifaHoraVigente(),jornada=jornadaComercialVigente();
+  if(tarifa==null&&jornada==null)
+    return 'En horas. La tarifa vigente aparece en el desglose al calcular.';
+  return 'En horas'+(tarifa!=null?', a '+esc(eur(tarifa))+' cada una':'')+'.'+
+    (jornada!=null?' '+esc(num(jornada))+' horas equivalen a una jornada comercial.':'');
+}
+// Equivalencia en jornadas de un esfuerzo en horas. Devuelve '' cuando no hay jornada declarada o
+// el esfuerzo es cero: no se dice «0 jornadas», que seria falso para una hora suelta.
+function equivalenciaJornadas(horas,porJornada){
+  const h=Number(horas);
+  if(!Number.isFinite(h)||h<=0||!porJornada)return '';
+  const j=h/porJornada;
+  if(j<1)return ' · menos de una jornada comercial';
+  const redondeado=Math.round(j*100)/100;
+  return ' · equivale a '+num(redondeado)+(redondeado===1?' jornada':' jornadas');
+}
+function esfuerzoEnHoras(horas,c){
+  const h=Number(horas)||0;
+  return num(h)+' h × '+eur(c.hourly_rate_eur)+
+    equivalenciaJornadas(h,c.hours_per_commercial_day);
+}
+// [AUNEA-FE-EFFORT-HOURS-746] END
 function costBreakdown(s){
   if(!s?.implementation||state.uiMode!=='INTERNAL')return '';
   const c=s.implementation,q=s.quote,scope=c.commercial_scope;
@@ -44,9 +84,9 @@ function costBreakdown(s){
     ['Coste a 36 meses',q.tco_36m_eur,'Implantación y tres años']
   ];
   const lines=[
-    ['Base del servicio',q.product_id==='PROD-A-P2'?'Se valora por jornadas':'Catálogo vigente',c.base_eur],
-    ['Trabajo de implantación',num(scope.additional_effort_days)+(scope.additional_effort_days===1?' jornada':' jornadas')+' × '+eur(c.daily_rate_eur),c.effort_eur],
-    ...(s.ai_level_id==='I1'?[['Configuración y evaluación de IA',num(scope.ai_effort_days)+(scope.ai_effort_days===1?' jornada':' jornadas')+' × '+eur(c.daily_rate_eur),c.ai_eur]]:[]),
+    ['Base del servicio',q.product_id==='PROD-A-P2'?'Se valora por horas estimadas':'Catálogo vigente',c.base_eur],
+    ['Trabajo de implantación',esfuerzoEnHoras(scope.additional_effort_hours,c),c.effort_eur],
+    ...(s.ai_level_id==='I1'?[['Configuración y evaluación de IA',esfuerzoEnHoras(scope.ai_effort_hours,c),c.ai_eur]]:[]),
     ['Gastos externos','Pago único',scope.external_one_off_eur],
     ['Descuento o crédito','Se descuenta de la inversión',-scope.discount_or_credit_eur||0],
     ['Soporte','Mensual',scope.support_monthly_eur],
@@ -84,14 +124,19 @@ function implementationEditor(e,o){
   const previous=ctx.draft?.result||ctx.saved;
   const variant=target.scenario_id!==o.optimal_scenario.scenario_id;
   const values=previous?.implementation?.commercial_scope||{};
-  const field=(key,label)=>'<div class="field"><label for="cost_'+key+'">'+label+'</label>'+
-    '<input id="cost_'+key+'" name="'+key+'" type="number" step="0.01" min="0" required placeholder="Pendiente" value="'+attr(values[key]??'')+'"></div>';
+  const field=(key,label,ayuda)=>'<div class="field"><label for="cost_'+key+'">'+label+'</label>'+
+    '<input id="cost_'+key+'" name="'+key+'" type="number" step="0.01" min="0" required placeholder="Pendiente" value="'+attr(values[key]??'')+'">'+
+    (ayuda?'<div class="field-help">'+ayuda+'</div>':'')+'</div>';
   const flag=(key,title)=>'<label class="check"><input name="'+key+'" type="checkbox"'+(values[key]===true?' checked':'')+'> '+title+'</label>';
   return section('Coste de implantación',esc(actionLabel(target.action_id))+' · '+esc(aiLevelLabel(target.ai_level_id))+' · TO-BE v'+ctx.source.tobe_version+' · Incluye solo los importes de la solución propuesta. Indica 0 cuando hayas comprobado que un concepto no aplica.',
     (variant?'<button class="btn btn-small" id="costOptimal">Volver a la recomendación óptima</button>':'')+
     '<form id="costScope" class="internal-only"><div class="form-grid">'+
-      field('additional_effort_days',product==='PROD-A-P2'?'Jornadas de optimización':'Jornadas adicionales a la base')+
-      (target.ai_level_id==='I1'?field('ai_effort_days','Jornadas específicas de IA'):'')+
+      // [AUNEA-FE-EFFORT-HOURS-746] START
+      // El esfuerzo se estima en HORAS: CFG-P02 es la tarifa por hora. La ayuda no escribe ninguna
+      // cifra: la tarifa y la jornada comercial salen del desglose que publica el backend.
+      field('additional_effort_hours',product==='PROD-A-P2'?'Horas de optimización':'Horas adicionales a la base',ayudaHoras())+
+      (target.ai_level_id==='I1'?field('ai_effort_hours','Horas específicas de IA',ayudaHoras()):'')+
+      // [AUNEA-FE-EFFORT-HOURS-746] END
       field('external_one_off_eur','Gastos externos iniciales (€)')+field('discount_or_credit_eur','Descuento o crédito (€)')+
       field('support_monthly_eur','Soporte (€/mes)')+field('tool_cost_monthly_eur','Herramientas (€/mes)')+
       '</div><p class="field-help">Marca solo lo que hayas comprobado. Las condiciones restantes quedarán pendientes.</p>'+
@@ -128,7 +173,7 @@ function bindImplementationCost(){
       const seq=++revision,button=form.querySelector('button[type="submit"]');
       const e=currentEng(),ctx=currentImplementation(e);
       if(!ctx||ctx.key!==original.key||ctx.target.scenario_id!==original.target.scenario_id){output.textContent='El diseño ha cambiado. Abre de nuevo la recomendación.';return;}
-      const scope={ai_effort_days:0};
+      const scope={ai_effort_hours:0};
       for(const field of form.querySelectorAll('input[name]'))
         scope[field.name]=field.type==='checkbox'?field.checked:field.valueAsNumber;
       const {action_id,functional_level_id,ai_level_id}=ctx.target;
@@ -164,7 +209,7 @@ function bindImplementationCost(){
 }
 // [AUNEA-FE-PG13-IMPLEMENTATION-625] END
 
-function recommendationPage(){const e=currentEng();if(!e)return noOfficial('Recomendación','La recomendación oficial sólo se muestra después de ejecutar el backend.');const o=currentDiagnosticOutput(e);if(!o)return noOfficial('Recomendación','El diagnóstico no existe o ya no corresponde al snapshot confirmado actual. Recalcula antes de continuar.');const r=o.recommendation||{},q=o.quote||{},record=typeof engagementOfRecord==='function'?engagementOfRecord(e):e,hot=(record.frictions||[]).filter(x=>x.status!=='SUPERSEDED').sort((a,b)=>Number(b.impact||0)-Number(a.impact||0)).slice(0,5);return pageTop('Recomendación','Recap de la reunión + recomendación estructurada del backend.',`<button class="btn" data-page="resultados">Ver resultados</button>`)+section('Recomendación óptima','La acción óptima no se sobrescribe; las alternativas se crean como escenarios.',`<div class="grid g4">${codedField('Acción',r.action_id,actionLabel(r.action_id))}${codedField('Nivel funcional',r.functional_level_id,funcLevelLabel(r.functional_level_id))}${codedField('IA',r.ai_level_id,aiLevelLabel(r.ai_level_id))}<div class="notice"><b>Precio base</b><br>${q.status==='BLOCKED'?'Sin precio autorizado':scenarioMissingEffort(q)?'Faltan jornadas':q.one_off_eur==null?'No disponible':eur(q.one_off_eur)}${quoteBlockReasons(q)}</div></div>${informativeCapacityNotice(o)}${state.uiMode==='INTERNAL'?`<div class="notice info aunea-ui-mt-12"><strong>Racional interno:</strong> ${(r.rationale||[]).map(esc).join(' · ')||'Sin racional adicional.'}</div>`:''}`)+implementationEditor(e,o)+section('Puntos calientes','Se muestran desde las fricciones capturadas.',`<div class="result-list">${hot.map(x=>`<div class="result-item"><b>${esc(labelFrom('OS_FRICTION_TYPE',x.friction_type))}</b><p>${esc(x.observable_signal)} · Impacto ${esc(x.impact||'—')}/5</p></div>`).join('')||auneaEmptyMessage('Sin fricciones priorizadas.')}</div>`)+section('Resumen final de la reunión','Texto de devolución editable para cerrar la conversación sin perder el hilo.',`<textarea id="meetingRecap" class="aunea-ui-recap-input">${esc(e.meetingRecap||buildRecap(e,o))}</textarea>`,`<button class="btn btn-outline" id="saveRecap">Guardar resumen</button>`)}
+function recommendationPage(){const e=currentEng();if(!e)return noOfficial('Recomendación','La recomendación oficial sólo se muestra después de ejecutar el backend.');const o=currentDiagnosticOutput(e);if(!o)return noOfficial('Recomendación','El diagnóstico no existe o ya no corresponde al snapshot confirmado actual. Recalcula antes de continuar.');const r=o.recommendation||{},q=o.quote||{},record=typeof engagementOfRecord==='function'?engagementOfRecord(e):e,hot=(record.frictions||[]).filter(x=>x.status!=='SUPERSEDED').sort((a,b)=>Number(b.impact||0)-Number(a.impact||0)).slice(0,5);return pageTop('Recomendación','Recap de la reunión + recomendación estructurada del backend.',`<button class="btn" data-page="resultados">Ver resultados</button>`)+section('Recomendación óptima','La acción óptima no se sobrescribe; las alternativas se crean como escenarios.',`<div class="grid g4">${codedField('Acción',r.action_id,actionLabel(r.action_id))}${codedField('Nivel funcional',r.functional_level_id,funcLevelLabel(r.functional_level_id))}${codedField('IA',r.ai_level_id,aiLevelLabel(r.ai_level_id))}<div class="notice"><b>Precio base</b><br>${q.status==='BLOCKED'?'Sin precio autorizado':scenarioMissingEffort(q)?scenarioMissingEffortLabel(q):q.one_off_eur==null?'No disponible':eur(q.one_off_eur)}${quoteBlockReasons(q)}</div></div>${informativeCapacityNotice(o)}${state.uiMode==='INTERNAL'?`<div class="notice info aunea-ui-mt-12"><strong>Racional interno:</strong> ${(r.rationale||[]).map(esc).join(' · ')||'Sin racional adicional.'}</div>`:''}`)+implementationEditor(e,o)+section('Puntos calientes','Se muestran desde las fricciones capturadas.',`<div class="result-list">${hot.map(x=>`<div class="result-item"><b>${esc(labelFrom('OS_FRICTION_TYPE',x.friction_type))}</b><p>${esc(x.observable_signal)} · Impacto ${esc(x.impact||'—')}/5</p></div>`).join('')||auneaEmptyMessage('Sin fricciones priorizadas.')}</div>`)+section('Resumen final de la reunión','Texto de devolución editable para cerrar la conversación sin perder el hilo.',`<textarea id="meetingRecap" class="aunea-ui-recap-input">${esc(e.meetingRecap||buildRecap(e,o))}</textarea>`,`<button class="btn btn-outline" id="saveRecap">Guardar resumen</button>`)}
 function buildRecap(e,o){const record=typeof engagementOfRecord==='function'?engagementOfRecord(e):e,c=companyById(e.companyId),fs=(record.frictions||[]).filter(x=>x.status!=='SUPERSEDED').slice(0,4).map(x=>labelFrom('OS_FRICTION_TYPE',x.friction_type)).join(', ');return `Hemos revisado con ${c?.name||'el cliente'} el proceso ${record.answers?.DF011||e.title}. El flujo actual se ha estructurado en ${(record.processSteps||[]).filter(x=>x.status!=='SUPERSEDED').length} pasos y las principales fricciones identificadas son: ${fs||'pendientes de priorizar'}. La recomendación del motor es ${actionLabel(o.recommendation?.action_id)}, con nivel ${funcLevelLabel(o.recommendation?.functional_level_id)} e inteligencia ${aiLevelLabel(o.recommendation?.ai_level_id)}. Antes de cerrar propuesta deben revisarse las evidencias y gaps indicados.`}
 function noOfficial(title,msg){return pageTop(title,msg,`<button class="btn" data-page="diagnostico">Volver al diagnóstico</button>`)+auneaEmptyState('Resultado oficial pendiente','Conecta AUNEA Backend y calcula el diagnóstico. La interfaz no reproduce reglas de negocio en JavaScript.')}
 
@@ -253,13 +298,13 @@ function conCentimos(x){
 // [AUNEA-FE-PRICE-SAME-BASE-720] START — Por qué las tres opciones comparten precio
 // PURPOSE: Las tres opciones salían con la misma cifra y ninguna explicación, así que parecía un
 //          fallo del catálogo. No lo es: la base del catálogo depende del NIVEL FUNCIONAL, no del
-//          grado de IA, y lo que separaría a las tres son jornadas estimadas de forma explícita
+//          grado de IA, y lo que separaría a las tres son horas estimadas de forma explícita
 //          (CFG-P02, sin recargo porcentual) que el motor sólo admite para la recomendación
 //          vigente (engines.py 664: «El alcance corresponde a otra recomendación»).
 // SOURCE: REF_PRICING, cuyos arquetipos System son N1..N4; CFG-P02/CFG-P03; engines.py 645-673.
 // INPUTS: diagnóstico y opciones calculadas. OUTPUTS: una nota, sólo cuando hay algo que explicar.
 // SIDE_EFFECTS: ninguno. CHANGE_RISK: LOW.
-// No se escribe aquí ninguna tarifa: la cifra por jornada la publica el backend en el desglose de
+// No se escribe aquí ninguna tarifa: la cifra por hora la publica el backend en el desglose de
 // implantación y sólo se enseña allí.
 // [AUNEA-FE-OPTION-AUTHORITY-733] START — Decir cuando dos opciones son la misma para el motor
 // PURPOSE: _caps_for (engines.py 585-596) sólo bloquea capacidades de IA cuando el nivel es I0.
@@ -302,10 +347,10 @@ function sameBasePriceNotice(e,o){
   const esUnaDeLasTres=rec&&calculadas.some(s=>s.action_id===rec.action_id&&s.ai_level_id===rec.ai_level_id);
   return `<div class="notice info aunea-ui-mt-12 same-base-price"><b>Las ${precios.length===2?'dos':'tres'} comparten precio porque comparten nivel funcional: ${esc(funcLevelLabel(nivel))}</b>`
     +`<p class="field-help">El catálogo fija la base por <b>nivel funcional</b>, no por grado de IA. Con el mismo nivel, la base es la misma aunque cambie la inteligencia.</p>`
-    +`<p class="field-help">Lo que las separa son <b>jornadas estimadas de forma explícita</b>, no un recargo porcentual. El motor sólo admite esa estimación para la opción recomendada${recomendada?`, que ahora es <b>${esc(recomendada)}</b>`:''}: para una alternativa devuelve la base del catálogo sin precio autorizado.</p>`
+    +`<p class="field-help">Lo que las separa son <b>horas estimadas de forma explícita</b>, no un recargo porcentual. El motor sólo admite esa estimación para la opción recomendada${recomendada?`, que ahora es <b>${esc(recomendada)}</b>`:''}: para una alternativa devuelve la base del catálogo sin precio autorizado.</p>`
     +(esUnaDeLasTres
-      ?`<button type="button" class="btn btn-outline" data-page="recomendacion">Estimar las jornadas en Recomendación</button>`
-      :`<p class="field-help">La recomendación vigente no es ninguna de estas tres, así que ninguna puede cotizarse con jornadas mientras siga siéndolo.</p>`)
+      ?`<button type="button" class="btn btn-outline" data-page="recomendacion">Estimar las horas en Recomendación</button>`
+      :`<p class="field-help">La recomendación vigente no es ninguna de estas tres, así que ninguna puede cotizarse con horas mientras siga siéndolo.</p>`)
     +`</div>`;
 }
 // [AUNEA-FE-PRICE-SAME-BASE-720] END
@@ -506,15 +551,15 @@ function scenarioMissingEffort(q){
 }
 // [AUNEA-FE-MISSING-EFFORT-742] START
 // SOURCE: Quote.missing_effort (backend/aunea_backend/engines.py:559-561). El motor distingue si
-// lo que falta son jornadas de IMPLANTACION o de IA, y las seis celdas que lo presentaban decian
-// «Faltan jornadas» a secas: en la tabla de Escenarios salian cinco filas con la misma frase en
+// lo que falta son horas de IMPLANTACION o de IA, y las seis celdas que lo presentaban decian
+// «Faltan horas» a secas: en la tabla de Escenarios salian cinco filas con la misma frase en
 // dos columnas distintas por dos motivos distintos, sin decir cual ni donde se declara.
 function scenarioMissingEffortLabel(q){
   const falta=scenarioMissingEffort(q);
   if(!falta)return '';
-  if(falta==='AI')return 'Faltan jornadas de IA';
-  if(falta==='IMPLEMENTATION')return 'Faltan jornadas de implantación';
-  return 'Faltan jornadas';
+  if(falta==='AI')return 'Faltan horas de IA';
+  if(falta==='IMPLEMENTATION')return 'Faltan horas de implantación';
+  return 'Faltan horas';
 }
 // [AUNEA-FE-MISSING-EFFORT-742] END
 function scenarioTitle(s,index){
@@ -610,23 +655,23 @@ function scenarioDecision(e,o){
     '<div id="scenarioDecision">'+auneaUiDataTable(['Criterio',...entries.map(({s,i})=>scenarioTitle(s,i))],rows,{id:'scenarioMatrix'})+
     '<p class="field-help">La recuperación divide la inversión por el ahorro mensual de caja. Las horas liberadas y las pérdidas evitables se muestran por separado. Los importes provisionales dependen de la validación del alcance.</p>'+
     // [AUNEA-FE-MISSING-EFFORT-742] START
-    // Donde se declaran las jornadas que faltan: el formulario «Coste de implantación» de
+    // Donde se declaran las horas que faltan: el formulario «Coste de implantación» de
     // Recomendación / pricing, que es el unico escritor de commercial_scope del producto.
-    faltanJornadasNota(entries)+
+    faltanHorasNota(entries)+
     // [AUNEA-FE-MISSING-EFFORT-742] END
     '<button class="btn btn-outline" data-page="quote">Ver cotización</button> <button class="btn btn-outline" data-page="revision">Revisión humana</button>'+
     (!all.some(s=>s.action_id==='ACT00')?'<button class="btn" id="keepCurrent">Comparar con el proceso actual</button>':'')+'</div>');
 }
 // [AUNEA-FE-MISSING-EFFORT-742] START
-function faltanJornadasNota(entries){
+function faltanHorasNota(entries){
   const falta=new Set(entries.map(({s})=>scenarioMissingEffort(s.quote)).filter(Boolean));
   if(!falta.size)return '';
   const cuales=[falta.has('IMPLEMENTATION')?'las de implantación':null,
                 falta.has('AI')?'las de IA':null].filter(Boolean).join(' y ');
-  return '<p class="field-help"><b>Las columnas sin importe esperan jornadas estimadas</b> —'+
+  return '<p class="field-help"><b>Las columnas sin importe esperan horas estimadas</b> —'+
     esc(cuales)+'—. Se declaran en «Coste de implantación», dentro de Recomendación / pricing, '+
     'sobre la recomendación óptima. '+
-    '<button class="btn btn-small btn-outline" data-page="recomendacion">Estimar las jornadas</button></p>';
+    '<button class="btn btn-small btn-outline" data-page="recomendacion">Estimar las horas</button></p>';
 }
 // [AUNEA-FE-MISSING-EFFORT-742] END
 function storeAlternative(e,result){
