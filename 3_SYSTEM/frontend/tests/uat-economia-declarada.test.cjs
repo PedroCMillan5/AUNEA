@@ -79,7 +79,11 @@ test('las mediciones que el expediente SI declara siguen llegando',async()=>{
 // inventada no es el driver, es si el expediente la declara. Unica fuente: el bloque
 // `economics` del propio caso en uat/cases/*.json.
 const ORIGEN={
-  capacity_cost_rate_eur_hour:'rate',
+  // 2026-12-16: la tarifa deja de ser un unico `rate` para todo el proceso y pasa a ser un mapa
+  // `rates` de rol a EUR/hora. Los tres expedientes declaraban un solo rol aunque su mapa usa dos
+  // o tres actores, asi que el motor solo podia valorar los pasos de ese rol. La regla no cambia:
+  // la columna solo puede llegar si el caso la declara en su bloque economics.
+  capacity_cost_rate_eur_hour:'rates',
   current_tool_cost_eur_annual:'toolAnnual',
   // 2026-12-16: el expediente de facturas declara sus HORAS anuales, que son las del propio mapa
   // de proceso, para que el business case oficial deje de salir vacio. Siguen la misma regla que
@@ -110,9 +114,14 @@ test('el sembrador solo rellena columnas que el caso declara en su propio JSON',
     // Y lo que el caso si declara tiene que haber llegado, para que anular todo no pase.
     // Solo se exige de las claves que ESTE caso declara: no todas las columnas valen para todos.
     for(const [columna,clave] of Object.entries(ORIGEN)){
-      if(declarado[clave]===undefined||declarado[clave]===null)continue;
-      assert.ok(expedientes[i].rows.some(r=>Number(r.valores[columna])===Number(declarado[clave])),
-        caso+' declara '+clave+'='+declarado[clave]+' y ninguna fila lo lleva en '+columna);
+      const valor=declarado[clave];
+      if(valor===undefined||valor===null)continue;
+      // Una clave puede declarar un mapa (rates: rol -> EUR/hora). Entonces se exige que TODOS
+      // sus valores hayan llegado: con un solo rol presente la capacidad volveria a ser parcial.
+      const esperados=typeof valor==='object'?Object.values(valor):[valor];
+      for(const esperado of esperados)
+        assert.ok(expedientes[i].rows.some(r=>Number(r.valores[columna])===Number(esperado)),
+          caso+' declara '+clave+' con el valor '+esperado+' y ninguna fila lo lleva en '+columna);
     }
   }
 });

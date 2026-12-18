@@ -429,7 +429,10 @@
       "impact": 5,
       "reversibility": "HARD",
       "controls": true,
-      "material": true
+      "material": true,
+      "sensitive": false,
+      "criticalTrigger": false,
+      "sensitivityBasis": "Incumplimiento comercial de plazo: no hay datos sensibles implicados ni evento critico."
     },
     {
       "category": "RC02",
@@ -443,15 +446,20 @@
       "impact": 4,
       "reversibility": "PARTIAL",
       "controls": false,
-      "material": false
+      "material": false,
+      "sensitive": false,
+      "criticalTrigger": false,
+      "sensitivityBasis": "Ruido operativo por duplicidad de tickets: ni datos sensibles ni criticidad."
     }
   ],
   "economics": {
-    "rate": 23,
+    "rates": {
+      "SALES": 26,
+      "OPERATIONS": 23
+    },
+    "ratesBasis": "Tarifas de coste empresa por hora, de simulacion, coherentes entre si para este sector y estos roles. No proceden de ningun cliente real: este expediente es una UAT.",
     "toolAnnual": 1080,
     "toolBasis": "Asignación sintética de 90 €/mes del módulo ERP de pedidos a este proceso; no se considera ahorro eliminable.",
-    "capacityRole": "OPERATIONS",
-    "capacityHours": 1600,
     "capacityPeriod": "YEAR"
   },
   "finding": [

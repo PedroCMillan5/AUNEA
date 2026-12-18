@@ -30,7 +30,10 @@ test('single seed owns CRM, map, frictions, risks and economics without duplicat
  const ctx=scenario(),row=ctx.uat3Seed(fixture),e=row.engagement;
  ctx.state.companies.push(row.company);ctx.state.contacts.push(...row.contacts);ctx.state.opportunities.push(row.opportunity);ctx.state.interactions.push(row.interaction);ctx.state.engagements.push(e);
  assert.equal(ctx.state.companies.length,1);assert.equal(ctx.state.contacts.length,2);assert.equal(ctx.state.engagements.length,1);
- assert.equal(e.processSteps.length,6);assert.equal(e.frictions.length,3);assert.equal(e.risks.length,2);assert.equal(e.economicInputs.length,4); // 2026-12-16: dos filas de tarifa/herramienta mas las dos de horas declaradas (ED01, ED13) que el expediente trae en su bloque economics.
+ assert.equal(e.processSteps.length,6);assert.equal(e.frictions.length,3);assert.equal(e.risks.length,2);assert.equal(e.economicInputs.length,6); // 2026-12-16: una fila de capacidad POR ROL (ADMIN,
+ // FINANCE, MANAGER) en vez de una sola para todo el proceso, mas ED12 herramienta, ED01 horas
+ // activas y ED13 espera. Antes eran 4 porque el expediente declaraba un unico rol con tarifa.
+  // 2026-12-16: dos filas de tarifa/herramienta mas las dos de horas declaradas (ED01, ED13) que el expediente trae en su bloque economics.
  assert.equal(e.risks.every(r=>r.reversibility&&typeof r.reversible==='boolean'&&typeof r.controls_present==='boolean'&&typeof r.sensitive_or_high_impact==='boolean'&&typeof r.material_financial_or_compliance==='boolean'&&typeof r.critical_trigger==='boolean'),true);
  const [receive,validate,match,decision,approval,register]=e.processSteps;
  assert.equal(decision.normal_next_step,approval.id);assert.equal(decision.exception_path.destination_step,register.id);

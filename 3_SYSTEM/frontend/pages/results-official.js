@@ -83,7 +83,7 @@ function implementationEditor(e,o){
       '<button class="btn btn-outline" data-page="escenarios">Consultar alternativas</button>');
   const previous=ctx.draft?.result||ctx.saved;
   const variant=target.scenario_id!==o.optimal_scenario.scenario_id;
-  const values=previous?.implementation?.commercial_scope||(!variant&&e.commercialScope)||{};
+  const values=previous?.implementation?.commercial_scope||{};
   const field=(key,label)=>'<div class="field"><label for="cost_'+key+'">'+label+'</label>'+
     '<input id="cost_'+key+'" name="'+key+'" type="number" step="0.01" min="0" required placeholder="Pendiente" value="'+attr(values[key]??'')+'"></div>';
   const flag=(key,title)=>'<label class="check"><input name="'+key+'" type="checkbox"'+(values[key]===true?' checked':'')+'> '+title+'</label>';
@@ -350,7 +350,7 @@ function scenarioBody(s){
     <div class="scenario-kpi"><small>Ahorro de caja declarado</small><b>${money('realized_cash_saving_eur_annual','realized_cash_saving_eur_annual')}</b></div>
     <div class="scenario-kpi"><small>Payback</small><b>${s.payback_months==null?'No calculado':num(s.payback_months)+' meses'}</b></div>`
     :`<div class="scenario-kpi"><small>Mejora económica del escenario</small><b>No calculada</b><span>Sin hipótesis futura cuantificada; ningún cero indica tiempo TO-BE.</span></div>`;
-  const price=s.quote?.status==='BLOCKED'?'Sin precio autorizado':scenarioMissingEffort(s.quote)?'Faltan jornadas':s.quote?.one_off_eur==null?'No disponible':eur(s.quote.one_off_eur);
+  const price=s.quote?.status==='BLOCKED'?'Sin precio autorizado':scenarioMissingEffort(s.quote)?scenarioMissingEffortLabel(s.quote):s.quote?.one_off_eur==null?'No disponible':eur(s.quote.one_off_eur);
   return `<div class="scenario-kpis"><div class="scenario-kpi"><small>Acción</small><b>${esc(actionLabel(s.action_id))}</b><span class="internal-tag">${esc(s.action_id||'—')}</span></div><div class="scenario-kpi"><small>Nivel</small><b>${esc(funcLevelLabel(s.functional_level_id))} / ${esc(aiLevelLabel(s.ai_level_id))}</b><span class="internal-tag">${esc(s.functional_level_id||'—')} / ${esc(s.ai_level_id||'—')}</span></div><div class="scenario-kpi"><small>Precio</small><b>${price}</b>${quoteBlockReasons(s.quote)}</div><div class="scenario-kpi"><small>Riesgo</small><b>${s.risk?.residual_level?esc(engineLabel('risk_level',s.risk.residual_level)):'—'}</b></div>${econHtml}</div>`;
 }
 function libraryHtml(){const products=schema.tables.REF_PRODUCT||[],levels=schema.tables.REF_LEVEL_FUNC||[],ais=schema.tables.REF_LEVEL_AI||[];return `<div class="internal-only"><div class="grid g3"><div><b>Productos</b><div class="field-help">${products.map(x=>esc(x.Product_Name)).join('<br>')}</div></div><div><b>Niveles funcionales</b><div class="field-help">${levels.map(x=>esc(x.Name)).join('<br>')}</div></div><div><b>Inteligencia</b><div class="field-help">${ais.map(x=>esc(x.Name)).join('<br>')}</div></div></div></div>`}
@@ -421,7 +421,7 @@ async function compareSolutionOptions(){
       const result=await requestScenario(e,o,{
         scenario_name:option.name,action_id:option.actionId,
         functional_level_id:level,ai_level_id:option.aiId,assumptions:[],
-        commercial_scope:e.commercialScope||null
+        commercial_scope:null
       });
       e=currentEng();storeAlternative(e,result);
     }catch(err){failed.push(`${solutionOptionLabel(option.aiId)}: ${err.message}`)}
@@ -459,7 +459,7 @@ function solutionOptionColumn(e,o,option){
   // Precio sólo si lo da el motor. Ni estimaciones ni ceros.
   const price=!r?'<span class="field-help">Pendiente de calcular</span>'
     :r.quote?.status==='BLOCKED'?'<span class="field-help">Sin precio autorizado</span>'
-    :scenarioMissingEffort(r.quote)?'<span class="field-help">Faltan jornadas</span>'
+    :scenarioMissingEffort(r.quote)?'<span class="field-help">'+esc(scenarioMissingEffortLabel(r.quote))+'</span>'
     :r.quote?.one_off_eur==null?'<span class="field-help">No disponible</span>'
     :`<b>${eur(r.quote.one_off_eur)}</b>${r.quote.status==='PROVISIONAL'?'<span class="field-help"> Provisional</span>':''}${r.payback_months!=null?`<span class="field-help">Retorno en ${num(r.payback_months)} meses</span>`:''}`;
   const priceWhy=r?quoteBlockReasons(r.quote):'';
@@ -504,6 +504,19 @@ function scenarioIsCurrent(e,s){
 function scenarioMissingEffort(q){
   return q?.missing_effort||(q?.product_id==='PROD-A-P2'&&q.status==='PROVISIONAL'&&!q.one_off_eur?'IMPLEMENTATION':null);
 }
+// [AUNEA-FE-MISSING-EFFORT-742] START
+// SOURCE: Quote.missing_effort (backend/aunea_backend/engines.py:559-561). El motor distingue si
+// lo que falta son jornadas de IMPLANTACION o de IA, y las seis celdas que lo presentaban decian
+// «Faltan jornadas» a secas: en la tabla de Escenarios salian cinco filas con la misma frase en
+// dos columnas distintas por dos motivos distintos, sin decir cual ni donde se declara.
+function scenarioMissingEffortLabel(q){
+  const falta=scenarioMissingEffort(q);
+  if(!falta)return '';
+  if(falta==='AI')return 'Faltan jornadas de IA';
+  if(falta==='IMPLEMENTATION')return 'Faltan jornadas de implantación';
+  return 'Faltan jornadas';
+}
+// [AUNEA-FE-MISSING-EFFORT-742] END
 function scenarioTitle(s,index){
   if(index===0)return 'Óptimo';
   if(s.action_id==='ACT00')return 'Mantener el proceso actual';
@@ -552,7 +565,7 @@ function scenarioDecision(e,o){
     if(!live)return 'Versión anterior';
     if(s.action_id==='ACT00')return 'Sin implantación';
     if(q?.status==='BLOCKED')return 'Bloqueada';
-    if(scenarioMissingEffort(q))return 'Faltan jornadas';
+    if(scenarioMissingEffort(q))return scenarioMissingEffortLabel(q);
     if(q?.[k]==null)return pending;
     const d=s.delta_vs_optimal?.[k];
     return '<b>'+esc(eur(q[k]))+'</b>'+(d==null||!i?'':'<div class="field-help">'+
@@ -590,15 +603,32 @@ function scenarioDecision(e,o){
       if(!live||s.action_id==='ACT00')return 'No aplica';
       if(s.payback_months!=null)return '<b>'+esc(num(s.payback_months))+' meses</b><div class="field-help">Según caja anual declarada</div>';
       if(['BLOCKED','MANUAL_REVIEW'].includes(s.quote?.status))return 'Revisar cotización';
-      if(scenarioMissingEffort(s.quote))return 'Faltan jornadas';
+      if(scenarioMissingEffort(s.quote))return scenarioMissingEffortLabel(s.quote);
       return s.economics?.realized_cash_saving_eur_annual>0?pending:'Falta ahorro de caja positivo';
     })+row('Evidencia',scenarioBasis);
   return section('Comparación y decisión','El óptimo sigue siendo la referencia. La selección se usa en Cotización y Revisión humana.',
     '<div id="scenarioDecision">'+auneaUiDataTable(['Criterio',...entries.map(({s,i})=>scenarioTitle(s,i))],rows,{id:'scenarioMatrix'})+
     '<p class="field-help">La recuperación divide la inversión por el ahorro mensual de caja. Las horas liberadas y las pérdidas evitables se muestran por separado. Los importes provisionales dependen de la validación del alcance.</p>'+
+    // [AUNEA-FE-MISSING-EFFORT-742] START
+    // Donde se declaran las jornadas que faltan: el formulario «Coste de implantación» de
+    // Recomendación / pricing, que es el unico escritor de commercial_scope del producto.
+    faltanJornadasNota(entries)+
+    // [AUNEA-FE-MISSING-EFFORT-742] END
     '<button class="btn btn-outline" data-page="quote">Ver cotización</button> <button class="btn btn-outline" data-page="revision">Revisión humana</button>'+
     (!all.some(s=>s.action_id==='ACT00')?'<button class="btn" id="keepCurrent">Comparar con el proceso actual</button>':'')+'</div>');
 }
+// [AUNEA-FE-MISSING-EFFORT-742] START
+function faltanJornadasNota(entries){
+  const falta=new Set(entries.map(({s})=>scenarioMissingEffort(s.quote)).filter(Boolean));
+  if(!falta.size)return '';
+  const cuales=[falta.has('IMPLEMENTATION')?'las de implantación':null,
+                falta.has('AI')?'las de IA':null].filter(Boolean).join(' y ');
+  return '<p class="field-help"><b>Las columnas sin importe esperan jornadas estimadas</b> —'+
+    esc(cuales)+'—. Se declaran en «Coste de implantación», dentro de Recomendación / pricing, '+
+    'sobre la recomendación óptima. '+
+    '<button class="btn btn-small btn-outline" data-page="recomendacion">Estimar las jornadas</button></p>';
+}
+// [AUNEA-FE-MISSING-EFFORT-742] END
 function storeAlternative(e,result){
   const previous=e.scenarioResults||[];
   if(previous.some(x=>x.scenario_id===result.scenario_id))return false;
@@ -765,6 +795,6 @@ function quotePage(){const e=currentEng();if(!e) return noOfficial('Cotización'
   // Escenarios y Recomendación.
   if(sel&&!scenarioIsCurrent(e,scenarios[sel]?.data))return pageTop('Cotización','La alternativa corresponde a otra revisión del diseño.',
     '<button class="btn btn-primary" data-page="escenarios">Elegir escenario vigente</button>');
-  const money=v=>q.status==='BLOCKED'?'Sin precio autorizado':scenarioMissingEffort(q)?'Faltan jornadas':v==null?'No disponible':eur(v);
+  const money=v=>q.status==='BLOCKED'?'Sin precio autorizado':scenarioMissingEffort(q)?scenarioMissingEffortLabel(q):v==null?'No disponible':eur(v);
   return pageTop('Cotización','Selecciona qué escenario cotizar. La recomendación óptima sigue siendo inmutable.',`<button class="btn" id="printQuote">Descargar PDF</button><button class="btn btn-primary" id="createProject">Crear proyecto</button>`)+section('Escenario a cotizar','Puedes usar la recomendación o una alternativa calculada.',`<div class="field">${auneaSelectControl('quoteScenario',scenarios.map((s,i)=>({value:String(i),label:s.name})),String(sel),{placeholder:'Selecciona escenario'})}</div><div class="grid g4 aunea-ui-mt-14"><div class="card metric"><small>Inversión inicial</small><strong>${money(q.one_off_eur)}</strong></div><div class="card metric"><small>Soporte mensual</small><strong>${q.status==='BLOCKED'||q.recurring_monthly_eur==null?money(q.recurring_monthly_eur):eur(q.recurring_monthly_eur)+'/m'}</strong></div><div class="card metric"><small>Coste a 12 meses</small><strong>${money(q.tco_12m_eur)}</strong></div><div class="card metric"><small>Estado</small><strong class="aunea-ui-metric-status">${q.status?esc(engineLabel('quote_status',q.status)):'—'}</strong></div></div>${quoteBlockReasons(q)}`)+`<div class="internal-only">${section('Biblioteca de productos y niveles','Consulta interna para preparar escenarios; no sustituye Pricing Engine.',libraryHtml())}</div>`}
 // [AUNEA-FE-RESULTS-OFFICIAL-PAGES-410] END

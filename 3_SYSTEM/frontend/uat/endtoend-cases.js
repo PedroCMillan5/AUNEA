@@ -38,11 +38,51 @@ function uat3Friction(c,fr,i,steps){
     priority_client:i+1,derived_pain_id:typeof painForFriction==='function'?painForFriction(fr.type):null,
     _details:{cause:'',workaround:''},notes:''};
 }
+// [AUNEA-UAT-RATES-DECLARE-741] START
+function uat3CapacityRows(c,steps){
+  const tarifas=c.economics?.rates;
+  if(!tarifas||typeof tarifas!=='object')
+    throw Error('El expediente '+c.key+' no declara tarifas por rol (economics.rates).');
+  const peso=rol=>steps.filter(x=>x.actor===rol)
+    .reduce((t,x)=>t+(Number(x.active_time)||0)*((Number(x.applies_to?.value)||0)/100),0);
+  const total=Object.keys(tarifas).reduce((t,rol)=>t+peso(rol),0);
+  const horas=c.economics.activeHours;
+  return Object.entries(tarifas).map(([rol,tarifa])=>{
+    const propias=steps.filter(x=>x.actor===rol).map(x=>x.id);
+    if(!propias.length)throw Error('El expediente '+c.key+' declara tarifa para '+rol+', que no ejecuta ningun paso.');
+    const suyas=horas!=null&&total>0?Math.round(horas*peso(rol)/total*100)/100:null;
+    return {step_ids:propias,driver_id:'ED14',annual_active_hours:null,annual_wait_hours:null,
+      capacity_cost_rate_eur_hour:tarifa,role_or_resource:rol,
+      value:suyas,unit:suyas!=null?'h':null,period:suyas!=null?(c.economics.capacityPeriod||'YEAR'):null,
+      direct_loss_eur_annual:null,current_tool_cost_eur_annual:null,realized_cash_saving_eur_annual:null,
+      evidence_type:'CLIENT_DECLARED',deduplication_key:'UAT3-'+c.key+'-ED14-'+rol};
+  });
+}
+// [AUNEA-UAT-RATES-DECLARE-741] END
+// [AUNEA-UAT-RISK-DECLARE-740] START
+function uat3RiskBool(c,i,r,clave,etiqueta){
+  const v=r?.[clave];
+  if(typeof v!=='boolean')
+    throw Error('El expediente '+c.key+' no declara '+etiqueta+' ('+clave+') en el riesgo '+(i+1)+
+      '. Es una respuesta del cliente: declarala en uat/cases/'+c.key+'.json, no se deriva del impacto.');
+  return v;
+}
+// [AUNEA-UAT-RISK-DECLARE-740] END
 function uat3Risk(c,r,i,steps){
   return {id:uat3Id(c.key,'RISK',i+1),step_ids:r.steps.map(n=>steps[n].id),category:r.category,description:r.description,
     likelihood_1_5:r.likelihood,impact_1_5:r.impact,reversible:!['HARD','IRREVERSIBLE'].includes(r.reversibility),
-    reversibility:r.reversibility,controls_present:r.controls,current_control:r.controls?['OTHER: Control actual declarado en escenario UAT']:[],sensitive_or_high_impact:true,
-    material_financial_or_compliance:r.material,critical_trigger:r.impact===5};
+    reversibility:r.reversibility,controls_present:r.controls,current_control:r.controls?['OTHER: Control actual declarado en escenario UAT']:[],
+    // [AUNEA-UAT-RISK-DECLARE-740] START
+    // Sensibilidad y criticidad son dos preguntas que el producto hace al consultor
+    // (domain/risk.js): «afecta a datos sensibles o de alto impacto» y «es un evento critico,
+    // una consecuencia que exige tratamiento especial aunque su probabilidad sea baja».
+    // El sembrador NO las contesta: las lee del expediente. Antes fijaba la primera a true
+    // siempre y derivaba la segunda de impact===5, que es justo lo que la pregunta dice que
+    // no la determina; eso daba R3 en los tres casos y bloqueaba todo precio.
+    sensitive_or_high_impact:uat3RiskBool(c,i,r,'sensitive','sensibilidad'),
+    material_financial_or_compliance:r.material,
+    critical_trigger:uat3RiskBool(c,i,r,'criticalTrigger','criticidad')};
+    // [AUNEA-UAT-RISK-DECLARE-740] END
 }
 function uat3Seed(c){
   const prefix=type=>uat3Id(c.key,type),companyId=prefix('CMP'),contactIds=[uat3Id(c.key,'CON',1),uat3Id(c.key,'CON',2)];
@@ -71,21 +111,29 @@ function uat3Seed(c){
   // ese driver. Ahi el 0 sobrevivia y se presentaba como una declaracion del cliente que
   // nadie hizo («Ahorro realizado declarado: 0 EUR/año», results-analysis.js:114). Un
   // expediente de UAT no puede afirmar una medicion inexistente. 2026-12-15.
+  // [AUNEA-UAT-RATES-DECLARE-741] START
+  // Una fila de capacidad POR ROL, no una sola para todo el proceso. Los tres expedientes
+  // declaraban un unico rol aunque su mapa usa dos o tres actores, asi que el motor solo podia
+  // valorar los pasos de ese rol y la capacidad salia como subtotal. Las horas de cada rol no se
+  // escriben a mano: se reparten de las activeHours ya declaradas segun el peso real de sus pasos
+  // (minutos activos x share), que son los mismos factores con los que el motor calculo el total.
+  // [AUNEA-UAT-RATES-DECLARE-741] END
   const economics=[
-    {step_ids:steps.map(s=>s.id),driver_id:'ED14',annual_active_hours:null,annual_wait_hours:null,capacity_cost_rate_eur_hour:c.economics.rate,
-      role_or_resource:c.economics.capacityRole||null,value:c.economics.capacityHours??null,unit:c.economics.capacityHours!=null?'h':null,period:c.economics.capacityPeriod||null,
-      direct_loss_eur_annual:null,current_tool_cost_eur_annual:null,realized_cash_saving_eur_annual:null,evidence_type:'CLIENT_DECLARED',deduplication_key:null},
+    // [AUNEA-UAT-RATES-DECLARE-741] START
+    ...uat3CapacityRows(c,steps),
+    // [AUNEA-UAT-RATES-DECLARE-741] END
     {step_ids:steps.filter(s=>s.tool).map(s=>s.id),driver_id:'ED12',annual_active_hours:null,annual_wait_hours:null,capacity_cost_rate_eur_hour:null,
       direct_loss_eur_annual:null,current_tool_cost_eur_annual:c.economics.toolAnnual,realized_cash_saving_eur_annual:null,
       evidence_type:'CLIENT_DECLARED',deduplication_key:null}
   ];
   // [AUNEA-UAT-ECON-DECLARE-734] START
-  // La fila ED14 declara TARIFA por rol, no horas, asi que `active` y `wait` del motor oficial
-  // salian null y el business case quedaba vacio aunque el mapa ya tuviera las horas calculadas
-  // (engines.py:140-145). Un expediente que declara horas las declara aqui, en filas de driver.
-  // Sin `capacity_cost_rate_eur_hour`: la suma de euros descarta las filas sin tarifa
-  // (engines.py:143-144), asi que las horas entran completas y el euro sigue siendo el subtotal
-  // del unico rol con tarifa. Poner tarifa aqui afirmaria un total que nadie ha declarado.
+  // Las horas de trabajo activo van en una fila ED01 propia, y la tarifa en las filas ED14 por
+  // rol. No se pueden fusionar: _economic_rows (engines.py:119) anula annual_active_hours salvo
+  // en ED01 y los componentes ED02-ED08, asi que unas horas declaradas en ED14 se descartan y el
+  // trabajo activo vuelve a salir null. Como la suma de euros del motor oficial exige horas y
+  // tarifa en la MISMA fila (engines.py:142-144), capacity_value_eur_annual no es alcanzable con
+  // ED14: la capacidad valorada del proceso la calcula process_labor_capacity, que es la
+  // proyeccion informativa que la pantalla presenta (DEC-034/065/068). Medido el 2026-12-16.
   if(c.economics.activeHours!=null){
     economics.push({step_ids:steps.map(s=>s.id),driver_id:'ED01',annual_active_hours:c.economics.activeHours,
       annual_wait_hours:null,capacity_cost_rate_eur_hour:null,direct_loss_eur_annual:null,

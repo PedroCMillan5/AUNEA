@@ -435,7 +435,10 @@
       "impact": 3,
       "reversibility": "REVERSIBLE",
       "controls": false,
-      "material": false
+      "material": false,
+      "sensitive": false,
+      "criticalTrigger": false,
+      "sensitivityBasis": "Asignacion ambigua a servicio o responsable: ni datos sensibles ni criticidad."
     },
     {
       "category": "RC04",
@@ -448,15 +451,20 @@
       "impact": 4,
       "reversibility": "PARTIAL",
       "controls": true,
-      "material": true
+      "material": true,
+      "sensitive": true,
+      "criticalTrigger": false,
+      "sensitivityBasis": "Si hay acceso indebido a peticiones de otras areas por permisos no segmentados: afecta a datos de terceros. No es un evento critico de baja probabilidad."
     }
   ],
   "economics": {
-    "rate": 24,
+    "rates": {
+      "OPERATIONS": 24,
+      "MANAGER": 48
+    },
+    "ratesBasis": "Tarifas de coste empresa por hora, de simulacion, coherentes entre si para este sector y estos roles. No proceden de ningun cliente real: este expediente es una UAT.",
     "toolAnnual": 720,
     "toolBasis": "Asignación sintética de 60 euros mensuales de la herramienta de tareas a la gestión de peticiones; no supone ahorro al automatizar.",
-    "capacityRole": "OPERATIONS",
-    "capacityHours": 1600,
     "capacityPeriod": "YEAR"
   },
   "finding": [

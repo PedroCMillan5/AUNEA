@@ -439,7 +439,10 @@
       "impact": 4,
       "reversibility": "PARTIAL",
       "controls": true,
-      "material": true
+      "material": true,
+      "sensitive": false,
+      "criticalTrigger": false,
+      "sensitivityBasis": "Facturas de proveedor: no hay datos personales ni sensibles. Un pago duplicado es recuperable y no exige tratamiento especial."
     },
     {
       "category": "RC05",
@@ -452,19 +455,25 @@
       "impact": 5,
       "reversibility": "HARD",
       "controls": true,
-      "material": true
+      "material": true,
+      "sensitive": false,
+      "criticalTrigger": false,
+      "sensitivityBasis": "Fallo de control grave y materialmente relevante, pero no un evento critico de baja probabilidad con tratamiento especial."
     }
   ],
   "economics": {
-    "rate": 32,
+    "rates": {
+      "ADMIN": 22,
+      "FINANCE": 32,
+      "MANAGER": 55
+    },
+    "ratesBasis": "Tarifas de coste empresa por hora, de simulacion, coherentes entre si para este sector y estos roles. No proceden de ningun cliente real: este expediente es una UAT.",
     "toolAnnual": 4800,
     "toolBasis": "Licencia existente del ERP: atribución simulada de 80 €/mes a la actividad de registro de facturas. Sin asumir que sea eliminable.",
-    "capacityRole": "FINANCE",
-    "capacityHours": 1600,
     "capacityPeriod": "YEAR",
     "activeHours": 848,
     "waitHours": 10560,
-    "hoursBasis": "Horas anuales del propio mapa de proceso de este expediente: 1.920 casos/año (DF021 160 × DF022 MONTH) sobre los seis pasos, con la parte condicional de la aprobación ajustada. No es una estimación nueva: es la proyección gobernada que el motor de tiempos calcula para este caso. Se declara como horas, sin tarifa, porque sólo FINANCE tiene tarifa declarada y las de ADMIN y MANAGER no existen."
+    "hoursBasis": "Horas anuales del propio mapa de proceso de este expediente: 1.920 casos/año (DF021 160 × DF022 MONTH) sobre los seis pasos, con la parte condicional de la aprobación ajustada. No es una estimación nueva: es la proyección gobernada que el motor de tiempos calcula para este caso. Los tres roles del mapa —ADMIN, FINANCE y MANAGER— tienen tarifa declarada en rates, así que estas horas se reparten entre ellos por el peso real de sus pasos y la capacidad del proceso es un total, no un subtotal."
   },
   "finding": [
     1,
