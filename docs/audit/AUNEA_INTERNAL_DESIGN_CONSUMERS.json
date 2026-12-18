@@ -1958,7 +1958,7 @@
       "path": "pages/results-official.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-RESULTS-OFFICIAL-PAGES-410",
-      "lines": 771,
+      "lines": 801,
       "family": [
         "Resultados / PG10"
       ],
@@ -2811,7 +2811,7 @@
       "path": "services/engine-adapter.js",
       "layer": "services",
       "blockId": "AUNEA-FE-ENGINE-ADAPTER-020",
-      "lines": 520,
+      "lines": 525,
       "family": [
         "Transversal / engine"
       ],
@@ -3008,14 +3008,12 @@
       "path": "uat/endtoend-cases.js",
       "layer": "uat",
       "blockId": "AUNEA-UAT-ENDTOEND-110",
-      "lines": 377,
+      "lines": 425,
       "family": [],
       "view": false,
       "inlineStyleAttributes": 0,
       "referencedCssClasses": [
-        "active",
-        "empty",
-        "wait"
+        "empty"
       ]
     },
     {
@@ -3268,7 +3266,6 @@
         "domain/process-lifecycle.js",
         "domain/process.js",
         "services/study-sync.js",
-        "uat/endtoend-cases.js",
         "domain/internal-ai-pilot.js"
       ],
       "frozenRisk": true,
@@ -17178,8 +17175,7 @@
       "runtimeConsumers": [
         "domain/session-snapshot.js",
         "domain/economics.js",
-        "domain/process.js",
-        "uat/endtoend-cases.js"
+        "domain/process.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -19133,7 +19129,6 @@
           "domain/process-lifecycle.js",
           "domain/process.js",
           "services/study-sync.js",
-          "uat/endtoend-cases.js",
           "domain/internal-ai-pilot.js"
         ],
         "status": "FROZEN_PROTECTED",
