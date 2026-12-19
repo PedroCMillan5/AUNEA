@@ -394,10 +394,11 @@ async function fetchRiskCandidates(e=currentEng()){
   if(!r.ok)throw new Error(await r.text());
   return await r.json();
 }
-async function diagnosticCoveragePreflight(payload){
+async function diagnosticCoveragePreflight(payload,e){
+  const expected=await registerCaptureReview(e,payload);
   const r=await fetch(`${state.backendUrl}/v1/diagnostic/coverage`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
   if(!r.ok)throw new Error(await r.text());
-  return await r.json();
+  return {...await r.json(),expected};
 }
 function coverageItemLabel(item){
   const fields=normalizeArray(item?.source_fields).map(fid=>(schema?.fields||[]).find(f=>f.Field_ID===fid)?.Pregunta_o_etiqueta_ES).filter(Boolean);
@@ -469,10 +470,12 @@ async function runDiagnosis(){const e=currentEng();if(!e)return;if(!hasConfirmed
   ['runDiag','runDiagHeader'].forEach(bid=>{const b=document.getElementById(bid);if(b){b.disabled=true;b.textContent='Comprobando…'}});
   try{
     const payload=buildBackendPayload(e);
-    const preflight=await diagnosticCoveragePreflight(payload);
+    const preflight=await diagnosticCoveragePreflight(payload,e);
     if(!handleCoveragePreflight(e,preflight))return;
     ['runDiag','runDiagHeader'].forEach(bid=>{const b=document.getElementById(bid);if(b){b.disabled=true;b.textContent='Calculando…'}});
     const r=await fetch(`${state.backendUrl}/v1/diagnose`,{method:'POST',headers:{'Content-Type':'application/json',...(typeof studySync!=='undefined'?studySync.writerHeaders(e.id):{})},redirect:'error',body:JSON.stringify(payload)});if(!r.ok)throw new Error(await r.text());const out=await r.json();if(!out.recommendation||!out.quote||!out.optimal_scenario)throw new Error('Respuesta backend incompleta: faltan Recommendation/Pricing/Scenario');
+    if(out.input_snapshot_hash!==preflight.expected||out.engagement_id!==payload.engagement_id)
+      throw Error('El diagnóstico recibido corresponde a otra revisión del estudio.');
     // `e` se capturó antes del await. Un guardado concurrente sustituye `state` por un clon
     // (persistence.js: state=next), así que esa referencia queda huérfana: los controles
     // leerían el objeto viejo y el resultado se escribiría fuera del estado vivo, con lo que

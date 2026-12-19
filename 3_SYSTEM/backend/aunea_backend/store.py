@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 from .study_versions import SCHEMA as STUDY_SCHEMA, SQLiteStudyVersions, require_writer
 from .utils import stable_hash
+from . import capture_repository as bindings
 from .models import EngagementInput, DiagnosticOutput, ScenarioResult
 
 class SQLiteStore:
@@ -28,7 +29,7 @@ class SQLiteStore:
 
     def _init(self):
         with self._connect() as con:
-            con.executescript(STUDY_SCHEMA + '''
+            con.executescript(STUDY_SCHEMA + bindings.SCHEMA + '''
             CREATE TABLE IF NOT EXISTS engagements (
               engagement_id TEXT PRIMARY KEY,
               payload_json TEXT NOT NULL,
@@ -85,6 +86,22 @@ class SQLiteStore:
             );
             ''')
 
+    # FN-940005
+    def register_capture(self, binding):
+        with self._connect() as con:
+            return bindings.bind_capture(con, binding)
+
+    # FN-940006
+    def check_capture(self, source, **options):
+        with self._connect() as con:
+            return bindings.check_input(con, source, **options)
+
+    # FN-940010
+    def check_design_source(self, request):
+        with self._connect() as con:
+            con.execute('BEGIN')
+            bindings.require_design_source(con, request)
+
     def _write_input(self, con, value: EngagementInput):
         payload = value.model_dump_json()
         con.execute("""INSERT INTO engagements(engagement_id,payload_json,updated_at)
@@ -97,6 +114,7 @@ class SQLiteStore:
         with self._connect() as con:
             con.execute("BEGIN IMMEDIATE")
             require_writer(con, value.engagement_id)
+            bindings.check_input(con, value)
             self._write_input(con, value)
 
     def get_engagement(self, engagement_id: str) -> EngagementInput | None:
@@ -104,11 +122,19 @@ class SQLiteStore:
             row=con.execute('SELECT payload_json FROM engagements WHERE engagement_id=?',(engagement_id,)).fetchone()
         return EngagementInput.model_validate_json(row['payload_json']) if row else None
 
-    def save_output(self, out: DiagnosticOutput, source: EngagementInput | None = None):
+    def save_output(self, out: DiagnosticOutput, source: EngagementInput | None = None, *, revision=None):
         payload=json.dumps(out.model_dump(mode="json"),ensure_ascii=False,sort_keys=True)
         with self._connect() as con:
             con.execute("BEGIN IMMEDIATE")
             require_writer(con, out.engagement_id)
+            current = bindings.require_current_capture(con, out.engagement_id, out.input_snapshot_hash)
+            if revision != current:
+                raise ValueError(bindings.CONFLICT)
+            if current is not None:
+                con.execute('INSERT OR IGNORE INTO capture_results VALUES(?)', (current,))
+            if source is not None and (source.engagement_id != out.engagement_id
+                                       or stable_hash(source.model_dump()) != out.input_snapshot_hash):
+                raise ValueError("El origen del diagnóstico no coincide con su resultado.")
             if source is not None:
                 con.execute("""INSERT OR IGNORE INTO diagnostic_revisions
                     (engagement_id,input_hash,rule_bundle_version,economic_version,source_json,output_json)
@@ -123,6 +149,7 @@ class SQLiteStore:
         with self._connect() as con:
             con.execute("BEGIN IMMEDIATE")
             require_writer(con, base.engagement_id)
+            bindings.require_current_capture(con, base.engagement_id, base.input_snapshot_hash, ready=True)
             key = (base.engagement_id, base.input_snapshot_hash, base.rule_bundle_version, scenario.scenario_id)
             con.execute("INSERT OR IGNORE INTO scenario_outputs VALUES (?,?,?,?,?)",
                         (*key, scenario.model_dump_json()))
@@ -152,8 +179,12 @@ class SQLiteStore:
         # the actual insertion/replacement order for this table and breaks those ties without changing
         # the persisted business contract or introducing a schema migration.
         with self._connect() as con:
-            row=con.execute('''SELECT output_json FROM diagnostic_outputs
+            con.execute('BEGIN')
+            current = bindings.active_binding(con, engagement_id)
+            row=con.execute('''SELECT input_hash,output_json FROM diagnostic_outputs
               WHERE engagement_id=? ORDER BY created_at DESC, rowid DESC LIMIT 1''',(engagement_id,)).fetchone()
+        if row and current and (not current['ready'] or current['reviewed_hash'] != row['input_hash']):
+            return None
         return DiagnosticOutput.model_validate_json(row['output_json']) if row else None
 
     # [AUNEA-BE-REVIEW-604] START — Immutable review register
@@ -164,6 +195,7 @@ class SQLiteStore:
     def _active_review(self, con, diagnostic, review_id, binding, scenario):
         """Check again under the transaction that will accept the operation."""
         key = diagnostic.engagement_id
+        bindings.require_current_capture(con, key, diagnostic.input_snapshot_hash, ready=True)
         latest = con.execute("""SELECT output_json FROM diagnostic_outputs
             WHERE engagement_id=? ORDER BY created_at DESC, rowid DESC LIMIT 1""", (key,)).fetchone()
         source = con.execute("SELECT payload_json FROM engagements WHERE engagement_id=?", (key,)).fetchone()

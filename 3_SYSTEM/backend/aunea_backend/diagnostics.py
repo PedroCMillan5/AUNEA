@@ -18,8 +18,9 @@ from .design_economics import project_design
 # SIDE_EFFECTS: audit/store writes when a SQLiteStore is configured.
 # CHANGE_RISK: CRITICAL.
 class DiagnosticRepository(Protocol):
+    def check_capture(self, source: EngagementInput, **options) -> int | None: ...
     def latest_output(self, engagement_id: str) -> DiagnosticOutput | None: ...
-    def save_output(self, out: DiagnosticOutput, source: EngagementInput) -> None: ...
+    def save_output(self, out: DiagnosticOutput, source: EngagementInput, *, revision=None) -> None: ...
     def save_scenario(self, base: DiagnosticOutput, scenario: ScenarioResult) -> ScenarioResult: ...
 
 
@@ -118,7 +119,8 @@ class Diagnostics:
         return out
     # [AUNEA-BE-ASIS-ANALYSIS-152] END
 
-    def diagnose(self, engagement: EngagementInput) -> DiagnosticOutput:
+    def diagnose(self, engagement: EngagementInput, *, official=False) -> DiagnosticOutput:
+        revision = self.store.check_capture(engagement, official=official) if self.store else None
         integrity=relational_integrity_issues(engagement)
         if integrity:
             raise ValueError("Revisión de trazabilidad requerida: " + " ".join(integrity))
@@ -154,7 +156,7 @@ class Diagnostics:
             self._run(engagement.engagement_id,"SessionTimeProjection",projection_input.model_dump(),process_time)
         # [AUNEA-BE-ORCH-PROCESS-TIME-090] END
         result=DiagnosticOutput(engagement_id=engagement.engagement_id,rule_bundle_version=rule_bundle_version(),input_snapshot_hash=stable_hash(engagement.model_dump()),input_coverage=coverage,pain_results=pain,economic_result=econ,risk_result=risk,recommendation=rec,quote=quote,optimal_scenario=optimal,process_time_projection=process_time)
-        if self.store: self.store.save_output(result, engagement)
+        if self.store: self.store.save_output(result, engagement, revision=revision)
         return result
 
     def preview_cost(self, engagement: EngagementInput, base: DiagnosticOutput, request: ScenarioRequest):

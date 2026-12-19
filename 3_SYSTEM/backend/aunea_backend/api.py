@@ -20,6 +20,7 @@ from .design_economics import DesignEconomicsRequest
 from .execution import ImplementationDecision
 from .registry import rule_bundle_version, load_registry
 from .store import SQLiteStore
+from .capture_binding import CaptureBinding
 from .study_versions import register_study_routes
 from .uat import run_canonical_uat
 from .session_time import TimeProjectionRequest, TimeReconciliationRequest
@@ -67,6 +68,7 @@ def internal_ai_tobe_draft(payload: PilotAIRequest, request: FastAPIRequest):
     if request.client is None or request.client.host not in ("127.0.0.1", "::1", "testclient"):
         raise HTTPException(403, "Piloto IA limitado a acceso local. Requiere autenticación antes del despliegue.")
     try:
+        store.check_design_source(payload)
         return propose_internal_tobe(payload)
     except ProviderUnavailable as exc:
         raise HTTPException(503, str(exc)) from exc
@@ -92,6 +94,7 @@ def tobe_activity_alternatives(payload: PilotAIStepRequest, request: FastAPIRequ
     if request.client is None or request.client.host not in ("127.0.0.1", "::1", "testclient"):
         raise HTTPException(403, "Análisis de actividades limitado a acceso local.")
     try:
+        store.check_design_source(payload.request)
         return engine.design.alternatives(payload)
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
@@ -114,6 +117,7 @@ def internal_ai_tobe_step(payload: PilotAIStepRequest, request: FastAPIRequest):
         raise HTTPException(503, "No hay autorización vigente para tratar datos con IA.")
     try:
         model = model_name()
+        store.check_design_source(payload.request)
         steps = validate_pilot_source(payload.request)
         item, trace, error = audited_step(payload.request, steps, _schema(), _INSTRUCTIONS, payload.source_step_id)
         if item is None:
@@ -144,6 +148,7 @@ def internal_ai_tobe_review(payload: PilotAIConsolidationRequest, request: FastA
     from .internal_ai_review import consolidate
     from .internal_ai_ollama import OllamaUnavailable
     try:
+        store.check_design_source(payload.request)
         return consolidate(payload)
     except OllamaUnavailable as exc:
         raise HTTPException(503, str(exc)) from exc
@@ -158,6 +163,7 @@ def internal_ai_tobe_review_basic(payload: PilotAIConsolidationRequest, request:
         raise HTTPException(403, "La comprobación PG11 sólo admite conexiones locales.")
     from .internal_ai_review_basic import basic_review
     try:
+        store.check_design_source(payload.request)
         return basic_review(payload)
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
@@ -179,6 +185,7 @@ def internal_ai_tobe_global_plan(payload: PilotAIRequest, request: FastAPIReques
         raise HTTPException(503, "El inventario IA necesita Ollama local y autorización.")
     from .internal_ai_global import global_plan
     try:
+        store.check_design_source(payload)
         return global_plan(payload)
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
@@ -196,6 +203,7 @@ def internal_ai_tobe_global(payload: GlobalBatchRequest, request: FastAPIRequest
     from .internal_ai_global import analyze_global
     from .internal_ai_ollama import OllamaUnavailable
     try:
+        store.check_design_source(payload)
         return analyze_global(payload)
     except OllamaUnavailable as exc:
         raise HTTPException(503, str(exc)) from exc
@@ -285,13 +293,18 @@ def diagnostic_risk_candidates(payload: EngagementInput):
 
 @app.post("/v1/diagnostic/coverage")
 def diagnostic_coverage(payload: EngagementInput):
-    return engine.diagnostics.assess_coverage(payload)
+    try:
+        store.check_capture(payload, official=True)
+        return engine.diagnostics.assess_coverage(payload)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
 
 # [AUNEA-BE-ASIS-ANALYSIS-API-152] START — Baseline before solution selection
 # Uses the same canonical EngagementInput, with no invented five-gate answers.
 @app.post("/v1/diagnostic/asis-analysis")
 def asis_analysis(payload: EngagementInput):
     try:
+        store.check_capture(payload, analysis=True)
         return engine.diagnostics.analyze_asis(payload)
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
@@ -325,10 +338,25 @@ def reconcile_interventions(payload: InterventionReconciliationRequest):
         raise HTTPException(422, "Los valores de la conciliación producen un resultado numérico no finito") from exc
 # [AUNEA-BE-INTERVENTION-RECONCILE-API-156] END
 
+# [AUNEA-BE-CAPTURE-HTTP-753] START — Register PG09 before the official PG10 request
+# PURPOSE: Validate review independently from diagnosis. SOURCE: DEC-041/052/055.
+# INPUTS: closed source and review. OUTPUTS: version and fingerprint.
+# SIDE_EFFECTS: technical binding through the writer-checked repository. CHANGE_RISK: CRITICAL.
+# FN-940007
+@app.post("/v1/diagnostic/closures")
+def register_capture_review(binding: CaptureBinding):
+    try:
+        revision, reviewed = store.register_capture(binding)
+        return {"version": binding.version, "revision": revision, "input_snapshot_hash": reviewed}
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+# [AUNEA-BE-CAPTURE-HTTP-753] END
+
+
 @app.post("/v1/diagnose")
 def diagnose(payload: EngagementInput):
     try:
-        return engine.diagnostics.diagnose(payload)
+        return engine.diagnostics.diagnose(payload, official=True)
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
 
@@ -337,7 +365,7 @@ def diagnose_saved(engagement_id: str):
     item=engine.studies.get(engagement_id)
     if not item: raise HTTPException(404,"engagement not found")
     try:
-        return engine.diagnostics.diagnose(item)
+        return engine.diagnostics.diagnose(item, official=True)
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
 

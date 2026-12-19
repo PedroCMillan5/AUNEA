@@ -138,6 +138,11 @@
     },
     {
       "layer": "pages",
+      "path": "pages/tobe-capacity.js",
+      "block_id": "AUNEA-FE-TOBE-CAPACITY-755"
+    },
+    {
+      "layer": "pages",
       "path": "pages/tobe.js",
       "block_id": "AUNEA-FE-PG11-GUIDED-NAV-266"
     },
@@ -195,6 +200,11 @@
       "layer": "ui",
       "path": "ui/process-help.js",
       "block_id": "AUNEA-FE-PROC-HELP-025"
+    },
+    {
+      "layer": "services",
+      "path": "services/capture-review.js",
+      "block_id": "AUNEA-FE-CAPTURE-REVIEW-754"
     },
     {
       "layer": "services",

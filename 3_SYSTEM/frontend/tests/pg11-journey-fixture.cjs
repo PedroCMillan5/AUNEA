@@ -8,6 +8,7 @@
 module.exports=async function setupPg11Journey({kind,backend,caso='invoices',pasos=4,runId=''}){
    const fixture=await (await fetch('uat/cases/'+caso+'.json')).json(),row=uat3Seed(fixture),e=row.engagement;
    // El registro de aprobaciones persiste entre ejecuciones. Cada recorrido completo usa un estudio propio.
+   if(!runId)runId=kind+'-'+crypto.randomUUID();
    if(runId)e.id+='-'+runId;
    if(pasos===4){
      const original=e.processSteps;
@@ -16,9 +17,9 @@ module.exports=async function setupPg11Journey({kind,backend,caso='invoices',pas
      // para el caso de mercancía, y arrastrar el has_decision de la aprobación de facturas dejaría
      // una segunda ruta exigida y sin destino en un paso que aquí es una tarea.
      const bifurca=i=>i===1||(i===2&&kind==='invoice');
-     e.processSteps=[original[0],original[3],original[4],original[5]].map((s,i)=>({...s,id:'P'+(i+1),step_name:names[i],step_type:i===1?'ST04':i===2&&kind==='invoice'?'ST05':'ST02',_ui:{...(s._ui||{}),has_decision:bifurca(i)},normal_next_step:i===3?'__END__':'P'+(i+2),exception_path:i===1?{destination_step:'P4',condition:'No procede intervención'}
+     e.processSteps=[original[0],original[3],original[4],original[5]].map((s,i)=>({...s,id:'P'+(i+1),step_name:names[i],step_type:i===1?'ST04':i===2&&kind==='invoice'?'ST05':'ST02',_ui:{...(s._ui||{}),has_decision:bifurca(i)},normal_next_step:i===3?'__END__':'P'+(i+2),exception_path:i===1?{...s.exception_path,destination_step:'P4',condition:'No procede intervención'}
        // La aprobación sintética declara su ruta de rechazo como la real: vuelve a Finanzas.
-       :i===2&&kind==='invoice'?{type:'MANUAL_OVERRIDE',condition:'Dirección no aprueba la factura',destination_step:'P1',owner:'FINANCE'}:undefined}));
+       :i===2&&kind==='invoice'?{...s.exception_path,type:'MANUAL_OVERRIDE',condition:'Dirección no aprueba la factura',destination_step:'P1',owner:'FINANCE'}:undefined}));
      e.frictions=e.frictions.slice(0,1).map(f=>({...f,affected_steps:['P1'],client_label:'Reintroducción duplicada',frequency:f.frequency?.mode==='percent'?{...f.frequency,period:''}:f.frequency,time_attribution:{mode:'INCLUDED',step_id:'P1'}}));
      e.risks=e.risks.slice(0,1).map(r=>({...r,step_ids:['P1']}));
      // Reapuntar TODAS las filas economicas a P1 convertia la fila de espera en una afirmacion
@@ -48,9 +49,13 @@ module.exports=async function setupPg11Journey({kind,backend,caso='invoices',pas
    const snap=confirmedSnapshot(e);e.engineGates=Object.fromEntries(ENGINE_GATE_CONTRACT.map(c=>[c.key,c.key==='existing_tool_can_close'?'YES':'NO']));
    e.engineGateReview={snapshotVersion:snap.version,decisions:Object.fromEntries(ENGINE_GATE_CONTRACT.map(c=>[c.key,{answer:e.engineGates[c.key]}]))};
    state.backendUrl=backend;state.backendOnline=true;
-   const response=await fetch(backend+'/v1/diagnose',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(buildBackendPayload(e))});
+   const source=buildBackendPayload(e);
+   const expected=await registerCaptureReview(e,source);
+   const response=await fetch(backend+'/v1/diagnose',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(source)});
    const output=await response.json();if(!response.ok)throw Error(JSON.stringify(output));
-   e.diagnosticOutput=output;e.lastEngineSnapshotVersion=snap.version;e.lastEngineGateFingerprint=engineGateFingerprint(e);
-   createTobeDraft(e);state.activePage='tobe';markDirty('UAT fixture');if(!saveState('UAT fixture'))throw Error('fixture save failed');render();
+   if(output.input_snapshot_hash!==expected)throw Error('PG10 no coincide con la revisión de PG09');
+   const live=currentEng();
+   live.diagnosticOutput=output;live.lastEngineSnapshotVersion=snap.version;live.lastEngineGateFingerprint=engineGateFingerprint(live);
+   createTobeDraft(live);state.activePage='tobe';markDirty('UAT fixture');if(!saveState('UAT fixture'))throw Error('fixture save failed');render();
 
 };

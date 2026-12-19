@@ -1260,7 +1260,7 @@ function tobeContextProcessOwnerLabel(snap,raw,e){
 
 // SOURCE: confirmed AS-IS snapshot / Simulator CANONICAL v1.14 PG11; DEC-050/052/055.
 // Only existing DF fields are projected; no second owner, derived target or client re-ask.
-function tobeContextOverviewHtml(e,p){
+function tobeContextOverviewHtml(e,p,capacity=''){
   const snap=tobeProposalSnapshot(e,p),answers=snap?.answers||{};
   const fieldById=id=>(schema?.fields||[]).find(f=>f.Field_ID===id)||{Field_ID:id,Option_Set_ID:null};
   const display=id=>{
@@ -1305,6 +1305,7 @@ function tobeContextOverviewHtml(e,p){
     auneaUiStatusLabel(status,'tobe-context-status')+'</div>'+
     '<div class="tobe-context-diagnostic"><strong>Diagnóstico oficial</strong>'+
     '<p>'+esc(diagnostic)+' · Información histórica confirmada, sólo lectura.</p></div>'+
+    capacity+
     '<dl class="tobe-context-facts">'+primary.map(([label,value])=>line(label,value)).join('')+'</dl>'+
     auneaUiDisclosureStart({id:'tobeContextDetails',sourceId:p.version,variant:'inline',
        className:'tobe-context-details',title:'Consultar criterios y restricciones del cliente',
@@ -1566,7 +1567,7 @@ function tobePage(){
         // asistente, que no se va con el scroll. Dejarlas en los dos sitios las pondría dos veces
         // en la misma pantalla y costaría ~200 px en una página que sobra por todos lados.
       '</section>'+
-      tobeContextOverviewHtml(e,p)+
+      tobeContextOverviewHtml(e,p,tobeCapacityHtml(e,p))+
       tobeGlobalOverviewHtml(e,p)+
       '<section class="tobe-review-workbench aunea-ui-work-surface" aria-label="Diseño TO-BE por actividad">'+
        '<header class="tobe-review-section-head"><span class="tobe-eyebrow">03 · DISEÑO TO-BE</span>'+ 

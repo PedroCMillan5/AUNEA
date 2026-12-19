@@ -130,8 +130,13 @@ test('PG10 recupera el rechazo ausente de un cierre UAT antiguo solo al confirma
   })()`);
   assert.equal(run("invoiceUatReclosure({...currentEng(),uatProvenance:null})"),null);
   assert.match(run('captureIntegrityIssues(engagementOfRecord(currentEng()))[0].message'),/Aprobación y necesita destino en ambas rutas/);
-  const payloads=[];
+  const payloads=[],closures=[];
   w.fetch=async (url,options)=>{
+    if(String(url).endsWith('/v1/diagnostic/closures')){
+      const closure=JSON.parse(options.body);
+      closures.push(closure);
+      return {ok:true,json:async()=>({version:2,revision:closures.length,input_snapshot_hash:closure.decisions?'test-hash':null})};
+    }
     if(String(url).endsWith('/v1/diagnostic/coverage'))payloads.push(JSON.parse(options.body));
     return {ok:false,text:async()=>'Fin de la prueba de entrega al motor'};
   };
@@ -145,6 +150,8 @@ test('PG10 recupera el rechazo ausente de un cierre UAT antiguo solo al confirma
   button().click();
   w.document.getElementById('modalSave').click();
   await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual(closures.map(c=>[c.version,c.review_version,c.previous]),[[2,undefined,null],[2,2,1]]);
+  assert.deepEqual(closures[1].decisions,closures[1].source.questionnaire_answers._engine_gate_trace);
   assert.equal(payloads.length,1);
   const steps=payloads[0].questionnaire_answers._process_steps;
   assert.equal(steps[4].exception_path.destination_step,steps[1].id);

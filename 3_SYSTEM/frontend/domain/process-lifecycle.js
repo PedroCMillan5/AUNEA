@@ -549,6 +549,7 @@ function confirmClosingAsIs(){
     render();
     return false;
   }
+  if(sealed&&state.backendOnline)syncConfirmedCapture(currentEng());
   toast(review.reviews.length?'AS-IS confirmado. Quedan observaciones no bloqueantes registradas para Trabajo interno.':'AS-IS completo confirmado y snapshot sellado.');
   render();
   return true;

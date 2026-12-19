@@ -326,7 +326,7 @@ test('E2E consultant gate → backend → durable PG10 output: mid-run edits and
   e.engineGateReview={snapshotVersion:1,decisions:Object.fromEntries(allKeys.map(k=>[k,{answer:'NO',basis:'REVIEW'}]))};
   return e;
  };
- const output={recommendation:{action_id:'TEST'},quote:{status:'BLOCKED'},optimal_scenario:{id:'OPTIMAL'}};
+ const output={engagement_id:'UAT-END-TO-END-01',input_snapshot_hash:'test-hash',recommendation:{action_id:'TEST'},quote:{status:'BLOCKED'},optimal_scenario:{id:'OPTIMAL'}};
  async function attempt(behavior){
   const e=base(),messages=[],audit=[];
   // Un guardado concurrente sustituye el estado por un clon (persistence.js: state=next), así
@@ -341,7 +341,7 @@ test('E2E consultant gate → backend → durable PG10 output: mid-run edits and
    engagementOfRecord:x=>x,unresolvedEngineGates:fn.unresolvedEngineGates,
    engineGateFingerprint:fn.engineGateFingerprint,engineGateOutputFresh:fn.engineGateOutputFresh,
    document:{getElementById:()=>null},buildBackendPayload:()=>({engagement_id:e.id}),
-   diagnosticCoveragePreflight:async()=>({status:'READY'}),handleCoveragePreflight:()=>true,
+   diagnosticCoveragePreflight:async()=>({status:'READY',expected:'test-hash'}),handleCoveragePreflight:()=>true,
    fetch:async()=>{if(behavior==='changed')e.engineGates.management_visibility_need='YES';
     if(behavior==='clon')vivo=structuredClone(e);
     return {ok:true,json:async()=>output};},
