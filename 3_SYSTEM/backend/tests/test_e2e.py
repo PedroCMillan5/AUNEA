@@ -1,4 +1,5 @@
 from aunea_backend.models import *
+from aunea_backend.registry import table
 from aunea_backend.orchestrator import Orchestrator
 from aunea_backend.engines import EngineContext, EconomicsEngine, RiskEngine, RecommendationEngine
 
@@ -19,7 +20,7 @@ def test_e2e_01_deterministic_intake_n2_i0_and_override():
         evidence=[ev()],
         pains=[PainObservation(pain_id="P03",state="CONFIRMED",evidence_ids=["E1"]),PainObservation(pain_id="P05",state="CONFIRMED",evidence_ids=["E1"])],
         economics=[EconomicInput(pain_id="P03",driver_id="ED02",annual_active_hours=300,capacity_cost_rate_eur_hour=30,deduplication_key="dup"),EconomicInput(pain_id="P05",driver_id="ED04",annual_active_hours=100,capacity_cost_rate_eur_hour=30,deduplication_key="route")],
-        risks=[risk()],commercial_scope=base_scope()
+        risks=[risk()],commercial_scope=base_scope(additional_effort_hours=16)  # CFG-P09: sin horas no hay precio que comparar
     )
     o=Orchestrator(); a=o.diagnose(eng); b=o.diagnose(eng)
     assert a.recommendation.action_id=="ACT03"
@@ -45,20 +46,29 @@ def test_e2e_02_reporting_visibility_n4_without_forced_n3():
     assert out.recommendation.ai_level_id=="I0"
 
 
-def test_e2e_03_i1_requires_explicit_effort_no_percentage_uplift():
+def test_e2e_03_i1_prices_hours_with_the_governed_ai_uplift():
+    # 2026-12-19: esta prueba fijaba la regla CONTRARIA -- horas de IA declaradas aparte y "no
+    # percentage uplift". El propietario decidio que el precio del System build es horas x tarifa
+    # con un recargo por grado de IA (CFG-P09, REF_LEVEL_AI.Hour_Uplift_Pct). Lo que se fija ahora
+    # es eso, leyendo el recargo del catalogo en vez de escribir el 20% aqui.
     eng=EngagementInput(
         engagement_id="E2E-03",process_instance_id="P3",process_name="Triage",evidence=[ev()],
         pains=[PainObservation(pain_id="P05",state="CONFIRMED",evidence_ids=["E1"])],risks=[risk()],
-        requires_unstructured_ai_assistance=True,commercial_scope=base_scope(ai_effort_hours=16)
+        requires_unstructured_ai_assistance=True,commercial_scope=base_scope(additional_effort_hours=16)
     )
     out=Orchestrator().diagnose(eng)
     assert out.recommendation.ai_level_id=="I1"
-    eng0=eng.model_copy(update={"requires_unstructured_ai_assistance":False,"commercial_scope":base_scope(ai_effort_hours=0)})
+    eng0=eng.model_copy(update={"requires_unstructured_ai_assistance":False})
     out0=Orchestrator().diagnose(eng0)
-    # 2026-12-18: 16 h x 100 EUR/hora = 1600. Antes eran 2 jornadas x 400 EUR = 800. Es la
-    # misma cantidad de esfuerzo medida en horas; lo que cambia es la tarifa, por decision del
-    # propietario (CFG-P02).
-    assert round(out.quote.one_off_eur-out0.quote.one_off_eur,2)==1600
+    assert out0.recommendation.ai_level_id=="I0"
+    niveles={str(r["AI_Level_ID"]):float(r.get("Hour_Uplift_Pct") or 0) for r in table("REF_LEVEL_AI")}
+    rate=float([r for r in table("CFG_PRICING_POLICY") if r["Policy_ID"]=="CFG-P02"][0]["Value"])
+    # Sin IA: 16 h x tarifa. Con IA asistida: lo mismo mas el recargo que declara el catalogo.
+    assert round(out0.quote.one_off_eur,2)==round(16*rate,2)
+    assert round(out.quote.one_off_eur,2)==round(16*rate*(1+niveles["I1"]/100),2)
+    # Y declarar horas de IA aparte ya no suma nada: el recargo va sobre todas las horas.
+    conIa=eng.model_copy(update={"commercial_scope":base_scope(additional_effort_hours=16)})
+    assert round(Orchestrator().diagnose(conIa).quote.one_off_eur,2)==round(out.quote.one_off_eur,2)
 
 
 def test_e2e_04_i2_r2_manual_review():
@@ -160,7 +170,7 @@ def test_scenario_future_economics_require_explicit_assumption_and_payback_uses_
         evidence=[ev()],
         pains=[PainObservation(pain_id="P03",state="CONFIRMED",evidence_ids=["E1"])],
         economics=[EconomicInput(pain_id="P03",driver_id="ED02",annual_active_hours=120,capacity_cost_rate_eur_hour=30,deduplication_key="p03")],
-        risks=[risk()],commercial_scope=base_scope()
+        risks=[risk()],commercial_scope=base_scope(additional_effort_hours=16)  # CFG-P09: sin horas no hay precio que comparar
     )
     o=Orchestrator()
     base=o.diagnose(eng)

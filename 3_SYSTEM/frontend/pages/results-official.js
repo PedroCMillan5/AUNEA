@@ -71,6 +71,14 @@ function equivalenciaJornadas(horas,porJornada){
   const redondeado=Math.round(j*100)/100;
   return ' · equivale a '+num(redondeado)+(redondeado===1?' jornada':' jornadas');
 }
+// 2026-12-19 (CFG-P09): el grado de IA no se cotiza con horas propias, sino con un recargo sobre
+// TODAS las horas del trabajo. El porcentaje lo publica el backend desde REF_LEVEL_AI; aqui no se
+// escribe ninguno, porque el dia que el propietario lo cambie la pantalla tiene que seguirlo sola.
+function recargoIa(c){
+  const pct=Number(c?.ai_uplift_pct)||0,h=Number(c?.hours)||0;
+  if(!pct)return '';
+  return '+'+num(pct)+' % sobre '+(h>0?num(h)+(h===1?' hora':' horas'):'las horas')+' del trabajo';
+}
 function esfuerzoEnHoras(horas,c){
   const h=Number(horas)||0;
   return num(h)+' h × '+eur(c.hourly_rate_eur)+
@@ -88,9 +96,11 @@ function costBreakdown(s){
     ['Coste a 36 meses',q.tco_36m_eur,'Implantación y tres años']
   ];
   const lines=[
-    ['Base del servicio',q.product_id==='PROD-A-P2'?'Se valora por horas estimadas':'Catálogo vigente',c.base_eur],
+    // Desde CFG-P09 el System build no parte de una base: la base solo existe donde el catalogo
+    // fija un precio cerrado (diagnostico y roadmap). Anunciar «Base del servicio: 0 €» confundia.
+    ...(c.base_eur?[['Base del servicio','Catálogo vigente',c.base_eur]]:[]),
     ['Trabajo de implantación',esfuerzoEnHoras(scope.additional_effort_hours,c),c.effort_eur],
-    ...(s.ai_level_id==='I1'?[['Configuración y evaluación de IA',esfuerzoEnHoras(scope.ai_effort_hours,c),c.ai_eur]]:[]),
+    ...(c.ai_uplift_pct?[['Recargo por grado de IA',recargoIa(c),c.ai_eur]]:[]),
     ['Gastos externos','Pago único',scope.external_one_off_eur],
     ['Descuento o crédito','Se descuenta de la inversión',-scope.discount_or_credit_eur||0],
     ['Soporte','Mensual',scope.support_monthly_eur],
@@ -138,8 +148,10 @@ function implementationEditor(e,o){
       // [AUNEA-FE-EFFORT-HOURS-746] START
       // El esfuerzo se estima en HORAS: CFG-P02 es la tarifa por hora. La ayuda no escribe ninguna
       // cifra: la tarifa y la jornada comercial salen del desglose que publica el backend.
-      field('additional_effort_hours',product==='PROD-A-P2'?'Horas de optimización':'Horas adicionales a la base',ayudaHoras())+
-      (target.ai_level_id==='I1'?field('ai_effort_hours','Horas específicas de IA',ayudaHoras()):'')+
+      // 2026-12-19 (CFG-P09): ya no se piden «horas de IA» aparte. El motor RECHAZA un alcance que
+      // las declare, porque el grado de IA es un recargo sobre todas las horas: pedirlas aqui
+      // rompia la cotizacion en cuanto alguien rellenaba el campo.
+      field('additional_effort_hours',product==='PROD-A-P2'?'Horas de optimización':'Horas de construcción',ayudaHoras())+
       // [AUNEA-FE-EFFORT-HOURS-746] END
       field('external_one_off_eur','Gastos externos iniciales (€)')+field('discount_or_credit_eur','Descuento o crédito (€)')+
       field('support_monthly_eur','Soporte (€/mes)')+field('tool_cost_monthly_eur','Herramientas (€/mes)')+
@@ -177,7 +189,7 @@ function bindImplementationCost(){
       const seq=++revision,button=form.querySelector('button[type="submit"]');
       const e=currentEng(),ctx=currentImplementation(e);
       if(!ctx||ctx.key!==original.key||ctx.target.scenario_id!==original.target.scenario_id){output.textContent='El diseño ha cambiado. Abre de nuevo la recomendación.';return;}
-      const scope={ai_effort_hours:0};
+      const scope={};
       for(const field of form.querySelectorAll('input[name]'))
         scope[field.name]=field.type==='checkbox'?field.checked:field.valueAsNumber;
       const {action_id,functional_level_id,ai_level_id}=ctx.target;
@@ -505,8 +517,10 @@ function scenarioMissingEffort(q){
 function scenarioMissingEffortLabel(q){
   const falta=scenarioMissingEffort(q);
   if(!falta)return '';
+  // 2026-12-19 (CFG-P09): el motor ya solo puede pedir horas de construccion. 'AI' se conserva
+  // porque los estudios guardados antes de ese cambio llevan cotizaciones que si lo decian.
   if(falta==='AI')return 'Faltan horas de IA';
-  if(falta==='IMPLEMENTATION')return 'Faltan horas de implantación';
+  if(falta==='IMPLEMENTATION')return 'Faltan horas de construcción';
   return 'Faltan horas';
 }
 // [AUNEA-FE-MISSING-EFFORT-742] END
@@ -553,12 +567,14 @@ function scenarioDecision(e,o){
   const list=(values,label)=>values.length?'<details><summary>'+label+' ('+values.length+')</summary>'+
     values.map(v=>'<p>'+esc(v)+'</p>').join('')+'</details>':'—';
   const caps=(s,k)=>(s.capability_delta?.[k]||[]).map(id=>businessEngineLabel('capability',id));
-  const cost=k=>(s,i,live)=>{
+  // 2026-12-19: solo las filas que dependen de las horas dicen que faltan horas. El soporte y las
+  // herramientas se declaran directamente y no las necesitan: anunciarlo ahi era falso.
+  const cost=(k,porHoras=true)=>(s,i,live)=>{
     const q=s.quote;
     if(!live)return 'Versión anterior';
     if(s.action_id==='ACT00')return 'Sin implantación';
     if(q?.status==='BLOCKED')return 'Bloqueada';
-    if(scenarioMissingEffort(q))return scenarioMissingEffortLabel(q);
+    if(porHoras&&scenarioMissingEffort(q))return scenarioMissingEffortLabel(q);
     if(q?.[k]==null)return pending;
     const d=s.delta_vs_optimal?.[k];
     return '<b>'+esc(eur(q[k]))+'</b>'+(d==null||!i?'':'<div class="field-help">'+
@@ -584,8 +600,8 @@ function scenarioDecision(e,o){
     row('Riesgo y controles',s=>s.risk?.status==='RISK_REASSESS_REQUIRED'?'Reevaluar los controles':
       esc(engineLabel('risk_level',s.risk?.residual_level||'UNKNOWN'))+' · '+esc(engineLabel('risk_status',s.risk?.status||'UNKNOWN'))) +
     row('Cotización',s=>s.action_id==='ACT00'?'No aplica':esc(engineLabel('quote_status',s.quote?.status||'PROVISIONAL')))+
-    row('Inversión inicial',cost('one_off_eur'))+row('Soporte al mes',cost('recurring_monthly_eur'))+
-    row('Herramientas al mes',cost('tool_cost_monthly_eur'))+row('Coste a 12 meses',cost('tco_12m_eur'))+
+    row('Inversión inicial',cost('one_off_eur'))+row('Soporte al mes',cost('recurring_monthly_eur',false))+
+    row('Herramientas al mes',cost('tool_cost_monthly_eur',false))+row('Coste a 12 meses',cost('tco_12m_eur'))+
     row('Coste a 36 meses',cost('tco_36m_eur'))+
     row('Trabajo recuperable al año',benefit('annual_active_hours',hours))+
     row('Espera reducible al año',benefit('annual_wait_hours',hours))+
@@ -614,8 +630,8 @@ function scenarioDecision(e,o){
 function faltanHorasNota(entries){
   const falta=new Set(entries.map(({s})=>scenarioMissingEffort(s.quote)).filter(Boolean));
   if(!falta.size)return '';
-  const cuales=[falta.has('IMPLEMENTATION')?'las de implantación':null,
-                falta.has('AI')?'las de IA':null].filter(Boolean).join(' y ');
+  const cuales=[falta.has('IMPLEMENTATION')?'las de construcción':null,
+                falta.has('AI')?'las de IA, en cotizaciones anteriores a CFG-P09':null].filter(Boolean).join(' y ');
   return '<p class="field-help"><b>Las columnas sin importe esperan horas estimadas</b> —'+
     esc(cuales)+'—. Se declaran en «Coste de implantación», dentro de Recomendación / pricing, '+
     'sobre la recomendación óptima. '+

@@ -7,11 +7,11 @@ def test_health_and_registry():
     assert h.status_code==200 and h.json()['status']=='ok'
     r=c.get('/registry/status').json()
     # 2026-12-18: v0.9 al pasar la tarifa de esfuerzo de 400 EUR/jornada a 100 EUR/hora
-    # 2026-12-19: v0.10 al ofrecer el multiagente desde N3 (ACT07, OPT-SYS-N3-I3 y N4-I3)
+    # 2026-12-19: v0.11 al ofrecer el multiagente desde N3 (ACT07, OPT-SYS-N3-I3 y N4-I3)
     # (CFG-P02). Un cambio de regla de precio sube la version del paquete: el producto coteja la
     # version del diagnostico contra la que el servidor tiene cargada, y sin subirla ese cotejo
     # no veria el cambio.
-    assert r['version']=='v0.10' and r['tables']>=10 and r['rows']>=80
+    assert r['version']=='v0.11' and r['tables']>=10 and r['rows']>=80
 
 def test_pg11_alternatives_status_is_current_and_read_only():
     from aunea_backend.tobe_optimization import PG11_ALTERNATIVES_CONTRACT

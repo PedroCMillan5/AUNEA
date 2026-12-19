@@ -104,11 +104,9 @@ class CommercialScope(BaseModel):
     data_migration_bounded: bool = True
     tool_tco_current: bool = False
     support_monthly_eur: float = Field(default=0.0, ge=0, allow_inf_nan=False)
-    # 2026-12-18: el esfuerzo adicional se estima en HORAS, no en jornadas. La tarifa gobernada
-    # CFG-P02 pasa a 100 EUR/hora por decision del propietario; CFG-P03 (8 h/jornada) queda solo
-    # para presentar la equivalencia en jornadas de un esfuerzo estimado en horas.
+    # El esfuerzo se estima en HORAS a CFG-P02 (2026-12-18). CFG-P09 (2026-12-19): el grado de IA
+    # es un recargo sobre TODAS las horas, asi que ai_effort_hours sale del contrato.
     additional_effort_hours: float = Field(default=0.0, ge=0, allow_inf_nan=False)
-    ai_effort_hours: float = Field(default=0.0, ge=0, allow_inf_nan=False)
     external_one_off_eur: float = Field(default=0.0, ge=0, allow_inf_nan=False)
     tool_cost_monthly_eur: float = Field(default=0.0, ge=0, allow_inf_nan=False)
     discount_or_credit_eur: float = Field(default=0.0, ge=0, allow_inf_nan=False)
@@ -250,10 +248,12 @@ class ImplementationCost(BaseModel):
     effort_eur: float
     ai_eur: float
     monthly_eur: float
-    # 2026-12-18: la tarifa es por hora (CFG-P02). hours_per_commercial_day (CFG-P03) viaja
-    # con ella para que la pantalla pueda presentar la equivalencia en jornadas sin recalcularla.
+    # Tarifa por hora (CFG-P02) y jornada comercial (CFG-P03) para presentar la equivalencia.
+    # CFG-P09: horas y recargo viajan tambien, para decir «+20 % sobre 45 horas» sin cablearlo.
     hourly_rate_eur: float
     hours_per_commercial_day: float
+    hours: float = 0.0
+    ai_uplift_pct: float = 0.0
 
 
 # [AUNEA-BE-SCOPE-BINDING-621] END

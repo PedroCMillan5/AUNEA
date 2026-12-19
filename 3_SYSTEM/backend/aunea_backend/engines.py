@@ -470,7 +470,7 @@ class PricingEngine:
         self.ref_price = by_id("REF_PRICING", "Pricing_ID")
         self.action_product = {str(r.get("Action_ID")):r for r in table("MAP_ACTION_PRODUCT")}
         self.options = table("REF_PRODUCT_OPTION")
-        self.apply = pricing_applicability.Applicability(self.options)  # aplicabilidad de IA
+        self.apply = pricing_applicability.Applicability(self.options, table("REF_LEVEL_AI"))
         self.cfg = {str(r.get("Policy_ID")):r for r in table("CFG_PRICING_POLICY")}
 
     def _required_num(self, source: dict, row_id: str, *fields: str) -> float:
@@ -526,17 +526,17 @@ class PricingEngine:
                 if scope.additional_effort_hours <= 0:
                     notes.append("Optimization effort must be explicitly estimated.")
             else:
-                one=self._base(rec.functional_level_id)
-            # 2026-12-18: CFG-P02 es EUR/HORA, no EUR/jornada. CFG-P03 (8 h/jornada) ya no
-            # interviene en el precio: solo sirve para presentar la equivalencia en jornadas.
-            hour_rate=self._cfg_num("CFG-P02")
+                # CFG-P09: por horas; PR-S01..PR-S04 son referencia y ya no se suman (2026-12-19).
+                one=0.0
+            hour_rate=self._cfg_num("CFG-P02")   # EUR/HORA. CFG-P03 solo presenta jornadas.
         except PricingConfigurationError as exc:
             return self._blocked_configuration_quote(product,rec,exc)
-        effort=scope.additional_effort_hours*hour_rate
-        ai=scope.ai_effort_hours*hour_rate if self.apply.bills_ai_hours(rec.functional_level_id,rec.ai_level_id) else 0.0
+        uplift_pct=self.apply.hour_uplift_pct(rec.ai_level_id) if product == "PROD-S-GEN" else 0.0  # sobre TODAS las horas
+        hours=max(0.0,scope.additional_effort_hours); effort=hours*hour_rate
+        ai=effort*uplift_pct/100.0
         if breakdown is not None:
             breakdown.update(base_eur=round(one,2), effort_eur=round(effort,2), ai_eur=round(ai,2),
-                             hourly_rate_eur=hour_rate,
+                             hourly_rate_eur=hour_rate, hours=hours, ai_uplift_pct=uplift_pct,
                              hours_per_commercial_day=self._cfg_num("CFG-P03"),
                              monthly_eur=round(scope.support_monthly_eur+scope.tool_cost_monthly_eur,2))
         one += effort + scope.external_one_off_eur + ai
@@ -550,8 +550,8 @@ class PricingEngine:
         if not scope.tool_tco_current and product == "PROD-S-GEN": status=QuoteStatus.PROVISIONAL; notes.append("Tool/vendor TCO must be refreshed at quote date.")
         if product=="PROD-A-P2" and scope.additional_effort_hours<=0:
             status=QuoteStatus.PROVISIONAL
-        if self.apply.bills_ai_hours(rec.functional_level_id,rec.ai_level_id) and scope.ai_effort_hours <= 0:
-            status=QuoteStatus.PROVISIONAL; notes.append(f"{rec.ai_level_id} requires explicit AI evaluation/configuration effort; no percentage uplift is used.")
+        if product == "PROD-S-GEN" and hours <= 0:
+            status=QuoteStatus.PROVISIONAL; notes.append("System build hours are not estimated yet: the one-off is priced per hour (CFG-P09).")
         if risk.residual_level == "R2" and rec.ai_level_id == "I2": status=QuoteStatus.MANUAL_REVIEW; notes.append("I2/R2 requires manual control and pricing review.")
         if risk.residual_level == "R3": status=QuoteStatus.BLOCKED; notes.append("Critical residual risk prevents automatic quote readiness.")
         if product == "PROD-S-GEN":  # va la ultima: nada posterior rebaja un BLOCKED del catalogo
@@ -559,8 +559,7 @@ class PricingEngine:
             if unavailable: status=QuoteStatus.BLOCKED; notes.append(unavailable)
         return Quote(
             product_id=product, product_option_id=self.apply.option_id(rec.functional_level_id,rec.ai_level_id),
-            missing_effort=("IMPLEMENTATION" if product=="PROD-A-P2" and not scope.additional_effort_hours
-                            else "AI" if self.apply.bills_ai_hours(rec.functional_level_id,rec.ai_level_id) and not scope.ai_effort_hours else None),
+            missing_effort=("IMPLEMENTATION" if not scope.additional_effort_hours and product in {"PROD-A-P2","PROD-S-GEN"} else None),
             one_off_eur=round(one,2), recurring_monthly_eur=round(recurring,2), tool_cost_monthly_eur=round(tools,2),
             tco_12m_eur=round(one+12*(recurring+tools),2), tco_36m_eur=round(one+36*(recurring+tools),2),
             status=status, pricing_confidence="HIGH" if status==QuoteStatus.READY else "MEDIUM", notes=notes
@@ -703,11 +702,10 @@ class ScenarioComparator:
             if not parts or quote.product_id not in {"PROD-S-GEN","PROD-A-P2"} or quote.status==QuoteStatus.BLOCKED:
                 raise ValueError("No hay una cotización de implantación habilitada para esta acción.")
             if quote.product_id=="PROD-A-P2" and not scope.additional_effort_hours:
-                raise ValueError("Indica las jornadas de optimización.")
-            if i=="I1" and not scope.ai_effort_hours:
-                raise ValueError("Indica las jornadas de configuración y evaluación de IA.")
-            if i!="I1" and scope.ai_effort_hours:
-                raise ValueError("La recomendación vigente no incluye jornadas de IA asistida.")
+                raise ValueError("Indica las horas de optimización.")
+            # CFG-P09: el grado de IA ya no se cotiza con horas propias (2026-12-19).
+            if quote.product_id=="PROD-S-GEN" and not scope.additional_effort_hours:
+                raise ValueError("Indica las horas de construcción: el precio se calcula por hora.")
             if scope.discount_or_credit_eur > sum(parts[k] for k in ("base_eur","effort_eur","ai_eur"))+scope.external_one_off_eur:
                 raise ValueError("El descuento supera la inversión inicial.")
             if not scope.data_migration_bounded and quote.status==QuoteStatus.READY:

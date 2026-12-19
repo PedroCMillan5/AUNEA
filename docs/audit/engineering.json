@@ -964,7 +964,7 @@
     "3_SYSTEM/backend/data/diagnostic_input_contract_v12.json",
     "3_SYSTEM/backend/data/pain_rule_engine_v12.json",
     "3_SYSTEM/backend/data/registry-changes/2026-12-18-tarifa-por-hora.json",
-    "3_SYSTEM/backend/data/registry_v010.json.gz.b64",
+    "3_SYSTEM/backend/data/registry_v011.json.gz.b64",
     "3_SYSTEM/backend/tests/fixtures/qa55_positive_owner_sources_v1.json",
     "3_SYSTEM/frontend/.gitignore",
     "3_SYSTEM/frontend/FROZEN_PAGES.json",

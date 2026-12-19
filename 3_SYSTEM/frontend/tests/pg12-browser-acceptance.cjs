@@ -310,8 +310,7 @@ async function main(){
     await page.locator('.pg12-secondary [data-page="recomendacion"]').click();
     const scope=page.locator('#costScope');
     await scope.waitFor({timeout:4000});
-    // 2026-12-18: el esfuerzo se estima en HORAS a 100 EUR (CFG-P02), por decision del
-    // propietario. 24 h son las mismas 3 jornadas de antes a la jornada comercial de 8 h.
+    // El esfuerzo se estima en HORAS a CFG-P02; 24 h son las 3 jornadas de antes (2026-12-18).
     for(const [field,value] of Object.entries({additional_effort_hours:24,external_one_off_eur:200,
         discount_or_credit_eur:100,support_monthly_eur:40,tool_cost_monthly_eur:10}))
       await scope.locator('[name="'+field+'"]').fill(String(value));
@@ -375,14 +374,15 @@ async function main(){
     const assisted=await json(page,()=>currentEng().scenarioResults.findIndex(s=>s.ai_level_id==='I1')+1);
     await matrix.locator('[data-estimate="'+assisted+'"]').click({timeout:5000});
     assert.equal(await page.locator('#cost_additional_effort_hours').inputValue(),'');
-    await page.locator('#cost_ai_effort_hours').fill('8');
-    for(const field of await page.locator('#costScope input[type=number]:not([name=ai_effort_hours])').all())await field.fill('0');
+    assert.equal(await page.locator('#cost_ai_effort_hours').count(),0,'CFG-P09: el formulario ofrece un campo de horas de IA que el motor rechaza');
+    for(const f of await page.locator('#costScope input[type=number]').all())await f.fill('0'); await page.locator('#cost_additional_effort_hours').fill('45');
     const pricing=page.waitForResponse(r=>r.url().endsWith('/implementation-cost'));
     await page.locator('#costScope [type=submit]').click();
     const assistedPreview=await (await pricing).json();
     assert.equal(assistedPreview.action_id,'ACT04',JSON.stringify(assistedPreview).slice(0,200));
-    // 2026-12-18: 8 horas de IA x la tarifa por hora. Antes era 1 jornada x la tarifa diaria.
-    assert.equal(assistedPreview.implementation.ai_eur,assistedPreview.implementation.hourly_rate_eur*8);
+    // 45 h x tarifa y el recargo sobre ese total; el porcentaje lo publica el desglose (CFG-P09).
+    const imp=assistedPreview.implementation; assert.ok(imp.ai_uplift_pct>0,'la IA asistida lleva recargo');
+    assert.equal(imp.hours,45); assert.equal(imp.effort_eur,imp.hourly_rate_eur*45); assert.equal(imp.ai_eur,Math.round(imp.effort_eur*imp.ai_uplift_pct)/100);
     assert.equal(assistedPreview.risk.status,'RISK_REASSESS_REQUIRED');
     assert.deepEqual(errors,[],'no uncaught runtime errors');
     console.log('PG12_CHROMIUM_ACCEPTANCE_PASS: native maps, SÍ/NO, selection, audit, backend metrics, immutable source, persistence, added/removed states');

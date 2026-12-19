@@ -103,7 +103,7 @@ const BUSINESS_LABELS_ES = Object.freeze({
   action: Object.freeze({
     ACT00:'Sin intervención', ACT01:'Rediseño Advisory', ACT02:'Optimización de herramientas existentes',
     ACT03:'Construcción de sistema', ACT04:'Sistema + IA asistida', ACT05:'Sistema + agente acotado',
-    ACT06:'Profundizar diagnóstico'
+    ACT06:'Profundizar diagnóstico', ACT07:'Sistema + multiagente'
   }),
   functional_level: Object.freeze({
     N1:'Registro y trazabilidad', N2:'Automatización del flujo normal',

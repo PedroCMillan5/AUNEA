@@ -6,6 +6,7 @@ from .models import (
     PainObservation, QuoteStatus, RiskInput, ScenarioRequest,
 )
 from .orchestrator import Orchestrator
+from .registry import table
 
 # [AUNEA-UAT-ENGINE-ONECLICK-010] START — UAT canónica aislada
 # PURPOSE: Execute the five canonical E2E fixtures as an isolated, visible acceptance suite.
@@ -31,6 +32,17 @@ def _risk(impact: int = 1, **kw: Any) -> RiskInput:
 
 def _value(v: Any) -> Any:
     return getattr(v, "value", v)
+
+
+def _hour_rate() -> float:
+    return float([r for r in table("CFG_PRICING_POLICY") if r["Policy_ID"] == "CFG-P02"][0]["Value"])
+
+
+def _uplift(ai_level_id: str) -> float:
+    for r in table("REF_LEVEL_AI"):
+        if str(r.get("AI_Level_ID")) == ai_level_id:
+            return float(r.get("Hour_Uplift_Pct") or 0)
+    return 0.0
 
 
 def _assertion(aid: str, expected: Any, actual: Any, refs: list[str]) -> dict[str, Any]:
@@ -63,7 +75,7 @@ def run_canonical_uat() -> dict[str, Any]:
         evidence=[_ev()],
         pains=[PainObservation(pain_id="P03", state="CONFIRMED", evidence_ids=["E1"]), PainObservation(pain_id="P05", state="CONFIRMED", evidence_ids=["E1"])],
         economics=[EconomicInput(pain_id="P03", driver_id="ED02", annual_active_hours=300, capacity_cost_rate_eur_hour=30, deduplication_key="dup"), EconomicInput(pain_id="P05", driver_id="ED04", annual_active_hours=100, capacity_cost_rate_eur_hour=30, deduplication_key="route")],
-        risks=[_risk()], commercial_scope=_scope(),
+        risks=[_risk()], commercial_scope=_scope(additional_effort_hours=16),  # CFG-P09: sin horas no hay precio
     )
     o1 = Orchestrator(); a1 = o1.diagnose(eng1); b1 = o1.diagnose(eng1)
     _, alt1 = o1.compare(eng1, ScenarioRequest(scenario_name="N1", functional_level_id="N1", ai_level_id="I0"))
@@ -93,17 +105,19 @@ def run_canonical_uat() -> dict[str, Any]:
     eng3 = EngagementInput(
         engagement_id="E2E-03", process_instance_id="P3", process_name="Triage", evidence=[_ev()],
         pains=[PainObservation(pain_id="P05", state="CONFIRMED", evidence_ids=["E1"])], risks=[_risk()],
-        requires_unstructured_ai_assistance=True, commercial_scope=_scope(ai_effort_hours=16),
+        requires_unstructured_ai_assistance=True, commercial_scope=_scope(additional_effort_hours=16),
     )
     o3 = Orchestrator(); a3 = o3.diagnose(eng3)
-    eng3_no_ai = eng3.model_copy(update={"requires_unstructured_ai_assistance": False, "commercial_scope": _scope(ai_effort_hours=0)})
+    eng3_no_ai = eng3.model_copy(update={"requires_unstructured_ai_assistance": False})
     a3_no_ai = Orchestrator().diagnose(eng3_no_ai)
-    fixtures.append(_fixture("E2E-03", "I1 requiere esfuerzo explícito, no uplift porcentual", "P05 confirmado; I1=true; 16 horas de IA explícitas", [
+    fixtures.append(_fixture("E2E-03", "I1 precia las horas con el recargo gobernado", "P05 confirmado; I1=true; 16 horas de construcción", [
         _assertion("A-011", "ACT04", a3.recommendation.action_id, ["RULE_RECOMMENDATION", "RULE_LEVEL_AI"]),
         _assertion("A-012", "I1", a3.recommendation.ai_level_id, ["RULE_LEVEL_AI AI-01"]),
-        # 2026-12-18: 16 h x 100 EUR/hora = 1600. Antes 2 jornadas x 400 EUR = 800. El mismo
-        # esfuerzo medido en horas, con la tarifa que el propietario fijo en CFG-P02.
-        _assertion("A-013", 1600.0, round(a3.quote.one_off_eur - a3_no_ai.quote.one_off_eur, 2), ["CFG_PRICING_POLICY", "REQ-REC-001"]),
+        # 2026-12-19 (CFG-P09): el precio es horas x tarifa con un recargo por grado de IA. La
+        # diferencia entre I1 e I0 con las mismas horas es exactamente ese recargo, leido del
+        # catalogo (REF_LEVEL_AI.Hour_Uplift_Pct), no un importe escrito aqui.
+        _assertion("A-013", round(16 * _hour_rate() * _uplift("I1") / 100, 2),
+                   round(a3.quote.one_off_eur - a3_no_ai.quote.one_off_eur, 2), ["CFG_PRICING_POLICY", "REQ-REC-001"]),
         _assertion("A-014", True, a3.quote.one_off_eur > a3_no_ai.quote.one_off_eur, ["RULE_PRICING"]),
         _assertion("A-015", "I1", a3.optimal_scenario.ai_level_id, ["RULE_SCENARIO_COMPARATOR"]),
     ]))

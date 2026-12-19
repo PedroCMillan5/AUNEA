@@ -34,9 +34,9 @@ function aplicar(reg,cambios,informe){
     const t=reg.tables[tabla];
     if(!Array.isArray(t))throw Error('la tabla '+tabla+' no existe en el registro');
     for(const c of filas){
-      const modos=['set','add','remove'].filter(k=>c[k]);
+      const modos=['set','add','remove','addField'].filter(k=>c[k]);
       if(modos.length!==1)
-        throw Error(tabla+' '+c.id+': cada fila declara exactamente uno de set, add o remove; trae '+
+        throw Error(tabla+' '+c.id+': cada fila declara exactamente uno de set, add, remove o addField; trae '+
           (modos.join(', ')||'ninguno'));
       const indice=t.findIndex(r=>String(r[c.idField])===String(c.id));
       if(c.add){
@@ -55,6 +55,19 @@ function aplicar(reg,cambios,informe){
             throw Error(tabla+' '+c.id+' campo '+campo+': la baja esperaba «'+valor+'» y hay «'+fila[campo]+'»');
         t.splice(indice,1);
         informe.push([tabla,c.id,'(baja)',Object.keys(c.remove).length+' campos comprobados','—']);
+        continue;
+      }
+      // 2026-12-19: dar de alta una COLUMNA nueva en una tabla que ya existe (el recargo por grado
+      // de IA sobre las horas) no cabia en `set`, que exige un valor de partida. Es su propio modo
+      // para que quede declarado, y falla si el campo ya existe: asi no se pisa un valor con uno
+      // nuevo creyendo que se esta ampliando la tabla.
+      if(c.addField){
+        for(const[campo,valor]of Object.entries(c.addField)){
+          if(Object.prototype.hasOwnProperty.call(fila,campo))
+            throw Error(tabla+' '+c.id+' campo '+campo+': ya existe con «'+fila[campo]+'»; para cambiarlo usa set');
+          fila[campo]=valor;
+          informe.push([tabla,c.id,campo+' (columna nueva)','—',String(valor)]);
+        }
         continue;
       }
       for(const[campo,[de,a]]of Object.entries(c.set)){

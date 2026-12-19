@@ -87,16 +87,16 @@ test('el riesgo sembrado lleva las respuestas del expediente, no las del sembrad
   }finally{h.close();}
 });
 
-// 2026-12-18: el esfuerzo se estima en HORAS por decision del propietario (CFG-P02 pasa a
-// 100 EUR/hora), asi que estas celdas dicen «Faltan horas ...». Lo que la prueba fija sigue
-// siendo lo mismo: que digan QUE esfuerzo falta, no «Faltan ...» a secas.
+// 2026-12-18: el esfuerzo se estima en HORAS (CFG-P02 pasa a 100 EUR/hora). 2026-12-19 (CFG-P09):
+// el motor ya solo pide horas de CONSTRUCCION; 'AI' se conserva por los estudios guardados antes
+// de ese cambio. Lo que la prueba fija sigue siendo lo mismo: que digan QUE esfuerzo falta.
 test('las celdas sin importe dicen que horas faltan, no «Faltan horas» a secas',async()=>{
   const h=await bootRuntime();
   try{
     assert.equal(h.w.eval("scenarioMissingEffortLabel({missing_effort:'AI'})"),
       'Faltan horas de IA');
     assert.equal(h.w.eval("scenarioMissingEffortLabel({missing_effort:'IMPLEMENTATION'})"),
-      'Faltan horas de implantación');
+      'Faltan horas de construcción');
     assert.equal(h.w.eval("scenarioMissingEffortLabel({status:'PROVISIONAL'})"),'',
       'sin horas pendientes no se dice nada');
   }finally{h.close();}
@@ -122,10 +122,10 @@ test('la comparacion dice donde se estiman las horas que faltan',async()=>{
       if(typeof engineGateFingerprint==='function')e.lastEngineGateFingerprint=engineGateFingerprint(e);
       state.activePage='escenarios';render();})()`);
     const t=texto(h);
-    assert.match(t,/Faltan horas de implantación/,'la columna de implantacion no lo dice');
+    assert.match(t,/Faltan horas de construcción/,'la columna de construccion no lo dice');
     assert.match(t,/Faltan horas de IA/,'la columna de IA no lo dice');
     assert.match(t,/esperan horas estimadas/,'no dice que las columnas vacias esperan horas');
-    assert.match(t,/las de implantación y las de IA/,'no nombra las dos clases que faltan');
+    assert.match(t,/las de construcción y las de IA/,'no nombra las dos clases que faltan');
     assert.match(t,/Coste de implantación/,'no dice donde se declaran');
   }finally{h.close();}
 });

@@ -30,22 +30,23 @@ def ai_levels_for(options: Iterable[dict[str, Any]], n: str | None) -> list[str]
     })
 
 
-EXPLICIT_AI_HOURS = "BASE_PLUS_EXPLICIT_AI_SCOPE"
+def hour_uplift_pct(levels: Iterable[dict[str, Any]], i: str | None) -> float:
+    """El recargo sobre las horas que el catalogo asigna a ese grado de IA, en por ciento.
 
-
-def bills_explicit_ai_hours(options: Iterable[dict[str, Any]], n: str | None, i: str | None) -> bool:
-    """Si ese grado de IA se cotiza como base del nivel mas las horas de IA declaradas.
-
-    Lo dice el catalogo en Pricing_Status, no una lista en el codigo: el motor tenia escrito
-    {"I1","I3"} a mano, de modo que dar de alta otro grado de IA obligaba a editarlo tambien.
+    Decision del propietario del 19/12/2026: el precio del System build es horas x tarifa con un
+    recargo por grado de IA (I1 20%, I2 30%, I3 50%). Vive en REF_LEVEL_AI.Hour_Uplift_Pct, no en
+    una lista aqui: dar de alta otro grado de IA no obliga a tocar el motor. Un grado sin recargo
+    declarado no lleva recargo, no se inventa uno.
     """
-    rows = [r for r in options if r.get("Product_ID") == PRODUCT and r.get("AI_Level_ID") == i]
-    if not i or not rows:
-        return False
-    exact = [r for r in rows if r.get("Functional_Level_ID") == n]
-    # Sin nivel funcional, o con uno que el catalogo no contempla, decide el grado de IA: el
-    # catalogo no mezcla los dos modos de precio dentro de un mismo grado.
-    return any(str(r.get("Pricing_Status")) == EXPLICIT_AI_HOURS for r in (exact or rows))
+    if not i:
+        return 0.0
+    for r in levels:
+        if str(r.get("AI_Level_ID")) == str(i):
+            try:
+                return float(r.get("Hour_Uplift_Pct") or 0)
+            except (TypeError, ValueError):
+                return 0.0
+    return 0.0
 
 
 def unavailable_option_note(options: Iterable[dict[str, Any]], n: str | None, i: str | None) -> str | None:
@@ -67,14 +68,15 @@ class Applicability:
     lleva escrito a mano que grados de IA facturan horas.
     """
 
-    def __init__(self, options: Iterable[dict[str, Any]]):
+    def __init__(self, options: Iterable[dict[str, Any]], levels: Iterable[dict[str, Any]] = ()):
         self.options = list(options)
+        self.levels = list(levels)
 
     def option_id(self, n: str | None, i: str | None) -> str | None:
         return option_id(self.options, n, i)
 
-    def bills_ai_hours(self, n: str | None, i: str | None) -> bool:
-        return bills_explicit_ai_hours(self.options, n, i)
+    def hour_uplift_pct(self, i: str | None) -> float:
+        return hour_uplift_pct(self.levels, i)
 
     def unavailable_note(self, n: str | None, i: str | None) -> str | None:
         return unavailable_option_note(self.options, n, i)

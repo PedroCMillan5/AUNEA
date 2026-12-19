@@ -57,7 +57,7 @@ def test_scoped_cost_counts_days_once_and_keeps_optimum():
     eng, base, design = example()
     before = base.model_dump()
     scope = CommercialScope(scope_bounded=True, integrations_known=True, tool_tco_current=True,
-        data_migration_bounded=True, additional_effort_hours=24, ai_effort_hours=0,
+        data_migration_bounded=True, additional_effort_hours=24,
         support_monthly_eur=40, tool_cost_monthly_eur=10, external_one_off_eur=200,
         discount_or_credit_eur=100)
     request = ScenarioRequest(scenario_name="Implantación", commercial_scope=scope,
@@ -89,7 +89,7 @@ def test_scenario_recovery_requires_priced_scope_and_explicit_cash():
     assert unpriced.payback_months is None
     req.cost_source = CostSource.model_validate(design.model_dump(include={"source_snapshot_version","tobe_version","input_snapshot_hash"}))
     req.commercial_scope = CommercialScope(scope_bounded=True, integrations_known=True, tool_tco_current=True,
-        data_migration_bounded=True, additional_effort_hours=24, ai_effort_hours=0, support_monthly_eur=40,
+        data_migration_bounded=True, additional_effort_hours=24, support_monthly_eur=40,
         tool_cost_monthly_eur=10, external_one_off_eur=200, discount_or_credit_eur=100)
     _, priced = service.compare(eng, req, base)
     assert priced.payback_months == round(priced.quote.one_off_eur / 130, 2)
