@@ -6,7 +6,7 @@ const vm=require('node:vm');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const flow=fs.readFileSync(path.join(root,'pages/tobe-flow.js'),'utf8');
-const workspace=fs.readFileSync(path.join(root,'pages/tobe.js'),'utf8');
+const workspace=require('./contract-source.cjs')('pages/tobe.js');
 
 function extract(source,start,end,exportName,context){
   const a=source.indexOf(start),b=source.indexOf(end,a);

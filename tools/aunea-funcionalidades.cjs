@@ -1,6 +1,6 @@
 // Saca docs/AUNEA_FUNCIONALIDADES.md: que sabe hacer AUNEA Internal, una fila por cosa.
 //
-// Lo que esta escrito a mano aqui abajo, en CATALOGO, y solo eso: el nombre en castellano
+// Lo que esta escrito a mano en aunea-catalogo.cjs, en CATALOGO, y solo eso: el nombre en castellano
 // de cada funcionalidad, que necesita, que produce, y que le falta cuando esta a medias.
 // Todo lo demas se deriva del codigo en cada pasada: donde se usa, que lo ejecuta, si
 // tiene puerta en la interfaz y el estado.
@@ -59,7 +59,6 @@ for(const dir of ['domain','pages','core','ui'])
       transiciones.add(destino+' · '+motivo);
 
 // 4 · Los endpoints, y si alguien en el frontend los llama.
-const sApi=leer(path.join(BE,'aunea_backend/api.py'));
 const fuenteFE=['core','domain','pages','services','ui','uat']
   .flatMap(d=>fs.readdirSync(path.join(FE,d)).filter(x=>x.endsWith('.js')).map(x=>leer(path.join(FE,d,x))))
   .join('\n');
@@ -106,177 +105,7 @@ for(const d of ['core','domain','pages','services','ui','uat'])
     if(d==='domain'&&!dominio.has(m[1]))dominio.set(m[1],sitio);
   });
 
-// ------------------------------------------------------------- lo que escribo yo a mano
-// nombre · necesita · produce · [falta] · rutas · endpoints · transiciones · funciones
-// «falta» convierte la fila en PARCIAL y dice exactamente que le falta y de quien depende.
-
-const CATALOGO=[
- {g:'Clientes y oportunidades'},
- {n:'Registrar una empresa cliente',
-  necesita:'nombre, sector y tamano',produce:'ficha de empresa con su historial',
-  rutas:['empresas'],funciones:['addCompany']},
- {n:'Registrar las personas de contacto',
-  necesita:'una empresa',produce:'contactos con su papel en la decision',
-  rutas:['contactos'],funciones:['addContact','addContactForEngagementField']},
- {n:'Anotar cada conversacion con el cliente',
-  necesita:'un contacto',produce:'historial de interacciones fechado',
-  rutas:['interacciones'],funciones:['addInteraction','deleteInteraction']},
- {n:'Seguir una oportunidad comercial',
-  necesita:'una empresa',produce:'oportunidad con su estado',
-  rutas:['oportunidades'],funciones:['addOpportunity','createStudyFromOpportunity']},
- {n:'Abrir un estudio y verlo de un vistazo',
-  necesita:'un contacto',produce:'el expediente, que nace en Preparacion',
-  rutas:['estudios','inicio']},
-
- {g:'La sesion de 90 minutos con el cliente'},
- {n:'Capturar el proceso actual en nueve etapas',
-  necesita:'un estudio abierto',produce:'los 100 campos canonicos del AS-IS',
-  rutas:['diagnostico'],funciones:['setAnswer'],
-  transiciones:['Sesión 1 · apertura de la primera sesión','Sesión 1 · primera captura de la sesión',
-                'Sesión 1 · captura de proceso','Sesión 1 · captura vinculada a paso']},
- {n:'Dibujar el mapa del proceso mientras se habla',
-  necesita:'pasos capturados',produce:'el mapa AS-IS con sus bifurcaciones',
-  funciones:['openStepModal','addMultipleSteps','addDecisionStep','removeStepFromFlow','moveStep'],
-  rutas:['proceso','pasos']},
- {n:'Anotar fricciones, riesgos e impacto sobre cada paso',
-  necesita:'pasos capturados',produce:'hallazgos ligados a su paso',
-  funciones:['openFrictionModal','supersedeFriction','addRisk','deleteRisk'],
-  rutas:['fricciones','riesgos','impacto']},
- {n:'No volver a preguntar lo ya respondido',
-  necesita:'respuestas previas del expediente',produce:'campos rellenados y marcados como reutilizados',
-  funciones:['reaskState','reusedValue','reuseSourceInfo']},
- {n:'Proponer pasos, fricciones y riesgos a partir de lo capturado',
-  necesita:'captura parcial',produce:'candidatos que el consultor acepta o descarta',
-  endpoints:['POST /v1/diagnostic/pain-candidates','POST /v1/diagnostic/risk-candidates',
-             'POST /v1/diagnostic/asis-analysis']},
- {n:'Decir que falta para poder cerrar',
-  necesita:'la captura en curso',
-  produce:'la lista de campos obligatorios pendientes. Responde «esta respondido», no «la respuesta sirve para calcular»: esa segunda pregunta la contestan los motores, y el panel de cobertura la enseña desde el cierre de D1b',
-  endpoints:['POST /v1/diagnostic/coverage'],
-  funciones:['engagementCompletion','completionBlockers','completionEngineGates']},
- {n:'Enseñar al cliente lo que se esta capturando, en vivo',
-  necesita:'la sesion abierta',produce:'una ventana aparte, sin la consola interna',
-  funciones:['buildSessionSnapshot','publishSessionSnapshot']},
-
- {g:'Sellar y diagnosticar'},
- {n:'Sellar el AS-IS confirmado',
-  necesita:'proceso capturado, validado y con todas las rutas declaradas',
-  produce:'un snapshot versionado e inmutable que ya no cambia si cambia el maestro',
-  endpoints:['POST /v1/diagnostic/closures'],
-  funciones:['sealConfirmedSnapshot','confirmedSnapshot','snapshotFingerprint','registerCaptureReview']},
- {n:'Calcular el diagnostico sobre el AS-IS sellado',
-  necesita:'el snapshot confirmado',produce:'problemas, economia, recomendacion, riesgos y gobernanza',
-  rutas:['resultados'],
-  endpoints:['POST /v1/diagnose','POST /v1/engagements/{engagement_id}/diagnose',
-             'GET /v1/engagements/{engagement_id}/diagnostic/latest']},
- {n:'Poner numero al coste del proceso actual',
-  necesita:'tiempos por paso y tarifas por actor',produce:'horas activas, espera, retrabajo y valor de capacidad',
-  funciones:['economicBuilder','econAnnualTimeControl'],
-  falta:'falta el DATO, no el codigo: hasta que el expediente no declare una fila de impacto con horas anuales y su tarifa, el motor se declara PARTIAL y nombra IN-E-02 e IN-E-04, con las cuatro cifras en null (no en cero). El producto lo deja a un clic: eliges los pasos y un driver con autorelleno (ED01, ED05 o ED13) y las horas entran solas desde el mapa, que es lo que el aviso dice desde el bloque 732. La cifra informativa se ensena marcada desde el cierre de D13'},
- {n:'Proyectar y reconciliar tiempos',
-  necesita:'tiempos del paso y del ciclo',produce:'proyeccion anual y aviso cuando paso y ciclo no cuadran',
-  endpoints:['POST /v1/diagnostic/time-projection','POST /v1/diagnostic/time-reconciliation']},
-
- {g:'El proceso futuro'},
- {n:'Disenar el TO-BE actividad por actividad',
-  necesita:'el AS-IS sellado',produce:'una propuesta versionada en borrador',
-  rutas:['tobe'],
-  funciones:['createTobeDraft','tobeReviewReadiness','tobeFutureTimeComparison','tobeCapacityHtml']},
- {n:'Proponer alternativas para una actividad',
-  necesita:'una actividad del TO-BE',produce:'alternativas gobernadas con su previsualizacion',
-  endpoints:['GET /v1/tobe/alternatives-status','POST /v1/tobe/activity-alternatives']},
- {n:'Pedir a la IA un borrador de TO-BE',
-  necesita:'el diagnostico y la IA disponible',produce:'un borrador que el consultor revisa, nunca aplicado solo',
-  endpoints:['GET /v1/internal-ai/status','POST /v1/internal-ai/tobe-draft',
-             'POST /v1/internal-ai/tobe-step']},
- {n:'Pedir a la IA que revise el TO-BE',
-  necesita:'un TO-BE en borrador',produce:'observaciones, sin poder aprobarlo',
-  endpoints:['POST /v1/internal-ai/tobe-review','POST /v1/internal-ai/tobe-review-basic']},
- {n:'Planificar el TO-BE completo de una vez con IA',
-  necesita:'el diagnostico entero',produce:'un plan global del proceso futuro',
-  endpoints:['POST /v1/internal-ai/tobe-global-plan','POST /v1/internal-ai/tobe-global']},
- {n:'Revisar las intervenciones propuestas',
-  necesita:'intervenciones sobre el AS-IS',produce:'revision y reconciliacion de lo propuesto',
-  endpoints:['POST /v1/diagnostic/interventions/review',
-             'POST /v1/diagnostic/interventions/reconcile-review'],
-  deliberada:'PG11 ya reconcilia las propuestas por su cuenta (internal-ai-pilot.js 518-557, con su estado INCOMPATIBLE que la vista global lee en internal-ai-global-quality.js 137), y los dos endpoints estan marcados en su propio contrato como review-only, «NOT official PG14», sin escritura ni publicacion (api.py 300-320). Enchufarlos seria un segundo camino en paralelo para algo que ya se hace'},
- {n:'Comparar como funciona hoy y como funcionaria',
-  necesita:'AS-IS sellado y TO-BE revisado',produce:'el mismo mapa con los cambios encima, y que cambia en cada actividad',
-  rutas:['comparacion'],funciones:['tobeComparisonDetail'],
-  endpoints:['POST /v1/engagements/{engagement_id}/design-economics']},
-
- {g:'Decidir y cotizar'},
- {n:'Contrastar tres escenarios',
-  necesita:'el diagnostico calculado',produce:'sin IA, asistida y con agente, con su cobertura y su riesgo',
-  rutas:['escenarios'],endpoints:['POST /v1/scenarios/compare'],
-  falta:'queda del CATALOGO, no de la pantalla: REF_PRICING precia por nivel funcional y no por grado de IA, asi que las tres dan el mismo precio, y _caps_for (engines.py 585-596) solo bloquea capacidades de IA cuando el nivel es I0, asi que asistida y agente acotado acreditan las mismas. La pantalla ya explica el empate, ensena que puede decidir cada nivel y avisa de esa equivalencia (bloques 720 y 733). Si el precio debe variar por grado de IA, o si agente acotado no debe ofrecerse mientras el motor no lo distinga, es decision del propietario (D6 y D19)'},
- {n:'Presentar lo que el motor recomienda y su precio',
-  necesita:'un escenario elegido',produce:'la recomendacion y el importe autorizado',
-  rutas:['recomendacion'],funciones:['diagnosisRecommendationHtml'],
-  endpoints:['POST /v1/engagements/{engagement_id}/implementation-cost'],
-  nota:'cuando Pricing bloquea el precio, la pantalla ensena el motivo que da el motor (D4, cerrado 2026-12-15)'},
- {n:'Firmar la revision humana',
-  necesita:'diagnostico, escenario y TO-BE de la misma version',
-  produce:'la unica firma que autoriza enseñar algo al cliente',
-  rutas:['revision'],funciones:['createOutputReview','advanceOutputReview'],
-  endpoints:['POST /v1/output-reviews/approve','POST /v1/output-reviews/verify'],
-  transiciones:['Listo para resultados · resultados revisados y aprobados por el consultor']},
- {n:'Cotizar y empaquetar los entregables',
-  necesita:'la revision aprobada',produce:'precio, paquete y documentos',
-  rutas:['quote'],funciones:['quoteScenarioName'],
-  endpoints:['POST /v1/deliverables/generate','POST /v1/engagements/{engagement_id}/deliverables/generate',
-             'POST /v1/deliverables/pdf','POST /v1/engagements/{engagement_id}/deliverables/pdf']},
- {n:'Enseñar los resultados al cliente en la Sesion 2',
-  necesita:'la revision aprobada',produce:'un documento de solo lectura, sin consola ni recalculos',
-  rutas:['modoresultados'],funciones:['buildResultsProjection','openResultsMode'],
-  transiciones:['Sesión 2 · apertura de Modo Resultados']},
-
- {g:'Del estudio al proyecto'},
- {n:'Generar la especificacion de la solucion',
-  necesita:'el escenario elegido y el TO-BE aprobado',produce:'la especificacion que define que se construye',
-  endpoints:['POST /v1/solution-specifications/generate',
-             'POST /v1/engagements/{engagement_id}/solution-specifications/generate']},
- {n:'Decidir la implementacion y crear el proyecto',
-  necesita:'la especificacion aprobada',produce:'un proyecto que referencia empresa, escenario y TO-BE, sin copiar el diagnostico',
-  rutas:['implementacion'],
-  funciones:['projectDecisionReadiness','approvedSpecification','recordImplementationDecision'],
-  endpoints:['POST /v1/engagements/{engagement_id}/implementation-decisions'],
-  transiciones:['Cerrado · decisión de implementación']},
- {n:'Convertir la especificacion en un plan de ingenieria',
-  necesita:'la especificacion aprobada',
-  produce:'decisiones de reutilizar o adaptar, siete tareas por fases, prompt de construccion, runbook y ocho ficheros de andamiaje',
-  endpoints:['POST /v1/system-builder/plan','POST /v1/system-builder/package']},
- {n:'Registrar horas reales y resultados medidos',
-  necesita:'un proyecto creado',produce:'la comparacion entre lo estimado y lo real, con su desviacion',
-  rutas:['proyectos'],funciones:['addProjectActual','addProjectOutcome','projectLearning']},
-
- {g:'Soporte y operacion'},
- {n:'Guardar el expediente cifrado en el servidor',
-  necesita:'un expediente y la consola interna',
-  produce:'el expediente cifrado en el servidor con una sola sesion de edicion, recuperable desde otro equipo con su clave',
-  endpoints:['PUT /v1/study-versions/{locator}','GET /v1/study-versions/{locator}',
-             'PUT /v1/engagements/{engagement_id}','GET /v1/engagements/{engagement_id}'],
-  funciones:['studySync']},
- {n:'Guardar una copia de seguridad cifrada antes de conciliar',
-  necesita:'un expediente cargado',produce:'una copia cifrada que el servidor guarda sin poder leerla',
-  endpoints:['POST /v1/recovery/copies','GET /v1/recovery/copies/{locator}'],
-  nota:'perder el fichero .auneastudy deja la copia subida sin forma de descifrarse, y el panel ya lo avisa con el respaldo JSON como red (bloque 730)'},
- {n:'Comprobar el estado del sistema',
-  necesita:'nada',produce:'version del backend y del paquete de reglas',
-  rutas:['admin'],endpoints:['GET /health']},
- {n:'Ver que registro de reglas esta cargado',
-  necesita:'nada',produce:'el inventario del registro vigente',
-  endpoints:['GET /registry/status']},
- {n:'Consultar la traza de auditoria',
-  necesita:'nada',produce:'las ejecuciones registradas',
-  endpoints:['GET /v1/audit/runs']},
- {n:'Lanzar la aceptacion desde el propio backend',
-  necesita:'nada',produce:'el resultado de la UAT',
-  endpoints:['POST /v1/uat/run']},
- {n:'Volver a la sesion desde el trabajo interno',
-  necesita:'un estudio en curso',produce:'atajo de navegacion',
-  rutas:['diagnostico']},
-];
+const CATALOGO=require('./aunea-catalogo.cjs');
 
 // ------------------------------------------------------------------------ comprobaciones
 
@@ -306,7 +135,7 @@ for(const f of CATALOGO.filter(x=>x.n)) for(const fn of (f.funciones||[]))
 if(faltan.length){
   console.error('\nNo se genera nada hasta que esto tenga nombre:\n');
   faltan.forEach(x=>console.error('  · '+x));
-  console.error('\nPonlo en CATALOGO, en tools/aunea-funcionalidades.cjs.\n');
+  console.error('\nPonlo en CATALOGO, en tools/aunea-catalogo.cjs.\n');
   process.exit(1);
 }
 

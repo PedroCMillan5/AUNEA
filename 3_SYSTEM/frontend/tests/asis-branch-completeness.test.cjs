@@ -14,7 +14,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 
 const root=path.join(__dirname,'..');
-const lifecycleSrc=fs.readFileSync(path.join(root,'domain/process-lifecycle.js'),'utf8');
+const lifecycleSrc=require('./contract-source.cjs')('domain/process-lifecycle.js');
 const processSrc=fs.readFileSync(path.join(root,'domain/process.js'),'utf8');
 const seederSrc=fs.readFileSync(path.join(root,'uat/endtoend-cases.js'),'utf8');
 

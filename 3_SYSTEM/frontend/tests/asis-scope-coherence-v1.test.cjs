@@ -6,7 +6,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
-const src=fs.readFileSync(path.join(__dirname,'../domain/process-lifecycle.js'),'utf8');
+const src=require('./contract-source.cjs')('domain/process-lifecycle.js');
 function slice(a,b){const i=src.indexOf(a),j=src.indexOf(b,i+a.length);assert.ok(i>=0&&j>i,'missing '+a);return src.slice(i,j)}
 const code=slice('const CONSISTENCY_LAYER_STAGE=','// [AUNEA-FE-ASIS-CONSISTENCY-076] E'+'ND');
 const ctx={

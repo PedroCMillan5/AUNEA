@@ -4,13 +4,17 @@
 const fs=require('node:fs'),path=require('node:path');
 const RAIZ=path.join(__dirname,'..'),DIR=path.join(RAIZ,'3_SYSTEM/frontend/domain');
 
-// Los 21 ficheros reales, en el orden del recorrido, no alfabetico: asi el indice se lee
+// Los ficheros reales, en el orden del recorrido, no alfabetico: asi el indice se lee
 // como el circuito. Si apareciera uno nuevo sin nombrar, sale al final con su nombre crudo.
 const AREAS=[
   ['company.js','CRM · Empresas'],['contact.js','CRM · Contactos'],
   ['interaction.js','CRM · Interacciones'],['opportunity.js','CRM · Oportunidades'],
   ['engagement.js','Expediente y ciclo de vida'],
-  ['process.js','Proceso AS-IS'],['process-lifecycle.js','Proceso · ciclo de vida del paso'],
+  ['process.js','Proceso AS-IS'],['process-lifecycle.js','Proceso · confirmación de capas'],
+  ['process-supersede.js','Proceso · retirada de pasos y fricciones'],
+  ['process-integrity.js','Proceso · integridad del grafo'],
+  ['process-consistency.js','Proceso · coherencia de la captura'],
+  ['process-editor-lease.js','Proceso · acceso del editor'],
   ['process-suggestions.js','Proceso · sugerencias'],
   ['risk.js','Riesgos'],['economics.js','Economia'],
   ['completion.js','Suficiencia de la captura'],['no-reask.js','No-Reask · no repreguntar'],

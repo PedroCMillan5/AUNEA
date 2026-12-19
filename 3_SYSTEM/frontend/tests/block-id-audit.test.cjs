@@ -40,7 +40,7 @@ function listScanFiles() {
   files.push(path.join(frontendDir, 'index.html'));
   const testsDir = path.join(frontendDir, 'tests');
   for (const f of fs.readdirSync(testsDir)) {
-    if (f.endsWith('.test.cjs') || ['uat-browser-smoke.cjs','ui-l4-l5-browser.cjs','pg11-browser-journey.cjs','pg11-dom-journey.cjs','pg12-browser-acceptance.cjs','three-cases-end-to-end.cjs'].includes(f))
+    if (f.endsWith('.test.cjs') || ['runtime-navigation.cjs','runtime-project.cjs','internal-work-fixture.cjs', 'design-fixture.cjs', 'completion-fixture.cjs', 'assistant-fixture.cjs','runtime-fixture.cjs','gate-fixture.cjs','contract-source.cjs','uat-browser-smoke.cjs','ui-l4-l5-browser.cjs','pg11-browser-journey.cjs','pg11-dom-journey.cjs','pg12-browser-acceptance.cjs','three-cases-end-to-end.cjs'].includes(f))
       files.push(path.join(testsDir, f));
   }
   for (const f of fs.readdirSync(backendPkgDir)) {
@@ -70,7 +70,7 @@ function listScanFiles() {
   const auditToolsDir = path.join(repoRoot, 'tools');
   if (fs.existsSync(auditToolsDir)) {
     for (const name of fs.readdirSync(auditToolsDir)) {
-      if (name.endsWith('.cjs')) files.push(path.join(auditToolsDir, name));
+      if (name.endsWith('.cjs') || name.endsWith('.py')) files.push(path.join(auditToolsDir, name));
     }
   }
   return files.filter(f => fs.existsSync(f));

@@ -2,33 +2,37 @@
 
 > Generado con `node tools/aunea-funciones.cjs`. No se edita a mano.
 
-Las **440 funciones** de `3_SYSTEM/frontend/domain/`, que es donde vive la logica
+Las **477 funciones** de `3_SYSTEM/frontend/domain/`, que es donde vive la logica
 de negocio. La columna «efecto» sale de leer el cuerpo de cada funcion, no de su nombre:
 «solo lee» significa que no toca el expediente.
 
 | Area | Fichero | Funciones |
 |---|---|---|
-| CRM · Empresas | `domain/company.js` | 16 |
+| CRM · Empresas | `domain/company.js` | 19 |
 | CRM · Contactos | `domain/contact.js` | 16 |
 | CRM · Interacciones | `domain/interaction.js` | 9 |
 | CRM · Oportunidades | `domain/opportunity.js` | 10 |
-| Expediente y ciclo de vida | `domain/engagement.js` | 17 |
+| Expediente y ciclo de vida | `domain/engagement.js` | 18 |
 | Proceso AS-IS | `domain/process.js` | 91 |
-| Proceso · ciclo de vida del paso | `domain/process-lifecycle.js` | 33 |
+| Proceso · confirmación de capas | `domain/process-lifecycle.js` | 8 |
+| Proceso · retirada de pasos y fricciones | `domain/process-supersede.js` | 2 |
+| Proceso · integridad del grafo | `domain/process-integrity.js` | 6 |
+| Proceso · coherencia de la captura | `domain/process-consistency.js` | 8 |
+| Proceso · acceso del editor | `domain/process-editor-lease.js` | 12 |
 | Proceso · sugerencias | `domain/process-suggestions.js` | 23 |
 | Riesgos | `domain/risk.js` | 11 |
-| Economia | `domain/economics.js` | 24 |
+| Economia | `domain/economics.js` | 27 |
 | Suficiencia de la captura | `domain/completion.js` | 8 |
 | No-Reask · no repreguntar | `domain/no-reask.js` | 51 |
 | Snapshot confirmado | `domain/session-snapshot.js` | 10 |
 | Banco de trabajo del analisis | `domain/analysis-workbench.js` | 20 |
-| TO-BE | `domain/tobe-model.js` | 15 |
-| TO-BE · transacciones | `domain/tobe-transactions.js` | 24 |
+| TO-BE | `domain/tobe-model.js` | 24 |
+| TO-BE · transacciones | `domain/tobe-transactions.js` | 25 |
 | IA interna | `domain/internal-ai-pilot.js` | 45 |
 | IA · calidad global | `domain/internal-ai-global-quality.js` | 1 |
-| Revision humana | `domain/output-review.js` | 6 |
-| Contexto de resultados | `domain/result-context.js` | 2 |
-| Proyecto y resultados reales | `domain/project.js` | 8 |
+| Revision humana | `domain/output-review.js` | 13 |
+| Contexto de resultados | `domain/result-context.js` | 3 |
+| Proyecto y resultados reales | `domain/project.js` | 17 |
 
 ## CRM · Empresas
 
@@ -52,10 +56,17 @@ de negocio. La columna «efecto» sale de leer el cuerpo de cada funcion, no de 
 | `editCompany(companyId)` | marca el expediente como cambiado | 136 |
 | `archiveCompany(companyId)` | solo lee | 148 |
 | `migrateCompaniesToCrmRecord(companies)` | solo lee | 158 |
+| `crmStudyRecords(source,e,projects)` | solo lee | 183 |
+| `validateStudyCRM(e,{companies,contacts,opportunities,interactions,projects})` | solo lee | 194 |
+| `crmStudyReferences(e,snapshot)` | solo lee | 204 |
 
 **AUNEA-FE-CRM-COMPANY-010** — PURPOSE: Own the Company record: the CRM fields the approved Empresas reference makes visible, the INPUTS: state.companies plus REF_INDUSTRY_CNAE25 and the canonical Company context catalogues. OUTPUTS: Company records and derived projections used across CRM, PG01 and deliverables.
 
 Cubre: `companySectorLabel`, `companySectorOptions`, `companySizeBand`, `companyStatusLabel`, `companyStatusOptions`, `companyStatusClass`, `companyCounters`, `currentAuneaOwnerName`, `companySelectControl`, `companyEmployeeRangeValue`, `companyFormBody`, `readCompanyForm`, `addCompany`, `editCompany`, `archiveCompany`, `migrateCompaniesToCrmRecord`
+
+**AUNEA-FE-CRM-LINKS-615** — SIDE_EFFECTS: none. CHANGE_RISK: HIGH.
+
+Cubre: `crmStudyRecords`, `validateStudyCRM`, `crmStudyReferences`
 
 ## CRM · Contactos
 
@@ -147,11 +158,12 @@ Cubre: `opportunitiesOf`, `isOpportunityOpen`, `opportunityStageClass`, `engagem
 | `confirmedSnapshot(e)` | solo lee | 172 |
 | `hasConfirmedSnapshot(e)` | solo lee | 178 |
 | `engagementOfRecord(e)` | solo lee | 183 |
-| `migrateEngagementsToLifecycle(list = state.engagements)` | solo lee | 201 |
+| `studyReferences(e,snapshot)` | solo lee | 201 |
+| `migrateEngagementsToLifecycle(list = state.engagements)` | solo lee | 208 |
 
 **AUNEA-FE-ENG-LIFECYCLE-010** — PURPOSE: Own the Engagement's governed lifecycle and the confirmed AS-IS snapshot that PG09 seals. INPUTS: state.engagements plus the Company/Contact masters they reference. OUTPUTS: lifecycle transitions and the immutable confirmed snapshot consumed from PG10 onwards.
 
-Cubre: `engagementStatus`, `engagementStageIndex`, `nextEngagementStatus`, `canAdvanceEngagement`, `setEngagementStatus`, `advanceEngagementTo`, `engagementAtLeast`, `deepFreeze`, `frozenCopy`, `migrateLegacyPrematureClosures`, `buildConfirmedSnapshot`, `snapshotFingerprint`, `sealConfirmedSnapshot`, `confirmedSnapshot`, `hasConfirmedSnapshot`, `engagementOfRecord`, `migrateEngagementsToLifecycle`
+Cubre: `engagementStatus`, `engagementStageIndex`, `nextEngagementStatus`, `canAdvanceEngagement`, `setEngagementStatus`, `advanceEngagementTo`, `engagementAtLeast`, `deepFreeze`, `frozenCopy`, `migrateLegacyPrematureClosures`, `buildConfirmedSnapshot`, `snapshotFingerprint`, `sealConfirmedSnapshot`, `confirmedSnapshot`, `hasConfirmedSnapshot`, `engagementOfRecord`, `studyReferences`, `migrateEngagementsToLifecycle`
 
 ## Proceso AS-IS
 
@@ -194,62 +206,62 @@ Cubre: `engagementStatus`, `engagementStageIndex`, `nextEngagementStatus`, `canA
 | `decisionDestinationOptions(e,s)` | solo lee | 263 |
 | `blankDecisionDestination()` | solo lee | 264 |
 | `exceptionControl(s,e)` | solo lee | 265 |
-| `stepOwnerEditSignature(raw)` | solo lee | 276 |
-| `restoreStepCommitFailure(e,before,dirtyBefore,auditBefore)` | marca el expediente como cambiado · anade al expediente | 300 |
-| `openStepModal(stepId=null,linkFromStepId=null,preset=null)` | solo lee | 307 |
-| `frictionNumberControl(id,obj,kind='number')` | solo lee | 439 |
-| `bindFrictionFrequencyControl(id='fr_frequency')` | solo lee | 453 |
-| `syncFrictionTimeOwnerOptions()` | solo lee | 466 |
-| `reviewPainCandidates()` | solo lee | 480 |
-| `openFrictionModal(frId=null,preselectedSteps=[],candidate=null)` | solo lee | 527 |
-| `addMultipleSteps()` | solo lee | 579 |
-| `removeStepFromFlow(stepId)` | solo lee | 590 |
-| `relinkNormalFlow(e)` | solo lee | 606 |
-| `moveStep(stepId,direction)` | solo lee | 612 |
-| `reorderStepBefore(stepId,targetId)` | solo lee | 620 |
-| `decisionCriteriaPresetFromScope(e)` | solo lee | 628 |
-| `addDecisionStep()` | solo lee | 632 |
-| `stepOrderDiscrepancies()` | solo lee | 637 |
-| `processBoundaryValue(e,fid,fallback,secondaryFid='')` | solo lee | 640 |
-| `processDraftStep(data={},templateMeta=null)` | solo lee | 646 |
-| `instantiateValidatedCase(templateId)` | solo lee | 649 |
-| `openProcessTemplatePicker()` | solo lee | 657 |
-| `openStepTemplatePicker()` | solo lee | 664 |
-| `flowBoundaryNode(kind,label)` | solo lee | 666 |
-| `flowIntermediateNodes(e,steps,fr,tab='cliente')` | solo lee | 670 |
-| `processGraphData(e,steps)` | solo lee | 699 |
-| `processNodeIconName(s)` | solo lee | 791 |
-| `processNodeIconSvg(name)` | solo lee | 807 |
-| `graphNodeCard(e,s,i,fr,tab='cliente',readonly=false)` | solo lee | 825 |
-| `processGraphHtml(e,steps,fr,start,finish,tab='cliente',readonly=false)` | solo lee | 874 |
-| `drawProcessGraph(boardOverride=null)` | solo lee | 898 |
-| `clientLayerBody(e,steps,fr,tab)` | solo lee | 1041 |
-| `clientProcessView(e,steps,fr,tab='cliente')` | solo lee | 1049 |
-| `stepsEditor(e,steps,fr)` | solo lee | 1080 |
-| `frictionsEditor(e,steps,fr)` | solo lee | 1093 |
-| `asisOverview(e,steps,fr)` | solo lee | 1101 |
-| `asisTemporalRequest(e)` | solo lee | 1128 |
-| `asisTemporalMinutes(v)` | solo lee | 1131 |
-| `asisTemporalBarContent(output)` | solo lee | 1134 |
-| `asisTemporalBar(e)` | solo lee | 1166 |
-| `bindAsisTemporalBars()` | solo lee | 1175 |
-| `asisDemandBaseline(e)` | solo lee | 1212 |
-| `asisParticipantContext(e)` | solo lee | 1271 |
-| `asisVariantCandidates(e)` | anade al expediente | 1277 |
-| `asisMapPage(e,steps,fr)` | solo lee | 1291 |
-| `asIsComplementarySignals(e)` | solo lee | 1304 |
-| `layerCanonicalQuestions(e,stageId)` | solo lee | 1324 |
-| `processPage()` | solo lee | 1367 |
-| `impactLayerReviewSummary(e,integrity=[])` | solo lee | 1379 |
-| `asisLayerConfirmBar(layer,done,integrity=[])` | solo lee | 1392 |
-| `consultantLayerPage(title,intro,body,layer,stageId,{questionsFirst=false}={})` | solo lee | 1403 |
-| `pg05PendingReviewIssues(e)` | anade al expediente | 1454 |
-| `consultantStepsReviewPage(e)` | solo lee | 1493 |
-| `consultantStepsPage()` | solo lee | 1768 |
-| `consultantFrictionsPage()` | solo lee | 1774 |
-| `consultantRisksPage()` | solo lee | 1777 |
-| `consultantImpactPage()` | anade al expediente | 1813 |
-| `flowReview(e,steps,fr)` | solo lee | 1818 |
+| `stepOwnerEditSignature(raw)` | solo lee | 278 |
+| `restoreStepCommitFailure(e,before,dirtyBefore,auditBefore)` | marca el expediente como cambiado · anade al expediente | 305 |
+| `openStepModal(stepId=null,linkFromStepId=null,preset=null)` | solo lee | 312 |
+| `frictionNumberControl(id,obj,kind='number')` | solo lee | 445 |
+| `bindFrictionFrequencyControl(id='fr_frequency')` | solo lee | 459 |
+| `syncFrictionTimeOwnerOptions()` | solo lee | 472 |
+| `reviewPainCandidates()` | solo lee | 486 |
+| `openFrictionModal(frId=null,preselectedSteps=[],candidate=null)` | solo lee | 533 |
+| `addMultipleSteps()` | solo lee | 585 |
+| `removeStepFromFlow(stepId)` | solo lee | 596 |
+| `relinkNormalFlow(e)` | solo lee | 612 |
+| `moveStep(stepId,direction)` | solo lee | 618 |
+| `reorderStepBefore(stepId,targetId)` | solo lee | 626 |
+| `decisionCriteriaPresetFromScope(e)` | solo lee | 634 |
+| `addDecisionStep()` | solo lee | 638 |
+| `stepOrderDiscrepancies()` | solo lee | 643 |
+| `processBoundaryValue(e,fid,fallback,secondaryFid='')` | solo lee | 646 |
+| `processDraftStep(data={},templateMeta=null)` | solo lee | 652 |
+| `instantiateValidatedCase(templateId)` | solo lee | 655 |
+| `openProcessTemplatePicker()` | solo lee | 663 |
+| `openStepTemplatePicker()` | solo lee | 670 |
+| `flowBoundaryNode(kind,label)` | solo lee | 672 |
+| `flowIntermediateNodes(e,steps,fr,tab='cliente')` | solo lee | 676 |
+| `processGraphData(e,steps)` | solo lee | 705 |
+| `processNodeIconName(s)` | solo lee | 797 |
+| `processNodeIconSvg(name)` | solo lee | 813 |
+| `graphNodeCard(e,s,i,fr,tab='cliente',readonly=false)` | solo lee | 831 |
+| `processGraphHtml(e,steps,fr,start,finish,tab='cliente',readonly=false)` | solo lee | 880 |
+| `drawProcessGraph(boardOverride=null)` | solo lee | 904 |
+| `clientLayerBody(e,steps,fr,tab)` | solo lee | 1047 |
+| `clientProcessView(e,steps,fr,tab='cliente')` | solo lee | 1055 |
+| `stepsEditor(e,steps,fr)` | solo lee | 1086 |
+| `frictionsEditor(e,steps,fr)` | solo lee | 1099 |
+| `asisOverview(e,steps,fr)` | solo lee | 1107 |
+| `asisTemporalRequest(e)` | solo lee | 1134 |
+| `asisTemporalMinutes(v)` | solo lee | 1137 |
+| `asisTemporalBarContent(output)` | solo lee | 1140 |
+| `asisTemporalBar(e)` | solo lee | 1172 |
+| `bindAsisTemporalBars()` | solo lee | 1181 |
+| `asisDemandBaseline(e)` | solo lee | 1218 |
+| `asisParticipantContext(e)` | solo lee | 1277 |
+| `asisVariantCandidates(e)` | anade al expediente | 1283 |
+| `asisMapPage(e,steps,fr)` | solo lee | 1297 |
+| `asIsComplementarySignals(e)` | solo lee | 1310 |
+| `layerCanonicalQuestions(e,stageId)` | solo lee | 1330 |
+| `processPage()` | solo lee | 1373 |
+| `impactLayerReviewSummary(e,integrity=[])` | solo lee | 1385 |
+| `asisLayerConfirmBar(layer,done,integrity=[])` | solo lee | 1398 |
+| `consultantLayerPage(title,intro,body,layer,stageId,{questionsFirst=false}={})` | solo lee | 1409 |
+| `pg05PendingReviewIssues(e)` | anade al expediente | 1460 |
+| `consultantStepsReviewPage(e)` | solo lee | 1499 |
+| `consultantStepsPage()` | solo lee | 1774 |
+| `consultantFrictionsPage()` | solo lee | 1780 |
+| `consultantRisksPage()` | solo lee | 1783 |
+| `consultantImpactPage()` | anade al expediente | 1819 |
+| `flowReview(e,steps,fr)` | solo lee | 1824 |
 
 **AUNEA-FE-PROC-EDITOR-020** — PURPOSE: Build/review the AS-IS with the 20 canonical Process Step attributes and anchored Friction records. INPUTS: canonical schema option sets, engagement Process Steps/Frictions and user edits. OUTPUTS: RT_PROCESS_STEP-compatible local records and RT_FRICTION-compatible local records; Pain_ID remains derived. SIDE_EFFECTS: engagement state, AS-IS confirmation invalidation, audit trail.
 
@@ -259,53 +271,69 @@ Cubre: `minutesFrom`, `displayDuration`, `stepMeta`, `frictionMeta`, `migratePro
 
 Cubre: `processBranchStructure`, `processStepInsideBranch`
 
-## Proceso · ciclo de vida del paso
+## Proceso · confirmación de capas
 
 `3_SYSTEM/frontend/domain/process-lifecycle.js`
 
 | Llamada | Efecto | Linea |
 |---|---|---|
-| `supersedeStep(stepId)` | marca el expediente como cambiado | 8 |
-| `supersedeFriction(frId)` | solo lee | 38 |
-| `processLayerConfirmations(e)` | solo lee | 46 |
-| `processLayerKey(tab)` | solo lee | 50 |
-| `allProcessLayersConfirmed(e)` | solo lee | 51 |
-| `asisBranchingStep(s)` | anade al expediente | 65 |
-| `processLayerIntegrityIssues(e,key)` | solo lee | 70 |
-| `captureIntegrityIssues(e)` | solo lee | 186 |
-| `consistencyValueSignature(v)` | solo lee | 202 |
-| `processParticipantsFinalConfirmation(e)` | solo lee | 211 |
-| `processParticipantsScopeReview(e)` | solo lee | 220 |
-| `scopeReviewTokens(value)` | solo lee | 250 |
-| `processScopeReviewFingerprint(e)` | anade al expediente | 258 |
-| `processScopeReviewSignals(e)` | anade al expediente | 264 |
-| `scopeReviewAcknowledged(e)` | anade al expediente | 291 |
-| `preCloseConsistencyReview(e,completion)` | solo lee | 295 |
-| `invalidateProcessLayers(e,from='map')` | marca el expediente como cambiado · anade al expediente | 390 |
-| `confirmProcessLayer(tab)` | solo lee | 397 |
-| `confirmAsIs()` | solo lee | 472 |
-| `invalidateAsIsClosure(e,reason='cambio en cierre de sesión')` | solo lee | 473 |
-| `confirmClosingAsIs()` | solo lee | 479 |
-| `readProcessEditorLease()` | solo lee | 538 |
-| `writeProcessEditorLease(engagementId,token)` | solo lee | 546 |
-| `processEditorToken()` | solo lee | 551 |
-| `isAsisConsoleLocked(e=currentEng()` | solo lee | 555 |
-| `guardAsisMutation()` | solo lee | 559 |
-| `asisConsoleLockNotice()` | solo lee | 564 |
-| `applyAsisConsoleEditLock()` | solo lee | 567 |
-| `releaseProcessEditorLease(token=processEditorToken()` | solo lee | 581 |
-| `startProcessEditorLease()` | solo lee | 586 |
-| `startProcessEditorLeaseMonitor()` | solo lee | 596 |
-| `openProcessEditorWindow()` | solo lee | 608 |
-| `closeProcessEditorWindow()` | solo lee | 625 |
+| `processLayerConfirmations(e)` | solo lee | 9 |
+| `processLayerKey(tab)` | solo lee | 14 |
+| `allProcessLayersConfirmed(e)` | solo lee | 16 |
+| `invalidateProcessLayers(e,from='map')` | solo lee | 18 |
+| `confirmProcessLayer(tab)` | marca el expediente como cambiado · anade al expediente | 26 |
+| `confirmAsIs()` | solo lee | 102 |
+| `invalidateAsIsClosure(e,reason='cambio en cierre de sesión')` | marca el expediente como cambiado | 104 |
+| `confirmClosingAsIs()` | solo lee | 111 |
 
 **AUNEA-FE-PROC-LIFECYCLE-030** — PURPOSE: Own lifecycle-only actions for Process Steps/Friction records and AS-IS confirmation, separate from editors and engine adapters. INPUTS: current Engagement, step/friction ids and explicit consultant confirmation. OUTPUTS: SUPERSEDED lifecycle state and AS-IS confirmation state. SIDE_EFFECTS: engagement state mutation, audit/dirty state and DOM re-render.
 
-Cubre: `supersedeStep`, `supersedeFriction`, `processLayerConfirmations`, `processLayerKey`, `allProcessLayersConfirmed`
+Cubre: `processLayerConfirmations`, `processLayerKey`, `allProcessLayersConfirmed`, `invalidateProcessLayers`, `confirmProcessLayer`, `confirmAsIs`, `invalidateAsIsClosure`, `confirmClosingAsIs`
+
+## Proceso · retirada de pasos y fricciones
+
+`3_SYSTEM/frontend/domain/process-supersede.js`
+
+| Llamada | Efecto | Linea |
+|---|---|---|
+| `supersedeStep(stepId)` | marca el expediente como cambiado | 9 |
+| `supersedeFriction(frId)` | solo lee | 40 |
+
+**AUNEA-FE-PROCESS-SUPERSEDE-762** — PURPOSE: Retirar pasos y fricciones conservando trazabilidad INPUTS: Estado del estudio y selección actual OUTPUTS: Proyección de la vista o validación SIDE_EFFECTS: Estado de sesión según la acción
+
+Cubre: `supersedeStep`, `supersedeFriction`
+
+## Proceso · integridad del grafo
+
+`3_SYSTEM/frontend/domain/process-integrity.js`
+
+| Llamada | Efecto | Linea |
+|---|---|---|
+| `asisBranchingStep(s)` | solo lee | 21 |
+| `asisStepDeclaresFailureCost(s)` | solo lee | 38 |
+| `asisExceptionCostDeclared(s)` | solo lee | 44 |
+| `asisExceptionCostIssue(s,i)` | solo lee | 48 |
+| `processLayerIntegrityIssues(e,key)` | solo lee | 58 |
+| `captureIntegrityIssues(e)` | solo lee | 179 |
 
 **AUNEA-FE-ASIS-BRANCH-TYPE-550** — PURPOSE: impedir que un AS-IS se confirme con una decisión o una aprobación que sólo tiene una INPUTS: pasos activos. OUTPUTS: incidencias de integridad. No cambia datos ni cálculos.
 
 Cubre: `asisBranchingStep`
+
+## Proceso · coherencia de la captura
+
+`3_SYSTEM/frontend/domain/process-consistency.js`
+
+| Llamada | Efecto | Linea |
+|---|---|---|
+| `consistencyValueSignature(v)` | solo lee | 11 |
+| `processParticipantsFinalConfirmation(e)` | solo lee | 21 |
+| `processParticipantsScopeReview(e)` | solo lee | 31 |
+| `scopeReviewTokens(value)` | solo lee | 62 |
+| `processScopeReviewFingerprint(e)` | solo lee | 71 |
+| `processScopeReviewSignals(e)` | anade al expediente | 78 |
+| `scopeReviewAcknowledged(e)` | anade al expediente | 106 |
+| `preCloseConsistencyReview(e,completion)` | anade al expediente | 111 |
 
 **AUNEA-FE-ASIS-CONSISTENCY-076** — PURPOSE: Surface already-governed capture/integrity contradictions before sealing DF093, grouped as INPUTS: current Engagement, existing layer integrity, canonical requiredness/completion and reused values. OUTPUTS: ephemeral review items with severity + navigation target; blockers prevent PG09 closure. SIDE_EFFECTS: none. No persistence, no engine calculation and no new business field.
 
@@ -314,6 +342,25 @@ Cubre: `consistencyValueSignature`
 **AUNEA-FE-ASIS-SCOPE-079** — PURPOSE: flag traceable inconsistencies before AS-IS signoff without pretending that INPUTS: confirmed scope text, legacy process label, active step labels and routing. OUTPUTS: review signals + a version-bound explicit review marker, never new facts. SIDE_EFFECTS: none in review function; marker written only after user confirmation.
 
 Cubre: `scopeReviewTokens`, `processScopeReviewFingerprint`, `processScopeReviewSignals`, `scopeReviewAcknowledged`
+
+## Proceso · acceso del editor
+
+`3_SYSTEM/frontend/domain/process-editor-lease.js`
+
+| Llamada | Efecto | Linea |
+|---|---|---|
+| `readProcessEditorLease()` | solo lee | 15 |
+| `writeProcessEditorLease(engagementId,token)` | solo lee | 24 |
+| `processEditorToken()` | solo lee | 30 |
+| `isAsisConsoleLocked(e=currentEng()` | solo lee | 35 |
+| `guardAsisMutation()` | solo lee | 40 |
+| `asisConsoleLockNotice()` | solo lee | 46 |
+| `applyAsisConsoleEditLock()` | solo lee | 50 |
+| `releaseProcessEditorLease(token=processEditorToken()` | solo lee | 65 |
+| `startProcessEditorLease()` | solo lee | 71 |
+| `startProcessEditorLeaseMonitor()` | solo lee | 82 |
+| `openProcessEditorWindow()` | solo lee | 95 |
+| `closeProcessEditorWindow()` | solo lee | 113 |
 
 **AUNEA-FE-ASIS-CLIENT-EDITOR-074** — PURPOSE: Open the consultant-owned client-first editor in a separate tab over the same Engagement, keep INPUTS: current Engagement, localStorage lease, #process-editor window. OUTPUTS: one editable AS-IS surface at a time; Console remains readable but locked for AS-IS mutation. SIDE_EFFECTS: localStorage ephemeral lease, popup/tab lifecycle, DOM lock state.
 
@@ -385,30 +432,41 @@ Cubre: `processSuggestionTypeLabel`, `processSuggestionIdList`, `processSuggesti
 | `economicTimeRequest(e,stepIds=[])` | solo lee | 52 |
 | `economicTimeProjection(e,stepIds=[])` | solo lee | 66 |
 | `economicProjectionForDriver(projection,driver)` | solo lee | 98 |
-| `economicDriverUi(driver)` | solo lee | 112 |
-| `economicScopeOverlaps(a=[],b=[])` | solo lee | 134 |
-| `economicMetricShape(driver,row={})` | solo lee | 138 |
-| `normalizedEconomicDriverRecord(row={})` | solo lee | 146 |
-| `migrateEconomicInputsToDriverShape(engagements=[])` | solo lee | 159 |
-| `economicInputIntegrityIssues(e)` | anade al expediente | 178 |
-| `economicCaptureIssues(e,draft)` | anade al expediente | 202 |
-| `economicReviewCandidates(e)` | anade al expediente | 224 |
-| `reviewEconomicCandidates()` | solo lee | 274 |
-| `economicEvidenceLabel(value)` | anade al expediente | 299 |
-| `economicEvidenceOptions(selectedValue)` | solo lee | 304 |
-| `economicRecordSummary(x)` | solo lee | 310 |
-| `economicRecordCompletenessIssues(x,index=0)` | anade al expediente | 336 |
-| `economicBuilder(e)` | solo lee | 357 |
-| `addEconomic(preselectedSteps=[],editIndex=null,forceSuggestedScope=false,candidate=null)` | solo lee | 370 |
-| `deleteEconomic(index)` | solo lee | 559 |
+| `economicAutoFilledDrivers()` | solo lee | 122 |
+| `economicAutoFilledDriversText()` | solo lee | 129 |
+| `economicDriverUi(driver)` | solo lee | 137 |
+| `economicScopeOverlaps(a=[],b=[])` | solo lee | 159 |
+| `economicMetricShape(driver,row={})` | solo lee | 163 |
+| `normalizedEconomicDriverRecord(row={})` | solo lee | 171 |
+| `migrateEconomicInputsToDriverShape(engagements=[])` | solo lee | 184 |
+| `economicInputIntegrityIssues(e)` | anade al expediente | 206 |
+| `economicCaptureIssues(e,draft)` | anade al expediente | 230 |
+| `economicReviewCandidates(e)` | anade al expediente | 252 |
+| `reviewEconomicCandidates()` | solo lee | 302 |
+| `economicEvidenceLabel(value)` | anade al expediente | 327 |
+| `economicEvidenceOptions(selectedValue)` | solo lee | 332 |
+| `economicRecordSummary(x)` | solo lee | 338 |
+| `economicRecordCompletenessIssues(x,index=0)` | anade al expediente | 364 |
+| `economicBuilder(e)` | solo lee | 385 |
+| `addEconomic(preselectedSteps=[],editIndex=null,forceSuggestedScope=false,candidate=null)` | solo lee | 398 |
+| `deleteEconomic(index)` | solo lee | 587 |
+| `informativeLaborCapacity(output)` | solo lee | 609 |
 
 **AUNEA-FE-ECON-CAPTURE-030** — PURPOSE: Render and capture explicit EconomicInput records while preserving active/wait/direct-loss/tool/cash categories; never annualize Process Step time or calculate official economics in the browser. INPUTS: current Engagement, explicit consultant-entered annual values and evidence quality. OUTPUTS: engagement.economicInputs records matching the backend EconomicInput contract. SIDE_EFFECTS: modal DOM and engagement state mutation; no official economics calculation.
 
-Cubre: `econDriverLabel`, `econNullableNumber`, `econHoursFrom`, `econAnnualTimeControl`, `econDropdown`, `economicTimeRequest`, `economicTimeProjection`, `economicProjectionForDriver`, `economicDriverUi`
+Cubre: `econDriverLabel`, `econNullableNumber`, `econHoursFrom`, `econAnnualTimeControl`, `econDropdown`, `economicTimeRequest`, `economicTimeProjection`, `economicProjectionForDriver`
+
+**AUNEA-FE-ECON-ADOPT-HOURS-732** — PURPOSE: El aviso del coste vacío pedía «declarar horas anuales por rol en un driver de trabajo INPUTS: ninguno; sondea la propia función con una proyección sintética completa. OUTPUTS: los ids con autorelleno y sus etiquetas en castellano. SIDE_EFFECTS: ninguno.
+
+Cubre: `economicAutoFilledDrivers`, `economicAutoFilledDriversText`
 
 **AUNEA-FE-ECON-OVERLAP-036** — INPUTS: Current Engagement EconomicInputs, active Frictions and draft EconomicInput. OUTPUTS: Spanish reasons to hold unproven additive entries; no calculations or new fields. SIDE_EFFECTS: None. CHANGE_RISK: HIGH.
 
 Cubre: `economicScopeOverlaps`, `economicMetricShape`, `normalizedEconomicDriverRecord`, `migrateEconomicInputsToDriverShape`, `economicInputIntegrityIssues`, `economicCaptureIssues`
+
+**AUNEA-FE-ECON-INFORMATIVE-690** — PURPOSE: Presentar lo que el backend ya calculó en process_labor_capacity, sin recalcular nada. INPUTS: el diagnóstico vigente del expediente. OUTPUTS: cifra orientativa, si es total o subtotal, y la nota del propio motor. SIDE_EFFECTS: ninguna.
+
+Cubre: `informativeLaborCapacity`
 
 ## Suficiencia de la captura
 
@@ -534,10 +592,10 @@ Cubre: `sessionStateFor`, `sessionLayersFor`, `clientStep`, `clientFriction`, `c
 | `asisSourceBoundary(record,fid)` | anade al expediente | 343 |
 | `asisPointRecords(record)` | anade al expediente | 350 |
 | `asisPointReviewHtml(p)` | solo lee | 377 |
-| `asisPointCardsHtml(record)` | solo lee | 460 |
+| `asisPointCardsHtml(record)` | anade al expediente | 460 |
 | `asisCoverageHtml(e,baseline)` | solo lee | 494 |
-| `asisDirectionCardsHtml(e)` | solo lee | 627 |
-| `asisBaselineHtml(e)` | solo lee | 660 |
+| `asisDirectionCardsHtml(e)` | solo lee | 660 |
+| `asisBaselineHtml(e)` | solo lee | 693 |
 
 **AUNEA-FE-ASIS-WORKBENCH-152** — PURPOSE: Show what captured AS-IS data supports, what remains unknown, and where options differ. INPUTS: sealed Engagement snapshot, canonical schema and optional server-owned AS-IS analysis. OUTPUTS: source audit, traceable point cards and conditional exploration; no official prices/savings. SIDE_EFFECTS: none on Engagement or AS-IS; server call results live in memory, bound to snapshot.
 
@@ -555,23 +613,36 @@ Cubre: `asisCoverageHtml`
 |---|---|---|
 | `tobeHistory(e)` | solo lee | 4 |
 | `latestTobe(e)` | solo lee | 5 |
-| `tobeEditable(p)` | solo lee | 6 |
-| `tobeSourceSteps(e)` | solo lee | 7 |
-| `createTobeDraft(e)` | marca el expediente como cambiado · anade al expediente | 8 |
-| `nextTobeStatus(p)` | solo lee | 10 |
-| `tobeMeaningfulDesignValue(v)` | solo lee | 22 |
-| `tobeActivityDesignIssue(item)` | solo lee | 26 |
-| `tobeRequiredFields(item)` | solo lee | 58 |
-| `tobeFutureTimeComparison(item,sourceStep)` | solo lee | 83 |
-| `tobeFieldSatisfied(item,key)` | solo lee | 102 |
-| `tobePendingFieldKey(item)` | anade al expediente | 111 |
-| `tobeReviewBlockers(e,p)` | solo lee | 119 |
-| `tobeReviewReadiness(e,p)` | solo lee | 182 |
-| `advanceTobeStatus(e)` | solo lee | 186 |
+| `trabajoInternoPrimerFalta(e)` | solo lee | 13 |
+| `trabajoInternoFaltaTexto(e)` | solo lee | 36 |
+| `trabajoInternoFaltaBoton(e)` | solo lee | 40 |
+| `tobeEditable(p)` | solo lee | 45 |
+| `tobeSourceSteps(e)` | marca el expediente como cambiado · anade al expediente | 46 |
+| `createTobeDraft(e)` | solo lee | 47 |
+| `nextTobeStatus(p)` | solo lee | 49 |
+| `tobeMeaningfulDesignValue(v)` | solo lee | 61 |
+| `tobeActivityDesignIssue(item)` | solo lee | 65 |
+| `tobeRequiredFields(item)` | solo lee | 100 |
+| `tobeFutureTimeComparison(item,sourceStep)` | solo lee | 125 |
+| `tobeTimeNeedsSource(item)` | solo lee | 137 |
+| `tobeMinutesInput(value)` | solo lee | 141 |
+| `tobeDocumentedTime(item,sourceStep)` | solo lee | 146 |
+| `tobeTimeLabels(item,sourceStep)` | solo lee | 156 |
+| `tobeFieldSatisfied(item,key)` | solo lee | 173 |
+| `tobePendingFieldKey(item)` | anade al expediente | 182 |
+| `tobeReviewBlockers(e,p,report=null)` | solo lee | 192 |
+| `tobeReviewReadiness(e,p)` | solo lee | 259 |
+| `advanceTobeStatus(e)` | solo lee | 263 |
+| `reviewedDesignReference(e,review)` | solo lee | 286 |
+| `specificationNotes(e,tobe)` | solo lee | 293 |
 
 **AUNEA-FE-PG11-TIME-COMPARISON-600** — INPUTS: el elemento TO-BE y su paso del AS-IS confirmado. OUTPUTS: linea base, duración futura, si son comparables y la diferencia. No decide ahorro. SIDE_EFFECTS: ninguno. No estima, no monetiza, no toca el expediente.
 
-Cubre: `tobeFutureTimeComparison`
+Cubre: `tobeFutureTimeComparison`, `tobeTimeNeedsSource`, `tobeMinutesInput`, `tobeDocumentedTime`, `tobeTimeLabels`
+
+**AUNEA-FE-DESIGN-LINK-616** — SIDE_EFFECTS: none. CHANGE_RISK: HIGH.
+
+Cubre: `reviewedDesignReference`, `specificationNotes`
 
 ## TO-BE · transacciones
 
@@ -590,23 +661,24 @@ Cubre: `tobeFutureTimeComparison`
 | `tobeTransactionRead(root,path)` | solo lee | 159 |
 | `tobeTransactionWrite(root,change,reverse=false)` | marca el expediente como cambiado · guarda | 160 |
 | `tobeCommitAlternative(e,preview)` | solo lee | 165 |
-| `tobeUndoAlternative(e)` | solo lee | 212 |
-| `tobeOpportunitySources(e,p,item)` | solo lee | 239 |
-| `tobeAlternativesHtml(e,p,item)` | solo lee | 254 |
-| `tobeAlternativeChangesHtml(e,preview)` | solo lee | 398 |
-| `tobeAlternativePendingHtml(preview)` | solo lee | 472 |
-| `tobeAlternativeRouteChoicesHtml(e,p,candidate)` | solo lee | 483 |
-| `tobeAlternativeIsKeep(candidate)` | solo lee | 514 |
-| `tobeAlternativeDecisionIssue(preview)` | solo lee | 517 |
-| `tobeAlternativeConfirmFeedback(issue,focusRequired=false)` | solo lee | 534 |
-| `tobeAlternativeScopedFindingsHtml(e,preview)` | solo lee | 570 |
-| `tobeAlternativeDecisionHtml(preview)` | solo lee | 590 |
-| `tobePaintAlternativePreview(e,preview)` | solo lee | 615 |
-| `tobeOpenAlternative(e,candidate)` | solo lee | 638 |
+| `tobeUndoAlternative(e,sourceId=null)` | solo lee | 213 |
+| `tobeOpportunitySources(e,p,item)` | solo lee | 242 |
+| `tobeOpportunityContext(e,p,item)` | solo lee | 258 |
+| `tobeAlternativesHtml(e,p,item)` | solo lee | 294 |
+| `tobeAlternativeChangesHtml(e,preview)` | solo lee | 409 |
+| `tobeAlternativePendingHtml(preview)` | solo lee | 483 |
+| `tobeAlternativeRouteChoicesHtml(e,p,candidate)` | solo lee | 494 |
+| `tobeAlternativeIsKeep(candidate)` | solo lee | 525 |
+| `tobeAlternativeDecisionIssue(preview)` | solo lee | 528 |
+| `tobeAlternativeConfirmFeedback(issue,focusRequired=false)` | solo lee | 545 |
+| `tobeAlternativeScopedFindingsHtml(e,preview)` | solo lee | 581 |
+| `tobeAlternativeDecisionHtml(preview)` | solo lee | 601 |
+| `tobePaintAlternativePreview(e,preview)` | solo lee | 626 |
+| `tobeOpenAlternative(e,candidate)` | solo lee | 649 |
 
 **AUNEA-FE-PG11-OPPORTUNITY-WORKBENCH-364** — OUTPUT: grouped cards only; all actions still use the existing preview owner.
 
-Cubre: `tobeOpportunitySources`, `tobeAlternativesHtml`
+Cubre: `tobeOpportunitySources`, `tobeOpportunityContext`, `tobeAlternativesHtml`
 
 **AUNEA-FE-PG11-PREVIEW-COMPARISON-358** — PURPOSE: Read-only comparison from one TO-BE owner and projected state. INPUTS: transient preview.bef​ore/projected. OUTPUTS: HTML comparison, pending and status. SIDE_EFFECTS: none. The preview is recomputed before any confirmation.
 
@@ -691,15 +763,26 @@ Cubre: `tobeGlobalQualityGroups`
 | Llamada | Efecto | Linea |
 |---|---|---|
 | `reviewSources(e)` | solo lee | 8 |
-| `reviewFingerprint(sources)` | solo lee | 14 |
-| `currentOutputReview(e)` | solo lee | 15 |
-| `approvedOutputReview(e)` | solo lee | 19 |
-| `createOutputReview(e)` | marca el expediente como cambiado · anade al expediente | 20 |
-| `advanceOutputReview(e,includePrice=false)` | marca el expediente como cambiado | 27 |
+| `reviewFingerprint(sources)` | solo lee | 21 |
+| `currentOutputReview(e)` | solo lee | 22 |
+| `approvedOutputReview(e)` | solo lee | 27 |
+| `reviewPriceAuthorized(r)` | solo lee | 35 |
+| `createOutputReview(e,renew=false)` | marca el expediente como cambiado · anade al expediente | 38 |
+| `advanceOutputReview(e,includePrice=false,approval=null)` | marca el expediente como cambiado | 45 |
+| `reviewDigest(value)` | solo lee | 65 |
+| `reviewRequest(review)` | solo lee | 71 |
+| `reviewOperation(operation,review)` | solo lee | 79 |
+| `approveReviewedOutput(e,includePrice)` | solo lee | 91 |
+| `checkReviewIntegrity(review)` | solo lee | 110 |
+| `verifyReviewedOutput(e)` | solo lee | 115 |
 
 **AUNEA-FE-OUTPUT-REVIEW-010** — PURPOSE: Bind human approval to the exact engine output, scenario and confirmed AS-IS/TO-BE versions. INPUTS: confirmed snapshot, backend output, selected scenario and approved TO-BE. OUTPUTS: append-only review versions; immutable approved source records. SIDE_EFFECTS: Engagement history and audit; never runs an engine.
 
-Cubre: `reviewSources`, `reviewFingerprint`, `currentOutputReview`, `approvedOutputReview`, `createOutputReview`, `advanceOutputReview`
+Cubre: `reviewSources`, `reviewFingerprint`, `currentOutputReview`, `approvedOutputReview`, `reviewPriceAuthorized`, `createOutputReview`, `advanceOutputReview`
+
+**AUNEA-FE-REVIEW-SYNC-606** — PURPOSE: only a consultant action registers an approval. Presentation verifies it. OUTPUTS: immutable approval receipt. SIDE_EFFECTS: HTTP to internal backend.
+
+Cubre: `reviewDigest`, `reviewRequest`, `reviewOperation`, `approveReviewedOutput`, `checkReviewIntegrity`, `verifyReviewedOutput`
 
 ## Contexto de resultados
 
@@ -707,12 +790,13 @@ Cubre: `reviewSources`, `reviewFingerprint`, `currentOutputReview`, `approvedOut
 
 | Llamada | Efecto | Linea |
 |---|---|---|
-| `currentDiagnosticOutput(e)` | solo lee | 8 |
-| `diagnosticOutputFreshness(e)` | solo lee | 12 |
+| `obsoleteEconomicResult(output)` | solo lee | 8 |
+| `currentDiagnosticOutput(e)` | solo lee | 11 |
+| `diagnosticOutputFreshness(e)` | solo lee | 16 |
 
 **AUNEA-FE-RESULT-CONTEXT-368** — PURPOSE: Deliver the current backend DiagnosticOutput and its source freshness without a second owner. INPUTS: Engagement confirmed AS-IS snapshot, engine input version, technical gate freshness. OUTPUTS: existing DiagnosticOutput reference or null, and existing freshness status. SIDE_EFFECTS: none. Never recomputes, copies or approves an engine result.
 
-Cubre: `currentDiagnosticOutput`, `diagnosticOutputFreshness`
+Cubre: `obsoleteEconomicResult`, `currentDiagnosticOutput`, `diagnosticOutputFreshness`
 
 ## Proyecto y resultados reales
 
@@ -721,14 +805,27 @@ Cubre: `currentDiagnosticOutput`, `diagnosticOutputFreshness`
 | Llamada | Efecto | Linea |
 |---|---|---|
 | `projectById(projectId)` | solo lee | 9 |
-| `projectSource(p)` | solo lee | 10 |
-| `approvedSpecification(e,review)` | solo lee | 11 |
-| `projectDecisionReadiness(e)` | solo lee | 12 |
-| `recordImplementationDecision(e)` | marca el expediente como cambiado | 21 |
-| `addProjectActual(projectId,input)` | marca el expediente como cambiado · anade al expediente | 34 |
-| `addProjectOutcome(projectId,input)` | marca el expediente como cambiado · anade al expediente | 40 |
-| `projectLearning(p)` | solo lee | 46 |
+| `validateStudyProjects(e,projects)` | solo lee | 10 |
+| `projectSource(p)` | solo lee | 18 |
+| `specificationMatchesReview(e,s,review)` | solo lee | 19 |
+| `approvedSpecification(e,review)` | solo lee | 25 |
+| `projectDecisionReadiness(e)` | solo lee | 29 |
+| `specificationRequest(e,review,targetPlatform)` | solo lee | 38 |
+| `requestProjectSpecification(e,review,targetPlatform)` | marca el expediente como cambiado · anade al expediente | 42 |
+| `confirmImplementation(e)` | solo lee | 59 |
+| `recordImplementationDecision(e,receipt=null)` | solo lee | 84 |
+| `addProjectActual(projectId,input)` | solo lee | 101 |
+| `addProjectOutcome(projectId,input)` | solo lee | 107 |
+| `projectLearning(p)` | solo lee | 113 |
+| `systemBuildRequest(spec)` | marca el expediente como cambiado | 139 |
+| `requestSystemBuildPlan(e)` | solo lee | 144 |
+| `requestSystemBuildPackage(e)` | solo lee | 160 |
+| `systemBuildPlanForSpec(e)` | solo lee | 172 |
 
 **AUNEA-FE-PROJECT-LINK-010** — PURPOSE: Create projects from explicit implementation decisions and preserve historical references. INPUTS: approved output review, approved TO-BE and backend Solution Specification. OUTPUTS: Project references, actual execution records and derived estimate/actual comparisons. SIDE_EFFECTS: state.projects, Engagement lifecycle and audit; no deterministic engine execution.
 
-Cubre: `projectById`, `projectSource`, `approvedSpecification`, `projectDecisionReadiness`, `recordImplementationDecision`, `addProjectActual`, `addProjectOutcome`, `projectLearning`
+Cubre: `projectById`, `validateStudyProjects`, `projectSource`, `specificationMatchesReview`, `approvedSpecification`, `projectDecisionReadiness`, `specificationRequest`, `requestProjectSpecification`, `confirmImplementation`, `recordImplementationDecision`, `addProjectActual`, `addProjectOutcome`, `projectLearning`
+
+**AUNEA-FE-SYSBUILD-GATE-710** — PURPOSE: El System Builder convierte una especificación de solución en decisiones de INPUTS: especificación de la versión en curso. OUTPUTS: plan o paquete del backend. SIDE_EFFECTS: HTTP; el backend registra la ejecución en su propia traza. CHANGE_RISK: MEDIUM.
+
+Cubre: `systemBuildRequest`, `requestSystemBuildPlan`, `requestSystemBuildPackage`, `systemBuildPlanForSpec`

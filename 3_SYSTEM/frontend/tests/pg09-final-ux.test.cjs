@@ -106,7 +106,7 @@ test('Incomplete layer or required data blocks closure action',()=>{
 });
 
 test('Matching profiles still require explicit final confirmation before PG09 closure',()=>{
-  const lifecycle=fs.readFileSync(path.join(root,'domain/process-lifecycle.js'),'utf8');
+  const lifecycle=require('./contract-source.cjs')('domain/process-lifecycle.js');
   const part=(a,b)=>excerpt(lifecycle,a,b);
   const code=[
     part('function processParticipantsFinalConfirmation(','// ['+'AUNEA-FE-PG09-PARTICIPANTS-GATE-141'+'] END'),

@@ -33,7 +33,8 @@ const CUPO={
   'crm-list-viewport-v1.test.cjs':2,
   'crm-v1.test.cjs':1,
   'dropdown-contract-v1.test.cjs':2,
-  'internal-work-p0.test.cjs':2,
+  'internal-work-p0.test.cjs':1, // El segundo contrato se trasladó a pg10-baseline.
+  'pg10-baseline.test.cjs':1,
   'module-manifest.test.cjs':6,
   'pain-candidates-v1.test.cjs':1,
   'pg11-global-overview.test.cjs':1,

@@ -93,8 +93,28 @@
     },
     {
       "layer": "domain",
+      "path": "domain/process-supersede.js",
+      "block_id": "AUNEA-FE-PROCESS-SUPERSEDE-762"
+    },
+    {
+      "layer": "domain",
+      "path": "domain/process-integrity.js",
+      "block_id": "AUNEA-FE-PROCESS-INTEGRITY-763"
+    },
+    {
+      "layer": "domain",
+      "path": "domain/process-consistency.js",
+      "block_id": "AUNEA-FE-ASIS-CONSISTENCY-076"
+    },
+    {
+      "layer": "domain",
       "path": "domain/process-lifecycle.js",
       "block_id": "AUNEA-FE-PROC-LIFECYCLE-030"
+    },
+    {
+      "layer": "domain",
+      "path": "domain/process-editor-lease.js",
+      "block_id": "AUNEA-FE-ASIS-CLIENT-EDITOR-074"
     },
     {
       "layer": "domain",
@@ -143,8 +163,98 @@
     },
     {
       "layer": "pages",
-      "path": "pages/tobe.js",
+      "path": "pages/tobe-save.js",
+      "block_id": "AUNEA-FE-TOBE-SAVE-758"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/tobe-pending.js",
+      "block_id": "AUNEA-FE-PG11-PENDING-PANEL-531"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/tobe-controls.js",
+      "block_id": "AUNEA-FE-PG11-CANONICAL-CONTROLS-251"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/tobe-guidance.js",
+      "block_id": "AUNEA-FE-PG11-FIELD-GUIDANCE-246"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/tobe-selection.js",
+      "block_id": "AUNEA-FE-TOBE-SELECTION-759"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/tobe-ai-apply.js",
+      "block_id": "AUNEA-FE-PG11-AI-STEP-APPLY-230"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/tobe-checkpoint.js",
+      "block_id": "AUNEA-FE-PG11-INSPECTOR-CHECKPOINT-214"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/tobe-decisions.js",
+      "block_id": "AUNEA-FE-PG11-HUMAN-DECISIONS-223"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/tobe-coherence.js",
+      "block_id": "AUNEA-FE-PG11-COHERENCE-239"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/tobe-canvas.js",
+      "block_id": "AUNEA-FE-PG11-FREE-CANVAS-248"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/tobe-integration.js",
+      "block_id": "AUNEA-FE-PG11-INTEGRATION-PROJECTION-341"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/tobe-time-review.js",
+      "block_id": "AUNEA-FE-PG11-TIME-REVIEW-352"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/tobe-decision-source.js",
+      "block_id": "AUNEA-FE-PG11-UNIFIED-DECISIONS-357"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/tobe-inspector.js",
+      "block_id": "AUNEA-FE-TOBE-INSPECTOR-760"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/tobe-reconcile.js",
+      "block_id": "AUNEA-FE-TOBE-RECONCILE-761"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/tobe-context.js",
+      "block_id": "AUNEA-FE-PG11-CONTEXT-289"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/tobe-navigation.js",
       "block_id": "AUNEA-FE-PG11-GUIDED-NAV-266"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/tobe-assistant.js",
+      "block_id": "AUNEA-FE-PG11-ASSISTANT-595"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/tobe.js",
+      "block_id": "AUNEA-FE-PG11-WORKSPACE-205"
     },
     {
       "layer": "pages",
@@ -205,6 +315,21 @@
       "layer": "services",
       "path": "services/capture-review.js",
       "block_id": "AUNEA-FE-CAPTURE-REVIEW-754"
+    },
+    {
+      "layer": "services",
+      "path": "services/engine-gate-contract.js",
+      "block_id": "AUNEA-FE-ENGINE-GATE-CONTRACT-764"
+    },
+    {
+      "layer": "services",
+      "path": "services/engine-gate-review.js",
+      "block_id": "AUNEA-FE-ENGINE-GATE-ASSIST-151"
+    },
+    {
+      "layer": "services",
+      "path": "services/engine-input.js",
+      "block_id": "AUNEA-FE-ENGINE-INPUT-797"
     },
     {
       "layer": "services",

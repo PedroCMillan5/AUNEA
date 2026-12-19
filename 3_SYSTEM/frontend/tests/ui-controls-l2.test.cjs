@@ -29,7 +29,7 @@ test('PG11 and PG12 mode buttons share pressed-state markup without inventing a 
  assert.match(inactive,/class="btn btn-outline"/);
  assert.match(inactive,/data-pg12-view="actual" aria-pressed="false"/);
  assert.throws(()=>c.auneaUiModeButton('data-business-update','x','x',true),/Unsupported/);
- assert.match(read('pages/tobe.js'),/auneaUiModeButton\(/);
+ assert.match(require('./contract-source.cjs')('pages/tobe.js'),/auneaUiModeButton\(/);
  assert.match(read('pages/comparison.js'),/auneaUiModeButton\(/);
 });
 test('named selects reuse real canonical hidden-input/option engine with labels, not duplicate data',()=>{
@@ -45,7 +45,7 @@ test('named selects reuse real canonical hidden-input/option engine with labels,
  assert.match(html,/role="listbox"/);
  assert.match(html,/class="selected" data-aunea-select-option="tobeRoute_X" data-value="A"/);
  assert.throws(()=>c.auneaUiNamedSelect('',"id",[],'A'),/requires a visible label/);
- const tobe=read('pages/tobe.js'),flow=read('pages/tobe-flow.js'),projects=read('pages/projects.js');
+ const tobe=require('./contract-source.cjs')('pages/tobe.js'),flow=read('pages/tobe-flow.js'),projects=read('pages/projects.js');
  assert.ok((tobe.match(/auneaUiNamedSelect\(/g)||[]).length>=3);
  assert.ok(flow.includes('auneaUiNamedSelect(label,'));
  assert.ok(projects.includes("auneaUiNamedSelect('Medición existente en el escenario'"));
@@ -160,6 +160,6 @@ test('Escape protects dirty form; clean Escape closes; save disables duplicate s
  assert.equal(fresh.active.focused,true);
 });
 test('legacy FROZEN owners and global modal remain unchanged; L2 is explicit opt-in',()=>{
- assert.doesNotMatch(read('pages/tobe.js'),/auneaUiOpenModal\(/);
+ assert.doesNotMatch(require('./contract-source.cjs')('pages/tobe.js'),/auneaUiOpenModal\(/);
 });
 // [AUNEA-UAT-UI-CONTROLS-L2-480] END

@@ -5,14 +5,14 @@ const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const stages=read('pages/diagnostic-stages.js');
-const lifecycle=read('domain/process-lifecycle.js');
+const lifecycle=require('./contract-source.cjs')('domain/process-lifecycle.js');
 const process=read('domain/process.js');
 const risk=read('domain/risk.js');
 const economics=read('domain/economics.js');
 const noReask=read('domain/no-reask.js');
 const renderer=read('ui/renderer.js');
 const completion=read('domain/completion.js');
-const engine=read('services/engine-adapter.js');
+const engine=require('./contract-source.cjs')('services/engine-adapter.js');
 
 test('every session stage uses canonical required-field validation before advancing',()=>{
   const start=stages.indexOf('function stageAdvanceProblem(');

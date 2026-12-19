@@ -4,7 +4,7 @@
 const fs=require('node:fs'),path=require('node:path'),root=path.resolve(__dirname,'..');
 const read=pathName=>fs.readFileSync(path.join(root,pathName),'utf8');
 module.exports=function pg11LegacySourceOracle(){
-  let workspace=read('pages/tobe.js');
+  let workspace=require('./contract-source.cjs')('pages/tobe.js');
   const transaction='// __AUNEA_PG11_TRANSACTIONS_MODULE__';
   if(workspace.split(transaction).length!==2)throw Error('PG11 transaction boundary is missing or duplicated');
   workspace=workspace.replace(transaction,read('domain/tobe-transactions.js'));

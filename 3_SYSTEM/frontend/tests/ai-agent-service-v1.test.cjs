@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
-const src=fs.readFileSync(path.join(root,'services/engine-adapter.js'),'utf8');
+const src=require('./contract-source.cjs')('services/engine-adapter.js');
 
 test('C05 AI agent defaults to unavailable without a governed provider',()=>{
   assert.match(src,/status\(\)\{return __aiAgentProvider\?'AVAILABLE':'UNAVAILABLE'\}/);

@@ -49,7 +49,7 @@ test('HTTP, arranque, modos UX, CRM, navegación, pasos, fricciones y persistenc
   assert.match(railLogo.getAttribute('src'),/assets\/brand\/Logo\.png/);
   assert.doesNotMatch(d.querySelector('.sidebar').textContent,/v?2\.0\.0/i,'the rail must not carry a product version string');
   assert.equal(d.querySelectorAll('script:not([src])').length,0);
-  for(const file of ['core/state.js','core/i18n.js','services/backend-client.js','services/schema.js','pages/diagnostic-stages.js','ui/renderer.js','domain/no-reask.js','domain/risk.js','domain/economics.js','domain/process-lifecycle.js','pages/results.js','domain/process.js','ui/process-help.js','services/engine-adapter.js','domain/completion.js','ui/shell.js','services/persistence.js','uat/visible.js','uat/endtoend-cases.js','boot.js','styles.css','data/diagnostic-master.min.json'])assert.ok(requests.includes(file),file);
+  for(const file of ['core/state.js','core/i18n.js','services/backend-client.js','services/schema.js','pages/diagnostic-stages.js','ui/renderer.js','domain/no-reask.js','domain/risk.js','domain/economics.js','domain/process-lifecycle.js','pages/results.js','domain/process.js','ui/process-help.js','services/engine-input.js','services/engine-adapter.js','domain/completion.js','ui/shell.js','services/persistence.js','uat/visible.js','uat/endtoend-cases.js','boot.js','styles.css','data/diagnostic-master.min.json'])assert.ok(requests.includes(file),file);
   for(const retired of ['uat/fixtures.js','uat/asis-suite.js','uat/study-suite.js','uat/crm-fixtures.js','uat/study-fixtures.js'])assert.ok(!requests.includes(retired),retired+' must be retired from the runtime');
   assert.ok(!requests.includes('app-no-reask-capacity-v1.js'),'retired capacity wrapper must not be part of the runtime');
   assert.ok(!requests.includes('app-persistence-uat-v1.js'),'retired mixed persistence/UAT module must not be part of the runtime');
@@ -170,107 +170,7 @@ test('HTTP, arranque, modos UX, CRM, navegación, pasos, fricciones y persistenc
   const crmPages=['inicio','empresas','contactos','interacciones','oportunidades','estudios','proyectos'];
   const internalPages=['resultados','tobe','comparacion','recomendacion','escenarios','quote','revision','modoresultados','implementacion'];
   const reached=new Set(['diagnostico']);
-  await t.test('VR-02 CRM keeps all relationship pages reachable with an open engagement',()=>{
-    click('#nav [data-page="inicio"]');
-    for(const page of [...crmPages,'uat','admin']){
-      click(`#nav [data-page="${page}"]`);reached.add(page);
-      for(const target of crmPages)assert.ok(railPages().includes(target),`${page} -> ${target}`);
-      assert.deepEqual(railStages(),[],'CRM must not mix in the diagnostic questionnaire');
-      assert.ok(d.querySelector('h1'),page);
-    }
-    assert.match(d.querySelector('#breadcrumb').textContent,/UAT Runtime empresa/);
-    click('#nav [data-page="contactos"]');
-    assert.equal(d.querySelector('#breadcrumb').textContent,'CRM · Contactos');
-  });
-  await t.test('VR-02 Estudios respects PG09 gating and still opens the study',()=>{
-    click('#nav [data-page="estudios"]');
-    const captured=w.eval('JSON.stringify(currentEng())');
-    assert.equal(w.eval('hasConfirmedSnapshot(currentEng())'),false);
-    assert.equal(d.querySelector('[data-open-eng-page="resultados"]'),null);
-    click('[data-study-actions]');
-    assert.ok(d.querySelector('#studyFloatingMenu [data-study-menu-open]'));
-    assert.equal(d.querySelector('#studyFloatingMenu [data-study-menu-work]'),null);
-    click('#studyFloatingMenu [data-study-menu-open]');
-    assert.equal(w.eval('state.activePage'),'diagnostico');
-    assert.equal(w.eval('JSON.stringify(currentEng())'),captured);
-  });
-  await t.test('VR-02 PG01–PG09 keep nine schema steps and exclude CRM/internal work in the Console',()=>{
-    const ids=Array.from(w.eval('schema.flow.map(s=>s.Stage_ID)'));
-    assert.equal(ids.length,9);
-    assert.deepEqual(ids,['S01','S02','S03','S08','S04','S05','S06','S07','S09']);
-    const visibleStageIds=ids.filter(id=>!['S04','S05','S06','S07'].includes(id));
-    const sessionPages=['inicio','proceso','pasos','fricciones','riesgos','impacto'];
-    for(const mode of ['INTERNAL']){
-      for(const stage of schema.flow){
-        w.eval(`currentEng().stageId='${stage.Stage_ID}';render()`);
-        assert.deepEqual(railStages(),visibleStageIds,`${mode} / ${stage.Stage_ID}`);
-        assert.deepEqual(railPages(),sessionPages);
-        assert.doesNotMatch(d.querySelector('#nav').textContent,/Interacciones|Oportunidades|Trabajo interno|UAT|Configuración/);
-        const active=d.querySelector('#nav .nav-step.active');
-        if(visibleStageIds.includes(stage.Stage_ID))assert.equal(active?.dataset.stageNav,stage.Stage_ID);
-        else assert.equal(active,null,'S04-S07 se trabajan en las páginas AS-IS, no como un segundo rail de etapas');
-        assert.equal(w.eval('currentEng().stageId'),stage.Stage_ID);
-        assert.ok(d.querySelector('h1'));
-      }
-      for(const page of ['proceso','pasos','fricciones','riesgos','impacto']){click(`#nav [data-page="${page}"]`);reached.add(page);assert.ok(d.querySelector('h1'),page)}
-      assert.deepEqual(railPages(),sessionPages);
-      assert.deepEqual(railStages(),visibleStageIds);
-      click(`#nav [data-stage-nav="${visibleStageIds[0]}"]`);
-    }
-  });
-  await t.test('PG04 target state keeps Otro conditional and questions 2/3 on full rows',async()=>{
-    const html=w.eval(`(()=>{const f=schema.fields.find(x=>x.Field_ID==='DF086');return renderControl(f,[],fieldOptions(f.Option_Set_ID),currentEng())})()`);
-    assert.match(html,/value="OTHER"/,'DF086 expone la opción canónica Otro');
-    assert.match(html,/data-multi="DF086"/,'la opción Otro escribe sobre DF086');
-    assert.match(html,/data-detail-wrap="DF086" style="display:none"/,'el detalle de Otro empieza oculto');
-    const css=await fs.readFile(path.join(root,'ui-system.css'),'utf8');
-    assert.match(css,/\.field\[data-field="DF087"\],[\s\S]*?\.field\[data-field="DF088"\]\{grid-column:1\/-1\}/,'DF087 y DF088 ocupan filas completas independientes');
-  });
-  await t.test('PG03 real DOM aligns filled seasonality controls and retains SLA unit when peak period changes',async()=>{
-    const before=w.eval('JSON.stringify({stageId:currentEng().stageId,answers:currentEng().answers,details:currentEng().answerDetails,dirty:state.dirty})');
-    try{
-      w.eval(`(()=>{const e=currentEng();e.stageId='S03';e.answers.DF024='PREDICTABLE';e.answerDetails.DF024='Picos de fin de mes';e.answers.DF025={value:48,unit:'h',mode:''};e.answers.DF026={value:250,unit:'min'};e.answers.DF023={value:170,unit:'case',period:'month'};render()})()`);
-      const field=d.querySelector('.field[data-field="DF024"]'),pair=field?.querySelector('.demand-seasonality-pair');
-      assert.ok(field?.classList.contains('full'),'DF024 must use the full grid row');
-      assert.ok(pair,'seasonality is one paired DOM unit even when prefilled');
-      assert.ok(pair.querySelector(':scope > .canonical-aunea-select'),'left-hand select exists');
-      assert.ok(pair.querySelector(':scope > .detail-wrap input'),'right-hand detailed cause exists');
-      const css=await fs.readFile(path.join(root,'ui-system.css'),'utf8');
-      assert.match(css,/\.demand-seasonality-pair\{[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
-      const slaUnit=d.querySelector('[data-number-unit="DF025"]');
-      assert.equal(slaUnit?.value,'h','the owner value 48 h must render with a selected unit');
-      assert.match(d.querySelector('[data-sla-value-wrap="DF025"]').textContent,/horas/);
-      assert.match(d.querySelector('[data-s03-service-time-compare]').textContent,/inferior al objetivo/);
-      const peakPeriod=d.querySelector('[data-aunea-select-option="DF023__period"][data-value="MONTH"]');
-      assert.ok(peakPeriod,'peak-period MONTH option exists');
-      peakPeriod.click();
-      assert.equal(w.eval('currentEng().answers.DF025.unit'),'h','changing DF023 must not erase DF025 unit');
-      assert.equal(d.querySelector('[data-number-unit="DF025"]').value,'h');
-      assert.ok(d.querySelector('.field[data-field="DF027"]'),'backlog remains in the same canonical stage');
-      assert.match(css,/\.field\[data-field="DF027"\]\{grid-column:1\}/);
-    }finally{
-      w.eval(`(()=>{const e=currentEng(),prior=${before};e.stageId=prior.stageId;e.answers=prior.answers;e.answerDetails=prior.details;state.dirty=prior.dirty;render()})()`);
-    }
-  });
-  await t.test('VR-02 stage labels and order react to schema changes without a second list',()=>{
-    w.eval('window.__flowBefore=schema.flow; schema.flow=schema.flow.slice().reverse().map((s,i)=>i===0?{...s,Stage_ES:"Etapa de prueba del schema"}:s); render()');
-    try{
-      assert.deepEqual(railStages(),Array.from(w.eval("[...schema.flow.map(s=>s.Stage_ID).filter(id=>!['S04','S05','S06','S07','S09'].includes(id)),'S09']")));
-      assert.match(d.querySelector('#nav [data-stage-nav="S09"]').textContent,/Etapa de prueba del schema/);
-    }finally{w.eval('schema.flow=window.__flowBefore; delete window.__flowBefore; render()');}
-  });
-  await t.test('VR-02 session can return to CRM and reopen the same study without losing its stage',()=>{
-    w.eval("currentEng().stageId='S04';render()");
-    const before=w.eval('JSON.stringify(currentEng())');
-    click('#nav [data-page="inicio"]');
-    click('#nav [data-page="estudios"]');
-    click('[data-open-eng]:not([data-open-eng-page])');
-    assert.equal(w.eval('JSON.stringify(currentEng())'),before);
-    assert.equal(w.eval('currentEng().stageId'),'S04');
-    assert.ok(d.querySelector('#nav [data-page="proceso"]'),'S04 se retoma mediante el bloque AS-IS');
-    assert.deepEqual(railStages(),['S01','S02','S03','S08','S09']);
-    assert.deepEqual(railPages(),['inicio','proceso','pasos','fricciones','riesgos','impacto']);
-  });
+  await require('./runtime-navigation.cjs')({t,w,d,click,fill,until,schema,railPages,railStages,internalPages,crmPages,reached,fs,path,root});
   click('[data-page="pasos"]');click('#addStep');fill('#step_name','Validar solicitud');fill('#step_type','ST02');fill('#step_actor','OPERATIONS');
   fill('#step_active','12');fill('#step_wait','60');fill('#step_rework','3');click('#modalSave');
   assert.equal(d.querySelector('#modalSave'),null);
@@ -298,117 +198,7 @@ test('HTTP, arranque, modos UX, CRM, navegación, pasos, fricciones y persistenc
   assert.equal(saved.engagements[0].confirmedAsIs,false,'an incomplete generic fixture must not bypass PG09 validation');
   assert.equal(saved.recoveryMeta.format,'AUNEA_INTERNAL_STATE_V1');
   assert.equal(saved.recoveryMeta.productVersion,'2.0.0');
-  await t.test('C07 internal review → results → decision → Project → Actuals/Outcomes',async()=>{
-    // C07 is a downstream lifecycle fixture, not a second capture-completeness test.
-    w.eval('stopBackendMonitor()'); // This fixture supplies its own backend for the whole flow.
-    // Give it an explicit synthetic sealed baseline so it exercises only post-diagnostic behavior.
-    w.eval(`(()=>{const e=currentEng();e.confirmedAsIs=true;e.answers.DF093='YES';e.asIsConfirmedAt=now();const snap=sealConfirmedSnapshot(e,'fixture sintético C07');e.engineGates={process_design_first:'NO',existing_tool_can_close:'NO',unstructured_interpretation_need:'NO',bounded_action_space:'NO',management_visibility_need:'NO'};e.engineGateReview={snapshotVersion:snap.version,decisions:Object.fromEntries(Object.entries(e.engineGates).map(([key,answer])=>[key,{answer,basis:'CONSULTANT_ASSERTION'}]))};e.lastEngineGateFingerprint=engineGateFingerprint(e);e.lastEngineSnapshotVersion=snap.version;e.diagnosticOutput={optimal_scenario:{scenario_id:'SC-UAT',scenario_name:'Escenario UAT',economics:{annual_active_hours:12}},recommendation:{},economic_result:{},risk_result:{},pain_results:[]};state.activePage='tobe';render()})()`);
-    const sealed=w.eval('JSON.stringify(confirmedSnapshot(currentEng()))');
-    for(const page of internalPages){
-      click(`#nav [data-page="${page}"]`);
-      assert.ok(d.querySelector('h1'),page);
-      assert.deepEqual(railStages(),[]);
-      for(const target of internalPages)assert.ok(railPages().includes(target),target);
-      assert.equal(w.eval('JSON.stringify(confirmedSnapshot(currentEng()))'),sealed);
-    }
-    click('#nav [data-page="tobe"]');
-    click('#createTobeDraft');
-    const tobeBefore=w.eval('JSON.stringify(confirmedSnapshot(currentEng()))');
-    // The PG11 inspector edits one selected activity; populate the other synthetic
-    // source activities via the fixture without manufacturing a second UI owner.
-    w.eval("latestTobe(currentEng()).items.forEach(x=>{x.transformation='Se mantiene';x.problemResolved='Se mantiene la actividad existente mientras no se acredite una mejora; controles de origen conservados.';if(!x.futureActor)x.futureActor='Responsable del proceso'})");
-    d.querySelectorAll('[data-tobe-field="transformation"]').forEach(el=>el.value='Se mantiene');
-    d.querySelectorAll('[data-tobe-field="futureActor"]').forEach(el=>el.value='Responsable del proceso');
-     d.querySelectorAll('[data-tobe-field="problemResolved"]').forEach(el=>el.value='Se mantiene la actividad existente mientras no se acredite una mejora; controles de origen conservados.');
-    // El autoguardado (AUNEA-FE-PG11-AUTOSAVE-530) vuelca lo escrito y refresca la lista
-    // de pendientes en sitio, sin repintar: basta con emitir el evento y esperar el retardo.
-    d.querySelector('[data-tobe-field="problemResolved"]')
-      ?.dispatchEvent(new w.window.Event('input',{bubbles:true}));
-    await new Promise(resolve=>w.window.setTimeout(resolve,500));
-    const blockersPanel=d.querySelector('[data-tobe-blockers]');
-    assert.ok(blockersPanel,'el panel de pendientes existe para poder rellenarse en vivo');
-    assert.equal(blockersPanel.hidden,true,'sin actividades pendientes no se lista nada');
-    assert.equal(d.getElementById('advanceTobe').disabled,false,'y el botón queda disponible');
-    click('#advanceTobe');
-    assert.equal(w.eval('latestTobe(currentEng()).status'),'REVIEWED',
-      'PG11 must persist REVIEWED on the current Engagement after a synchronous recovery save');
-    click('#advanceTobe');
-    assert.equal(w.eval('latestTobe(currentEng()).status'),'APPROVED_FOR_CLIENT',
-      'PG11 reviewed version should be approved for client');
-    assert.equal(w.eval('JSON.stringify(confirmedSnapshot(currentEng()))'),tobeBefore);
-    // [AUNEA-UAT-SCENARIO-CHOICE-540] START — la opción elegida llega hasta la cotización y el proyecto.
-    // El motor es server-owned: la interfaz sólo pide y presenta, así que se sirve /v1/scenarios/compare
-    // con respuestas gobernadas y se comprueba que la elección manda por delante de la óptima.
-    const engineFetch=w.fetch;
-    const compareCalls=[];
-    w.fetch=async(input,options)=>{
-      if(!String(input).includes('/v1/scenarios/compare'))return engineFetch(input,options);
-      const {scenario}=JSON.parse(options.body);
-      compareCalls.push(scenario);
-      return {ok:true,status:200,json:async()=>({
-        input_snapshot_hash:undefined,rule_bundle_version:undefined,
-        compared:{scenario_id:'SC-'+scenario.ai_level_id,scenario_name:scenario.scenario_name,
-          action_id:scenario.action_id,ai_level_id:scenario.ai_level_id,
-          coverage_by_pain:[],capability_delta:[],assumptions:[],
-          economics:{status:'CALCULATED',annual_active_hours:12},risk:{residual_risk_level:'MEDIUM'},
-          quote:{status:'OK',one_off_eur:1000*(scenario.ai_level_id==='I2'?7:3),
-            recurring_monthly_eur:0,tco_12m_eur:1000*(scenario.ai_level_id==='I2'?7:3)}}})}};
-    w.eval('state.backendOnline=true');
-    click('#nav [data-page="escenarios"]');
-    click('#compareOptions');
-    await until(()=>w.eval('(currentEng().scenarioResults||[]).length')===3);
-    assert.equal(compareCalls.map(x=>x.ai_level_id).join('|'),'I0|I1|I2',
-      'Escenarios compara exactamente los tres niveles gobernados, en orden');
-    assert.ok(!compareCalls.some(x=>x.ai_level_id==='I3'),
-      'I3 está marcado como futuro en el catálogo y no puede ofrecerse');
-    assert.equal(d.querySelectorAll('.option-grid .option-card').length,3,
-      'las tres opciones se presentan una al lado de otra');
-    // Elegir la que NO es la óptima por defecto: el agente acotado.
-    click('[data-pick-option="I2"]');
-    assert.equal(w.eval('currentEng().selectedScenarioIndex'),3,
-      'la elección apunta al resultado del agente acotado, no a la óptima');
-    click('#nav [data-page="quote"]');
-    assert.equal(d.querySelector('#quoteScenario').value,'3',
-      'la cotización parte de la opción elegida');
-    assert.match(d.querySelector('#content').textContent,/7[.\s]?000\s*€/,
-      'y presenta el precio que el motor devolvió para esa opción, no el de la óptima');
-    // [AUNEA-UAT-SCENARIO-CHOICE-540] END
-    const restoreBackend=require('./runtime-harness.cjs').reviewBackend(w);
-    const notices=[],previousToast=w.toast;w.toast=msg=>{notices.push(msg);previousToast(msg)};
-    click('#nav [data-page="revision"]');click('#createOutputReview');click('#advanceOutputReview');click('#advanceOutputReview');
-    await until(()=>w.eval('!!approvedOutputReview(currentEng())?.approval')||notices.length);
-    w.toast=previousToast;
-    assert.ok(w.eval('!!approvedOutputReview(currentEng())?.approval'),notices.join(' | '));
-    assert.equal(w.eval("approvedOutputReview(currentEng()).sources.scenario.scenario_id"),'SC-I2',
-      'la revisión humana congela la opción elegida, no la óptima');
-    assert.equal(w.eval('engagementStatus(currentEng())'),'Listo para resultados');
-    w.open=()=>({});click('#nav [data-page="modoresultados"]');
-    if(w.eval('CLIENT_DISPLAY_PAUSED')){
-      assert.match(d.querySelector('#content').textContent,/temporalmente bloquead/);
-      assert.equal(d.querySelector('#openResultsMode'),null,'no client publication while paused');
-      assert.equal(w.eval('engagementStatus(currentEng())'),'Listo para resultados');
-      // Continue this internal-only lifecycle fixture without opening/publishing a client window.
-      w.eval("advanceEngagementTo(currentEng(),'Sesión 2','UAT recorrido interno, vista cliente en pausa');render()");
-    } else {
-      click('#openResultsMode');
-      await until(()=>w.eval("engagementStatus(currentEng())==='Sesión 2'"));
-    }
-    restoreBackend();
-    assert.equal(w.eval('engagementStatus(currentEng())'),'Sesión 2');
-    const originalFetch=w.fetch;
-    w.fetch=async(input,options)=>{if(String(input).includes('/v1/solution-specifications/generate')){const body=JSON.parse(options.body);assert.equal(body.request.selected_scenario.scenario_id,'SC-I2','la especificación se genera sobre la opción elegida');return {ok:true,json:async()=>({specification_id:'SPEC-UAT',engagement_id:body.engagement.engagement_id,source_scenario_id:'SC-I2',status:'BLOCKED_NOT_SYSTEM',outputs:[]})}}return originalFetch(input,options)};
-    require('./runtime-harness.cjs').decisionBackend(w);
-    click('#nav [data-page="implementacion"]');click('#generateSpecification');await until(()=>d.querySelector('#approveSpecification'));click('#approveSpecification');click('#approveSpecification');click('#decideImplementation');
-    await until(()=>w.eval('state.projects.length')===1);
-    assert.equal(w.eval('state.projects[0].id'),'PRJ-DOM');
-    assert.equal(w.eval('state.projects.length'),1);assert.equal(w.eval('engagementStatus(currentEng())'),'Cerrado');
-    assert.equal(w.eval('state.projects[0].scenarioRef.scenarioId'),'SC-I2',
-      'el proyecto referencia la opción que se eligió en Escenarios');
-    click('[data-project-actual]');fill('#actualPhase','Entrega');fill('#actualHours','2');fill('#actualEvidence','Parte de trabajo UAT');click('#modalSave');
-    click('[data-project-outcome]');fill('#outcomeValue','10');fill('#outcomePeriod','2026');fill('#outcomeEvidence','Medición anual UAT');click('#modalSave');
-    assert.equal(w.eval('state.projects[0].actuals[0].hours'),2);assert.equal(w.eval('projectLearning(state.projects[0])[0].delta'),null,'las horas recuperables no son horas de trabajo observadas');
-    assert.match(d.querySelector('#content').textContent,/Estimado frente a real/);w.fetch=originalFetch;
-  });
+  await require('./runtime-project.cjs')({t,w,d,click,fill,until,schema,railPages,railStages,internalPages});
   click('#nav [data-page="inicio"]');click('[data-page="contactos"]');click('[data-contact-study]');click('#saveBtn');
   const saved2=JSON.parse(w.localStorage.getItem('aunea_internal_v1'));
   assert.equal(saved2.companies.length,1);assert.equal(saved2.contacts.length,2);assert.equal(saved2.engagements.length,2);

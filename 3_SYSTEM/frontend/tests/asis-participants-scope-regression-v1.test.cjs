@@ -6,7 +6,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
-const src=fs.readFileSync(path.join(__dirname,'../domain/process-lifecycle.js'),'utf8');
+const src=require('./contract-source.cjs')('domain/process-lifecycle.js');
 function between(start,end){
   const a=src.indexOf(start),b=src.indexOf(end,a+start.length);
   assert.ok(a>=0&&b>a,'Missing governed function: '+start);

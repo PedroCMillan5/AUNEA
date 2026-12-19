@@ -52,7 +52,7 @@ test('PG11 common implementation questions reuse one pure projection',()=>{
 
 test('PG11 successor version cannot mutate nested data of the reviewed historical version',()=>{
   const vm=require('node:vm');
-  const page=fs.readFileSync(path.join(root,'pages/tobe.js'),'utf8');
+  const page=require('./contract-source.cjs')('pages/tobe.js');
   const start=page.indexOf('function createNextTobeVersion(e){');
   const end=page.indexOf('// [AUNEA-FE-PG11-CONTEXT-289]',start);
   assert.ok(start>=0&&end>start,'Successor function must be present');

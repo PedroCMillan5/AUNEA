@@ -14,7 +14,7 @@ const {JSDOM}=require('jsdom');
 
 const root=path.resolve(__dirname,'..');
 const eventsSrc=fs.readFileSync(path.join(root,'pages/internal-work-events.js'),'utf8');
-const tobeSrc=fs.readFileSync(path.join(root,'pages/tobe.js'),'utf8');
+const tobeSrc=require('./contract-source.cjs')('pages/tobe.js');
 const MARK=/\/\/ \[AUNEA-FE-PG11-AUTOSAVE-530\] START[\s\S]*?\/\/ \[AUNEA-FE-PG11-AUTOSAVE-530\] END/;
 const listener=eventsSrc.match(MARK)?.[0];
 const PANEL=/\/\/ \[AUNEA-FE-PG11-PENDING-PANEL-531\] START[\s\S]*?\/\/ \[AUNEA-FE-PG11-PENDING-PANEL-531\] END/;

@@ -91,7 +91,7 @@ test('statuses written before the contract closed are migrated, not reinterprete
 });
 
 test('no surface writes an Engagement status outside the lifecycle', () => {
-  const sources = ['core/state.js', 'ui/shell.js', 'services/engine-adapter.js', 'pages/results.js'];
+  const sources = ['core/state.js', 'ui/shell.js', 'services/engine-input.js', 'services/engine-adapter.js', 'pages/results.js'];
   for (const f of sources) {
     const src = read(f);
     assert.doesNotMatch(src, /e\.status\s*=\s*'(?!.*ENGAGEMENT)/,
@@ -232,8 +232,8 @@ test('C03 invalidation hides the historical snapshot from active internal work',
 test('C03 results and calculation cannot bypass an invalidated confirmation', () => {
   const results = read('pages/results.js');
   const resultsContext = read('domain/result-context.js');
-  const engine = read('services/engine-adapter.js');
-  const lifecycle = read('domain/process-lifecycle.js');
+  const engine = require('./contract-source.cjs')('services/engine-adapter.js');
+  const lifecycle = require('./contract-source.cjs')('domain/process-lifecycle.js');
   const state = read('core/state.js');
   assert.match(results, /if\(!hasConfirmedEngagementSnapshot\(e\)\) return pageTop\(/);
   assert.match(resultsContext, /e\?\.lastEngineSnapshotVersion===snap\.version&&\(typeof engineGateOutputFresh/);
@@ -250,7 +250,7 @@ test('C03 the confirmed snapshot is a different thing from the Session Display p
     'the client-safe projection must not become the historic record');
   assert.match(engagement, /domain\/session-snapshot\.js/, 'the historic record states the distinction');
   // Confirming the AS-IS is what seals it, and the engines consume it.
-  assert.match(read('domain/process-lifecycle.js'), /sealConfirmedSnapshot\(e,/);
-  assert.match(read('services/engine-adapter.js'), /engagementOfRecord\(engagement\)/);
+  assert.match(require('./contract-source.cjs')('domain/process-lifecycle.js'), /sealConfirmedSnapshot\(e,/);
+  assert.match(require('./contract-source.cjs')('services/engine-adapter.js'), /engagementOfRecord\(engagement\)/);
 });
 // [AUNEA-UAT-ENG-LIFECYCLE-010] END

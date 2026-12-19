@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'..','domain','process.js'),'utf8');
-const lifecycle=fs.readFileSync(path.join(__dirname,'..','domain','process-lifecycle.js'),'utf8');
+const lifecycle=require('./contract-source.cjs')('domain/process-lifecycle.js');
 test('editing map options invalidates map confirmation and all downstream layers',()=>{
  assert.match(source,/details\[fid\+'__global_review'\]=\{base:source,values:selected,otherText:/);
  assert.match(source,/invalidateProcessLayersSafe\(e,'map'\)/);

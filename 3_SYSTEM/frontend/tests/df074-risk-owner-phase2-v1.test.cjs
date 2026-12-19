@@ -5,7 +5,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.join(__dirname,'..');
 const registry=JSON.parse(fs.readFileSync(path.join(root,'data/diagnostic-master.min.json'),'utf8'));
-const src=fs.readFileSync(path.join(root,'services/engine-adapter.js'),'utf8');
+const src=require('./contract-source.cjs')('services/engine-adapter.js');
 const processSource=fs.readFileSync(path.join(root,'domain/process.js'),'utf8');
 const first=src.indexOf('function questionnaireAnswersForEngine(e){'),last=src.indexOf('function buildBackendPayload(engagement){',first);
 assert.ok(first>=0&&last>first);

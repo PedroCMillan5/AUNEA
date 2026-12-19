@@ -107,7 +107,7 @@ test('PG11 global overview is a single read-only module loaded before work handl
   assert.ok(order(handlers)<order('domain/internal-ai-pilot.js'));
   assert.ok(order(global)>order('domain/internal-ai-pilot.js'));
   assert.ok(order(global)<order('boot.js'));
-  const source=fs.readFileSync(path.join(root,workspace),'utf8');
+  const source=require('./contract-source.cjs')(workspace);
   const globalSource=fs.readFileSync(path.join(root,global),'utf8');
   assert.match(source,/__AUNEA_PG11_GLOBAL_VIEW_MODULE__/);
   assert.doesNotMatch(source,/function tobeGlobalOverviewHtml\(/);

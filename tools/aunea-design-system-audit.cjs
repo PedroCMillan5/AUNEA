@@ -40,11 +40,11 @@ function rules(source,owner){
 rules(rootCss,'styles.css');rules(layoutCss,'ui-system.css');
 const modules=[],foundBy=new Map(),screenFamilies={
   'CRM / PG00': ['core/state.js','ui/shell.js','domain/company.js','domain/contact.js','domain/interaction.js','domain/opportunity.js','pages/crm-companies.js','pages/crm-contacts.js','pages/crm-interactions.js','pages/crm-opportunities.js','domain/engagement.js'],
-  'Sesión / PG01–PG09': ['pages/diagnostic-stages.js','domain/process.js','domain/risk.js','domain/economics.js','domain/process-lifecycle.js','domain/no-reask.js','ui/renderer.js','pages/session-display.js'],
+  'Sesión / PG01–PG09': ['pages/diagnostic-stages.js','domain/process.js','domain/risk.js','domain/economics.js','domain/process-supersede.js','domain/process-integrity.js','domain/process-consistency.js','domain/process-lifecycle.js','domain/process-editor-lease.js','domain/no-reask.js','ui/renderer.js','pages/session-display.js'],
   'Resultados / PG10': ['pages/results.js','pages/results-analysis.js','pages/results-official.js','domain/analysis-workbench.js','domain/internal-ai-global-quality.js','domain/result-context.js'],
-  'Trabajo interno / PG11': ['pages/tobe.js','pages/tobe-review.js','pages/tobe-flow.js','pages/tobe-global.js','pages/internal-work-events.js','domain/tobe-model.js','domain/tobe-transactions.js','domain/internal-ai-pilot.js'],
+  'Trabajo interno / PG11': ['pages/tobe-save.js','pages/tobe-pending.js','pages/tobe-controls.js','pages/tobe-guidance.js','pages/tobe-selection.js','pages/tobe-ai-apply.js','pages/tobe-checkpoint.js','pages/tobe-decisions.js','pages/tobe-coherence.js','pages/tobe-canvas.js','pages/tobe-integration.js','pages/tobe-time-review.js','pages/tobe-decision-source.js','pages/tobe-inspector.js','pages/tobe-reconcile.js','pages/tobe-context.js','pages/tobe-navigation.js','pages/tobe-assistant.js','pages/tobe.js','pages/tobe-review.js','pages/tobe-flow.js','pages/tobe-global.js','pages/internal-work-events.js','domain/tobe-model.js','domain/tobe-transactions.js','domain/internal-ai-pilot.js'],
   'Comparación / posterior': ['pages/comparison.js','pages/projects.js','domain/project.js','domain/completion.js','domain/output-review.js'],
-  'Transversal / engine': ['services/backend-client.js','services/engine-adapter.js','services/persistence.js','services/schema.js','ui/renderer.js','ui/shell.js']
+  'Transversal / engine': ['services/backend-client.js','services/engine-gate-contract.js','services/engine-gate-review.js','services/engine-input.js','services/engine-adapter.js','services/persistence.js','services/schema.js','ui/renderer.js','ui/shell.js']
 };
 function familyNames(modulePath){return Object.entries(screenFamilies).filter(([,paths])=>paths.includes(modulePath)).map(([name])=>name);}
 for(const m of manifest){

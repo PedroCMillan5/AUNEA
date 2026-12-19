@@ -1,0 +1,1306 @@
+{
+  "components": {
+    "CMP-940007": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/api.py"
+      ],
+      "purpose": "Servir la captura y el diagnóstico del estudio",
+      "operations": [
+        "OP-M-CIERRE",
+        "OP-M-RECOMENDAR"
+      ]
+    },
+    "CMP-940008": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/api_ai.py"
+      ],
+      "purpose": "Exponer las operaciones de IA interna sujetas a revisión",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940009": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/api_publication.py"
+      ],
+      "purpose": "Exponer la revisión y generación de entregables",
+      "operations": [
+        "OP-M-ENTREGA",
+        "OP-M-PROYECTO"
+      ]
+    },
+    "CMP-940010": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/api_runtime.py"
+      ],
+      "purpose": "Inicializar la aplicación HTTP y resolver el diagnóstico guardado",
+      "operations": []
+    },
+    "CMP-940002": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/capture_binding.py"
+      ],
+      "purpose": "Validar la identidad del cierre",
+      "operations": [
+        "OP-M-CIERRE",
+        "OP-M-VALIDAR"
+      ]
+    },
+    "CMP-940003": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/capture_repository.py"
+      ],
+      "purpose": "Conservar y comprobar el vínculo de captura",
+      "operations": [
+        "OP-M-CIERRE",
+        "OP-M-RECOMENDAR",
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940005": {
+      "paths": [
+        "3_SYSTEM/backend/tests/test_capture_binding.py"
+      ],
+      "purpose": "Probar versiones, sesiones y escrituras concurrentes",
+      "operations": [
+        "OP-M-VALIDAR"
+      ]
+    },
+    "CMP-940011": {
+      "paths": [
+        "3_SYSTEM/backend/tests/test_internal_ai_review_consolidation.py"
+      ],
+      "purpose": "Verificar la consolidación de la revisión por actividad",
+      "operations": []
+    },
+    "CMP-940012": {
+      "paths": [
+        "3_SYSTEM/backend/tests/test_internal_ai_review_repair.py"
+      ],
+      "purpose": "Verificar la reparación selectiva de propuestas internas",
+      "operations": []
+    },
+    "CMP-940013": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/process-consistency.js"
+      ],
+      "purpose": "Comprobar la coherencia de las capas de captura",
+      "operations": [
+        "OP-M-VALIDAR",
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940014": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/process-editor-lease.js"
+      ],
+      "purpose": "Controlar la edición concurrente del mapa",
+      "operations": [
+        "OP-M-VALIDAR",
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940015": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/process-integrity.js"
+      ],
+      "purpose": "Validar la integridad del grafo y sus ramas",
+      "operations": [
+        "OP-M-VALIDAR",
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940016": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/process-lifecycle.js"
+      ],
+      "purpose": "Invalidar y confirmar capas del proceso",
+      "operations": [
+        "OP-M-VALIDAR",
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940017": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/process-supersede.js"
+      ],
+      "purpose": "Retirar pasos y fricciones conservando trazabilidad",
+      "operations": [
+        "OP-M-VALIDAR",
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940018": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-ai-apply.js"
+      ],
+      "purpose": "Aplicar las propuestas revisadas",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940019": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-assistant.js"
+      ],
+      "purpose": "Orientar la revisión de actividades pendientes",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940020": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-canvas.js"
+      ],
+      "purpose": "Representar la disposición del mapa futuro",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940004": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-capacity.js"
+      ],
+      "purpose": "Proyectar capacidad económica informativa",
+      "operations": [
+        "OP-M-ECONOMIA",
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940021": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-checkpoint.js"
+      ],
+      "purpose": "Mostrar comprobaciones del inspector",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940022": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-coherence.js"
+      ],
+      "purpose": "Comprobar coherencia del rediseño",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940023": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-context.js"
+      ],
+      "purpose": "Proyectar la información de origen",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940024": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-controls.js"
+      ],
+      "purpose": "Construir los controles de edición de PG11",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940025": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-decision-source.js"
+      ],
+      "purpose": "Resolver la decisión vigente por actividad",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940026": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-decisions.js"
+      ],
+      "purpose": "Registrar decisiones del consultor",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940027": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-guidance.js"
+      ],
+      "purpose": "Mostrar orientación de campos del rediseño",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940028": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-inspector.js"
+      ],
+      "purpose": "Representar el inspector del paso seleccionado",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940029": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-integration.js"
+      ],
+      "purpose": "Proyectar las necesidades de integración",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940030": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-navigation.js"
+      ],
+      "purpose": "Navegar por los pasos del borrador",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940031": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-pending.js"
+      ],
+      "purpose": "Mostrar bloqueos y pendientes",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940032": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-reconcile.js"
+      ],
+      "purpose": "Reconciliar el borrador con la versión de origen",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940033": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-save.js"
+      ],
+      "purpose": "Guardar la edición del formulario TO-BE",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940034": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-selection.js"
+      ],
+      "purpose": "Resolver la selección del inspector",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940035": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-time-review.js"
+      ],
+      "purpose": "Mostrar el tiempo sujeto a revisión",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940036": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe.js"
+      ],
+      "purpose": "Componer la página de rediseño",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940001": {
+      "paths": [
+        "3_SYSTEM/frontend/services/capture-review.js"
+      ],
+      "purpose": "Registrar el cierre antes de solicitar el diagnóstico",
+      "operations": [
+        "OP-M-CIERRE",
+        "OP-M-RECOMENDAR"
+      ]
+    },
+    "CMP-940037": {
+      "paths": [
+        "3_SYSTEM/frontend/services/engine-adapter.js"
+      ],
+      "purpose": "Transportar la captura al motor y recibir el diagnóstico",
+      "operations": [
+        "OP-M-RECOMENDAR"
+      ]
+    },
+    "CMP-940038": {
+      "paths": [
+        "3_SYSTEM/frontend/services/engine-gate-contract.js"
+      ],
+      "purpose": "Comprobar el contrato y la vigencia de las cinco decisiones",
+      "operations": [
+        "OP-M-RECOMENDAR"
+      ]
+    },
+    "CMP-940039": {
+      "paths": [
+        "3_SYSTEM/frontend/services/engine-gate-review.js"
+      ],
+      "purpose": "Revisar la evidencia de las cinco decisiones",
+      "operations": [
+        "OP-M-RECOMENDAR"
+      ]
+    },
+    "CMP-940040": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/assistant-fixture.cjs"
+      ],
+      "purpose": "Preparar la sesión del asistente del rediseño",
+      "operations": []
+    },
+    "CMP-940006": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/capture-review.test.cjs"
+      ],
+      "purpose": "Probar cierre y proyección de capacidad",
+      "operations": [
+        "OP-M-VALIDAR"
+      ]
+    },
+    "CMP-940041": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/completion-fixture.cjs"
+      ],
+      "purpose": "Preparar estados de completitud y edición de sesión",
+      "operations": []
+    },
+    "CMP-940042": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/completion-model-v1.test.cjs"
+      ],
+      "purpose": "Probar el cierre y activación condicional de campos",
+      "operations": []
+    },
+    "CMP-940043": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/completion-real-schema.test.cjs"
+      ],
+      "purpose": "Verificar la completitud con el esquema real",
+      "operations": []
+    },
+    "CMP-940044": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/contract-source.cjs"
+      ],
+      "purpose": "Cargar los módulos de cada contrato para pruebas VM.",
+      "operations": []
+    },
+    "CMP-940045": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/design-consumers.test.cjs"
+      ],
+      "purpose": "Verificar consumidores de tipografía y controles comunes",
+      "operations": []
+    },
+    "CMP-940046": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/design-fixture.cjs"
+      ],
+      "purpose": "Cargar fuentes del sistema visual",
+      "operations": []
+    },
+    "CMP-940047": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/design-system-common.test.cjs"
+      ],
+      "purpose": "Verificar el contrato común de diseño",
+      "operations": []
+    },
+    "CMP-940048": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/engine-gates-review.test.cjs"
+      ],
+      "purpose": "Verificar las cinco decisiones del consultor",
+      "operations": []
+    },
+    "CMP-940049": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/engine-results-binding.test.cjs"
+      ],
+      "purpose": "Verificar la vigencia de los resultados durante el cálculo",
+      "operations": []
+    },
+    "CMP-940050": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/engineering.test.cjs"
+      ],
+      "purpose": "Detectar regresiones de propiedad, tamaño e identidad",
+      "operations": []
+    },
+    "CMP-940051": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/gate-fixture.cjs"
+      ],
+      "purpose": "Preparar los contratos de las cinco decisiones",
+      "operations": []
+    },
+    "CMP-940052": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/internal-work-fixture.cjs"
+      ],
+      "purpose": "Preparar las vistas y reglas de diagnóstico",
+      "operations": []
+    },
+    "CMP-940053": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/internal-work-handoff.test.cjs"
+      ],
+      "purpose": "Verificar el traspaso entre resultados y escenarios",
+      "operations": []
+    },
+    "CMP-940054": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/internal-work-p0.test.cjs"
+      ],
+      "purpose": "Verificar la vigencia del diagnóstico y sus consumidores",
+      "operations": []
+    },
+    "CMP-940055": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/pg10-analysis.test.cjs"
+      ],
+      "purpose": "Verificar la presentación del análisis",
+      "operations": []
+    },
+    "CMP-940056": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/pg10-baseline.test.cjs"
+      ],
+      "purpose": "Verificar la línea base AS-IS",
+      "operations": []
+    },
+    "CMP-940057": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/pg10-cost-risk.test.cjs"
+      ],
+      "purpose": "Verificar el coste y el riesgo de origen",
+      "operations": []
+    },
+    "CMP-940058": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/pg10-coverage.test.cjs"
+      ],
+      "purpose": "Verificar la cobertura por propietario",
+      "operations": []
+    },
+    "CMP-940059": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/pg10-sources.test.cjs"
+      ],
+      "purpose": "Verificar el registro sellado",
+      "operations": []
+    },
+    "CMP-940060": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/pg10-step-cards.test.cjs"
+      ],
+      "purpose": "Verificar navegación y detalle de pasos",
+      "operations": []
+    },
+    "CMP-940061": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/pg10-time.test.cjs"
+      ],
+      "purpose": "Verificar las rutas y tiempos del diagnóstico",
+      "operations": []
+    },
+    "CMP-940062": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/pg10-workspace.test.cjs"
+      ],
+      "purpose": "Verificar las acciones del espacio de diagnóstico",
+      "operations": []
+    },
+    "CMP-940063": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/runtime-fixture.cjs"
+      ],
+      "purpose": "Construir el entorno completo de sesión en JSDOM",
+      "operations": []
+    },
+    "CMP-940064": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/tobe-assistant-live.test.cjs"
+      ],
+      "purpose": "Verificar actualización del asistente sin perder el foco",
+      "operations": []
+    },
+    "CMP-940065": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/tobe-assistant.test.cjs"
+      ],
+      "purpose": "Comprobar el estado del asistente de rediseño",
+      "operations": []
+    },
+    "CMP-940066": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/uat-full-runtime-v1.test.cjs"
+      ],
+      "purpose": "Verificar el cierre de la captura completa",
+      "operations": []
+    },
+    "CMP-940067": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/uat-map-confirmation.test.cjs"
+      ],
+      "purpose": "Verificar la confirmación de las capas del mapa",
+      "operations": []
+    },
+    "CMP-940068": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/uat-map-derivatives.test.cjs"
+      ],
+      "purpose": "Verificar la procedencia de los datos derivados",
+      "operations": []
+    },
+    "CMP-940069": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/uat-results-handoff.test.cjs"
+      ],
+      "purpose": "Verificar el paso de diagnóstico a rediseño",
+      "operations": []
+    },
+    "CMP-940070": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/uat-step-editor.test.cjs"
+      ],
+      "purpose": "Verificar la edición de pasos y la navegación",
+      "operations": []
+    },
+    "CMP-940071": {
+      "paths": [
+        "tools/aunea-catalogo.cjs"
+      ],
+      "purpose": "Declarar la correspondencia funcional de AUNEA Internal",
+      "operations": []
+    },
+    "CMP-940072": {
+      "paths": [
+        "tools/aunea-funcionalidades.cjs"
+      ],
+      "purpose": "Comprobar el inventario contra el código de ejecución",
+      "operations": []
+    },
+    "CMP-940073": {
+      "paths": [
+        "tools/engineering-js.cjs"
+      ],
+      "purpose": "Enumerar definiciones y llamadas directas sin ejecutar los módulos.",
+      "operations": []
+    },
+    "CMP-940074": {
+      "paths": [
+        "tools/engineering.py"
+      ],
+      "purpose": "Medición del alcance efectivo y regresiones.",
+      "operations": []
+    },
+    "CMP-940075": {
+      "paths": [
+        "3_SYSTEM/frontend/services/engine-input.js"
+      ],
+      "purpose": "Proyectar la entrada del motor",
+      "operations": [
+        "OP-M-RECOMENDAR"
+      ]
+    },
+    "CMP-940076": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/store.py"
+      ],
+      "purpose": "Persistir estudios, resultados y trazas en SQLite",
+      "operations": [
+        "OP-M-CIERRE",
+        "OP-M-RECOMENDAR",
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940077": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/runtime.test.cjs"
+      ],
+      "purpose": "Coordinar el recorrido HTTP y la persistencia aislada",
+      "operations": []
+    },
+    "CMP-940078": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/runtime-navigation.cjs"
+      ],
+      "purpose": "Probar la navegación CRM y la sesión",
+      "operations": []
+    },
+    "CMP-940079": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/runtime-project.cjs"
+      ],
+      "purpose": "Probar la decisión y el proyecto en sesión",
+      "operations": []
+    }
+  },
+  "legacy": {
+    ".github/workflows/aunea-backend-tests.yml": 300,
+    ".github/workflows/aunea-f0-inventory.yml": 300,
+    ".github/workflows/aunea-f6-windows-edge.yml": 300,
+    ".github/workflows/aunea-frontend-tests.yml": 300,
+    ".github/workflows/aunea-pg11-live-ollama-uat.yml": 300,
+    ".github/workflows/aunea-ui-component-audit.yml": 300,
+    ".github/workflows/aunea-ui-shared-check.yml": 300,
+    ".github/workflows/aunea-v1-gate.yml": 300,
+    "3_SYSTEM/backend/Dockerfile": 300,
+    "3_SYSTEM/backend/aunea_backend/__init__.py": 300,
+    "3_SYSTEM/backend/aunea_backend/component_library.py": 300,
+    "3_SYSTEM/backend/aunea_backend/crm.py": 300,
+    "3_SYSTEM/backend/aunea_backend/deliverable_models.py": 300,
+    "3_SYSTEM/backend/aunea_backend/deliverables.py": 300,
+    "3_SYSTEM/backend/aunea_backend/design.py": 300,
+    "3_SYSTEM/backend/aunea_backend/design_economics.py": 300,
+    "3_SYSTEM/backend/aunea_backend/diagnostics.py": 300,
+    "3_SYSTEM/backend/aunea_backend/economic_overlap.py": 300,
+    "3_SYSTEM/backend/aunea_backend/engines.py": 789,
+    "3_SYSTEM/backend/aunea_backend/execution.py": 300,
+    "3_SYSTEM/backend/aunea_backend/friction_review.py": 300,
+    "3_SYSTEM/backend/aunea_backend/input_coverage.py": 389,
+    "3_SYSTEM/backend/aunea_backend/internal_ai.py": 300,
+    "3_SYSTEM/backend/aunea_backend/internal_ai_global.py": 394,
+    "3_SYSTEM/backend/aunea_backend/internal_ai_global_alternative.py": 300,
+    "3_SYSTEM/backend/aunea_backend/internal_ai_global_review.py": 429,
+    "3_SYSTEM/backend/aunea_backend/internal_ai_ollama.py": 521,
+    "3_SYSTEM/backend/aunea_backend/internal_ai_provider.py": 300,
+    "3_SYSTEM/backend/aunea_backend/internal_ai_review.py": 565,
+    "3_SYSTEM/backend/aunea_backend/internal_ai_review_basic.py": 300,
+    "3_SYSTEM/backend/aunea_backend/intervention_projection.py": 300,
+    "3_SYSTEM/backend/aunea_backend/intervention_reconciliation.py": 300,
+    "3_SYSTEM/backend/aunea_backend/main.py": 300,
+    "3_SYSTEM/backend/aunea_backend/models.py": 319,
+    "3_SYSTEM/backend/aunea_backend/orchestrator.py": 300,
+    "3_SYSTEM/backend/aunea_backend/pain_candidates.py": 300,
+    "3_SYSTEM/backend/aunea_backend/pdf_export.py": 359,
+    "3_SYSTEM/backend/aunea_backend/publication.py": 300,
+    "3_SYSTEM/backend/aunea_backend/registry.py": 300,
+    "3_SYSTEM/backend/aunea_backend/session_time.py": 528,
+    "3_SYSTEM/backend/aunea_backend/solution_models.py": 300,
+    "3_SYSTEM/backend/aunea_backend/solution_spec.py": 300,
+    "3_SYSTEM/backend/aunea_backend/studies.py": 300,
+    "3_SYSTEM/backend/aunea_backend/study_versions.py": 300,
+    "3_SYSTEM/backend/aunea_backend/system_builder.py": 300,
+    "3_SYSTEM/backend/aunea_backend/system_builder_models.py": 300,
+    "3_SYSTEM/backend/aunea_backend/tobe_optimization.py": 300,
+    "3_SYSTEM/backend/aunea_backend/uat.py": 300,
+    "3_SYSTEM/backend/aunea_backend/utils.py": 300,
+    "3_SYSTEM/backend/pyproject.toml": 300,
+    "3_SYSTEM/backend/scripts/pg11_block5_local_uat.ps1": 300,
+    "3_SYSTEM/backend/tests/pg11_live_ollama_gate.py": 320,
+    "3_SYSTEM/backend/tests/test_55_input_no_unsourced_coverage_v1.py": 300,
+    "3_SYSTEM/backend/tests/test_55_input_positive_owner_sources_v1.py": 300,
+    "3_SYSTEM/backend/tests/test_api.py": 300,
+    "3_SYSTEM/backend/tests/test_asis_analysis_without_solution_gates_v1.py": 300,
+    "3_SYSTEM/backend/tests/test_confirmed_pains_coverage_v1.py": 300,
+    "3_SYSTEM/backend/tests/test_cors_local_ports.py": 300,
+    "3_SYSTEM/backend/tests/test_coverage_joint_extras_v1.py": 300,
+    "3_SYSTEM/backend/tests/test_critical_sufficiency_v1.py": 300,
+    "3_SYSTEM/backend/tests/test_deliverables.py": 300,
+    "3_SYSTEM/backend/tests/test_design_economics.py": 300,
+    "3_SYSTEM/backend/tests/test_diagnostic_100_field_qa_contract_v1.py": 300,
+    "3_SYSTEM/backend/tests/test_diagnostic_publication_and_evidence_v1.py": 300,
+    "3_SYSTEM/backend/tests/test_e2e.py": 300,
+    "3_SYSTEM/backend/tests/test_economic_overlap.py": 300,
+    "3_SYSTEM/backend/tests/test_friction_review.py": 300,
+    "3_SYSTEM/backend/tests/test_governance_ack_is_true_v1.py": 300,
+    "3_SYSTEM/backend/tests/test_input_coverage.py": 300,
+    "3_SYSTEM/backend/tests/test_internal_ai_basic_review.py": 300,
+    "3_SYSTEM/backend/tests/test_internal_ai_global.py": 747,
+    "3_SYSTEM/backend/tests/test_internal_ai_ollama_review.py": 300,
+    "3_SYSTEM/backend/tests/test_internal_ai_pilot_review.py": 300,
+    "3_SYSTEM/backend/tests/test_internal_ai_segmented_review.py": 320,
+    "3_SYSTEM/backend/tests/test_intervention_projection_review_v1.py": 300,
+    "3_SYSTEM/backend/tests/test_intervention_reconciliation_review_v1.py": 300,
+    "3_SYSTEM/backend/tests/test_owner_graph_semantic_sufficiency_v1.py": 300,
+    "3_SYSTEM/backend/tests/test_pain_candidates.py": 300,
+    "3_SYSTEM/backend/tests/test_pain_evidence_link_integrity_v1.py": 300,
+    "3_SYSTEM/backend/tests/test_pdf_export.py": 300,
+    "3_SYSTEM/backend/tests/test_pg10_pg15_source_to_deliverables_v1.py": 300,
+    "3_SYSTEM/backend/tests/test_pg11_block5_matrix.py": 300,
+    "3_SYSTEM/backend/tests/test_pg15_draft_disclosure_v1.py": 300,
+    "3_SYSTEM/backend/tests/test_pg15_pdf_status_v1.py": 300,
+    "3_SYSTEM/backend/tests/test_reference_invoice_oracle_pg10_pg15_v1.py": 300,
+    "3_SYSTEM/backend/tests/test_regression_v101.py": 300,
+    "3_SYSTEM/backend/tests/test_risk_candidates.py": 300,
+    "3_SYSTEM/backend/tests/test_risk_capture_provenance_v1.py": 300,
+    "3_SYSTEM/backend/tests/test_session_time.py": 496,
+    "3_SYSTEM/backend/tests/test_solution_spec.py": 300,
+    "3_SYSTEM/backend/tests/test_store.py": 300,
+    "3_SYSTEM/backend/tests/test_system_builder.py": 300,
+    "3_SYSTEM/backend/tests/test_tobe_optimization.py": 300,
+    "3_SYSTEM/backend/tests/test_uat.py": 300,
+    "3_SYSTEM/frontend/boot.js": 300,
+    "3_SYSTEM/frontend/core/i18n.js": 300,
+    "3_SYSTEM/frontend/core/state.js": 825,
+    "3_SYSTEM/frontend/core/version.js": 300,
+    "3_SYSTEM/frontend/data/process-suggestion-rules.js": 300,
+    "3_SYSTEM/frontend/domain/analysis-workbench.js": 715,
+    "3_SYSTEM/frontend/domain/company.js": 300,
+    "3_SYSTEM/frontend/domain/completion.js": 300,
+    "3_SYSTEM/frontend/domain/contact.js": 300,
+    "3_SYSTEM/frontend/domain/economics.js": 637,
+    "3_SYSTEM/frontend/domain/engagement.js": 300,
+    "3_SYSTEM/frontend/domain/interaction.js": 300,
+    "3_SYSTEM/frontend/domain/internal-ai-global-quality.js": 300,
+    "3_SYSTEM/frontend/domain/internal-ai-pilot.js": 1575,
+    "3_SYSTEM/frontend/domain/no-reask.js": 660,
+    "3_SYSTEM/frontend/domain/opportunity.js": 300,
+    "3_SYSTEM/frontend/domain/output-review.js": 300,
+    "3_SYSTEM/frontend/domain/process-suggestions.js": 300,
+    "3_SYSTEM/frontend/domain/process.js": 2083,
+    "3_SYSTEM/frontend/domain/project.js": 300,
+    "3_SYSTEM/frontend/domain/result-context.js": 300,
+    "3_SYSTEM/frontend/domain/risk.js": 300,
+    "3_SYSTEM/frontend/domain/session-snapshot.js": 300,
+    "3_SYSTEM/frontend/domain/tobe-model.js": 300,
+    "3_SYSTEM/frontend/domain/tobe-transactions.js": 758,
+    "3_SYSTEM/frontend/index.html": 300,
+    "3_SYSTEM/frontend/pages/comparison.js": 534,
+    "3_SYSTEM/frontend/pages/crm-companies.js": 300,
+    "3_SYSTEM/frontend/pages/crm-contacts.js": 300,
+    "3_SYSTEM/frontend/pages/crm-interactions.js": 300,
+    "3_SYSTEM/frontend/pages/crm-opportunities.js": 300,
+    "3_SYSTEM/frontend/pages/diagnostic-stages.js": 643,
+    "3_SYSTEM/frontend/pages/internal-work-events.js": 1054,
+    "3_SYSTEM/frontend/pages/projects.js": 300,
+    "3_SYSTEM/frontend/pages/results-analysis.js": 300,
+    "3_SYSTEM/frontend/pages/results-official.js": 849,
+    "3_SYSTEM/frontend/pages/results.js": 622,
+    "3_SYSTEM/frontend/pages/session-display.js": 417,
+    "3_SYSTEM/frontend/pages/tobe-flow.js": 506,
+    "3_SYSTEM/frontend/pages/tobe-global.js": 492,
+    "3_SYSTEM/frontend/pages/tobe-review.js": 450,
+    "3_SYSTEM/frontend/scripts/qa-session90-b02-b03.cjs": 300,
+    "3_SYSTEM/frontend/services/backend-client.js": 300,
+    "3_SYSTEM/frontend/services/persistence.js": 330,
+    "3_SYSTEM/frontend/services/schema.js": 300,
+    "3_SYSTEM/frontend/services/study-sync.js": 414,
+    "3_SYSTEM/frontend/styles.css": 454,
+    "3_SYSTEM/frontend/tests/acciones-sin-red.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/admin-page.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/ai-agent-service-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/all-surfaces-walk.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/app-identity-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/asis-branch-completeness.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/asis-graph-integrity-regression-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/asis-layer-navigation-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/asis-participants-scope-regression-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/asis-scope-coherence-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/asis-workbench-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/backend-discovery-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/block-id-audit.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/capacity-branch-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/capture-integrity-p0.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/catalogo-al-dia.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/clave-estudio-aviso.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/cobertura-motores-pendiente.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/color-contrast-contract.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/companies-frozen-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/companies-ui-v2.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/coste-y-opciones.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/crm-finalized-frozen-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/crm-list-viewport-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/crm-v1.test.cjs": 319,
+    "3_SYSTEM/frontend/tests/demand-stage-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/df051-review-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/df074-risk-owner-phase2-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/diagnostic-sufficiency-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/dos-tarifas.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/dropdown-contract-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/economia-informativa.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/economic-builder-v1.test.cjs": 435,
+    "3_SYSTEM/frontend/tests/engagement-lifecycle-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/engine-adapter-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/escenarios-sin-motor.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/evidence-provenance-regression-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/f4-candidate-evidence.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/firmas-literales.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/home-frozen-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/i18n-labels-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/implementation-page.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/internal-ai-pilot-review.test.cjs": 483,
+    "3_SYSTEM/frontend/tests/lagunas-diagnostico.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/local-state-status-regression-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/mode-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/module-manifest.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/no-reask-direct-reuse-phase2-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/no-reask-v1.test.cjs": 414,
+    "3_SYSTEM/frontend/tests/output-review-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/pain-candidates-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/persistence-revalidation-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/pg01-dependencies-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/pg02-scope-ux-regression-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/pg05-unified-validation-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/pg09-final-ux.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/pg11-ai-step-apply.test.cjs": 313,
+    "3_SYSTEM/frontend/tests/pg11-browser-journey.cjs": 300,
+    "3_SYSTEM/frontend/tests/pg11-coherence.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/pg11-dom-journey.cjs": 300,
+    "3_SYSTEM/frontend/tests/pg11-future-flow.test.cjs": 588,
+    "3_SYSTEM/frontend/tests/pg11-global-overview.test.cjs": 1314,
+    "3_SYSTEM/frontend/tests/pg11-global-quality.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/pg11-guided-inline.test.cjs": 578,
+    "3_SYSTEM/frontend/tests/pg11-journey-fixture.cjs": 300,
+    "3_SYSTEM/frontend/tests/pg11-module-boundaries.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/pg11-original-oracles.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/pg11-source.cjs": 300,
+    "3_SYSTEM/frontend/tests/pg11-transactions.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/pg12-browser-acceptance.cjs": 393,
+    "3_SYSTEM/frontend/tests/pg12-overlay.test.cjs": 317,
+    "3_SYSTEM/frontend/tests/precio-misma-base.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/precio-por-hora.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/precio-razones.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/precio-y-riesgo-declarado.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/process-help-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/process-layer-v2.test.cjs": 321,
+    "3_SYSTEM/frontend/tests/process-lifecycle-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/process-suggestions-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/process-v1.test.cjs": 491,
+    "3_SYSTEM/frontend/tests/project-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/projects-page.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/puertas-primer-eslabon.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/quote-page.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/recommendation-page.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/renderer-v1.test.cjs": 410,
+    "3_SYSTEM/frontend/tests/required-mark-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/results-context.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/results-mode-content.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/results-mode-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/results-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/risk-capture-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/runtime-harness.cjs": 300,
+    "3_SYSTEM/frontend/tests/ruta-excepcion-coste.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/scenario-choice.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/schema-v11.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/sello-version.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/session-display-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/session-finalized-frozen-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/shell-reference-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/sistema-sin-puerta.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/studies-actions-gated-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/studies-list-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/style-tokens.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/system-builder-puerta.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/three-cases-end-to-end.cjs": 354,
+    "3_SYSTEM/frontend/tests/tobe-autosave.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/tobe-constraints.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/tobe-fast-path.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/tobe-human-decisions-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/tobe-orientation.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/tobe-review-readiness.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/tobe-ruta-rechazo.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/tobe-time-comparison.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/tobe-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/uat-browser-smoke.cjs": 1761,
+    "3_SYSTEM/frontend/tests/uat-crm-phase1-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/uat-economia-declarada.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/uat-endtoend-business-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/uat-study-phase2-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/ui-action-ownership.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/ui-controls-l2.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/ui-data-l3.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/ui-l4-l5-browser.cjs": 300,
+    "3_SYSTEM/frontend/tests/ui-semantic-l1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/ui-ux-master-contract.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/workbench-continuity-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/workbench-invoice-dryrun-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/uat/endtoend-cases.js": 437,
+    "3_SYSTEM/frontend/uat/visible.js": 300,
+    "3_SYSTEM/frontend/ui-system.css": 5191,
+    "3_SYSTEM/frontend/ui/process-help.js": 300,
+    "3_SYSTEM/frontend/ui/renderer.js": 932,
+    "3_SYSTEM/frontend/ui/shell.js": 347,
+    "tools/aunea-cobertura-precarga.cjs": 300,
+    "tools/aunea-cobertura.cjs": 300,
+    "tools/aunea-design-system-audit.cjs": 300,
+    "tools/aunea-diagramas.cjs": 300,
+    "tools/aunea-f0-audit.cjs": 300,
+    "tools/aunea-funciones.cjs": 300,
+    "tools/aunea-registro.cjs": 300,
+    "tools/aunea-ui-component-map.cjs": 300,
+    "tools/aunea-version.cjs": 300
+  },
+  "excluded": {
+    "3_SYSTEM/backend/.gitignore": "documentación, datos o recurso sin lógica",
+    "3_SYSTEM/backend/README.md": "documentación, datos o recurso sin lógica",
+    "3_SYSTEM/backend/data/diagnostic_input_contract_v12.json": "documentación, datos o recurso sin lógica",
+    "3_SYSTEM/backend/data/pain_rule_engine_v12.json": "documentación, datos o recurso sin lógica",
+    "3_SYSTEM/backend/data/registry-changes/2026-12-18-tarifa-por-hora.json": "documentación, datos o recurso sin lógica",
+    "3_SYSTEM/backend/data/registry_v09.json.gz.b64": "documentación, datos o recurso sin lógica",
+    "3_SYSTEM/backend/tests/fixtures/qa55_positive_owner_sources_v1.json": "documentación, datos o recurso sin lógica",
+    "3_SYSTEM/frontend/.gitignore": "documentación, datos o recurso sin lógica",
+    "3_SYSTEM/frontend/FROZEN_PAGES.json": "documentación, datos o recurso sin lógica",
+    "3_SYSTEM/frontend/README.md": "documentación, datos o recurso sin lógica",
+    "3_SYSTEM/frontend/STYLE_SYSTEM_AUDIT.md": "documentación, datos o recurso sin lógica",
+    "3_SYSTEM/frontend/assets/brand/AUNEA_SYSTEM_05_FONDO_OSCURO.png": "documentación, datos o recurso sin lógica",
+    "3_SYSTEM/frontend/assets/brand/AUNEA_SYSTEM_FONDO_OSCURO_VECTOR.svg": "documentación, datos o recurso sin lógica",
+    "3_SYSTEM/frontend/assets/brand/AUNEA_SYSTEM_ISOTIPO.svg": "documentación, datos o recurso sin lógica",
+    "3_SYSTEM/frontend/assets/brand/Logo.png": "documentación, datos o recurso sin lógica",
+    "3_SYSTEM/frontend/assets/brand/aunea-system-dark.jpg": "documentación, datos o recurso sin lógica",
+    "3_SYSTEM/frontend/data/diagnostic-master.min.json": "documentación, datos o recurso sin lógica",
+    "3_SYSTEM/frontend/data/diagnostic-master.source.json": "documentación, datos o recurso sin lógica",
+    "3_SYSTEM/frontend/module-manifest.json": "configuración declarativa y orden de carga",
+    "3_SYSTEM/frontend/package-lock.json": "documentación, datos o recurso sin lógica",
+    "3_SYSTEM/frontend/package.json": "documentación, datos o recurso sin lógica",
+    "3_SYSTEM/frontend/tests/frozen/companies-page-v1.js.snapshot": "referencia de prueba",
+    "3_SYSTEM/frontend/tests/frozen/companies-style-v1.css.snapshot": "referencia de prueba",
+    "3_SYSTEM/frontend/tests/frozen/contacts-page-v1.js.snapshot": "referencia de prueba",
+    "3_SYSTEM/frontend/tests/frozen/crm-lists-style-v1.css.snapshot": "referencia de prueba",
+    "3_SYSTEM/frontend/tests/frozen/frozen-visual-reference-sha256.json": "referencia de prueba",
+    "3_SYSTEM/frontend/tests/frozen/home-page-v1.js.snapshot": "referencia de prueba",
+    "3_SYSTEM/frontend/tests/frozen/home-style-v1.css.snapshot": "referencia de prueba",
+    "3_SYSTEM/frontend/tests/frozen/interactions-page-v1.js.snapshot": "referencia de prueba",
+    "3_SYSTEM/frontend/tests/frozen/opportunities-page-v1.js.snapshot": "referencia de prueba",
+    "3_SYSTEM/frontend/tests/frozen/session-s01-v1.js.snapshot": "referencia de prueba",
+    "3_SYSTEM/frontend/tests/frozen/session-s02-v1.js.snapshot": "referencia de prueba",
+    "3_SYSTEM/frontend/tests/frozen/session-s08-v1.css.snapshot": "referencia de prueba",
+    "3_SYSTEM/frontend/tests/frozen/studies-page-v1.js.snapshot": "referencia de prueba",
+    "3_SYSTEM/frontend/tests/frozen/studies-style-v1.css.snapshot": "referencia de prueba",
+    "3_SYSTEM/frontend/uat/cases/email-orders.json": "documentación, datos o recurso sin lógica",
+    "3_SYSTEM/frontend/uat/cases/invoices.json": "documentación, datos o recurso sin lógica",
+    "3_SYSTEM/frontend/uat/cases/unified-requests.json": "documentación, datos o recurso sin lógica"
+  },
+  "identities": {
+    "FN-940001": "capture_digests",
+    "FN-940002": "active_binding",
+    "FN-940003": "bind_capture",
+    "FN-940004": "require_current_capture",
+    "FN-940005": "register_capture",
+    "FN-940006": "check_capture",
+    "FN-940007": "register_capture_review",
+    "FN-940008": "check_input",
+    "FN-940009": "require_design_source",
+    "FN-940010": "check_design_source",
+    "FN-940011": "registerCaptureReview",
+    "FN-940012": "tobeCapacityHtml",
+    "FN-940013": "syncConfirmedCapture",
+    "FN-940014": "case",
+    "FN-940015": "test_closure_and_review",
+    "FN-940016": "test_tampering_is_rejected_before_engines",
+    "FN-940017": "test_pg11_uses_exact_diagnostic_and_invalidates_on_reseal",
+    "FN-940018": "test_single_writer_and_concurrent_reviews",
+    "FN-940019": "capacityReview",
+    "FN-940020": "closureReview",
+    "FN-940021": "record",
+    "FN-940022": "audit_runs",
+    "FN-940023": "compare",
+    "FN-940024": "implementation_cost",
+    "FN-940025": "design_economics",
+    "FN-940026": "latest_diagnostic",
+    "FN-940027": "diagnose_saved",
+    "FN-940028": "diagnose",
+    "FN-940029": "reconcile_interventions",
+    "FN-940030": "review_interventions",
+    "FN-940031": "asis_analysis",
+    "FN-940032": "diagnostic_coverage",
+    "FN-940033": "diagnostic_risk_candidates",
+    "FN-940034": "diagnostic_pain_candidates",
+    "FN-940035": "get_engagement",
+    "FN-940036": "save_engagement",
+    "FN-940037": "read_copy",
+    "FN-940038": "save_copy",
+    "FN-940039": "run_uat",
+    "FN-940040": "diagnostic_time_reconciliation",
+    "FN-940041": "diagnostic_time_projection",
+    "FN-940042": "registry_status",
+    "FN-940043": "health",
+    "FN-940044": "internal_ai_tobe_global",
+    "FN-940045": "internal_ai_tobe_global_plan",
+    "FN-940046": "internal_ai_tobe_review_basic",
+    "FN-940047": "internal_ai_tobe_review",
+    "FN-940048": "internal_ai_tobe_step",
+    "FN-940049": "tobe_activity_alternatives",
+    "FN-940050": "tobe_alternatives_status",
+    "FN-940051": "internal_ai_tobe_draft",
+    "FN-940052": "get_internal_ai_status",
+    "FN-940053": "generate_system_build_package",
+    "FN-940054": "generate_system_build_plan",
+    "FN-940055": "implement",
+    "FN-940056": "generate_saved_solution_specification",
+    "FN-940057": "generate_solution_specification",
+    "FN-940058": "generate_saved_deliverables_pdf",
+    "FN-940059": "generate_deliverables_pdf",
+    "FN-940060": "generate_saved_deliverables",
+    "FN-940061": "generate_deliverables",
+    "FN-940062": "verify_review",
+    "FN-940063": "approve_review",
+    "FN-940064": "_review_result",
+    "FN-940065": "saved_diagnostic",
+    "FN-940066": "saveTobeFromDom",
+    "FN-940067": "tobePendingAction",
+    "FN-940068": "tobeBlockersMarkup",
+    "FN-940069": "tobeArtifactField",
+    "FN-940070": "tobeCatalogField",
+    "FN-940071": "tobeGroupRequirement",
+    "FN-940072": "tobeRequiredMark",
+    "FN-940073": "tobeFieldRequired",
+    "FN-940074": "tobeArtifactDisplay",
+    "FN-940075": "tobeArtifactValues",
+    "FN-940076": "tobeField",
+    "FN-940077": "tobeFieldHelp",
+    "FN-940078": "tobeMeaningfulRationale",
+    "FN-940079": "tobeTransformationRationaleLabel",
+    "FN-940080": "tobeSelectedItem",
+    "FN-940081": "tobeApplyAiReviewedFields",
+    "FN-940082": "tobeKeepAiReviewedField",
+    "FN-940083": "tobeAiAdviceHtml",
+    "FN-940084": "tobeHumanReviewHtml",
+    "FN-940085": "tobeAiAcceptanceIssue",
+    "FN-940086": "tobeHumanReviewRecord",
+    "FN-940087": "tobeCandidateFingerprint",
+    "FN-940088": "tobeCoherencePanel",
+    "FN-940089": "tobeActivityDecisionRecorded",
+    "FN-940090": "tobeCoherenceFindings",
+    "FN-940091": "tobeSourceDataExplanation",
+    "FN-940092": "tobeCanvasHtml",
+    "FN-940093": "tobeIntegrationProjection",
+    "FN-940094": "refreshTobeTimeReview",
+    "FN-940095": "tobeFutureTimeReviewHtml",
+    "FN-940096": "tobeTimeSummary",
+    "FN-940097": "tobeCurrentChoice",
+    "FN-940098": "tobeDecisionSourceSummaryHtml",
+    "FN-940099": "tobeInspectorHtml",
+    "FN-940100": "createNextTobeVersion",
+    "FN-940101": "tobeReconcileSource",
+    "FN-940102": "tobeContextOverviewHtml",
+    "FN-940103": "tobeContextProcessOwnerLabel",
+    "FN-940104": "tobeGuidedNavHtml",
+    "FN-940105": "tobeAssistantHtml",
+    "FN-940106": "tobeAssistantActivityState",
+    "FN-940107": "tobeAssistantLive",
+    "FN-940108": "tobePage",
+    "FN-940109": "allProcessLayersConfirmed",
+    "FN-940110": "processLayerKey",
+    "FN-940111": "processLayerConfirmations",
+    "FN-940112": "supersedeFriction",
+    "FN-940113": "supersedeStep",
+    "FN-940114": "captureIntegrityIssues",
+    "FN-940115": "processLayerIntegrityIssues",
+    "FN-940116": "asisExceptionCostIssue",
+    "FN-940117": "asisExceptionCostDeclared",
+    "FN-940118": "asisStepDeclaresFailureCost",
+    "FN-940119": "asisBranchingStep",
+    "FN-940120": "preCloseConsistencyReview",
+    "FN-940121": "scopeReviewAcknowledged",
+    "FN-940122": "processScopeReviewSignals",
+    "FN-940123": "processScopeReviewFingerprint",
+    "FN-940124": "scopeReviewTokens",
+    "FN-940125": "processParticipantsScopeReview",
+    "FN-940126": "processParticipantsFinalConfirmation",
+    "FN-940127": "consistencyValueSignature",
+    "FN-940128": "confirmClosingAsIs",
+    "FN-940129": "invalidateAsIsClosure",
+    "FN-940130": "confirmAsIs",
+    "FN-940131": "confirmProcessLayer",
+    "FN-940132": "invalidateProcessLayers",
+    "FN-940133": "closeProcessEditorWindow",
+    "FN-940134": "openProcessEditorWindow",
+    "FN-940135": "startProcessEditorLeaseMonitor",
+    "FN-940136": "startProcessEditorLease",
+    "FN-940137": "releaseProcessEditorLease",
+    "FN-940138": "applyAsisConsoleEditLock",
+    "FN-940139": "asisConsoleLockNotice",
+    "FN-940140": "guardAsisMutation",
+    "FN-940141": "isAsisConsoleLocked",
+    "FN-940142": "processEditorToken",
+    "FN-940143": "writeProcessEditorLease",
+    "FN-940144": "readProcessEditorLease",
+    "FN-940145": "engineGateOutputFresh",
+    "FN-940146": "engineGateFingerprint",
+    "FN-940147": "gateBool",
+    "FN-940148": "gateResolved",
+    "FN-940149": "engineGates",
+    "FN-940150": "openEngineGateReview",
+    "FN-940151": "engineGateCard",
+    "FN-940152": "unresolvedEngineGates",
+    "FN-940153": "engineGateDecisionConfirmed",
+    "FN-940154": "inferGateSuggestion",
+    "FN-940155": "engineGateReviewEvidence",
+    "FN-940156": "runDiagnosis",
+    "FN-940157": "buildBackendPayload",
+    "FN-940158": "questionnaireAnswersForEngine",
+    "FN-940159": "handleCoveragePreflight",
+    "FN-940160": "coverageItemLabel",
+    "FN-940161": "diagnosticCoveragePreflight",
+    "FN-940162": "fetchRiskCandidates",
+    "FN-940163": "buildRiskCandidatePayload",
+    "FN-940164": "fetchPainCandidates",
+    "FN-940165": "buildPainCandidatePayload",
+    "FN-940166": "normalizeRiskInputs",
+    "FN-940167": "normalizeEconomicInputs",
+    "FN-940168": "evidenceTypeBackend",
+    "FN-940169": "walk",
+    "FN-940170": "physical",
+    "FN-940171": "python_defs",
+    "FN-940172": "measure",
+    "FN-940173": "identify",
+    "FN-940174": "scan",
+    "FN-940175": "main",
+    "FN-940176": "guard",
+    "FN-940177": "boundaries",
+    "FN-940178": "verifyNavigation",
+    "FN-940179": "verifyProject",
+    "FN-940180": "links"
+  },
+  "retired": [],
+  "links": [
+    [
+      "FN-940128",
+      "FN-940013",
+      "call"
+    ],
+    [
+      "FN-940013",
+      "FN-940011",
+      "call"
+    ],
+    [
+      "FN-940013",
+      "FN-940157",
+      "call"
+    ],
+    [
+      "FN-940156",
+      "FN-940161",
+      "call"
+    ],
+    [
+      "FN-940156",
+      "FN-940157",
+      "call"
+    ],
+    [
+      "FN-940161",
+      "FN-940011",
+      "call"
+    ],
+    [
+      "FN-940011",
+      "FN-940157",
+      "call"
+    ],
+    [
+      "FN-940011",
+      "FN-940152",
+      "call"
+    ],
+    [
+      "FN-940011",
+      "FN-940007",
+      "POST"
+    ],
+    [
+      "FN-940007",
+      "FN-940005",
+      "store"
+    ],
+    [
+      "FN-940005",
+      "FN-940003",
+      "bindings"
+    ],
+    [
+      "FN-940003",
+      "FN-940001",
+      "call"
+    ],
+    [
+      "FN-940003",
+      "FN-940002",
+      "call"
+    ],
+    [
+      "FN-940108",
+      "FN-940012",
+      "call"
+    ],
+    [
+      "FN-940010",
+      "FN-940009",
+      "bindings"
+    ],
+    [
+      "FN-940009",
+      "FN-940004",
+      "call"
+    ],
+    [
+      "FN-940004",
+      "FN-940002",
+      "call"
+    ],
+    [
+      "FN-940006",
+      "FN-940008",
+      "bindings"
+    ],
+    [
+      "FN-940008",
+      "FN-940001",
+      "call"
+    ]
+  ],
+  "route": "/v1/diagnostic/closures",
+  "traces": {
+    "OP-M-CIERRE": {
+      "roots": [
+        "FN-940128"
+      ],
+      "required": [
+        "FN-940013",
+        "FN-940011",
+        "FN-940007",
+        "FN-940005",
+        "FN-940003",
+        "FN-940001"
+      ],
+      "evidence": [
+        "FN-940015",
+        "FN-940018",
+        "FN-940020"
+      ]
+    },
+    "OP-M-RECOMENDAR": {
+      "roots": [
+        "FN-940156"
+      ],
+      "required": [
+        "FN-940161",
+        "FN-940011",
+        "FN-940157",
+        "FN-940007",
+        "FN-940003"
+      ],
+      "evidence": [
+        "FN-940015",
+        "FN-940016",
+        "FN-940018"
+      ]
+    },
+    "OP-M-TOBE": {
+      "roots": [
+        "FN-940108",
+        "FN-940010"
+      ],
+      "required": [
+        "FN-940012",
+        "FN-940009",
+        "FN-940004"
+      ],
+      "evidence": [
+        "FN-940017",
+        "FN-940019"
+      ]
+    }
+  }
+}

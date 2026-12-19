@@ -9,7 +9,7 @@ const root=path.join(__dirname,'..');
 const persistCode=fs.readFileSync(path.join(root,'services/persistence.js'),'utf8');
 const processV1Code=fs.readFileSync(path.join(root,'domain/process.js'),'utf8');
 const economicsCode=fs.readFileSync(path.join(root,'domain/economics.js'),'utf8');
-const engineAdapterCode=fs.readFileSync(path.join(root,'services/engine-adapter.js'),'utf8');
+const engineAdapterCode=require('./contract-source.cjs')('services/engine-adapter.js');
 
 function makeCtx(){
   const ctx={

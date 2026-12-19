@@ -66,7 +66,7 @@ function contrato(){
 
 // ---------- 4. capacidades del motor sin puerta en la interfaz ----------
 function sinPuerta(){
-  const api=leer(be+'/aunea_backend/api.py');
+  const api=['api_ai.py','api.py','api_publication.py'].map(file=>leer(be+'/aunea_backend/'+file)).join('\n');
   const rutas=[...api.matchAll(/@app\.(get|post|put|delete)\("([^"]+)"/g)].map(x=>({metodo:x[1].toUpperCase(),ruta:x[2]}));
   const js=[];
   for(const dir of ['domain','core','pages','ui','services']){

@@ -12,7 +12,7 @@ test('PG02 is not subordinated to future AS-IS map comparison, including when th
  assert.match(stage,/stage\.Stage_ID==='S02'\?engagementBusinessAreaBlock\(e\)/,'the normal scope owner stays intact');
 });
 test('map-layer confirmation and PG09 retain downstream consistency checks',()=>{
- const life=fs.readFileSync(path.join(root,'domain/process-lifecycle.js'),'utf8');
+ const life=require('./contract-source.cjs')('domain/process-lifecycle.js');
  assert.match(life,/if\(key==='map'\)\{\s*const signals=processScopeReviewSignals\(e\)/);
  assert.match(life,/const scopeSignals=processScopeReviewSignals\(e\)/);
  assert.match(life,/const participantGap=processParticipantsScopeReview\(e\)/);

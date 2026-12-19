@@ -7,7 +7,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
 const root=path.join(__dirname,'..');
-const code=fs.readFileSync(path.join(root,'domain/process-lifecycle.js'),'utf8');
+const code=require('./contract-source.cjs')('domain/process-lifecycle.js');
 // Confirming the AS-IS closes PG09, and closing PG09 seals the confirmed snapshot.
 const engagementCode=fs.readFileSync(path.join(root,'domain/engagement.js'),'utf8');
 const indexHtml=fs.readFileSync(path.join(root,'index.html'),'utf8');

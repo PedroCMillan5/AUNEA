@@ -3,7 +3,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const results=read('pages/results.js'),model=read('domain/tobe-model.js'),
-  transactions=read('domain/tobe-transactions.js'),view=read('pages/tobe.js'),
+  transactions=read('domain/tobe-transactions.js'),view=require('./contract-source.cjs')('pages/tobe.js'),
   futureFlow=read('pages/tobe-flow.js'),review=read('pages/tobe-review.js');
 const manifest=JSON.parse(read('module-manifest.json')),html=read('index.html');
 

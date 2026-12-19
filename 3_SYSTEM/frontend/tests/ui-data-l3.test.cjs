@@ -63,7 +63,7 @@ test('PG11 statuses keep page-owned meaning with one shared renderer and no infe
  assert.equal(a.auneaUiStatusLabel('Pendiente <IA>','tobe-selected-status'),
   '<span class="tobe-selected-status">Pendiente &lt;IA&gt;</span>');
  assert.throws(()=>a.auneaUiStatusLabel('Aprobado','approved-by-color'),/Unsupported/);
- const pg11=read('pages/tobe.js');
+ const pg11=require('./contract-source.cjs')('pages/tobe.js');
  assert.ok((pg11.match(/auneaUiStatusLabel\(/g)||[]).length>=3);
  assert.doesNotMatch(data,/function statusClass\(|setStatus\(|saveState\(/);
 });
@@ -106,7 +106,7 @@ test('inspector/diagram share accessible region semantics without duplicating en
  assert.match(diagram,/<\/div>$/);
  assert.throws(()=>a.auneaUiRegionStart('unknown',{ariaLabel:'x'}),/Unsupported/);
  assert.throws(()=>a.auneaUiRegionStart('diagram',{}),/requires an accessible label/);
- const pg11=read('pages/tobe.js'),pg12=read('pages/comparison.js');
+ const pg11=require('./contract-source.cjs')('pages/tobe.js'),pg12=read('pages/comparison.js');
  assert.ok((pg11.match(/auneaUiRegionStart\('diagram'/g)||[]).length>=1);
  assert.ok((pg11.match(/auneaUiRegionStart\('inspector'/g)||[]).length>=1);
  assert.ok((pg12.match(/auneaUiRegionStart\('diagram'/g)||[]).length>=1);

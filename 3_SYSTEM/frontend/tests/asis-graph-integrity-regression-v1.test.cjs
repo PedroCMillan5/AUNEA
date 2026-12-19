@@ -12,7 +12,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 const root=path.join(__dirname,'..');
 const processSrc=fs.readFileSync(path.join(root,'domain/process.js'),'utf8');
-const lifecycleSrc=fs.readFileSync(path.join(root,'domain/process-lifecycle.js'),'utf8');
+const lifecycleSrc=require('./contract-source.cjs')('domain/process-lifecycle.js');
 function extract(source,start,end){
   const i=source.indexOf(start),j=source.indexOf(end,i+start.length);
   assert.ok(i>=0&&j>i,'missing function extraction marker: '+start);

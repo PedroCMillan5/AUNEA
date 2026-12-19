@@ -8,7 +8,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
-const src=fs.readFileSync(path.join(__dirname,'../services/engine-adapter.js'),'utf8');
+const src=require('./contract-source.cjs')('services/engine-adapter.js');
 function extract(a,b){
   const i=src.indexOf(a),j=src.indexOf(b,i+a.length);
   assert.ok(i>=0&&j>i,a+' not found');

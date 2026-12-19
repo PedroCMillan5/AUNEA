@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.join(__dirname,'..');
 const p=fs.readFileSync(path.join(root,'domain/process.js'),'utf8');
-const a=fs.readFileSync(path.join(root,'services/engine-adapter.js'),'utf8');
+const a=require('./contract-source.cjs')('services/engine-adapter.js');
 
 test('pain candidates are review-only in the friction layer',()=>{
   assert.ok(p.includes('Revisar posibles fricciones'));
