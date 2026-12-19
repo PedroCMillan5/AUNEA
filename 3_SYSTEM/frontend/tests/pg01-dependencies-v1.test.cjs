@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const root=path.join(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
-const modules=['domain/no-reask.js','domain/engagement.js','services/engine-input.js','services/engine-adapter.js','pages/diagnostic-stages.js'];
+const modules=[...require('./contract-source.cjs').groups['domain/no-reask.js'],'domain/engagement.js','services/engine-input.js','services/engine-adapter.js','pages/diagnostic-stages.js'];
 function fixture(){
   const company={id:'CO',name:'Levante Instalaciones Técnicas',sector:'F',employeeCount:45,country:'ES'};
   const contact={id:'CT',companyId:'CO',firstName:'Marcos',lastName:'Soto',role:'Otro',email:'marcos.qa@example.invalid',phone:'',status:'Activo'};

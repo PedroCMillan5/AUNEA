@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
-const code=fs.readFileSync(path.join(__dirname,'..','domain/no-reask.js'),'utf8');
+const code=require('./contract-source.cjs')('domain/no-reask.js');
 const company={id:'c1',name:'ACME',sector:'D25',country:'España'};
 const eng={companyId:'c1',contactIds:['p1'],answers:{DF011:'Proceso'},answerDetails:{},processSteps:[{id:'s1',status:'ACTIVE',step_name:'Alta',actor:'A1',tool:'T1',active_time:10,rework_time:2,occurrences_per_case:1,communication_channels:['CH1'],inputs:['AR1'],outputs:['AR2']},{id:'s2',status:'ACTIVE',step_name:'Aprobación',step_type:'ST05',actor:'A2',tool:'T2',wait_time:60,decision_criteria:['DC1'],communication_channels:['CH2']}],frictions:[{id:'f1',status:'ACTIVE',friction_type:'P07',evidence_type:'EV02'}],risks:[],economicInputs:[],confirmedAsIs:false};
 const opts={REF_COUNTRY_ISO3166:[{value:'ES',label:'España'}],REF_DOMAIN:[{value:'D25',label:'Professional Services Delivery'}],OS_COMM_CHANNEL:[{value:'CH1',label:'Email'},{value:'CH2',label:'Teams'},{value:'CH3',label:'Portal'}],OS_REVERSIBILITY:[{value:'REVERSIBLE',label:'Fácilmente reversible'},{value:'PARTIAL',label:'Reversible con coste / intervención'},{value:'HARD',label:'Difícil de revertir'},{value:'IRREVERSIBLE',label:'Prácticamente irreversible'}],OS_TOOL_CATEGORY:[],OS_ACTOR_ROLE:[],OS_ARTIFACT_TYPE:[],OS_FRICTION_TYPE:[{value:'P07',label:'Cuello'}]};
@@ -110,7 +110,7 @@ test('human provenance is unobtrusive while technical Reuse_From/Reask_Policy is
 });
 
 test('write-through exists once, driven by the schema, with no hardcoded field list',()=>{
-  const src=fs.readFileSync(path.join(__dirname,'..','domain/no-reask.js'),'utf8');
+  const src=require('./contract-source.cjs')('domain/no-reask.js');
   // A hardcoded setAnswer wrapper used to own this for DF001/DF002/DF005. Two mechanisms writing the
   // same record is the divergence DEC-050 exists to prevent, so the mapping comes from Write_Target.
   assert.doesNotMatch(src,/if\(fid==='DF002'&&c\)c\.sector=value/,'the hardcoded company write-through must stay retired');

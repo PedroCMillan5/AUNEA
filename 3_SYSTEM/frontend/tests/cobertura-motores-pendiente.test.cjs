@@ -13,8 +13,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 
-const fuente=fs.readFileSync(
-  path.join(__dirname,'../domain/analysis-workbench.js'),'utf8');
+const fuente=require('./contract-source.cjs')('domain/analysis-workbench.js');
 const inicio=fuente.indexOf('function asisCoverageHtml(');
 const fin=fuente.indexOf('\nfunction ',inicio+10);
 assert.ok(inicio>=0&&fin>inicio,'no se localiza asisCoverageHtml');

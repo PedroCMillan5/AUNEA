@@ -17,7 +17,7 @@ const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const stateJs = fs.readFileSync(path.join(root, 'core/state.js'), 'utf8');
 const diagJs = fs.readFileSync(path.join(root, 'pages/diagnostic-stages.js'), 'utf8');
-const noReaskJs = fs.readFileSync(path.join(root, 'domain/no-reask.js'), 'utf8');
+const noReaskJs = require('./contract-source.cjs')('domain/no-reask.js');
 const diagnosticSchema = JSON.parse(fs.readFileSync(path.join(root, 'data/diagnostic-master.min.json'), 'utf8'));
 
 test('the System line palette from UI Spec §11 is declared as tokens', () => {

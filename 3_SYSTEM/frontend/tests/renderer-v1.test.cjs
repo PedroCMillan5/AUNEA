@@ -180,7 +180,7 @@ test('S03 seasonality detail appears only for material seasonality choices',()=>
 
 test('S08 yellow context box renders real prior and current selections, never a decorative label',()=>{
   const renderer=fs.readFileSync(path.join(root,'ui/renderer.js'),'utf8');
-  const noReask=fs.readFileSync(path.join(root,'domain/no-reask.js'),'utf8');
+  const noReask=require('./contract-source.cjs')('domain/no-reask.js');
   assert.match(noReask,/S08_DUPLICATION_WHY/);
   assert.match(noReask,/Aunque en Contexto ya identificamos restricciones generales/);
   assert.match(noReask,/s08-duplication-why/);

@@ -14,7 +14,7 @@ const resultsContext=fs.readFileSync(path.join(root,'domain/result-context.js'),
 // siempre, asi que ED12 declaraba «Trabajo declarado: 0 h/año» sin tener horas). Se carga la
 // regla real en vez de un doble escrito a mano. 2026-12-14.
 const economicsContext=require('node:vm').createContext({console});
-require('node:vm').runInContext(fs.readFileSync(path.join(root,'domain/economics.js'),'utf8'),economicsContext);
+require('node:vm').runInContext(require('./contract-source.cjs')('domain/economics.js'),economicsContext);
 const realEconomicDriverUi=require('node:vm').runInContext('economicDriverUi',economicsContext);
 assert.equal(typeof realEconomicDriverUi,'function','PG10 test must load the real economic driver shape');
 const comparison=fs.readFileSync(path.join(root,'pages/comparison.js'),'utf8');

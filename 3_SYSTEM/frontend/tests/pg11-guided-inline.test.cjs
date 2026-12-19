@@ -394,7 +394,7 @@ test('PG11 step evidence never presents superseded risks as current',()=>{
  assert.doesNotMatch(html,/Fricción archivada|Riesgo descartado/);
 });
 test('PG11 identifies individual coherence separately from section 02 global analysis',()=>{
- const pilot=fs.readFileSync(path.resolve(__dirname,'../domain/internal-ai-pilot.js'),'utf8');
+ const pilot=require('./contract-source.cjs')('domain/internal-ai-pilot.js');
  assert.match(pilot,/actividades analizadas por IA/);
  assert.match(pilot,/Propuestas IA analizadas y guardadas\. La cobertura no acredita viabilidad ni aprobación del consultor/);
  assert.match(src,/Sólo consulta hasta completar las actividades y comprobar coherencia/);

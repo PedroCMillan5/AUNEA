@@ -12,7 +12,7 @@ const productionBlock=id=>rendererSource.match(new RegExp('// \\['+id+'\\] START
 const sharedUi=productionAttr+'\n'+productionBlock('AUNEA-FE-GLOBAL-DISCLOSURE-450')+
   '\n'+productionBlock('AUNEA-FE-UI-DATA-L3-481');
 if(!sharedUi)throw Error('Missing production shared disclosure renderer');
-const ai=fs.readFileSync(path.join(__dirname,'../domain/internal-ai-pilot.js'),'utf8');
+const ai=require('./contract-source.cjs')('domain/internal-ai-pilot.js');
 const css=fs.readFileSync(path.join(__dirname,'../ui-system.css'),'utf8');
 const baseCss=fs.readFileSync(path.join(__dirname,'../styles.css'),'utf8');
 // Test-only stubs for the shared PG11 IA execution controller.
@@ -379,7 +379,7 @@ test('stale global response cannot appear as current after AS-IS change',()=>{
 });
 
 test('global IA uses the existing local endpoint and durably saves only DRAFT suggestions',async()=>{
-  const aiBlock=ai.match(/\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] START[\s\S]*?\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] END/)?.[0];
+  const aiBlock=ai.match(/\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] START[\s\S]*?\/\/ \[AUNEA-FE-INTERNAL-AI-PILOT-GLOBAL-815\] END/)?.[0];
   assert.ok(aiBlock,'Missing existing global IA engine');
   const p={status:'DRAFT',version:2,sourceSnapshotVersion:3,items:[{sourceStepId:'S1',futureActor:'Consultor'}]};
   const e={id:'E1',confirmedAsIs:true,tobeProposals:[p]};
@@ -445,7 +445,7 @@ test('global IA uses the existing local endpoint and durably saves only DRAFT su
 });
 
 test('global orchestration persists five sources, reasons for discard and a validated alternative',async()=>{
- const aiBlock=ai.match(/\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] START[\s\S]*?\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] END/)?.[0];
+ const aiBlock=ai.match(/\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] START[\s\S]*?\/\/ \[AUNEA-FE-INTERNAL-AI-PILOT-GLOBAL-815\] END/)?.[0];
  assert.ok(aiBlock);
  const p={status:'DRAFT',version:2,sourceSnapshotVersion:3,items:[]},
    e={id:'E1',confirmedAsIs:true,tobeProposals:[p]};
@@ -512,7 +512,7 @@ test('global orchestration persists five sources, reasons for discard and a vali
 });
 
 test('a second source failure preserves the first new recommendation as an explicitly partial draft',async()=>{
- const aiBlock=ai.match(/\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] START[\s\S]*?\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] END/)?.[0];
+ const aiBlock=ai.match(/\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] START[\s\S]*?\/\/ \[AUNEA-FE-INTERNAL-AI-PILOT-GLOBAL-815\] END/)?.[0];
  const previous={result:{summary:'TEXTO ANTIGUO NO VIGENTE'}};
  const p={status:'DRAFT',version:2,sourceSnapshotVersion:3,items:[],aiGlobal:previous},
    e={id:'E1',confirmedAsIs:true,tobeProposals:[p]};
@@ -577,7 +577,7 @@ test('a second source failure preserves the first new recommendation as an expli
 });
 
 test('global reanalysis clears and persists the previous brief even if the new request fails',async()=>{
-  const aiBlock=ai.match(/\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] START[\s\S]*?\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] END/)?.[0];
+  const aiBlock=ai.match(/\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] START[\s\S]*?\/\/ \[AUNEA-FE-INTERNAL-AI-PILOT-GLOBAL-815\] END/)?.[0];
   const previous={result:{summary:'Análisis anterior validado como borrador'}};
   const p={status:'DRAFT',version:2,sourceSnapshotVersion:3,items:[],aiGlobal:previous};
   const e={id:'E1',confirmedAsIs:true,tobeProposals:[p]};
@@ -617,7 +617,7 @@ test('global reanalysis clears and persists the previous brief even if the new r
 
 
 test('API preflight hides old cards without deleting saved work when the backend rejects the plan',async()=>{
- const aiBlock=ai.match(/\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] START[\s\S]*?\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] END/)?.[0];
+ const aiBlock=ai.match(/\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] START[\s\S]*?\/\/ \[AUNEA-FE-INTERNAL-AI-PILOT-GLOBAL-815\] END/)?.[0];
  assert.ok(aiBlock);
  const oldBrief={tobeVersion:2,sourceSnapshotVersion:3,diagnosticInputHash:'HASH',
    result:{status:'DRAFT',engagement_id:'E1',snapshot_version:3,
@@ -671,7 +671,7 @@ test('API preflight hides old cards without deleting saved work when the backend
 });
 
 test('outdated backend without scoped-global capability explains HTTP 404 before any reset',async()=>{
- const aiBlock=ai.match(/\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] START[\s\S]*?\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] END/)?.[0];
+ const aiBlock=ai.match(/\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] START[\s\S]*?\/\/ \[AUNEA-FE-INTERNAL-AI-PILOT-GLOBAL-815\] END/)?.[0];
  const previous={result:{summary:'Propuesta válida guardada del análisis anterior.'}},
    p={status:'DRAFT',version:2,sourceSnapshotVersion:3,items:[],aiGlobal:previous},
    e={id:'E1',confirmedAsIs:true,tobeProposals:[p]};
@@ -706,7 +706,7 @@ test('outdated backend without scoped-global capability explains HTTP 404 before
 
 
 test('one source yields more than two outcomes over consecutive small batches',async()=>{
-  const aiBlock=ai.match(/\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] START[\s\S]*?\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] END/)?.[0];
+  const aiBlock=ai.match(/\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] START[\s\S]*?\/\/ \[AUNEA-FE-INTERNAL-AI-PILOT-GLOBAL-815\] END/)?.[0];
   const p={status:'DRAFT',version:2,sourceSnapshotVersion:3,items:[]},
     e={id:'E1',confirmedAsIs:true,tobeProposals:[p]},bodies=[];
   const actions=[
@@ -760,7 +760,7 @@ test('one source yields more than two outcomes over consecutive small batches',a
 });
 
 test('same action merges source references; distinct interventions remain separate',()=>{
-  const aiBlock=ai.match(/\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] START[\s\S]*?\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] END/)?.[0];
+  const aiBlock=ai.match(/\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] START[\s\S]*?\/\/ \[AUNEA-FE-INTERNAL-AI-PILOT-GLOBAL-815\] END/)?.[0];
   const env={__auneaAiWorking:new Set()};vm.createContext(env);vm.runInContext(aiHarnessPrelude+aiBlock,env);
   const actions=[],one={objective:'Evitar capturas duplicadas',
     how:'Reutilizar automáticamente los datos validados de recepción en el registro ERP.',
@@ -1056,7 +1056,7 @@ test('linking global analysis never changes source activities or TO-BE fields',(
 
 
 test('PG11 resumes only the missing part of one source after an Ollama 503, preserving all prior batches',async()=>{
-  const aiBlock=ai.match(/\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] START[\s\S]*?\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] END/)?.[0];
+  const aiBlock=ai.match(/\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] START[\s\S]*?\/\/ \[AUNEA-FE-INTERNAL-AI-PILOT-GLOBAL-815\] END/)?.[0];
   const p={status:'DRAFT',version:2,sourceSnapshotVersion:3,items:[]},
     e={id:'E1',confirmedAsIs:true,tobeProposals:[p]};
   const actions=['Registrar los datos recibidos con validación humana.',
@@ -1121,7 +1121,7 @@ test('PG11 resumes only the missing part of one source after an Ollama 503, pres
 });
 
 test('PG11 failed full reset restores the prior saved global brief before calling Ollama',async()=>{
- const aiBlock=ai.match(/\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] START[\s\S]*?\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] END/)?.[0];
+ const aiBlock=ai.match(/\/\/ \[AUNEA-FE-PG11-GLOBAL-AI-285\] START[\s\S]*?\/\/ \[AUNEA-FE-INTERNAL-AI-PILOT-GLOBAL-815\] END/)?.[0];
  const old={tobeVersion:2,sourceSnapshotVersion:3,diagnosticInputHash:'HASH',
    result:{status:'DRAFT',engagement_id:'E1',snapshot_version:3,
      summary:'Síntesis anterior guardada.',opportunities:[]}};
@@ -1279,7 +1279,7 @@ test('PG11 progress reports coverage of persisted sources and activities, not re
 });
 
 test('PG11 retains distinct recommendation actions instead of fuzzy merging',()=>{
-  const mergePattern=/function tobeGlobalMerge\(items,candidate\)\{[\s\S]*?\r?\n\}\r?\nfunction tobeGlobalSummary/;
+  const mergePattern=/function tobeGlobalMerge\(items,candidate\)\{[\s\S]*?\r?\n\}\r?\n(?:\/\/ FN-\d{6}\r?\n)?function tobeGlobalSummary/;
   const merge=ai.match(mergePattern)?.[0]||'';
   assert.ok(merge,'Exact-action merge must exist in the global engine');
   assert.ok(mergePattern.test(ai.replace(/\r?\n/g,'\r\n')),

@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {load,base,local,shared}=require('./design-fixture.cjs');
 test('structured IA evidence and session layout use shared visual owner',()=>{
-  const ai=load('domain/internal-ai-pilot.js'),session=load('pages/session-display.js');
+  const ai=require('./contract-source.cjs')('domain/internal-ai-pilot.js'),session=load('pages/session-display.js');
   assert.match(shared,/\.aunea-ui-code-pre\{white-space:pre-wrap;overflow-wrap:anywhere;max-height:30rem;overflow:auto\}/);
   assert.match(ai,/<pre class="aunea-ui-code-pre">/);
   assert.doesNotMatch(ai,/<pre style=/);
@@ -75,7 +75,7 @@ test('PG10 and recommendations reuse the semantic compact empty-message renderer
 
 
 test('PG10 sealed ledger preserves only effective typography declarations',()=>{
-  const pg10=load('domain/analysis-workbench.js');
+  const pg10=require('./contract-source.cjs')('domain/analysis-workbench.js');
   for(const cls of ['asis-confirmed-data-heading','asis-data-group','asis-data-pairs'])
     assert.ok(pg10.includes(cls),'PG10 snapshot consumer missing: '+cls);
   assert.doesNotMatch(local,/\.asis-confirmed-data-heading>b\{font-size:15px\}/);

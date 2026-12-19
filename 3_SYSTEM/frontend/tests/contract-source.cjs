@@ -3,6 +3,34 @@
 // A source oracle for isolated VM tests. Runtime and browser tests load the manifest directly.
 const fs=require('node:fs'),path=require('node:path');
 const groups={
+  "domain/economics.js": [
+    "domain/economics.js",
+    "domain/economics-overlap.js",
+    "domain/economics-capture.js"
+  ],
+  "domain/no-reask.js": [
+    "domain/no-reask.js",
+    "domain/no-reask-reuse.js",
+    "domain/no-reask-derived.js",
+    "domain/no-reask-render.js"
+  ],
+  "domain/tobe-transactions.js": [
+    "domain/tobe-transactions.js",
+    "domain/tobe-transactions-workbench.js",
+    "domain/tobe-transactions-preview.js",
+    "domain/tobe-transactions-open.js"
+  ],
+  "domain/internal-ai-pilot.js": [
+    "domain/internal-ai-pilot.js",
+    "domain/internal-ai-pilot-global-support.js",
+    "domain/internal-ai-pilot-global.js",
+    "domain/internal-ai-pilot-draft.js",
+    "domain/internal-ai-pilot-audit.js",
+    "domain/internal-ai-pilot-panels.js",
+    "domain/internal-ai-pilot-steps.js",
+    "domain/internal-ai-pilot-review.js",
+    "domain/internal-ai-pilot-register.js"
+  ],
   "domain/process.js": [
     "domain/process.js",
     "domain/process-controls.js",
@@ -47,7 +75,10 @@ const groups={
   ],
   "domain/analysis-workbench.js": [
     "domain/analysis-workbench.js",
-    "domain/solution-options.js"
+    "domain/solution-options.js",
+    "domain/analysis-workbench-values.js",
+    "domain/analysis-workbench-points.js",
+    "domain/analysis-workbench-coverage.js"
   ],
   "pages/results-official.js": [
     "pages/price-same-base.js",

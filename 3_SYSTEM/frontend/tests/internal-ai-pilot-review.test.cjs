@@ -6,7 +6,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
-const src=fs.readFileSync(path.join(root,'domain/internal-ai-pilot.js'),'utf8');
+const src=require('./contract-source.cjs')('domain/internal-ai-pilot.js');
 const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'module-manifest.json'),'utf8'));
 

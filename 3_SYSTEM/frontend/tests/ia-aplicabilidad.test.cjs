@@ -40,7 +40,7 @@ test('las dos copias del catálogo dicen lo mismo en las tablas que comparten',(
 // --- Qué se ofrece a cada nivel -----------------------------------------------------------------
 function workbenchApi(){
   // Los dos módulos se cargan en el orden del manifiesto, que es el del navegador.
-  const banco=fs.readFileSync(path.join(root,'domain/analysis-workbench.js'),'utf8');
+  const banco=require('./contract-source.cjs')('domain/analysis-workbench.js');
   const hasta=banco.indexOf('function asisAnalysisSnapshot');
   assert.ok(hasta>0,'no encuentro el final de las direcciones de exploración');
   const opciones=fs.readFileSync(path.join(root,'domain/solution-options.js'),'utf8');

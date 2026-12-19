@@ -7,7 +7,7 @@ module.exports=function pg11LegacySourceOracle(){
   let workspace=require('./contract-source.cjs')('pages/tobe.js');
   const transaction='// __AUNEA_PG11_TRANSACTIONS_MODULE__';
   if(workspace.split(transaction).length!==2)throw Error('PG11 transaction boundary is missing or duplicated');
-  workspace=workspace.replace(transaction,read('domain/tobe-transactions.js'));
+  workspace=workspace.replace(transaction,require('./contract-source.cjs')('domain/tobe-transactions.js'));
   const review='// __AUNEA_PG11_REVIEW_MODULE__';
   if(workspace.split(review).length!==2)throw Error('PG11 review boundary missing or duplicated');
   workspace=workspace.replace(review,read('pages/tobe-review.js').trimEnd());

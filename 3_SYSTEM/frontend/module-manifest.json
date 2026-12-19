@@ -43,6 +43,21 @@
     },
     {
       "layer": "domain",
+      "path": "domain/no-reask-reuse.js",
+      "block_id": "AUNEA-FE-NO-REASK-REUSE-828"
+    },
+    {
+      "layer": "domain",
+      "path": "domain/no-reask-derived.js",
+      "block_id": "AUNEA-FE-NO-REASK-DERIVED-829"
+    },
+    {
+      "layer": "domain",
+      "path": "domain/no-reask-render.js",
+      "block_id": "AUNEA-FE-NO-REASK-RENDER-830"
+    },
+    {
+      "layer": "domain",
       "path": "domain/company.js",
       "block_id": "AUNEA-FE-CRM-COMPANY-010"
     },
@@ -93,6 +108,16 @@
     },
     {
       "layer": "domain",
+      "path": "domain/economics-overlap.js",
+      "block_id": "AUNEA-FE-ECONOMICS-OVERLAP-831"
+    },
+    {
+      "layer": "domain",
+      "path": "domain/economics-capture.js",
+      "block_id": "AUNEA-FE-ECONOMICS-CAPTURE-832"
+    },
+    {
+      "layer": "domain",
       "path": "domain/process-supersede.js",
       "block_id": "AUNEA-FE-PROCESS-SUPERSEDE-762"
     },
@@ -120,6 +145,21 @@
       "layer": "domain",
       "path": "domain/analysis-workbench.js",
       "block_id": "AUNEA-FE-ASIS-WORKBENCH-152"
+    },
+    {
+      "layer": "domain",
+      "path": "domain/analysis-workbench-values.js",
+      "block_id": "AUNEA-FE-ANALYSIS-WORKBENCH-VALUES-825"
+    },
+    {
+      "layer": "domain",
+      "path": "domain/analysis-workbench-points.js",
+      "block_id": "AUNEA-FE-ANALYSIS-WORKBENCH-POINTS-826"
+    },
+    {
+      "layer": "domain",
+      "path": "domain/analysis-workbench-coverage.js",
+      "block_id": "AUNEA-FE-ANALYSIS-WORKBENCH-COVERAGE-827"
     },
     {
       "layer": "domain",
@@ -165,6 +205,21 @@
       "layer": "domain",
       "path": "domain/tobe-transactions.js",
       "block_id": "AUNEA-FE-PG11-TRANSACTION-332"
+    },
+    {
+      "layer": "domain",
+      "path": "domain/tobe-transactions-workbench.js",
+      "block_id": "AUNEA-FE-TOBE-TRANSACTIONS-WORKBENCH-822"
+    },
+    {
+      "layer": "domain",
+      "path": "domain/tobe-transactions-preview.js",
+      "block_id": "AUNEA-FE-TOBE-TRANSACTIONS-PREVIEW-823"
+    },
+    {
+      "layer": "domain",
+      "path": "domain/tobe-transactions-open.js",
+      "block_id": "AUNEA-FE-TOBE-TRANSACTIONS-OPEN-824"
     },
     {
       "layer": "pages",
@@ -445,6 +500,46 @@
       "layer": "domain",
       "path": "domain/internal-ai-pilot.js",
       "block_id": "AUNEA-FE-INTERNAL-AI-PILOT-193"
+    },
+    {
+      "layer": "domain",
+      "path": "domain/internal-ai-pilot-global-support.js",
+      "block_id": "AUNEA-FE-INTERNAL-AI-PILOT-GLOBAL-SUPPORT-814"
+    },
+    {
+      "layer": "domain",
+      "path": "domain/internal-ai-pilot-global.js",
+      "block_id": "AUNEA-FE-INTERNAL-AI-PILOT-GLOBAL-815"
+    },
+    {
+      "layer": "domain",
+      "path": "domain/internal-ai-pilot-draft.js",
+      "block_id": "AUNEA-FE-INTERNAL-AI-PILOT-DRAFT-816"
+    },
+    {
+      "layer": "domain",
+      "path": "domain/internal-ai-pilot-audit.js",
+      "block_id": "AUNEA-FE-INTERNAL-AI-PILOT-AUDIT-817"
+    },
+    {
+      "layer": "domain",
+      "path": "domain/internal-ai-pilot-panels.js",
+      "block_id": "AUNEA-FE-INTERNAL-AI-PILOT-PANELS-818"
+    },
+    {
+      "layer": "domain",
+      "path": "domain/internal-ai-pilot-steps.js",
+      "block_id": "AUNEA-FE-INTERNAL-AI-PILOT-STEPS-819"
+    },
+    {
+      "layer": "domain",
+      "path": "domain/internal-ai-pilot-review.js",
+      "block_id": "AUNEA-FE-INTERNAL-AI-PILOT-REVIEW-820"
+    },
+    {
+      "layer": "domain",
+      "path": "domain/internal-ai-pilot-register.js",
+      "block_id": "AUNEA-FE-INTERNAL-AI-PILOT-REGISTER-821"
     },
     {
       "layer": "pages",

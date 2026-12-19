@@ -8,8 +8,8 @@ const stages=read('pages/diagnostic-stages.js');
 const lifecycle=require('./contract-source.cjs')('domain/process-lifecycle.js');
 const process=require('./contract-source.cjs')('domain/process.js');
 const risk=read('domain/risk.js');
-const economics=read('domain/economics.js');
-const noReask=read('domain/no-reask.js');
+const economics=require('./contract-source.cjs')('domain/economics.js');
+const noReask=require('./contract-source.cjs')('domain/no-reask.js');
 const renderer=read('ui/renderer.js');
 const completion=read('domain/completion.js');
 const engine=require('./contract-source.cjs')('services/engine-adapter.js');
@@ -197,7 +197,7 @@ test('S04 complementary signals reuse step/friction owners without persisting in
 
 test('S04 complementary fields have explicit human acceptance and derived documents are visible',()=>{
  const process=require('./contract-source.cjs')('domain/process.js');
- const noreask=fs.readFileSync(path.join(root,'domain/no-reask.js'),'utf8');
+ const noreask=require('./contract-source.cjs')('domain/no-reask.js');
  const renderer=fs.readFileSync(path.join(root,'ui/renderer.js'),'utf8');
  assert.match(process,/data-confirm-as-is-suggestion="DF048"/);
  assert.match(process,/data-confirm-as-is-suggestion="DF055"/);

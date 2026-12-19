@@ -42,7 +42,7 @@ test('risk approvals preselect only mapped approval or decision steps when not o
 });
 test('missing approval and exception sources are identified instead of silently ignored',()=>{
  assert.match(source,/const sourceGaps=layer==='risks'/);
- const noReask=fs.readFileSync(path.join(__dirname,'..','domain','no-reask.js'),'utf8');
+ const noReask=require('./contract-source.cjs')('domain/no-reask.js');
  assert.match(noReask,/tipo de excepción/);
  assert.match(noReask,/responsable de excepción/);
  assert.match(noReask,/criterio de aprobación/);
@@ -50,7 +50,7 @@ test('missing approval and exception sources are identified instead of silently 
 });
 
 test('derived S06 source gaps have one canonical evaluator and do not masquerade as complete',()=>{
- const noReask=fs.readFileSync(path.join(__dirname,'..','domain','no-reask.js'),'utf8');
+ const noReask=require('./contract-source.cjs')('domain/no-reask.js');
  assert.match(noReask,/Revisión confirmada · origen incompleto/);
  assert.match(source,/riskDerivedSourceGaps\('DF066',e\)/);
  assert.match(source,/riskDerivedSourceGaps\('DF067',e\)/);

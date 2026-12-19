@@ -779,6 +779,222 @@
         "OP-M-VALIDAR",
         "OP-M-CIERRE"
       ]
+    },
+    "CMP-940094": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/internal-ai-pilot.js"
+      ],
+      "purpose": "Estado, cancelación, bloqueo y progreso de las tareas de IA del TO-BE",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940095": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/internal-ai-pilot-global-support.js"
+      ],
+      "purpose": "Apoyo de la IA global: avisos, fusión y llamadas al backend",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940096": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/internal-ai-pilot-global.js"
+      ],
+      "purpose": "Análisis global del TO-BE con la IA local",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940097": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/internal-ai-pilot-draft.js"
+      ],
+      "purpose": "Guardar propuestas de IA en el borrador y recuperar puntos de control",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940098": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/internal-ai-pilot-audit.js"
+      ],
+      "purpose": "Traza y auditoría de la propuesta de IA",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940099": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/internal-ai-pilot-panels.js"
+      ],
+      "purpose": "Paneles de pendientes y de IA en el TO-BE",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940100": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/internal-ai-pilot-steps.js"
+      ],
+      "purpose": "Generar la propuesta de IA actividad a actividad",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940101": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/internal-ai-pilot-review.js"
+      ],
+      "purpose": "Revisar, consolidar y aplicar la propuesta de IA",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940102": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/internal-ai-pilot-register.js"
+      ],
+      "purpose": "Registrar los manejadores de IA en el trabajo interno",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940103": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/tobe-transactions.js"
+      ],
+      "purpose": "Transacción de alternativas del TO-BE: proyectar, confirmar y deshacer",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940104": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/tobe-transactions-workbench.js"
+      ],
+      "purpose": "Banco de oportunidades y alternativas del TO-BE",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940105": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/tobe-transactions-preview.js"
+      ],
+      "purpose": "Vista previa y decisión de una alternativa del TO-BE",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940106": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/tobe-transactions-open.js"
+      ],
+      "purpose": "Abrir y repintar la vista previa de una alternativa",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940107": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/analysis-workbench.js"
+      ],
+      "purpose": "Análisis del AS-IS confirmado: instantánea, resultado e inventario de campos",
+      "operations": [
+        "OP-M-VALIDAR"
+      ]
+    },
+    "CMP-940108": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/analysis-workbench-values.js"
+      ],
+      "purpose": "Mostrar los valores del AS-IS confirmado",
+      "operations": [
+        "OP-M-VALIDAR"
+      ]
+    },
+    "CMP-940109": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/analysis-workbench-points.js"
+      ],
+      "purpose": "Puntos de revisión del AS-IS",
+      "operations": [
+        "OP-M-VALIDAR"
+      ]
+    },
+    "CMP-940110": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/analysis-workbench-coverage.js"
+      ],
+      "purpose": "Cobertura, direcciones de mejora y línea base del AS-IS",
+      "operations": [
+        "OP-M-VALIDAR"
+      ]
+    },
+    "CMP-940111": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/no-reask.js"
+      ],
+      "purpose": "No volver a preguntar: validación canónica de campos y revisiones derivadas",
+      "operations": [
+        "OP-M-VALIDAR"
+      ]
+    },
+    "CMP-940112": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/no-reask-reuse.js"
+      ],
+      "purpose": "Reutilizar valores y decidir visibilidad de preguntas",
+      "operations": [
+        "OP-M-VALIDAR"
+      ]
+    },
+    "CMP-940113": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/no-reask-derived.js"
+      ],
+      "purpose": "Confirmaciones derivadas y escritura en el propietario",
+      "operations": [
+        "OP-M-VALIDAR"
+      ]
+    },
+    "CMP-940114": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/no-reask-render.js"
+      ],
+      "purpose": "Pintar preguntas y enlazar formularios",
+      "operations": [
+        "OP-M-VALIDAR"
+      ]
+    },
+    "CMP-940115": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/economics.js"
+      ],
+      "purpose": "Captura económica: controles, derivación de tiempos y capacidad informativa",
+      "operations": [
+        "OP-M-ECONOMIA"
+      ]
+    },
+    "CMP-940116": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/economics-overlap.js"
+      ],
+      "purpose": "Comprobaciones, candidatas y resumen de filas económicas",
+      "operations": [
+        "OP-M-ECONOMIA"
+      ]
+    },
+    "CMP-940117": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/economics-capture.js"
+      ],
+      "purpose": "Alta, edición y borrado de filas económicas",
+      "operations": [
+        "OP-M-ECONOMIA"
+      ]
     }
   },
   "legacy": {
@@ -881,16 +1097,12 @@
     "3_SYSTEM/frontend/core/state.js": 825,
     "3_SYSTEM/frontend/core/version.js": 300,
     "3_SYSTEM/frontend/data/process-suggestion-rules.js": 300,
-    "3_SYSTEM/frontend/domain/analysis-workbench.js": 715,
     "3_SYSTEM/frontend/domain/company.js": 300,
     "3_SYSTEM/frontend/domain/completion.js": 300,
     "3_SYSTEM/frontend/domain/contact.js": 300,
-    "3_SYSTEM/frontend/domain/economics.js": 637,
     "3_SYSTEM/frontend/domain/engagement.js": 300,
     "3_SYSTEM/frontend/domain/interaction.js": 300,
     "3_SYSTEM/frontend/domain/internal-ai-global-quality.js": 300,
-    "3_SYSTEM/frontend/domain/internal-ai-pilot.js": 1575,
-    "3_SYSTEM/frontend/domain/no-reask.js": 660,
     "3_SYSTEM/frontend/domain/opportunity.js": 300,
     "3_SYSTEM/frontend/domain/output-review.js": 300,
     "3_SYSTEM/frontend/domain/process-suggestions.js": 300,
@@ -899,7 +1111,6 @@
     "3_SYSTEM/frontend/domain/risk.js": 300,
     "3_SYSTEM/frontend/domain/session-snapshot.js": 300,
     "3_SYSTEM/frontend/domain/tobe-model.js": 300,
-    "3_SYSTEM/frontend/domain/tobe-transactions.js": 758,
     "3_SYSTEM/frontend/index.html": 300,
     "3_SYSTEM/frontend/pages/comparison.js": 534,
     "3_SYSTEM/frontend/pages/crm-companies.js": 300,
@@ -1378,7 +1589,175 @@
     "FN-940268": "clientLayerBody",
     "FN-940269": "clientProcessView",
     "FN-940270": "stepsEditor",
-    "FN-940271": "frictionsEditor"
+    "FN-940271": "frictionsEditor",
+    "FN-940272": "internalAiGlobalWorking",
+    "FN-940273": "internalAiGlobalMessage",
+    "FN-940274": "internalAiGlobalRefresh",
+    "FN-940275": "tobeGlobalMerge",
+    "FN-940276": "tobeGlobalSummary",
+    "FN-940277": "internalAiGlobalCall",
+    "FN-940278": "internalAiGlobalScopedCall",
+    "FN-940279": "generateTobeGlobal",
+    "FN-940280": "internalAiPilotKey",
+    "FN-940281": "internalAiBoundedDraftItem",
+    "FN-940282": "internalAiBoundedReview",
+    "FN-940283": "internalAiDraftMatchesTobe",
+    "FN-940284": "internalAiSavedDraft",
+    "FN-940285": "internalAiHistoricalDraft",
+    "FN-940286": "internalAiCheckpointValid",
+    "FN-940287": "internalAiPendingSteps",
+    "FN-940288": "internalAiCheckpointSaved",
+    "FN-940289": "internalAiSaveCheckpoint",
+    "FN-940290": "persistTobeAiDraft",
+    "FN-940291": "internalAiSavedInBrowser",
+    "FN-940292": "internalAiPilotNarrative",
+    "FN-940293": "internalAiAuditJson",
+    "FN-940294": "internalAiAuditValues",
+    "FN-940295": "internalAiAuditContext",
+    "FN-940296": "internalAiPilotTracePanel",
+    "FN-940297": "internalAiActivityLabel",
+    "FN-940298": "internalAiReadableRefs",
+    "FN-940299": "internalAiReviewIssue",
+    "FN-940300": "internalAiReviewPanel",
+    "FN-940301": "internalAiPendingPanel",
+    "FN-940302": "internalAiPilotPanel",
+    "FN-940303": "generateTobeBySteps",
+    "FN-940304": "internalAiConsolidateVerified",
+    "FN-940305": "retryTobeAiReviewOnly",
+    "FN-940306": "generateTobeAiPilot",
+    "FN-940307": "applyTobeAiPilot",
+    "FN-940308": "internalAiProgressHtml",
+    "FN-940309": "internalAiUpdateProgress",
+    "FN-940310": "internalAiStart",
+    "FN-940311": "internalAiCancelled",
+    "FN-940312": "internalAiAssertActive",
+    "FN-940313": "internalAiFetch",
+    "FN-940314": "internalAiStop",
+    "FN-940315": "internalAiCancel",
+    "FN-940316": "internalAiSyncButtons",
+    "FN-940317": "internalAiPilotFeedback",
+    "FN-940318": "internalAiPilotRefreshPanel",
+    "FN-940319": "tobeOpportunitySources",
+    "FN-940320": "tobeOpportunityContext",
+    "FN-940321": "tobeAlternativesHtml",
+    "FN-940322": "tobeAlternativeChangesHtml",
+    "FN-940323": "tobeAlternativePendingHtml",
+    "FN-940324": "tobeAlternativeRouteChoicesHtml",
+    "FN-940325": "tobeAlternativeIsKeep",
+    "FN-940326": "tobeAlternativeDecisionIssue",
+    "FN-940327": "tobeAlternativeConfirmFeedback",
+    "FN-940328": "tobeAlternativeScopedFindingsHtml",
+    "FN-940329": "tobeAlternativeDecisionHtml",
+    "FN-940330": "tobePaintAlternativePreview",
+    "FN-940331": "tobeOpenAlternative",
+    "FN-940332": "tobeRulesResultIssue",
+    "FN-940333": "tobeDesignState",
+    "FN-940334": "tobeAlternativeKey",
+    "FN-940335": "tobeProjectAlternative",
+    "FN-940336": "tobeTransactionChanges",
+    "FN-940337": "tobeStableDesignValue",
+    "FN-940338": "tobeSameDesignState",
+    "FN-940339": "tobeAlternativePreviewRevision",
+    "FN-940340": "tobeTransactionRead",
+    "FN-940341": "tobeTransactionWrite",
+    "FN-940342": "tobeCommitAlternative",
+    "FN-940343": "tobeUndoAlternative",
+    "FN-940344": "asisReadableValue",
+    "FN-940345": "asisFieldValueDisplay",
+    "FN-940346": "asisConfirmedDataHtml",
+    "FN-940347": "asisSourceTime",
+    "FN-940348": "asisSourceBoundary",
+    "FN-940349": "asisPointRecords",
+    "FN-940350": "asisPointReviewHtml",
+    "FN-940351": "asisPointCardsHtml",
+    "FN-940352": "asisCoverageHtml",
+    "FN-940353": "asisDirectionCardsHtml",
+    "FN-940354": "asisBaselineHtml",
+    "FN-940355": "asisAnalysisSnapshot",
+    "FN-940356": "asisAnalysisSource",
+    "FN-940357": "asisAnalysisKey",
+    "FN-940358": "asisAnalysisResult",
+    "FN-940359": "runAsisAnalysis",
+    "FN-940360": "asisOwnerCollectionValue",
+    "FN-940361": "asisFieldInventory",
+    "FN-940362": "reusedValue",
+    "FN-940363": "effectiveValue",
+    "FN-940364": "riskBranchSignal",
+    "FN-940365": "branchActive",
+    "FN-940366": "structuredCaptureOwner",
+    "FN-940367": "questionVisible",
+    "FN-940368": "canonicalMissingRequired",
+    "FN-940369": "missingRequired",
+    "FN-940370": "formatContextValue",
+    "FN-940371": "contextOnly",
+    "FN-940372": "requiresDerivedConfirmation",
+    "FN-940373": "derivedFingerprint",
+    "FN-940374": "derivedConfirmation",
+    "FN-940375": "pg05ReviewValue",
+    "FN-940376": "isDerivedConfirmed",
+    "FN-940377": "confirmDerivedValue",
+    "FN-940378": "undoDerivedConfirmation",
+    "FN-940379": "reuseWriteTargetIndex",
+    "FN-940380": "pageLabelEs",
+    "FN-940381": "reuseSourceInfo",
+    "FN-940382": "writeThroughTarget",
+    "FN-940383": "writeThroughToOwner",
+    "FN-940384": "economicConditionalTimeContext",
+    "FN-940385": "migrateDf074ToRiskDerived",
+    "FN-940386": "approvalCriteriaSource",
+    "FN-940387": "riskDerivedSourceGaps",
+    "FN-940388": "structuredRiskDerivedReviewHtml",
+    "FN-940389": "renderQuestion",
+    "FN-940390": "bindNoReask",
+    "FN-940391": "activeSteps",
+    "FN-940392": "activeFrictions",
+    "FN-940393": "unique",
+    "FN-940394": "scalarNumber",
+    "FN-940395": "activeTimeContributors",
+    "FN-940396": "waitTimeContributors",
+    "FN-940397": "canonicalValueFromLabel",
+    "FN-940398": "canonicalMultiSelectMaximum",
+    "FN-940399": "reaskState",
+    "FN-940400": "explicitReaskAllowed",
+    "FN-940401": "valuePresent",
+    "FN-940402": "confirmedDuplicateEntryValuePresent",
+    "FN-940403": "canonicalFieldValidationIssue",
+    "FN-940404": "canonicalFieldValuePresent",
+    "FN-940405": "canonicalFieldRequiredNow",
+    "FN-940406": "canonicalFieldIntegrityIssues",
+    "FN-940407": "processDataSources",
+    "FN-940408": "processDocumentArtifacts",
+    "FN-940409": "globalFailureReview",
+    "FN-940410": "derivedExceptionReview",
+    "FN-940411": "derivedApprovalReview",
+    "FN-940412": "derivedRiskIrreversibility",
+    "FN-940413": "economicScopeOverlaps",
+    "FN-940414": "economicMetricShape",
+    "FN-940415": "normalizedEconomicDriverRecord",
+    "FN-940416": "migrateEconomicInputsToDriverShape",
+    "FN-940417": "economicInputIntegrityIssues",
+    "FN-940418": "economicCaptureIssues",
+    "FN-940419": "economicReviewCandidates",
+    "FN-940420": "reviewEconomicCandidates",
+    "FN-940421": "economicEvidenceLabel",
+    "FN-940422": "economicEvidenceOptions",
+    "FN-940423": "economicRecordSummary",
+    "FN-940424": "economicRecordCompletenessIssues",
+    "FN-940425": "economicBuilder",
+    "FN-940426": "addEconomic",
+    "FN-940427": "deleteEconomic",
+    "FN-940428": "econDriverLabel",
+    "FN-940429": "econNullableNumber",
+    "FN-940430": "econHoursFrom",
+    "FN-940431": "econAnnualTimeControl",
+    "FN-940432": "econDropdown",
+    "FN-940433": "economicTimeRequest",
+    "FN-940434": "economicTimeProjection",
+    "FN-940435": "economicProjectionForDriver",
+    "FN-940436": "economicAutoFilledDrivers",
+    "FN-940437": "economicAutoFilledDriversText",
+    "FN-940438": "economicDriverUi",
+    "FN-940439": "informativeLaborCapacity"
   },
   "retired": [],
   "links": [

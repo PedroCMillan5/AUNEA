@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
 const root=path.join(__dirname,'..');
-const code=fs.readFileSync(path.join(root,'domain/economics.js'),'utf8');
+const code=require('./contract-source.cjs')('domain/economics.js');
 const i18nCode=fs.readFileSync(path.join(root,'core/i18n.js'),'utf8');
 
 function makeCtx(){

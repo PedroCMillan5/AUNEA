@@ -3,7 +3,7 @@
 // SCOPE: 21 direct reusedValue branches; no UI/backend/browser or 30 alternate route claims.
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const src=fs.readFileSync(path.join(__dirname,'../domain/no-reask.js'),'utf8');
+const src=require('./contract-source.cjs')('domain/no-reask.js');
 const slice=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i+a.length);assert.ok(i>=0&&j>i,a+' not found');return src.slice(i,j)};
 const arr=v=>Array.isArray(v)?v:v==null||v===''?[]:[v];
 const unique=v=>[...new Set(v.filter(x=>x!==undefined&&x!==null&&x!=='') )];

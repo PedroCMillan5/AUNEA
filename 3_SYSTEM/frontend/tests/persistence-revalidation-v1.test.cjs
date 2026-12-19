@@ -8,7 +8,7 @@ const path=require('node:path');
 const root=path.join(__dirname,'..');
 const persistCode=fs.readFileSync(path.join(root,'services/persistence.js'),'utf8');
 const processV1Code=require('./contract-source.cjs')('domain/process.js');
-const economicsCode=fs.readFileSync(path.join(root,'domain/economics.js'),'utf8');
+const economicsCode=require('./contract-source.cjs')('domain/economics.js');
 const engineAdapterCode=require('./contract-source.cjs')('services/engine-adapter.js');
 
 function makeCtx(){
