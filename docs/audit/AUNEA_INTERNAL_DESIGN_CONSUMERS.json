@@ -1,13 +1,13 @@
 {
   "status": "STATIC_DESIGN_INVENTORY",
-  "scope": "52 runtime JS files, 2 CSS, 9 FROZEN pages; read-only and heuristic",
+  "scope": "54 runtime JS files, 2 CSS, 9 FROZEN pages; read-only and heuristic",
   "restrictions": [
     "No modify FROZEN",
     "No infer dead CSS from static absence",
     "No move backend calculations or data owners"
   ],
   "metrics": {
-    "modules": 52,
+    "modules": 54,
     "cssClasses": 1147,
     "classesCrossFile": 107,
     "repeatedSelectorContextGroups": 138,
@@ -1685,7 +1685,7 @@
       "path": "domain/process-lifecycle.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-PROC-LIFECYCLE-030",
-      "lines": 665,
+      "lines": 666,
       "family": [
         "Sesión / PG01–PG09"
       ],
@@ -2075,10 +2075,22 @@
       ]
     },
     {
+      "path": "pages/tobe-capacity.js",
+      "layer": "pages",
+      "blockId": "AUNEA-FE-TOBE-CAPACITY-755",
+      "lines": 24,
+      "family": [],
+      "view": true,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "tobe-context-diagnostic"
+      ]
+    },
+    {
       "path": "pages/tobe.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PG11-GUIDED-NAV-266",
-      "lines": 1603,
+      "lines": 1604,
       "family": [
         "Trabajo interno / PG11"
       ],
@@ -2808,10 +2820,20 @@
       ]
     },
     {
+      "path": "services/capture-review.js",
+      "layer": "services",
+      "blockId": "AUNEA-FE-CAPTURE-REVIEW-754",
+      "lines": 57,
+      "family": [],
+      "view": false,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": []
+    },
+    {
       "path": "services/engine-adapter.js",
       "layer": "services",
       "blockId": "AUNEA-FE-ENGINE-ADAPTER-020",
-      "lines": 525,
+      "lines": 528,
       "family": [
         "Transversal / engine"
       ],
@@ -14730,6 +14752,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
+        "pages/tobe-capacity.js",
         "pages/tobe.js"
       ],
       "frozenRisk": false,
