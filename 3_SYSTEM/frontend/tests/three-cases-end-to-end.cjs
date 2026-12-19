@@ -111,7 +111,7 @@ function rellenarTobe(){
         solutionOptionCatalogue().map(o=>({ai:o.aiId,
           calculada:!!solutionOptionResult(currentEng(),currentDiagnosticOutput(currentEng()),o)}))));
       const calculadas=JSON.parse(opciones).filter(o=>o.calculada);
-      assert.ok(calculadas.length===3,caso+': el motor no devolvió ninguna opción: '+opciones);
+      assert.ok(calculadas.length===JSON.parse(opciones).length,caso+': el motor no devolvió todas las opciones ofrecibles (cuantas hay lo dice REF_PRODUCT_OPTION): '+opciones);
       const elegida=calculadas[calculadas.length-1].ai;
       await page.locator(`[data-pick-option="${elegida}"]`).click();
       const indice=await page.evaluate(()=>currentEng().selectedScenarioIndex);
