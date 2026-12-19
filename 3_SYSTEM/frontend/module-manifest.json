@@ -123,6 +123,11 @@
     },
     {
       "layer": "domain",
+      "path": "domain/solution-options.js",
+      "block_id": "AUNEA-FE-SOLUTION-OPTIONS-801"
+    },
+    {
+      "layer": "domain",
       "path": "domain/internal-ai-global-quality.js",
       "block_id": "AUNEA-FE-PG11-GLOBAL-QUALITY-300"
     },
@@ -145,6 +150,11 @@
       "layer": "pages",
       "path": "pages/results-analysis.js",
       "block_id": "AUNEA-FE-PG10-ANALYSIS-UX-166"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/price-same-base.js",
+      "block_id": "AUNEA-FE-PRICE-SAME-BASE-720"
     },
     {
       "layer": "pages",

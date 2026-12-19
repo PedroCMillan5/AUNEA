@@ -10,6 +10,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const contractSource=require('./contract-source.cjs');
 
 const root = path.join(__dirname, '..');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'module-manifest.json'), 'utf8'));
@@ -140,7 +141,7 @@ test('F3 official results pages have one manifest owner after PG10 diagnosis and
  assert.ok(order('pages/results-analysis.js')<order('pages/results-official.js'));
  assert.ok(order('pages/results-official.js')<order('domain/tobe-transactions.js'));
  const diagnosis=fs.readFileSync(path.join(root,'pages/results.js'),'utf8');
- const official=fs.readFileSync(path.join(root,'pages/results-official.js'),'utf8');
+ const official=contractSource('pages/results-official.js');
  assert.match(diagnosis,/__AUNEA_RESULTS_OFFICIAL_PAGES_MODULE__/);
  for(const name of ['recommendationPage','scenariosPage','quotePage','downloadQuotePdf']){
   assert.doesNotMatch(diagnosis,new RegExp('function '+name+'\\('));

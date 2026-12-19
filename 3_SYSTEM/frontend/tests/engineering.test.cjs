@@ -41,4 +41,11 @@ assert 'ausente' in errors[0]
 }
 test('F0 conserva el inventario, las reservas y el límite de cada componente incorporado',guard);
 test('F0 suma los archivos y rechaza doble propiedad, rutas desconocidas y 301 líneas',boundaries);
+
+// 2026-12-19: un carve que no se registre en el mapa de contratos deja a las pruebas reconstruyendo
+// un modulo incompleto sin que ninguna falle. Paso con pages/tobe-capacity.js y nadie se entero.
+test('el mapa de contratos cubre todos los modulos de cada familia repartida',()=>{
+  assert.deepEqual(require('./contract-source.cjs').missingFromGroups(),[],
+    'hay modulos del manifiesto fuera de su grupo: las pruebas que lo reconstruyen verian menos codigo del que hay');
+});
 // [AUNEA-UAT-ENGINEERING-796] END

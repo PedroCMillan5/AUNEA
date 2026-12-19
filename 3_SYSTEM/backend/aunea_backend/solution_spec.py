@@ -139,7 +139,22 @@ class SolutionSpecificationEngine:
                 "Define deterministic fallback for unavailable/unsafe/uncertain agent behavior.",
                 "Risk/control review must be completed before production deployment.",
             ]}
-        return {"level":level,"ai_used":True,"mode":"NOT_OFFERED","requirements":["I3 is not an automatically supported AUNEA offer."]}
+        # 2026-12-19: I3 (multiagente) se ofrece desde N3 por decision del propietario, asi que deja
+        # de devolver NOT_OFFERED. Sus requisitos salen de REF_LEVEL_AI I3 (operacion autonoma de
+        # varios pasos con limites, registro y control humano) y heredan los de I2, porque I2 es el
+        # escalon anterior del mismo eje: coordinar varios agentes no relaja ningun control de uno.
+        if level == "I3":
+            return {"level":"I3","ai_used":True,"mode":"MULTI_AGENT","human_review":True,"requirements":[
+                "Define finite allowed and forbidden actions.",
+                "Define authority boundaries, approval points and stop/override controls.",
+                "Define monitoring, logging, representative evaluation and escalation.",
+                "Define deterministic fallback for unavailable/unsafe/uncertain agent behavior.",
+                "Risk/control review must be completed before production deployment.",
+                "Define each agent's role, its handover points and the end-to-end trace across them.",
+                "Define the termination condition and step budget for every autonomous run.",
+                "Define how a partially completed multi-step run is reverted or settled.",
+            ]}
+        return {"level":level,"ai_used":True,"mode":"NOT_OFFERED","requirements":[f"{level} is not an automatically supported AUNEA offer."]}
 
     def generate(self, engagement: EngagementInput, diagnostic: DiagnosticOutput, request: SolutionSpecificationRequest | None = None) -> SolutionSpecification:
         request = request or SolutionSpecificationRequest()

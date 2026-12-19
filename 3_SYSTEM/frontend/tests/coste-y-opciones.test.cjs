@@ -91,7 +91,10 @@ test('nombra sólo los drivers que de verdad se autorellenan, derivados del cód
 test('cada opción enseña en castellano qué puede decidir, tomado del catálogo',async t=>{
   const h=await enEscenarios(t);
   const t1=texto(h);
-  assert.equal((t1.match(/Qué puede decidir/g)||[]).length,3,'una fila por opción');
+  // 2026-12-19: cuantas filas hay lo dice el catalogo, no un numero escrito aqui: a N3 se ofrecen
+  // cuatro grados de IA desde que el multiagente es ofrecible, y a N1 solo uno.
+  const ofrecidas=h.w.eval("solutionOptionCatalogue('N3').length");
+  assert.equal((t1.match(/Qué puede decidir/g)||[]).length,ofrecidas,'una fila por opción');
   assert.match(t1,/Ninguna más allá de las reglas predefinidas/);
   assert.match(t1,/Sólo asiste; ninguna decisión de negocio autónoma/);
   assert.match(t1,/Autoridad acotada, con registro y reglas de control humano/);

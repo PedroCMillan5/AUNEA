@@ -1,5 +1,6 @@
 // [AUNEA-UAT-INTERNAL-WORK-FIXTURE-777] START — Preparar las vistas y reglas de diagnóstico
 const assert=require('node:assert/strict');
+const contractSource=require('./contract-source.cjs');
 const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
@@ -17,7 +18,7 @@ require('node:vm').runInContext(fs.readFileSync(path.join(root,'domain/economics
 const realEconomicDriverUi=require('node:vm').runInContext('economicDriverUi',economicsContext);
 assert.equal(typeof realEconomicDriverUi,'function','PG10 test must load the real economic driver shape');
 const comparison=fs.readFileSync(path.join(root,'pages/comparison.js'),'utf8');
-const workbench=fs.readFileSync(path.join(root,'domain/analysis-workbench.js'),'utf8');
+const workbench=contractSource('domain/analysis-workbench.js');
 const state=fs.readFileSync(path.join(root,'core/state.js'),'utf8');
 const boot=fs.readFileSync(path.join(root,'boot.js'),'utf8');
 const display=fs.readFileSync(path.join(root,'pages/session-display.js'),'utf8');

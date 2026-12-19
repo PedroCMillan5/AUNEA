@@ -1,5 +1,64 @@
 {
   "components": {
+    "CMP-940001": {
+      "paths": [
+        "3_SYSTEM/frontend/services/capture-review.js"
+      ],
+      "purpose": "Registrar el cierre antes de solicitar el diagnóstico",
+      "operations": [
+        "OP-M-CIERRE",
+        "OP-M-RECOMENDAR"
+      ]
+    },
+    "CMP-940002": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/capture_binding.py"
+      ],
+      "purpose": "Validar la identidad del cierre",
+      "operations": [
+        "OP-M-CIERRE",
+        "OP-M-VALIDAR"
+      ]
+    },
+    "CMP-940003": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/capture_repository.py"
+      ],
+      "purpose": "Conservar y comprobar el vínculo de captura",
+      "operations": [
+        "OP-M-CIERRE",
+        "OP-M-RECOMENDAR",
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940004": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-capacity.js"
+      ],
+      "purpose": "Proyectar capacidad económica informativa",
+      "operations": [
+        "OP-M-ECONOMIA",
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940005": {
+      "paths": [
+        "3_SYSTEM/backend/tests/test_capture_binding.py"
+      ],
+      "purpose": "Probar versiones, sesiones y escrituras concurrentes",
+      "operations": [
+        "OP-M-VALIDAR"
+      ]
+    },
+    "CMP-940006": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/capture-review.test.cjs"
+      ],
+      "purpose": "Probar cierre y proyección de capacidad",
+      "operations": [
+        "OP-M-VALIDAR"
+      ]
+    },
     "CMP-940007": {
       "paths": [
         "3_SYSTEM/backend/aunea_backend/api.py"
@@ -35,36 +94,6 @@
       ],
       "purpose": "Inicializar la aplicación HTTP y resolver el diagnóstico guardado",
       "operations": []
-    },
-    "CMP-940002": {
-      "paths": [
-        "3_SYSTEM/backend/aunea_backend/capture_binding.py"
-      ],
-      "purpose": "Validar la identidad del cierre",
-      "operations": [
-        "OP-M-CIERRE",
-        "OP-M-VALIDAR"
-      ]
-    },
-    "CMP-940003": {
-      "paths": [
-        "3_SYSTEM/backend/aunea_backend/capture_repository.py"
-      ],
-      "purpose": "Conservar y comprobar el vínculo de captura",
-      "operations": [
-        "OP-M-CIERRE",
-        "OP-M-RECOMENDAR",
-        "OP-M-TOBE"
-      ]
-    },
-    "CMP-940005": {
-      "paths": [
-        "3_SYSTEM/backend/tests/test_capture_binding.py"
-      ],
-      "purpose": "Probar versiones, sesiones y escrituras concurrentes",
-      "operations": [
-        "OP-M-VALIDAR"
-      ]
     },
     "CMP-940011": {
       "paths": [
@@ -154,16 +183,6 @@
       ],
       "purpose": "Representar la disposición del mapa futuro",
       "operations": [
-        "OP-M-TOBE"
-      ]
-    },
-    "CMP-940004": {
-      "paths": [
-        "3_SYSTEM/frontend/pages/tobe-capacity.js"
-      ],
-      "purpose": "Proyectar capacidad económica informativa",
-      "operations": [
-        "OP-M-ECONOMIA",
         "OP-M-TOBE"
       ]
     },
@@ -311,16 +330,6 @@
         "OP-M-TOBE"
       ]
     },
-    "CMP-940001": {
-      "paths": [
-        "3_SYSTEM/frontend/services/capture-review.js"
-      ],
-      "purpose": "Registrar el cierre antes de solicitar el diagnóstico",
-      "operations": [
-        "OP-M-CIERRE",
-        "OP-M-RECOMENDAR"
-      ]
-    },
     "CMP-940037": {
       "paths": [
         "3_SYSTEM/frontend/services/engine-adapter.js"
@@ -354,15 +363,6 @@
       ],
       "purpose": "Preparar la sesión del asistente del rediseño",
       "operations": []
-    },
-    "CMP-940006": {
-      "paths": [
-        "3_SYSTEM/frontend/tests/capture-review.test.cjs"
-      ],
-      "purpose": "Probar cierre y proyección de capacidad",
-      "operations": [
-        "OP-M-VALIDAR"
-      ]
     },
     "CMP-940041": {
       "paths": [
@@ -642,6 +642,33 @@
       ],
       "purpose": "Probar la decisión y el proyecto en sesión",
       "operations": []
+    },
+    "CMP-940080": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/solution-options.js"
+      ],
+      "purpose": "Decidir que grado de IA se ofrece a cada nivel funcional y con que nombre",
+      "operations": [
+        "OP-M-RECOMENDAR"
+      ]
+    },
+    "CMP-940081": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/price-same-base.js"
+      ],
+      "purpose": "Explicar por que varias opciones comparten precio y que las separa",
+      "operations": [
+        "OP-M-RECOMENDAR"
+      ]
+    },
+    "CMP-940082": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/pricing_applicability.py"
+      ],
+      "purpose": "Responder que combinaciones de nivel funcional y grado de IA contempla el catalogo",
+      "operations": [
+        "OP-M-RECOMENDAR"
+      ]
     }
   },
   "legacy": {
@@ -827,6 +854,7 @@
     "3_SYSTEM/frontend/tests/firmas-literales.test.cjs": 300,
     "3_SYSTEM/frontend/tests/home-frozen-v1.test.cjs": 300,
     "3_SYSTEM/frontend/tests/i18n-labels-v1.test.cjs": 300,
+    "3_SYSTEM/frontend/tests/ia-aplicabilidad.test.cjs": 143,
     "3_SYSTEM/frontend/tests/implementation-page.test.cjs": 300,
     "3_SYSTEM/frontend/tests/internal-ai-pilot-review.test.cjs": 483,
     "3_SYSTEM/frontend/tests/lagunas-diagnostico.test.cjs": 300,

@@ -60,13 +60,17 @@ module.exports=async function verifyProject({t,w,d,click,fill,until,schema,railP
     w.eval('state.backendOnline=true');
     click('#nav [data-page="escenarios"]');
     click('#compareOptions');
-    await until(()=>w.eval('(currentEng().scenarioResults||[]).length')===3);
-    assert.equal(compareCalls.map(x=>x.ai_level_id).join('|'),'I0|I1|I2',
-      'Escenarios compara exactamente los tres niveles gobernados, en orden');
-    assert.ok(!compareCalls.some(x=>x.ai_level_id==='I3'),
-      'I3 está marcado como futuro en el catálogo y no puede ofrecerse');
-    assert.equal(d.querySelectorAll('.option-grid .option-card').length,3,
-      'las tres opciones se presentan una al lado de otra');
+    // 2026-12-19: antes fijaba tres niveles e I3 prohibido. El propietario decidió ofrecer el
+    // multiagente desde N3, así que cuántas se comparan lo dice REF_PRODUCT_OPTION para el nivel
+    // funcional del diagnóstico, no un número escrito aquí.
+    const ofrecibles=w.eval(
+      "solutionOptionCatalogue(currentDiagnosticOutput(currentEng())?.recommendation?.functional_level_id||null).map(x=>x.aiId).join('|')");
+    const cuantas=ofrecibles.split('|').length;
+    await until(()=>w.eval('(currentEng().scenarioResults||[]).length')===cuantas);
+    assert.equal(compareCalls.map(x=>x.ai_level_id).join('|'),ofrecibles,
+      'Escenarios compara exactamente los niveles que el catálogo ofrece a este nivel funcional, en orden');
+    assert.equal(d.querySelectorAll('.option-grid .option-card').length,cuantas,
+      'cada opción ofrecible se presenta una al lado de otra');
     // Elegir la que NO es la óptima por defecto: el agente acotado.
     click('[data-pick-option="I2"]');
     assert.equal(w.eval('currentEng().selectedScenarioIndex'),3,

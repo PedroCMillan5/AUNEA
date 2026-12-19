@@ -1,5 +1,6 @@
 // [AUNEA-UAT-RESULTS-010] START — Results/recommendation/scenario/quote regression
 const test=require('node:test');
+const contractSource=require('./contract-source.cjs');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
@@ -7,7 +8,7 @@ const path=require('node:path');
 const root=path.join(__dirname,'..');
 const code=require('./pg11-source.cjs')();
 const resultContextCode=fs.readFileSync(path.join(root,'domain/result-context.js'),'utf8');
-const analysisCode=fs.readFileSync(path.join(root,'domain/analysis-workbench.js'),'utf8');
+const analysisCode=contractSource('domain/analysis-workbench.js');
 const coreCode=fs.readFileSync(path.join(root,'core/state.js'),'utf8');
 const i18nCode=fs.readFileSync(path.join(root,'core/i18n.js'),'utf8');
 

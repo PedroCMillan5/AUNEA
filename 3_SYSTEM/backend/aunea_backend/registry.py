@@ -1,6 +1,6 @@
 # [AUNEA-BE-REGISTRY-010] START — Registry loader and table lookup
 # PURPOSE: Decode/cache the compressed registry (reference tables, mappings, pricing config) and expose table()/by_id()/rule_bundle_version() lookups used by every engine.
-# SOURCE: data/registry_v09.json.gz.b64 (registry snapshot); PROJECT_RULES one-rule/one-source.
+# SOURCE: data/registry_v*.json.gz.b64, el unico paquete del directorio (registry snapshot); PROJECT_RULES one-rule/one-source.
 # INPUTS: none (reads packaged data file).
 # OUTPUTS: registry dict; per-table row lists; by-id row maps; rule_bundle_version string.
 # SIDE_EFFECTS: in-process lru_cache.
@@ -12,7 +12,21 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-REGISTRY_B64_PATH = ROOT / "data" / "registry_v09.json.gz.b64"
+
+
+def _registry_path() -> Path:
+    # 2026-12-19: la ruta estaba fijada a una version concreta, asi que cada cambio del paquete de
+    # reglas rompia el backend hasta editar tambien esta linea: una segunda fuente de verdad sobre
+    # cual es el paquete vigente. Se deriva del directorio, que solo puede contener uno.
+    found = sorted((ROOT / "data").glob("registry_v*.json.gz.b64"))
+    if len(found) != 1:
+        raise RuntimeError(
+            f"expected exactly one AUNEA rule bundle in {ROOT / 'data'}, found {len(found)}"
+        )
+    return found[0]
+
+
+REGISTRY_B64_PATH = _registry_path()
 
 @lru_cache(maxsize=1)
 def load_registry() -> dict[str, Any]:

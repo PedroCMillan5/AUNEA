@@ -1,12 +1,13 @@
 // [AUNEA-UAT-INTERNAL-WORK-HANDOFF-787] START — Verificar el traspaso entre resultados y escenarios
 const test=require('node:test'),assert=require('node:assert/strict');
+const contractSource=require('./contract-source.cjs');
 const {fs,path,root,results,comparison,workbench,state,display}=require('./internal-work-fixture.cjs');
 
 // --- Contrato de páginas de trabajo interno -----------------------------------------------------
 // docs/TRABAJO_INTERNO_CONTRATO_PAGINAS.md fija qué hace cada página. Estas pruebas lo sujetan:
 // las acciones que el contrato declara están, y las que prohíbe no aparecen.
 const contractDoc=fs.readFileSync(path.join(root,'../../docs/TRABAJO_INTERNO_CONTRATO_PAGINAS.md'),'utf8');
-const officialPages=fs.readFileSync(path.join(root,'pages/results-official.js'),'utf8');
+const officialPages=contractSource('pages/results-official.js');
 const projectsPage=fs.readFileSync(path.join(root,'pages/projects.js'),'utf8');
 const shell=fs.readFileSync(path.join(root,'ui/shell.js'),'utf8');
 
@@ -101,31 +102,23 @@ test('contract: the project is created from an implementation decision, not from
 });
 
 // --- Escenarios: las tres opciones gobernadas ---------------------------------------------------
-const workbenchSrc=fs.readFileSync(path.join(root,'domain/analysis-workbench.js'),'utf8');
+const workbenchSrc=contractSource('domain/analysis-workbench.js');
 const masterSchema=JSON.parse(fs.readFileSync(path.join(root,'data/diagnostic-master.min.json'),'utf8'));
 
 function workbenchApi(){
-  const src=workbenchSrc.slice(0,workbenchSrc.indexOf('function asisAnalysisSnapshot'));
-  return new Function(src+';return {solutionOptionCatalogue,solutionOptionLabel,ASIS_CONDITIONAL_DIRECTIONS};')();
+  // 2026-12-19: las opciones de solución se separaron a domain/solution-options.js, así que hay que
+  // cargar los dos módulos en el orden del manifiesto, y darles el catálogo que leen.
+  const src=workbenchSrc.slice(0,workbenchSrc.indexOf('function asisAnalysisSnapshot'))+'\n'+
+    fs.readFileSync(path.join(root,'domain/solution-options.js'),'utf8');
+  return new Function('schema',src+
+    ';return {solutionOptionCatalogue,solutionOptionLabel,ASIS_CONDITIONAL_DIRECTIONS};')(masterSchema);
 }
 
-test('escenarios: las tres opciones son niveles gobernados de REF_LEVEL_AI, e I3 nunca se ofrece',()=>{
-  const {solutionOptionCatalogue}=workbenchApi();
-  const options=solutionOptionCatalogue();
-  assert.equal(options.length,3);
-  assert.deepEqual(options.map(o=>o.aiId),['I0','I1','I2']);
-  // Cada nivel y cada acción existen en el catálogo canónico, con el estado que permite ofrecerlos.
-  const levels=Object.fromEntries(masterSchema.tables.REF_LEVEL_AI.map(r=>[r.AI_Level_ID,r]));
-  const actions=new Set(masterSchema.tables.REF_ACTION.map(r=>r.Action_ID));
-  for(const o of options){
-    assert.ok(levels[o.aiId],o.aiId+' must exist in REF_LEVEL_AI');
-    assert.match(levels[o.aiId].Status,/^ACTIVE/,o.aiId+' must be an active level');
-    assert.ok(actions.has(o.actionId),o.actionId+' must exist in REF_ACTION');
-  }
-  // I3 está marcado futuro en el propio catálogo: ofrecerlo sería vender lo que no hay.
-  assert.match(levels.I3.Status,/FUTURE/);
-  assert.ok(!options.some(o=>o.aiId==='I3'));
-});
+// 2026-12-19: aquí había una prueba que fijaba la decisión contraria —tres opciones fijas e I3 nunca
+// ofrecible—. El propietario decidió ofrecer el multiagente desde N3, y qué se ofrece a cada nivel
+// funcional pasa a comprobarse en un solo sitio, [AUNEA-UAT-AI-APPLICABILITY-800]
+// (tests/ia-aplicabilidad.test.cjs), que además lo contrasta contra el motor. Reescribirla aquí
+// habría dejado dos copias de la misma regla, que es justo lo que se está retirando.
 
 test('escenarios: la tríada de exploración del AS-IS no se toca al añadir las opciones',()=>{
   const {ASIS_CONDITIONAL_DIRECTIONS}=workbenchApi();

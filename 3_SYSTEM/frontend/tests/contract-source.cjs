@@ -22,6 +22,7 @@ const groups={
     "pages/tobe-context.js",
     "pages/tobe-navigation.js",
     "pages/tobe-assistant.js",
+    "pages/tobe-capacity.js",
     "pages/tobe.js"
   ],
   "domain/process-lifecycle.js": [
@@ -31,6 +32,14 @@ const groups={
     "domain/process-lifecycle.js",
     "domain/process-editor-lease.js"
   ],
+  "domain/analysis-workbench.js": [
+    "domain/analysis-workbench.js",
+    "domain/solution-options.js"
+  ],
+  "pages/results-official.js": [
+    "pages/price-same-base.js",
+    "pages/results-official.js"
+  ],
   "services/engine-adapter.js": [
     "services/engine-gate-contract.js",
     "services/engine-gate-review.js",
@@ -38,8 +47,31 @@ const groups={
     "services/engine-adapter.js"
   ]
 };
+// Un carve que no se registre aqui deja a las pruebas reconstruyendo un modulo al que le faltan
+// trozos, y ninguna falla: fue lo que paso con pages/tobe-capacity.js. Esta comprobacion exige que
+// cada grupo cubra todos los modulos del manifiesto que comparten su raiz.
+// Comparten raiz pero no son carves de tobe.js: eran modulos propios antes del reparto, con su
+// propio bloque, y quien los necesita los carga aparte.
+const aparte=new Set(['pages/tobe-review.js','pages/tobe-flow.js','pages/tobe-global.js']);
+
+function missingFromGroups(){
+  const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'..','module-manifest.json'),'utf8'));
+  const paths=manifest.modules.map(m=>m.path);
+  const faltan=[];
+  for(const [clave,files] of Object.entries(groups)){
+    const raiz=clave.replace(/\.js$/,'');
+    const dentro=new Set(files);
+    for(const p of paths)
+      if((p===clave||p.startsWith(raiz+'-'))&&!dentro.has(p)&&!aparte.has(p))
+        faltan.push(clave+' no incluye '+p);
+  }
+  return faltan;
+}
+
 module.exports=function contractSource(file){
   const files=groups[file]||[file];
   return files.map(p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8')).join('\n');
 };
+module.exports.missingFromGroups=missingFromGroups;
+module.exports.groups=groups;
 // [AUNEA-UAT-CONTRACT-SOURCE-776] END

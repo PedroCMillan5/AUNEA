@@ -60,8 +60,12 @@ test('con las tres al mismo precio se explica por qué, y se nombra el nivel fun
   assert.match(t1,/comparten precio porque comparten nivel funcional/);
   assert.match(t1,/Gestión de excepciones/,'el nivel se nombra, no se deja en N3');
   // Lo que de verdad hay que entender: la base va por nivel funcional, no por grado de IA.
-  assert.match(t1,/base por nivel funcional/);
-  assert.match(t1,/no por grado de IA/);
+  // 2026-12-19: el propietario pidió que la explicación nombre los tres factores del precio —horas,
+  // complejidad e IA—, así que lo que se fija es que los tres aparezcan y que se diga que la IA no
+  // multiplica la base, en lugar de dos frases concretas que ya no son el texto en pantalla.
+  assert.match(t1,/complejidad/,'la complejidad fija la base y hay que decirlo');
+  assert.match(t1,/la base \(nivel funcional\)/,'y de dónde sale esa base');
+  assert.match(t1,/IA.{0,30}no multiplica la base/,'la IA no multiplica: entra por horas');
   // Y que lo que las separa es esfuerzo estimado, no un porcentaje.
   // 2026-12-18: el esfuerzo se estima en HORAS (CFG-P02 pasa a 100 EUR/hora por decision del
   // propietario). Lo que la prueba fija sigue siendo lo mismo: que se diga que es una estimacion

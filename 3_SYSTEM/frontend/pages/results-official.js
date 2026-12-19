@@ -234,12 +234,14 @@ function scenariosPage(){
     +'<div class="notice warn"><b>Esto todavía no es la comparación de escenarios</b>'
     +'<p class="field-help">Sin el diagnóstico calculado no hay cobertura, ni riesgo residual, ni precio: '
     +'lo que viene debajo son puntos del AS-IS confirmado y direcciones a contrastar, no alternativas valoradas. '
-    +'Calcula el diagnóstico y vuelve para comparar las tres opciones de verdad.</p></div>'
+    +'Calcula el diagnóstico y vuelve para comparar las opciones de verdad.</p></div>'
     // [AUNEA-FE-SCENARIOS-GATE-739] END
     +section('Puntos críticos y oportunidades','Basado únicamente en el snapshot confirmado.',asisPointCardsHtml(asisAnalysisSource(e)))
     +section('Tres alternativas a contrastar','Sin cálculos futuros ni precios mientras no existan supuestos y propuesta canónica.',asisDirectionCardsHtml(e));
 
-  const options=solutionOptionCatalogue();
+  // 2026-12-19: el catalogo se filtra por el nivel funcional del diagnostico, porque
+  // REF_PRODUCT_OPTION dice desde que nivel se ofrece cada grado de IA.
+  const options=solutionOptionCatalogue(o?.recommendation?.functional_level_id||null);
   const pending=options.filter(x=>!solutionOptionResult(e,o,x)).length;
   // Sin motor las tarjetas decían «Pendiente de calcular» y el único aviso era un toast de 2,6 s:
   // al desaparecer, la pantalla quedaba igual que antes de pulsar. Es el último estado medido
@@ -248,19 +250,19 @@ function scenariosPage(){
   const sinMotor=state.backendOnline===false;
   // Nada se calcula al entrar: el consultor pide la comparación cuando la quiere.
   const action=pending
-    ?`<button class="btn btn-primary" id="compareOptions">Comparar las tres opciones</button>`
+    ?`<button class="btn btn-primary" id="compareOptions">Comparar las ${numeroEnLetra(options.length)} opciones</button>`
     :`<button class="btn btn-outline" id="compareOptions">Ver comparación</button>`;
 
   return pageTop('Escenarios','Qué resuelve, qué exige, qué riesgo deja y qué cuesta cada forma de resolverlo.',
       action+`<button class="btn" id="newScenario">Crear alternativa a medida</button>`)
     +implementationScenario(e)
     +scenarioDecision(e,o)
-    +section('Las tres formas de resolverlo',
+    +section('Las formas de resolverlo',
       'El mismo alcance funcional, tres niveles de inteligencia. Cobertura, riesgo y precio los calcula el motor sobre el snapshot confirmado; la interfaz no estima nada.',
       `<div class="option-grid">${options.map(x=>solutionOptionColumn(e,o,x)).join('')}</div>`
       +(pending?`<p class="field-help aunea-ui-mt-12">${pending===options.length?'Todavía no se ha calculado ninguna opción.':`Faltan ${pending} por calcular.`} ${sinMotor
         ?'El motor no está conectado y es quien calcula cobertura, riesgo y precio: aquí no puede aparecer nada hasta que responda. Pulsa «Comparar las tres opciones» para reintentar la conexión.'
-        :'Pulsa «Comparar las tres opciones».'}</p>`:'')
+        :'Pulsa «Comparar las opciones».'}</p>`:'')
       +aiLevelsEquivalentNotice(e,o)
       +sameBasePriceNotice(e,o)
       +informativeCapacityNotice(o))
@@ -299,66 +301,8 @@ function conCentimos(x){
     :'';
 }
 
-// [AUNEA-FE-PRICE-SAME-BASE-720] START — Por qué las tres opciones comparten precio
-// PURPOSE: Las tres opciones salían con la misma cifra y ninguna explicación, así que parecía un
-//          fallo del catálogo. No lo es: la base del catálogo depende del NIVEL FUNCIONAL, no del
-//          grado de IA, y lo que separaría a las tres son horas estimadas de forma explícita
-//          (CFG-P02, sin recargo porcentual) que el motor sólo admite para la recomendación
-//          vigente (engines.py 664: «El alcance corresponde a otra recomendación»).
-// SOURCE: REF_PRICING, cuyos arquetipos System son N1..N4; CFG-P02/CFG-P03; engines.py 645-673.
-// INPUTS: diagnóstico y opciones calculadas. OUTPUTS: una nota, sólo cuando hay algo que explicar.
-// SIDE_EFFECTS: ninguno. CHANGE_RISK: LOW.
-// No se escribe aquí ninguna tarifa: la cifra por hora la publica el backend en el desglose de
-// implantación y sólo se enseña allí.
-// [AUNEA-FE-OPTION-AUTHORITY-733] START — Decir cuando dos opciones son la misma para el motor
-// PURPOSE: _caps_for (engines.py 585-596) sólo bloquea capacidades de IA cuando el nivel es I0.
-//          Entre «asistida por IA» y «con agente acotado» no hay ni una línea de diferencia: mismas
-//          capacidades, misma cobertura y, con el mismo nivel funcional, mismo precio. El consultor
-//          estaba comparando dos columnas que el motor trata como una, y nadie se lo decía.
-// SOURCE: capability_delta.included de cada escenario calculado; REF_LEVEL_AI.Decision_Authority.
-// INPUTS: los escenarios ya calculados. No se calcula nada aquí.
-// OUTPUTS: una nota, sólo cuando los dos conjuntos de capacidades coinciden de verdad.
-// CHANGE_RISK: LOW.
-function aiLevelsEquivalentNotice(e,o){
-  const conIa=solutionOptionCatalogue().filter(x=>x.aiId==='I1'||x.aiId==='I2');
-  if(conIa.length<2)return '';
-  const caps=conIa.map(x=>{
-    const r=solutionOptionResult(e,o,x);
-    return r?normalizeArray(r.capability_delta?.included).map(String).sort():null;
-  });
-  // Sin las dos calculadas no hay nada que afirmar, y un conjunto vacío no demuestra igualdad.
-  if(caps.some(c=>!c||!c.length))return '';
-  if(caps[0].join('|')!==caps[1].join('|'))return '';
-  const nombres=conIa.map(x=>solutionOptionLabel(x.aiId));
-  return `<div class="notice info aunea-ui-mt-12 ai-levels-equivalent">`
-    +`<b>Para el motor, ${esc(nombres[0])} y ${esc(nombres[1])} acreditan las mismas capacidades</b>`
-    +`<p class="field-help">Las ${caps[0].length} capacidades son idénticas en las dos, así que la cobertura y el riesgo también salen iguales. No es un fallo del cálculo: el nivel de inteligencia no cambia qué capacidades se acreditan.</p>`
-    +`<p class="field-help">Lo que de verdad las separa es <b>qué puede decidir cada una</b>, en la fila de arriba: una sólo asiste y la otra actúa dentro de límites, con registro y control humano. Elige por autoridad y controles, no por lo que el sistema puede hacer.</p>`
-    +`</div>`;
-}
-// [AUNEA-FE-OPTION-AUTHORITY-733] END
-function sameBasePriceNotice(e,o){
-  const calculadas=(e?.scenarioResults||[]).filter(s=>solutionOptionCatalogue()
-    .some(x=>x.aiId===s.ai_level_id&&x.actionId===s.action_id));
-  const precios=calculadas.map(s=>s.quote?.one_off_eur).filter(v=>typeof v==='number'&&v>0);
-  // Sólo se explica un empate real entre al menos dos opciones calculadas.
-  if(precios.length<2||new Set(precios).size!==1)return '';
-  const niveles=new Set(calculadas.map(s=>s.functional_level_id).filter(Boolean));
-  if(niveles.size!==1)return '';
-  const nivel=[...niveles][0];
-  const rec=o?.recommendation||null;
-  const recomendada=rec?`${actionLabel(rec.action_id)} · ${aiLevelLabel(rec.ai_level_id)}`:null;
-  const esUnaDeLasTres=rec&&calculadas.some(s=>s.action_id===rec.action_id&&s.ai_level_id===rec.ai_level_id);
-  return `<div class="notice info aunea-ui-mt-12 same-base-price"><b>Las ${precios.length===2?'dos':'tres'} comparten precio porque comparten nivel funcional: ${esc(funcLevelLabel(nivel))}</b>`
-    +`<p class="field-help">El catálogo fija la base por <b>nivel funcional</b>, no por grado de IA. Con el mismo nivel, la base es la misma aunque cambie la inteligencia.</p>`
-    +`<p class="field-help">Lo que las separa son <b>horas estimadas de forma explícita</b>, no un recargo porcentual. El motor sólo admite esa estimación para la opción recomendada${recomendada?`, que ahora es <b>${esc(recomendada)}</b>`:''}: para una alternativa devuelve la base del catálogo sin precio autorizado.</p>`
-    +(esUnaDeLasTres
-      ?`<button type="button" class="btn btn-outline" data-page="recomendacion">Estimar las horas en Recomendación</button>`
-      :`<p class="field-help">La recomendación vigente no es ninguna de estas tres, así que ninguna puede cotizarse con horas mientras siga siéndolo.</p>`)
-    +`</div>`;
-}
-// [AUNEA-FE-PRICE-SAME-BASE-720] END
 
+function numeroEnLetra(n){return {2:'dos',3:'tres',4:'cuatro'}[n]||String(n);}
 function informativeCapacityNotice(o){
   const cap=typeof informativeLaborCapacity==='function'?informativeLaborCapacity(o):null;
   if(!cap||cap.valueEur==null)return '';
@@ -403,14 +347,14 @@ function scenarioBody(s){
   return `<div class="scenario-kpis"><div class="scenario-kpi"><small>Acción</small><b>${esc(actionLabel(s.action_id))}</b><span class="internal-tag">${esc(s.action_id||'—')}</span></div><div class="scenario-kpi"><small>Nivel</small><b>${esc(funcLevelLabel(s.functional_level_id))} / ${esc(aiLevelLabel(s.ai_level_id))}</b><span class="internal-tag">${esc(s.functional_level_id||'—')} / ${esc(s.ai_level_id||'—')}</span></div><div class="scenario-kpi"><small>Precio</small><b>${price}</b>${quoteBlockReasons(s.quote)}</div><div class="scenario-kpi"><small>Riesgo</small><b>${s.risk?.residual_level?esc(engineLabel('risk_level',s.risk.residual_level)):'—'}</b></div>${econHtml}</div>`;
 }
 function libraryHtml(){const products=schema.tables.REF_PRODUCT||[],levels=schema.tables.REF_LEVEL_FUNC||[],ais=schema.tables.REF_LEVEL_AI||[];return `<div class="internal-only"><div class="grid g3"><div><b>Productos</b><div class="field-help">${products.map(x=>esc(x.Product_Name)).join('<br>')}</div></div><div><b>Niveles funcionales</b><div class="field-help">${levels.map(x=>esc(x.Name)).join('<br>')}</div></div><div><b>Inteligencia</b><div class="field-help">${ais.map(x=>esc(x.Name)).join('<br>')}</div></div></div></div>`}
-// [AUNEA-FE-SCENARIO-OPTIONS-520] START — Las tres opciones gobernadas, calculadas por el motor
+// [AUNEA-FE-SCENARIO-OPTIONS-520] START — Las opciones gobernadas, calculadas por el motor
 // PURPOSE: Poner delante del consultor las opciones de solución que el catálogo define —sin IA,
 //          asistida por IA y agente acotado— con lo que cada una resuelve, exige, arriesga y cuesta,
 //          sin que haya que teclear nada para verlas.
 // SOURCE: REF_LEVEL_AI (I0/I1/I2; I3 es FUTURE_ONLY y no se ofrece); REF_ACTION ACT03/ACT04/ACT05;
 //         ASIS_CONDITIONAL_DIRECTIONS; /v1/scenarios/compare. DEC-034: la interfaz no calcula negocio.
 // INPUTS: snapshot confirmado y diagnóstico vigente.
-// OUTPUTS: comparación de las tres opciones y selección de una.
+// OUTPUTS: comparación de las opciones ofrecibles al nivel funcional, y selección de una.
 // SIDE_EFFECTS: llamadas al motor; resultados guardados en el engagement.
 // CHANGE_RISK: HIGH.
 
@@ -447,7 +391,7 @@ function solutionOptionResult(e,o,option){
   return all.find(s=>!s.implementation&&!s.assumptions?.length&&(!n||!s.functional_level_id||s.functional_level_id===n)&&
     s.ai_level_id===option.aiId&&s.action_id===option.actionId)||null;
 }
-// Las tres se calculan al mismo nivel funcional que recomienda el motor, para que la comparación sea
+// Todas se calculan al mismo nivel funcional que recomienda el motor, para que la comparación sea
 // entre inteligencias y no entre alcances distintos. Si no hay recomendación, se deja que decida el
 // motor en vez de fijar un nivel aquí.
 async function compareSolutionOptions(){
@@ -459,7 +403,7 @@ async function compareSolutionOptions(){
   // lo recién medido en vez de dejar sólo un aviso que se va. 2026-12-15.
   if(!state.backendOnline&&!(await checkBackend())){render();return toast('Conecta el backend para comparar opciones.')}
   const level=o.recommendation?.functional_level_id||null;
-  if(solutionOptionCatalogue().every(x=>solutionOptionResult(e,o,x)))
+  if(solutionOptionCatalogue(o?.recommendation?.functional_level_id||null).every(x=>solutionOptionResult(e,o,x)))
     return document.getElementById('scenarioDecision')?.scrollIntoView({block:'start'});
   const btn=document.getElementById('compareOptions');
   if(btn){btn.disabled=true;btn.textContent='Comparando…'}
@@ -480,7 +424,7 @@ async function compareSolutionOptions(){
   if(failed.length)toast('No se han podido calcular todas las opciones. '+failed[0]);
 }
 
-// Un escenario se llama igual en todas las pantallas. Si corresponde a una de las tres opciones
+// Un escenario se llama igual en todas las pantallas. Si corresponde a una de las opciones
 // gobernadas, lleva su nombre; elegir «Asistida por IA» en Escenarios y leer «Alternativa 2» en la
 // cotización rompe el hilo entre decidir y poner precio. Las alternativas a medida sí se numeran,
 // porque no tienen nombre propio en el catálogo.
@@ -512,7 +456,7 @@ function solutionOptionColumn(e,o,option){
     :r.quote?.one_off_eur==null?'<span class="field-help">No disponible</span>'
     :`<b>${eur(r.quote.one_off_eur)}</b>${r.quote.status==='PROVISIONAL'?'<span class="field-help"> Provisional</span>':''}${r.payback_months!=null?`<span class="field-help">Retorno en ${num(r.payback_months)} meses</span>`:''}`;
   const priceWhy=r?quoteBlockReasons(r.quote):'';
-  // [AUNEA-FE-OPTION-AUTHORITY-733] START — Qué puede decidir cada nivel, del catálogo gobernado
+  // [AUNEA-FE-OPTION-AUTHORITY-803] START — Qué puede decidir cada nivel, del catálogo gobernado
   // SOURCE: REF_LEVEL_AI.Decision_Authority. Es el único campo que distingue I1 de I2: _caps_for
   // (engines.py 585-596) sólo bloquea capacidades de IA cuando el nivel es I0, así que asistida y
   // agente acotado incluyen exactamente las mismas. Si el catálogo no trae el campo, no hay fila.
@@ -520,7 +464,7 @@ function solutionOptionColumn(e,o,option){
     .find(x=>x.AI_Level_ID===option.aiId)?.Decision_Authority||'';
   const autoridad=autoridadCruda
     ?businessEngineLabel('decision_authority',option.aiId,autoridadCruda):'';
-  // [AUNEA-FE-OPTION-AUTHORITY-733] END
+  // [AUNEA-FE-OPTION-AUTHORITY-803] END
   const pick=r?`<button class="btn btn-small ${chosen?'btn-primary':'btn-outline'}" data-pick-option="${attr(option.aiId)}">${chosen?'Opción elegida':'Elegir esta opción'}</button>`:'';
   return `<div class="card option-card${chosen?' is-chosen':''}" data-option="${attr(option.aiId)}">
     <header class="option-head"><span class="tobe-eyebrow">${esc(option.aiId)}</span>
@@ -753,9 +697,17 @@ async function createScenario(presetIndex=null,basis=null){
   const context=basis?'<div class="notice info">'+esc(actionLabel(basis.action_id))+' · '+esc(eur(basis.quote.one_off_eur))+
     ' de inversión · '+esc(eur(basis.implementation.monthly_eur))+' al mes · TO-BE v'+basis.implementation.source.tobe_version+'</div>':'';
   const name=basis?'Simulación '+(e.scenarioResults.length+1)+' · '+actionLabel(basis.action_id):preset?.name||'Alternativa '+(e.scenarioResults.length+1);
+  const nivelesIaOfrecibles=solutionOptionAiLevels(currentDiagnosticOutput(e)?.recommendation?.functional_level_id||null);
   const fields=basis?'':choose('scAction','Acción',schema.tables.REF_ACTION,'Action_ID',actionLabel,preset?.actionId)+
     choose('scN','Nivel funcional',schema.tables.REF_LEVEL_FUNC,'Functional_Level_ID',funcLevelLabel)+
-    choose('scI','Nivel IA',(schema.tables.REF_LEVEL_AI||[]).filter(x=>x.AI_Level_ID!=='I3'),'AI_Level_ID',aiLevelLabel,preset?.aiId);
+    // 2026-12-19: antes se filtraba I3 a mano, asi que la lista ofrecia agente acotado a
+    // cualquier nivel funcional. Ahora se ofrecen los grados con fila en REF_PRODUCT_OPTION
+    // para el nivel del diagnostico, que es la misma tabla que lee el motor.
+    // Si no hay nivel funcional del que derivar la aplicabilidad, no se filtra: un selector vacio
+    // seria peor que uno amplio, y el motor bloquea igualmente la combinacion que no tenga fila.
+    choose('scI','Nivel IA',(schema.tables.REF_LEVEL_AI||[])
+      .filter(x=>!nivelesIaOfrecibles.size||nivelesIaOfrecibles.has(String(x.AI_Level_ID))),
+      'AI_Level_ID',aiLevelLabel,preset?.aiId);
   openModal(basis?'Simular recuperación':'Crear escenario alternativo',context+
     '<div class="form-grid"><div class="field"><label for="scName">Nombre de la alternativa</label><input id="scName" value="'+attr(name)+'"></div>'+fields+'</div>'+
     (painIds.length?'<p class="field-help">Introduce solo importes justificables. Usa el ahorro anual después de los nuevos gastos recurrentes. Evita contar el mismo ahorro en dos hallazgos. Las horas liberadas se valoran por separado.</p>':

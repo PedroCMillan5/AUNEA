@@ -12,6 +12,7 @@ from .models import (
 from .registry import table, by_id, rule_bundle_version
 from .utils import level_rank, stable_hash
 from .economic_overlap import ACTIVE_COMPONENTS, economic_overlap_issues
+from . import pricing_applicability
 
 CONFIDENCE_ORDER = {
     "MEASURED": "HIGH",
@@ -469,6 +470,7 @@ class PricingEngine:
         self.ref_price = by_id("REF_PRICING", "Pricing_ID")
         self.action_product = {str(r.get("Action_ID")):r for r in table("MAP_ACTION_PRODUCT")}
         self.options = table("REF_PRODUCT_OPTION")
+        self.apply = pricing_applicability.Applicability(self.options)  # aplicabilidad de IA
         self.cfg = {str(r.get("Policy_ID")):r for r in table("CFG_PRICING_POLICY")}
 
     def _required_num(self, source: dict, row_id: str, *fields: str) -> float:
@@ -494,16 +496,11 @@ class PricingEngine:
             raise PricingConfigurationError(f"No canonical System pricing mapping for functional level: {n or 'NONE'}")
         return self._required_num(self.ref_price,rid,"Reference_Price","Value")
 
-    def _option(self, n: str | None, i: str | None) -> str | None:
-        for r in self.options:
-            if r.get("Product_ID") == "PROD-S-GEN" and r.get("Functional_Level_ID") == n and r.get("AI_Level_ID") == i:
-                return str(r.get("Product_Option_ID"))
-        return None
 
     def _blocked_configuration_quote(self, product: str | None, rec: Recommendation, exc: PricingConfigurationError) -> Quote:
         return Quote(
             product_id=product,
-            product_option_id=self._option(rec.functional_level_id,rec.ai_level_id),
+            product_option_id=self.apply.option_id(rec.functional_level_id,rec.ai_level_id),
             status=QuoteStatus.BLOCKED,
             pricing_confidence="LOW",
             notes=[str(exc),"Canonical pricing is unavailable; no fallback price was applied."],
@@ -536,7 +533,7 @@ class PricingEngine:
         except PricingConfigurationError as exc:
             return self._blocked_configuration_quote(product,rec,exc)
         effort=scope.additional_effort_hours*hour_rate
-        ai=scope.ai_effort_hours*hour_rate if rec.ai_level_id == "I1" else 0.0
+        ai=scope.ai_effort_hours*hour_rate if self.apply.bills_ai_hours(rec.functional_level_id,rec.ai_level_id) else 0.0
         if breakdown is not None:
             breakdown.update(base_eur=round(one,2), effort_eur=round(effort,2), ai_eur=round(ai,2),
                              hourly_rate_eur=hour_rate,
@@ -553,14 +550,17 @@ class PricingEngine:
         if not scope.tool_tco_current and product == "PROD-S-GEN": status=QuoteStatus.PROVISIONAL; notes.append("Tool/vendor TCO must be refreshed at quote date.")
         if product=="PROD-A-P2" and scope.additional_effort_hours<=0:
             status=QuoteStatus.PROVISIONAL
-        if rec.ai_level_id == "I1" and scope.ai_effort_hours <= 0:
-            status=QuoteStatus.PROVISIONAL; notes.append("I1 requires explicit AI evaluation/configuration effort; no percentage uplift is used.")
+        if self.apply.bills_ai_hours(rec.functional_level_id,rec.ai_level_id) and scope.ai_effort_hours <= 0:
+            status=QuoteStatus.PROVISIONAL; notes.append(f"{rec.ai_level_id} requires explicit AI evaluation/configuration effort; no percentage uplift is used.")
         if risk.residual_level == "R2" and rec.ai_level_id == "I2": status=QuoteStatus.MANUAL_REVIEW; notes.append("I2/R2 requires manual control and pricing review.")
-        if risk.residual_level == "R3" or rec.ai_level_id == "I3": status=QuoteStatus.BLOCKED; notes.append("Critical risk or I3 prevents automatic quote readiness.")
+        if risk.residual_level == "R3": status=QuoteStatus.BLOCKED; notes.append("Critical residual risk prevents automatic quote readiness.")
+        if product == "PROD-S-GEN":  # va la ultima: nada posterior rebaja un BLOCKED del catalogo
+            unavailable=self.apply.unavailable_note(rec.functional_level_id,rec.ai_level_id)
+            if unavailable: status=QuoteStatus.BLOCKED; notes.append(unavailable)
         return Quote(
-            product_id=product, product_option_id=self._option(rec.functional_level_id,rec.ai_level_id),
+            product_id=product, product_option_id=self.apply.option_id(rec.functional_level_id,rec.ai_level_id),
             missing_effort=("IMPLEMENTATION" if product=="PROD-A-P2" and not scope.additional_effort_hours
-                            else "AI" if rec.ai_level_id=="I1" and not scope.ai_effort_hours else None),
+                            else "AI" if self.apply.bills_ai_hours(rec.functional_level_id,rec.ai_level_id) and not scope.ai_effort_hours else None),
             one_off_eur=round(one,2), recurring_monthly_eur=round(recurring,2), tool_cost_monthly_eur=round(tools,2),
             tco_12m_eur=round(one+12*(recurring+tools),2), tco_36m_eur=round(one+36*(recurring+tools),2),
             status=status, pricing_confidence="HIGH" if status==QuoteStatus.READY else "MEDIUM", notes=notes
@@ -696,7 +696,7 @@ class ScenarioComparator:
             if not scope or not set(type(scope).model_fields).issubset(scope.model_fields_set):
                 raise ValueError("Completa todos los importes y condiciones de implantación.")
             if changed and (n!=optimal_rec.functional_level_id or
-                            (action,i) not in {("ACT03","I0"),("ACT04","I1"),("ACT05","I2")}):
+                            (action,i) not in {("ACT03","I0"),("ACT04","I1"),("ACT05","I2"),("ACT07","I3")}):
                 raise ValueError("Elige una opción de solución vigente al nivel funcional del diagnóstico.")
             parts={}
             quote=self.pricing.run(ctx,rec,risk,scope,breakdown=parts)
@@ -740,11 +740,11 @@ class ScenarioComparator:
                 "coverage_changes": {pid:{"optimal":optimal.coverage_by_pain.get(pid),"compared":coverage.get(pid)} for pid in coverage if optimal.coverage_by_pain.get(pid)!=coverage.get(pid)}
             })
         cap_delta["included"]=sorted(included); cap_delta["blocked"]=sorted(blocked)
-        # SG-06 blocks the scenario. SG-07 requires human review of critical
-        # actions while the automatic quote remains independently blocked.
-        if i == "I3":
-            status="BLOCKED"
-        elif risk.residual_level == "R3" and not current_state:
+        # SG-07 requires human review of critical actions while the automatic quote remains
+        # independently blocked.
+        # 2026-12-19: I3 ya no bloquea el escenario; quien decide si esa combinacion existe es
+        # REF_PRODUCT_OPTION, y de eso responde PricingEngine.
+        if risk.residual_level == "R3" and not current_state:
             status="MANUAL_REVIEW"
 
         assumptions=sorted(assumptions, key=lambda a:a.pain_id)

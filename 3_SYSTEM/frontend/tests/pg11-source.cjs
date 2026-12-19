@@ -25,7 +25,10 @@ module.exports=function pg11LegacySourceOracle(){
     close='// [AUNEA-FE-RESULTS-OFFICIAL-PAGES-410] END';
   if(official.indexOf(open)!==0||!official.includes(close))throw Error('Official results owner block missing');
   const originalBody=official.slice(official.indexOf('\n')+1,official.indexOf(close));
-  source=source.replace(officialMarker+'\n',originalBody);
+  // 2026-12-19: el bloque 720 se separo a pages/price-same-base.js porque results-official.js ya
+  // pasaba de su limite. El oraculo tiene que seguir reconstruyendo la misma superficie, asi que
+  // se le anade el cuerpo del hermano: en el navegador los dos scripts son globales igual.
+  source=source.replace(officialMarker+'\n',originalBody+'\n'+read('pages/price-same-base.js'));
   const analysis='// __AUNEA_PG10_ANALYSIS_MODULE__';
   if(source.split(analysis).length!==2)throw Error('PG10 analysis boundary missing or duplicated');
   source=source.replace(analysis,read('pages/results-analysis.js').trimEnd());

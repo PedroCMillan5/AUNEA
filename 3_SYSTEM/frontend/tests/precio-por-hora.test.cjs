@@ -4,7 +4,7 @@
 //          formulario pida horas y la pantalla enseñe además a cuántas jornadas equivalen. Esta
 //          prueba fija las tres cosas que esa decisión significa en pantalla: cómo se presenta el
 //          esfuerzo, que una hora suelta no diga «0 jornadas», y que ningún campo pida jornadas.
-// SOURCE: CFG-P02 (EUR/hour, 100) y CFG-P03 (8 h/jornada) del paquete de reglas v0.9;
+// SOURCE: CFG-P02 (EUR/hour, 100) y CFG-P03 (8 h/jornada) del paquete de reglas v0.10;
 //         engines.py PricingEngine (hour_rate); models.py additional_effort_hours/ai_effort_hours.
 // INPUTS: runtime modular en DOM aislado. Sin backend: los helpers reciben el desglose a mano,
 //         con las mismas claves que publica el backend.

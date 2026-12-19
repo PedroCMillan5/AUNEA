@@ -6,6 +6,7 @@
 // OUTPUTS: assertions. El camino feliz lo recorre runtime.test.cjs por la interfaz.
 // CHANGE_RISK: MEDIUM.
 const test=require('node:test');
+const contractSource=require('./contract-source.cjs');
 const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const fs=require('node:fs');
@@ -14,7 +15,7 @@ const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const stateSrc=fs.readFileSync(path.join(root,'core/state.js'),'utf8');
 const shellSrc=fs.readFileSync(path.join(root,'ui/shell.js'),'utf8');
-const workbenchSrc=fs.readFileSync(path.join(root,'domain/analysis-workbench.js'),'utf8');
+const workbenchSrc=contractSource('domain/analysis-workbench.js');
 
 function invalidationHarness(){
   const audits=[];
@@ -74,7 +75,7 @@ test('una columna no se rellena con el resultado de otra acción gobernada',()=>
   // Levante lo destapó: su escenario óptimo es ACT02, optimizar una herramienta que el cliente ya
   // tiene, y se estaba mostrando en la columna «Sin IA», que promete ACT03, construir un sistema.
   // Son líneas comerciales distintas, así que su cobertura y su precio no valen la una por la otra.
-  const fn=fs.readFileSync(path.join(root,'pages/results-official.js'),'utf8')
+  const fn=contractSource('pages/results-official.js')
     .match(/function solutionOptionResult\(e,o,option\)[\s\S]*?\n\}/)?.[0];
   assert.ok(fn,'Falta solutionOptionResult');
   const sandbox={Array};
@@ -94,12 +95,10 @@ test('una columna no se rellena con el resultado de otra acción gobernada',()=>
     'si el óptimo ya es de esa acción, se reutiliza en lugar de pedirlo otra vez al motor');
 });
 
-test('sólo se ofrecen los tres niveles de IA activos: I3 está marcado como futuro',()=>{
-  const catalogue=workbenchSrc.match(/function solutionOptionCatalogue\(\)[\s\S]*?\n\}/)?.[0];
-  assert.ok(catalogue,'Falta el catálogo de opciones de solución');
-  assert.match(catalogue,/byAi\('I0'\)/);
-  assert.match(catalogue,/byAi\('I1'\)/);
-  assert.match(catalogue,/SOLUTION_OPTION_I2/);
-  assert.doesNotMatch(catalogue,/I3/,'I3 es FUTURE_ONLY en REF_LEVEL_AI y no puede ofrecerse');
-});
+// 2026-12-19: aquí había una prueba que leía el TEXTO de solutionOptionCatalogue y exigía que no
+// contuviera «I3». Fijaba la decisión contraria a la que tomó el propietario —multiagente ofrecible
+// desde N3— y, por su forma, tampoco demostraba nada: una función puede nombrar I3 y no ofrecerlo, o
+// no nombrarlo y ofrecerlo por tabla. Lo que se ofrece a cada nivel funcional se comprueba ahora
+// ejecutando la función y contrastándola con REF_PRODUCT_OPTION y con el motor, en
+// [AUNEA-UAT-AI-APPLICABILITY-800] (tests/ia-aplicabilidad.test.cjs).
 // [AUNEA-UAT-SCENARIO-CHOICE-541] END
