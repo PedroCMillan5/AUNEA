@@ -61,7 +61,7 @@ test('confirmed item offers undo; no contradictory no-confirmations message',()=
 // [AUNEA-UAT-DF051-102] END
 
 test('DF051 global validation has one authoritative Validate and reversible confirmed state',()=>{
- const process=fs.readFileSync(path.join(__dirname,'..','domain','process.js'),'utf8');
+ const process=require('./contract-source.cjs')('domain/process.js');
  assert.match(process,/data-pg05-validate-section="DF051"/);
  assert.match(process,/status=df051Validated\?'Confirmado'/);
  assert.match(process,/Deshacer validación/);

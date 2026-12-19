@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const source=fs.readFileSync(path.join(__dirname,'..','domain','process.js'),'utf8');
+const source=require('./contract-source.cjs')('domain/process.js');
 test('DF048/052/053/054/055 use one review state and reversible lock',()=>{
   assert.match(source,/const uniformFields=\['DF048','DF052','DF053','DF054','DF055'\]/);
   assert.match(source,/const uniformLocked=uniform&&\(uniformConfirmed\|\|uniformNoReview\)/);

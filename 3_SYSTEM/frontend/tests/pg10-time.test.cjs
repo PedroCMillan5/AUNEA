@@ -67,7 +67,7 @@ test('PG10 temporal UI is linked to source cards and annualization stays server-
 test('PG10 temporal route renders the real yes/no decision and rejoin without inventing route percentages',()=>{
   const all=results.slice(results.indexOf('function diagnosisProcessStepTimelineHtml('),
     results.indexOf('// ['+'AUNEA-FE-PG10-STEP-TIMELINE-169] END'));
-  const process=fs.readFileSync(path.join(root,'domain/process.js'),'utf8');
+  const process=require('./contract-source.cjs')('domain/process.js');
   const from=process.indexOf('function processBranchStructure(');
   const to=process.indexOf('// ['+'AUNEA-FE-PROC-BRANCH-075] END',from);
   assert.ok(from>=0&&to>from);

@@ -669,6 +669,116 @@
       "operations": [
         "OP-M-RECOMENDAR"
       ]
+    },
+    "CMP-940083": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/process.js"
+      ],
+      "purpose": "Núcleo del editor de pasos y fricciones: utilidades, ramas y vista de cliente",
+      "operations": [
+        "OP-M-VALIDAR",
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940084": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/process-controls.js"
+      ],
+      "purpose": "Controles de captura del paso: desplegables, tiempos, aplicabilidad y excepción",
+      "operations": [
+        "OP-M-VALIDAR",
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940085": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/process-step-modal.js"
+      ],
+      "purpose": "Modal de edición del paso y frecuencia de la fricción",
+      "operations": [
+        "OP-M-VALIDAR",
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940086": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/process-friction-modal.js"
+      ],
+      "purpose": "Modal de fricción, candidatas y operaciones sobre el flujo",
+      "operations": [
+        "OP-M-VALIDAR",
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940087": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/process-graph.js"
+      ],
+      "purpose": "Proyección del grafo del AS-IS: nodos, iconos y tarjetas",
+      "operations": [
+        "OP-M-VALIDAR",
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940088": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/process-graph-draw.js"
+      ],
+      "purpose": "Dibujo del grafo del AS-IS",
+      "operations": [
+        "OP-M-VALIDAR",
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940089": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/process-asis-overview.js"
+      ],
+      "purpose": "Vista general del AS-IS: tiempos, demanda y mapa",
+      "operations": [
+        "OP-M-VALIDAR",
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940090": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/process-asis-layers.js"
+      ],
+      "purpose": "Capas del consultor y pendientes de revisión",
+      "operations": [
+        "OP-M-VALIDAR",
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940091": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/process-asis-review.js"
+      ],
+      "purpose": "Revisión de pasos del consultor (PG05)",
+      "operations": [
+        "OP-M-VALIDAR",
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940092": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/process-consultant-pages.js"
+      ],
+      "purpose": "Páginas del consultor y enlace de formularios",
+      "operations": [
+        "OP-M-VALIDAR",
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940093": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/process-finding-actions.js"
+      ],
+      "purpose": "Acciones de hallazgos y de capa delegadas en el documento",
+      "operations": [
+        "OP-M-VALIDAR",
+        "OP-M-CIERRE"
+      ]
     }
   },
   "legacy": {
@@ -784,7 +894,6 @@
     "3_SYSTEM/frontend/domain/opportunity.js": 300,
     "3_SYSTEM/frontend/domain/output-review.js": 300,
     "3_SYSTEM/frontend/domain/process-suggestions.js": 300,
-    "3_SYSTEM/frontend/domain/process.js": 2083,
     "3_SYSTEM/frontend/domain/project.js": 300,
     "3_SYSTEM/frontend/domain/result-context.js": 300,
     "3_SYSTEM/frontend/domain/risk.js": 300,
@@ -1178,7 +1287,98 @@
     "FN-940177": "boundaries",
     "FN-940178": "verifyNavigation",
     "FN-940179": "verifyProject",
-    "FN-940180": "links"
+    "FN-940180": "links",
+    "FN-940181": "auneaDropdownControl",
+    "FN-940182": "processContextValues",
+    "FN-940183": "datalistControl",
+    "FN-940184": "resolveCatalogInput",
+    "FN-940185": "bindProcessDropdownDelegation",
+    "FN-940186": "processTimeAnswerContext",
+    "FN-940187": "processDurationContext",
+    "FN-940188": "processDeclaredCycleContext",
+    "FN-940189": "processDeclaredSlaContext",
+    "FN-940190": "processTimeShareHtml",
+    "FN-940191": "refreshProcessTimeShare",
+    "FN-940192": "bindProcessTimeShares",
+    "FN-940193": "timeControl",
+    "FN-940194": "appliesControl",
+    "FN-940195": "bindProcessAppliesControl",
+    "FN-940196": "decisionDestinationOptions",
+    "FN-940197": "blankDecisionDestination",
+    "FN-940198": "exceptionControl",
+    "FN-940199": "stepOwnerEditSignature",
+    "FN-940200": "restoreStepCommitFailure",
+    "FN-940201": "openStepModal",
+    "FN-940202": "frictionNumberControl",
+    "FN-940203": "bindFrictionFrequencyControl",
+    "FN-940204": "syncFrictionTimeOwnerOptions",
+    "FN-940205": "reviewPainCandidates",
+    "FN-940206": "openFrictionModal",
+    "FN-940207": "addMultipleSteps",
+    "FN-940208": "removeStepFromFlow",
+    "FN-940209": "relinkNormalFlow",
+    "FN-940210": "moveStep",
+    "FN-940211": "reorderStepBefore",
+    "FN-940212": "decisionCriteriaPresetFromScope",
+    "FN-940213": "addDecisionStep",
+    "FN-940214": "stepOrderDiscrepancies",
+    "FN-940215": "processBoundaryValue",
+    "FN-940216": "processDraftStep",
+    "FN-940217": "instantiateValidatedCase",
+    "FN-940218": "openProcessTemplatePicker",
+    "FN-940219": "openStepTemplatePicker",
+    "FN-940220": "flowBoundaryNode",
+    "FN-940221": "flowIntermediateNodes",
+    "FN-940222": "processGraphData",
+    "FN-940223": "processNodeIconName",
+    "FN-940224": "processNodeIconSvg",
+    "FN-940225": "graphNodeCard",
+    "FN-940226": "processGraphHtml",
+    "FN-940227": "drawProcessGraph",
+    "FN-940228": "asisOverview",
+    "FN-940229": "asisTemporalRequest",
+    "FN-940230": "asisTemporalMinutes",
+    "FN-940231": "asisTemporalBarContent",
+    "FN-940232": "asisTemporalBar",
+    "FN-940233": "bindAsisTemporalBars",
+    "FN-940234": "asisDemandBaseline",
+    "FN-940235": "asisParticipantContext",
+    "FN-940236": "asisVariantCandidates",
+    "FN-940237": "asisMapPage",
+    "FN-940238": "asIsComplementarySignals",
+    "FN-940239": "layerCanonicalQuestions",
+    "FN-940240": "processPage",
+    "FN-940241": "impactLayerReviewSummary",
+    "FN-940242": "asisLayerConfirmBar",
+    "FN-940243": "consultantLayerPage",
+    "FN-940244": "pg05PendingReviewIssues",
+    "FN-940245": "consultantStepsReviewPage",
+    "FN-940246": "consultantStepsPage",
+    "FN-940247": "consultantFrictionsPage",
+    "FN-940248": "consultantRisksPage",
+    "FN-940249": "consultantImpactPage",
+    "FN-940250": "flowReview",
+    "FN-940251": "minutesFrom",
+    "FN-940252": "displayDuration",
+    "FN-940253": "stepMeta",
+    "FN-940254": "frictionMeta",
+    "FN-940255": "migrateProcessCaptureIntegrity",
+    "FN-940256": "painForFriction",
+    "FN-940257": "processLayerState",
+    "FN-940258": "processLayerKeySafe",
+    "FN-940259": "invalidateProcessLayersSafe",
+    "FN-940260": "selectedHtml",
+    "FN-940261": "catalogOtherOption",
+    "FN-940262": "selectedOtherMissingDetail",
+    "FN-940263": "processRefIncludes",
+    "FN-940264": "processRefWithout",
+    "FN-940265": "processDecisionStep",
+    "FN-940266": "processBranchStructure",
+    "FN-940267": "processStepInsideBranch",
+    "FN-940268": "clientLayerBody",
+    "FN-940269": "clientProcessView",
+    "FN-940270": "stepsEditor",
+    "FN-940271": "frictionsEditor"
   },
   "retired": [],
   "links": [

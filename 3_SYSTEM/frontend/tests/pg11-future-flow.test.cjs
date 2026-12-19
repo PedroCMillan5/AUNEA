@@ -22,7 +22,7 @@ function realProcessDecisionStep(){
   const ctx=new Proxy(ctxBase,{has:()=>true,
     get(t,k){return k in t?t[k]:(typeof k==='string'?()=>undefined:undefined)}});
   vm.createContext(ctx);
-  vm.runInContext(fs.readFileSync(path.join(__dirname,'../domain/process.js'),'utf8'),ctx);
+  vm.runInContext(require('./contract-source.cjs')('domain/process.js'),ctx);
   const fn=ctx.processDecisionStep;
   assert.equal(typeof fn,'function','must load the real processDecisionStep');
   assert.equal(fn({step_type:'ST05'}),true,'an approval branches: it may not be authorised');

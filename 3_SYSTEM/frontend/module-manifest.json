@@ -317,6 +317,56 @@
       "block_id": "AUNEA-FE-PROC-EDITOR-020"
     },
     {
+      "layer": "domain",
+      "path": "domain/process-controls.js",
+      "block_id": "AUNEA-FE-PROC-CONTROLS-804"
+    },
+    {
+      "layer": "domain",
+      "path": "domain/process-step-modal.js",
+      "block_id": "AUNEA-FE-PROC-STEP-MODAL-805"
+    },
+    {
+      "layer": "domain",
+      "path": "domain/process-friction-modal.js",
+      "block_id": "AUNEA-FE-PROC-FRICTION-MODAL-806"
+    },
+    {
+      "layer": "domain",
+      "path": "domain/process-graph.js",
+      "block_id": "AUNEA-FE-PROC-GRAPH-DATA-807"
+    },
+    {
+      "layer": "domain",
+      "path": "domain/process-graph-draw.js",
+      "block_id": "AUNEA-FE-PROC-GRAPH-DRAW-808"
+    },
+    {
+      "layer": "domain",
+      "path": "domain/process-asis-overview.js",
+      "block_id": "AUNEA-FE-ASIS-OVERVIEW-809"
+    },
+    {
+      "layer": "domain",
+      "path": "domain/process-asis-layers.js",
+      "block_id": "AUNEA-FE-ASIS-LAYERS-810"
+    },
+    {
+      "layer": "domain",
+      "path": "domain/process-asis-review.js",
+      "block_id": "AUNEA-FE-PG05-REVIEW-PAGE-811"
+    },
+    {
+      "layer": "domain",
+      "path": "domain/process-consultant-pages.js",
+      "block_id": "AUNEA-FE-ASIS-CONSULTANT-PAGES-812"
+    },
+    {
+      "layer": "domain",
+      "path": "domain/process-finding-actions.js",
+      "block_id": "AUNEA-FE-PG05-FINDING-FILE-813"
+    },
+    {
       "layer": "ui",
       "path": "ui/process-help.js",
       "block_id": "AUNEA-FE-PROC-HELP-025"

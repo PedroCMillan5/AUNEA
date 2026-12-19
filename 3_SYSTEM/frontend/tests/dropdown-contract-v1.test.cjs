@@ -57,7 +57,7 @@ test('AUNEA Select has exactly one renderer definition and one base visual contr
 
 test('specialized dropdown helpers delegate to the single AUNEA Select primitive',()=>{
   const diagnostic=fs.readFileSync(path.join(root,'pages','diagnostic-stages.js'),'utf8');
-  const process=fs.readFileSync(path.join(root,'domain','process.js'),'utf8');
+  const process=require('./contract-source.cjs')('domain/process.js');
   assert.match(diagnostic,/function pg01Select[\s\S]*?return auneaSelectControl\(/,
     'PG01 may adapt data ownership, but not create another dropdown');
   assert.match(process,/function auneaDropdownControl[\s\S]*?return auneaSelectControl\(/,

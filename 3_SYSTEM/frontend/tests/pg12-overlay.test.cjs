@@ -12,7 +12,7 @@ const timing=tobeModel
 // tiene que cargar tambien a su dueno. Sin el, la pagina fallaba con «no esta definido».
 const primerFalta=tobeModel
   .match(/\/\/ \[AUNEA-FE-GATE-FIRST-MISSING-738\] START[\s\S]*?\/\/ \[AUNEA-FE-GATE-FIRST-MISSING-738\] END/)[0];
-const process=fs.readFileSync(path.join(root,'domain/process.js'),'utf8');
+const process=require('./contract-source.cjs')('domain/process.js');
 // Load the real shared semantic owner in the isolated PG12 runtime harness.
 const semanticCore=fs.readFileSync(path.join(root,'core/state.js'),'utf8');
 const semanticBlock=semanticCore.match(/\/\/ \[AUNEA-FE-UI-SEMANTIC-475\] START[\s\S]*?\/\/ \[AUNEA-FE-UI-SEMANTIC-475\] END/)?.[0];

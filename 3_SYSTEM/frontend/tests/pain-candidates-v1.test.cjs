@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const root=path.join(__dirname,'..');
-const p=fs.readFileSync(path.join(root,'domain/process.js'),'utf8');
+const p=require('./contract-source.cjs')('domain/process.js');
 const a=require('./contract-source.cjs')('services/engine-adapter.js');
 
 test('pain candidates are review-only in the friction layer',()=>{

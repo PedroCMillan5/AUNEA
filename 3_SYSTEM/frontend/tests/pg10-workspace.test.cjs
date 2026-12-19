@@ -176,7 +176,7 @@ test('PG11 preliminary view states its purpose, remains read-only and routes bac
 });
 test('PG10 AS-IS source navigation returns to exactly the prior review position without mutating Engagement',()=>{
   const stateJs=fs.readFileSync(path.join(root,'core/state.js'),'utf8');
-  const processJs=fs.readFileSync(path.join(root,'domain/process.js'),'utf8');
+  const processJs=require('./contract-source.cjs')('domain/process.js');
   const shellJs=fs.readFileSync(path.join(root,'ui/shell.js'),'utf8');
   const start=stateJs.indexOf('let __pg10SourceOrigin=null;'),end=stateJs.indexOf('// ['+'AUNEA-FE-PG10-SOURCE-RETURN-178] END',start);
   assert.ok(start>=0&&end>start);

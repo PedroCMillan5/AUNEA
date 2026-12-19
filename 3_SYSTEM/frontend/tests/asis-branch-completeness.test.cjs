@@ -15,7 +15,7 @@ const vm=require('node:vm');
 
 const root=path.join(__dirname,'..');
 const lifecycleSrc=require('./contract-source.cjs')('domain/process-lifecycle.js');
-const processSrc=fs.readFileSync(path.join(root,'domain/process.js'),'utf8');
+const processSrc=require('./contract-source.cjs')('domain/process.js');
 const seederSrc=fs.readFileSync(path.join(root,'uat/endtoend-cases.js'),'utf8');
 
 const branchBlock=lifecycleSrc.match(

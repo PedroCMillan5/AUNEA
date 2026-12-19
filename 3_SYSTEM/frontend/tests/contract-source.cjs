@@ -3,6 +3,19 @@
 // A source oracle for isolated VM tests. Runtime and browser tests load the manifest directly.
 const fs=require('node:fs'),path=require('node:path');
 const groups={
+  "domain/process.js": [
+    "domain/process.js",
+    "domain/process-controls.js",
+    "domain/process-step-modal.js",
+    "domain/process-friction-modal.js",
+    "domain/process-graph.js",
+    "domain/process-graph-draw.js",
+    "domain/process-asis-overview.js",
+    "domain/process-asis-layers.js",
+    "domain/process-asis-review.js",
+    "domain/process-consultant-pages.js",
+    "domain/process-finding-actions.js"
+  ],
   "pages/tobe.js": [
     "pages/tobe-save.js",
     "pages/tobe-pending.js",
@@ -52,7 +65,10 @@ const groups={
 // cada grupo cubra todos los modulos del manifiesto que comparten su raiz.
 // Comparten raiz pero no son carves de tobe.js: eran modulos propios antes del reparto, con su
 // propio bloque, y quien los necesita los carga aparte.
-const aparte=new Set(['pages/tobe-review.js','pages/tobe-flow.js','pages/tobe-global.js']);
+const aparte=new Set(['pages/tobe-review.js','pages/tobe-flow.js','pages/tobe-global.js',
+  // Comparten la raiz domain/process pero eran modulos propios antes de partir process.js.
+  'domain/process-suggestions.js','domain/process-supersede.js','domain/process-integrity.js',
+  'domain/process-consistency.js','domain/process-lifecycle.js','domain/process-editor-lease.js']);
 
 function missingFromGroups(){
   const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'..','module-manifest.json'),'utf8'));
