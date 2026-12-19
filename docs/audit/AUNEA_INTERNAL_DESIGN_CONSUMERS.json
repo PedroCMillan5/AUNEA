@@ -1,13 +1,13 @@
 {
   "status": "STATIC_DESIGN_INVENTORY",
-  "scope": "79 runtime JS files, 2 CSS, 9 FROZEN pages; read-only and heuristic",
+  "scope": "81 runtime JS files, 2 CSS, 9 FROZEN pages; read-only and heuristic",
   "restrictions": [
     "No modify FROZEN",
     "No infer dead CSS from static absence",
     "No move backend calculations or data owners"
   ],
   "metrics": {
-    "modules": 79,
+    "modules": 81,
     "cssClasses": 1147,
     "classesCrossFile": 107,
     "repeatedSelectorContextGroups": 138,
@@ -246,6 +246,7 @@
             "domain/analysis-workbench.js",
             "pages/results.js",
             "pages/results-analysis.js",
+            "pages/price-same-base.js",
             "pages/results-official.js",
             "domain/tobe-transactions.js",
             "pages/tobe-controls.js",
@@ -312,6 +313,7 @@
             "domain/analysis-workbench.js",
             "pages/results.js",
             "pages/results-analysis.js",
+            "pages/price-same-base.js",
             "pages/results-official.js",
             "domain/tobe-transactions.js",
             "pages/tobe-controls.js",
@@ -452,6 +454,7 @@
             "domain/analysis-workbench.js",
             "pages/results.js",
             "pages/results-analysis.js",
+            "pages/price-same-base.js",
             "pages/results-official.js",
             "domain/tobe-transactions.js",
             "pages/tobe-controls.js",
@@ -539,6 +542,7 @@
             "domain/analysis-workbench.js",
             "pages/results.js",
             "pages/results-analysis.js",
+            "pages/price-same-base.js",
             "pages/results-official.js",
             "domain/tobe-transactions.js",
             "pages/tobe-controls.js",
@@ -777,6 +781,7 @@
             "domain/analysis-workbench.js",
             "domain/tobe-model.js",
             "pages/results.js",
+            "pages/price-same-base.js",
             "pages/results-official.js",
             "domain/tobe-transactions.js",
             "pages/tobe-checkpoint.js",
@@ -852,6 +857,7 @@
             "domain/economics.js",
             "domain/analysis-workbench.js",
             "pages/results.js",
+            "pages/price-same-base.js",
             "pages/results-official.js",
             "domain/tobe-transactions.js",
             "pages/tobe-checkpoint.js",
@@ -1841,7 +1847,7 @@
       "path": "domain/analysis-workbench.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-ASIS-WORKBENCH-152",
-      "lines": 716,
+      "lines": 694,
       "family": [
         "Resultados / PG10"
       ],
@@ -1901,6 +1907,16 @@
         "pg10-source-data",
         "warn"
       ]
+    },
+    {
+      "path": "domain/solution-options.js",
+      "layer": "domain",
+      "blockId": "AUNEA-FE-SOLUTION-OPTIONS-801",
+      "lines": 65,
+      "family": [],
+      "view": false,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": []
     },
     {
       "path": "domain/internal-ai-global-quality.js",
@@ -2089,10 +2105,27 @@
       ]
     },
     {
+      "path": "pages/price-same-base.js",
+      "layer": "pages",
+      "blockId": "AUNEA-FE-PRICE-SAME-BASE-720",
+      "lines": 77,
+      "family": [],
+      "view": true,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "aunea-ui-mt-12",
+        "btn",
+        "btn-outline",
+        "field-help",
+        "info",
+        "notice"
+      ]
+    },
+    {
       "path": "pages/results-official.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-RESULTS-OFFICIAL-PAGES-410",
-      "lines": 850,
+      "lines": 802,
       "family": [
         "Resultados / PG10"
       ],
@@ -4936,6 +4969,7 @@
       "ruleOccurrences": 1,
       "runtimeConsumers": [
         "pages/results.js",
+        "pages/price-same-base.js",
         "pages/results-official.js",
         "pages/comparison.js",
         "pages/session-display.js",
@@ -5252,6 +5286,7 @@
         "domain/analysis-workbench.js",
         "domain/tobe-model.js",
         "pages/results.js",
+        "pages/price-same-base.js",
         "pages/results-official.js",
         "domain/tobe-transactions.js",
         "pages/tobe-checkpoint.js",
@@ -5324,6 +5359,7 @@
         "domain/economics.js",
         "domain/analysis-workbench.js",
         "pages/results.js",
+        "pages/price-same-base.js",
         "pages/results-official.js",
         "domain/tobe-transactions.js",
         "pages/tobe-checkpoint.js",
@@ -7688,6 +7724,7 @@
         "domain/analysis-workbench.js",
         "pages/results.js",
         "pages/results-analysis.js",
+        "pages/price-same-base.js",
         "pages/results-official.js",
         "domain/tobe-transactions.js",
         "pages/tobe-controls.js",
@@ -8464,6 +8501,7 @@
         "domain/analysis-workbench.js",
         "pages/results.js",
         "pages/results-analysis.js",
+        "pages/price-same-base.js",
         "pages/results-official.js",
         "pages/tobe-checkpoint.js",
         "pages/tobe.js",
@@ -9274,6 +9312,7 @@
         "domain/analysis-workbench.js",
         "pages/results.js",
         "pages/results-analysis.js",
+        "pages/price-same-base.js",
         "pages/results-official.js",
         "domain/tobe-transactions.js",
         "pages/tobe-controls.js",
@@ -19879,6 +19918,7 @@
           "domain/analysis-workbench.js",
           "domain/tobe-model.js",
           "pages/results.js",
+          "pages/price-same-base.js",
           "pages/results-official.js",
           "domain/tobe-transactions.js",
           "pages/tobe-checkpoint.js",
@@ -19926,6 +19966,7 @@
           "domain/economics.js",
           "domain/analysis-workbench.js",
           "pages/results.js",
+          "pages/price-same-base.js",
           "pages/results-official.js",
           "domain/tobe-transactions.js",
           "pages/tobe-checkpoint.js",
@@ -20488,6 +20529,7 @@
           "domain/analysis-workbench.js",
           "pages/results.js",
           "pages/results-analysis.js",
+          "pages/price-same-base.js",
           "pages/results-official.js",
           "domain/tobe-transactions.js",
           "pages/tobe-controls.js",
@@ -20816,6 +20858,7 @@
           "domain/analysis-workbench.js",
           "pages/results.js",
           "pages/results-analysis.js",
+          "pages/price-same-base.js",
           "pages/results-official.js",
           "pages/tobe-checkpoint.js",
           "pages/tobe.js",
@@ -21139,6 +21182,7 @@
           "domain/analysis-workbench.js",
           "pages/results.js",
           "pages/results-analysis.js",
+          "pages/price-same-base.js",
           "pages/results-official.js",
           "domain/tobe-transactions.js",
           "pages/tobe-controls.js",
