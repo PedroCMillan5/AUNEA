@@ -17,6 +17,9 @@
 // CI sigue lanzando todo: el mapa acelera el trabajo local, no sustituye a la autoridad.
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {execFileSync,spawnSync}=require('node:child_process');
+// Las pruebas que arrancan la app pasan un tercio del tiempo esperando temporizadores: con 6
+// ficheros a la vez esa espera se solapa (medido: 37 s -> 26 s con 4 nucleos).
+const CONCURRENCIA='--test-concurrency=6';
 
 const RAIZ=path.resolve(__dirname,'..');
 const FE=path.join(RAIZ,'3_SYSTEM','frontend');
@@ -57,7 +60,7 @@ function rehacer(){
   // La guarda del propio mapa se excluye: falla, con razon, mientras el mapa esta viejo.
   const pruebas=fs.readdirSync(path.join(FE,'tests'))
     .filter(x=>x.endsWith('.test.cjs')&&x!=='mapa-pruebas.test.cjs').sort();
-  const r=spawnSync(process.execPath,['--test',...pruebas.map(f=>'tests/'+f)],{cwd:FE,
+  const r=spawnSync(process.execPath,['--test',CONCURRENCIA,...pruebas.map(f=>'tests/'+f)],{cwd:FE,
     encoding:'utf8',maxBuffer:1<<28,env:{...process.env,AUNEA_MAPA_SALIDA:salida,
       AUNEA_COBERTURA_FUNCIONES:funciones,
       NODE_OPTIONS:`--require=${path.join(__dirname,'aunea-cobertura-precarga.cjs')}`}});
@@ -187,7 +190,7 @@ function lanza(ficheros,porFuncion=true){
     console.log(`Suite entera: ${todo}.`);
     if(lista)return;
     const todas=fs.readdirSync(path.join(FE,'tests')).filter(x=>x.endsWith('.test.cjs'));
-    const r=spawnSync(process.execPath,['--test',...todas.map(p=>'tests/'+p)],{cwd:FE,stdio:'inherit'});
+    const r=spawnSync(process.execPath,['--test',CONCURRENCIA,...todas.map(p=>'tests/'+p)],{cwd:FE,stdio:'inherit'});
     process.exit(r.status);
   }
   if(!pruebas.length){console.log('Ningun cambio del producto con pruebas que lanzar.');return;}
@@ -195,7 +198,7 @@ function lanza(ficheros,porFuncion=true){
   console.log(`${pruebas.length} ficheros de prueba para ${ficheros.length} ficheros cambiados:`);
   console.log('  '+pruebas.join('\n  '));
   if(lista)return;
-  const r=spawnSync(process.execPath,['--test',...pruebas.map(p=>'tests/'+p)],{cwd:FE,stdio:'inherit'});
+  const r=spawnSync(process.execPath,['--test',CONCURRENCIA,...pruebas.map(p=>'tests/'+p)],{cwd:FE,stdio:'inherit'});
   process.exit(r.status);
 }
 

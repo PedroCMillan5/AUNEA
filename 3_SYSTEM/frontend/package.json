@@ -2,7 +2,7 @@
   "name": "aunea-internal-runtime-tests",
   "private": true,
   "scripts": {
-    "test": "node --test tests/*.test.cjs",
+    "test": "node --test --test-concurrency=6 tests/*.test.cjs",
     "t": "bash -c 'node --test tests/*$0*.test.cjs'",
     "t:cambios": "node ../../tools/aunea-mapa-pruebas.cjs",
     "t:modulo": "node ../../tools/aunea-mapa-pruebas.cjs --modulo",
