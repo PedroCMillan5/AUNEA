@@ -1,13 +1,13 @@
 {
   "status": "STATIC_DESIGN_INVENTORY",
-  "scope": "110 runtime JS files, 2 CSS, 9 FROZEN pages; read-only and heuristic",
+  "scope": "119 runtime JS files, 2 CSS, 9 FROZEN pages; read-only and heuristic",
   "restrictions": [
     "No modify FROZEN",
     "No infer dead CSS from static absence",
     "No move backend calculations or data owners"
   ],
   "metrics": {
-    "modules": 110,
+    "modules": 119,
     "cssClasses": 1147,
     "classesCrossFile": 107,
     "repeatedSelectorContextGroups": 138,
@@ -64,7 +64,12 @@
   "screenFamilies": {
     "CRM / PG00": [
       "core/state.js",
+      "core/state-answers.js",
+      "core/state-nav.js",
+      "core/state-ui.js",
+      "core/state-study.js",
       "ui/shell.js",
+      "ui/shell-bind.js",
       "domain/company.js",
       "domain/contact.js",
       "domain/interaction.js",
@@ -102,6 +107,10 @@
       "domain/no-reask-derived.js",
       "domain/no-reask-render.js",
       "ui/renderer.js",
+      "ui/renderer-duplicates.js",
+      "ui/renderer-controls.js",
+      "ui/renderer-bind.js",
+      "ui/renderer-primitives.js",
       "pages/session-display.js"
     ],
     "Resultados / PG10": [
@@ -170,7 +179,12 @@
       "services/persistence.js",
       "services/schema.js",
       "ui/renderer.js",
-      "ui/shell.js"
+      "ui/renderer-duplicates.js",
+      "ui/renderer-controls.js",
+      "ui/renderer-bind.js",
+      "ui/renderer-primitives.js",
+      "ui/shell.js",
+      "ui/shell-bind.js"
     ]
   },
   "components": {
@@ -189,7 +203,7 @@
             "ui-system.css"
           ],
           "consumers": [
-            "core/state.js"
+            "core/state-nav.js"
           ]
         },
         {
@@ -221,7 +235,7 @@
             "ui-system.css"
           ],
           "consumers": [
-            "core/state.js"
+            "core/state-nav.js"
           ]
         },
         {
@@ -262,9 +276,12 @@
             "ui-system.css"
           ],
           "consumers": [
-            "core/state.js",
+            "core/state-answers.js",
             "pages/diagnostic-stages.js",
             "ui/renderer.js",
+            "ui/renderer-duplicates.js",
+            "ui/renderer-controls.js",
+            "ui/renderer-primitives.js",
             "domain/no-reask-render.js",
             "domain/company.js",
             "domain/contact.js",
@@ -298,7 +315,7 @@
             "domain/process-asis-review.js",
             "domain/process-consultant-pages.js",
             "pages/projects.js",
-            "ui/shell.js",
+            "ui/shell-bind.js",
             "services/study-sync.js",
             "domain/internal-ai-pilot-audit.js"
           ]
@@ -344,7 +361,9 @@
           ],
           "consumers": [
             "pages/diagnostic-stages.js",
-            "ui/renderer.js",
+            "ui/renderer-duplicates.js",
+            "ui/renderer-controls.js",
+            "ui/renderer-primitives.js",
             "domain/risk.js",
             "domain/economics-overlap.js",
             "domain/economics-capture.js",
@@ -370,6 +389,7 @@
             "domain/process-asis-layers.js",
             "pages/projects.js",
             "ui/shell.js",
+            "ui/shell-bind.js",
             "services/study-sync.js",
             "uat/visible.js",
             "pages/internal-work-events.js",
@@ -397,10 +417,12 @@
             "ui-system.css"
           ],
           "consumers": [
-            "core/state.js",
+            "core/state-nav.js",
+            "core/state-ui.js",
             "services/schema.js",
             "pages/diagnostic-stages.js",
-            "ui/renderer.js",
+            "ui/renderer-controls.js",
+            "ui/renderer-primitives.js",
             "pages/results.js",
             "pages/results-official.js",
             "pages/session-display.js",
@@ -459,7 +481,7 @@
             "styles.css"
           ],
           "consumers": [
-            "ui/renderer.js",
+            "ui/renderer-primitives.js",
             "pages/results-official.js",
             "domain/completion.js",
             "ui/shell.js",
@@ -493,7 +515,9 @@
           ],
           "consumers": [
             "pages/diagnostic-stages.js",
-            "ui/renderer.js",
+            "ui/renderer-duplicates.js",
+            "ui/renderer-controls.js",
+            "ui/renderer-primitives.js",
             "domain/risk.js",
             "domain/economics-overlap.js",
             "domain/economics-capture.js",
@@ -519,6 +543,7 @@
             "domain/process-asis-layers.js",
             "pages/projects.js",
             "ui/shell.js",
+            "ui/shell-bind.js",
             "services/study-sync.js",
             "uat/visible.js",
             "pages/internal-work-events.js",
@@ -546,7 +571,7 @@
           ],
           "consumers": [
             "pages/diagnostic-stages.js",
-            "ui/renderer.js",
+            "ui/renderer-controls.js",
             "domain/risk.js",
             "domain/economics-capture.js",
             "domain/analysis-workbench-points.js",
@@ -591,7 +616,9 @@
           ],
           "consumers": [
             "pages/diagnostic-stages.js",
-            "ui/renderer.js",
+            "ui/renderer-duplicates.js",
+            "ui/renderer-controls.js",
+            "ui/renderer-primitives.js",
             "domain/risk.js",
             "domain/economics-overlap.js",
             "domain/economics-capture.js",
@@ -617,6 +644,7 @@
             "domain/process-asis-layers.js",
             "pages/projects.js",
             "ui/shell.js",
+            "ui/shell-bind.js",
             "services/study-sync.js",
             "uat/visible.js",
             "pages/internal-work-events.js",
@@ -642,7 +670,7 @@
             "styles.css"
           ],
           "consumers": [
-            "ui/renderer.js",
+            "ui/renderer-primitives.js",
             "pages/crm-companies.js",
             "pages/crm-contacts.js",
             "pages/crm-interactions.js",
@@ -659,7 +687,7 @@
             "ui-system.css"
           ],
           "consumers": [
-            "ui/renderer.js",
+            "ui/renderer-primitives.js",
             "pages/crm-companies.js",
             "pages/crm-contacts.js",
             "pages/crm-interactions.js",
@@ -835,9 +863,14 @@
             "ui-system.css"
           ],
           "consumers": [
-            "core/state.js",
+            "core/state-nav.js",
+            "core/state-study.js",
             "pages/diagnostic-stages.js",
             "ui/renderer.js",
+            "ui/renderer-duplicates.js",
+            "ui/renderer-controls.js",
+            "ui/renderer-bind.js",
+            "ui/renderer-primitives.js",
             "domain/no-reask-render.js",
             "domain/process-suggestions.js",
             "domain/risk.js",
@@ -872,6 +905,7 @@
             "domain/process-consultant-pages.js",
             "pages/projects.js",
             "ui/shell.js",
+            "ui/shell-bind.js",
             "services/persistence.js",
             "services/study-sync.js",
             "uat/visible.js",
@@ -888,9 +922,10 @@
             "ui-system.css"
           ],
           "consumers": [
-            "core/state.js",
+            "core/state-nav.js",
+            "core/state-study.js",
             "pages/diagnostic-stages.js",
-            "ui/renderer.js",
+            "ui/renderer-duplicates.js",
             "domain/no-reask-render.js",
             "domain/risk.js",
             "domain/economics-overlap.js",
@@ -928,7 +963,8 @@
           ],
           "consumers": [
             "pages/diagnostic-stages.js",
-            "ui/renderer.js",
+            "ui/renderer-duplicates.js",
+            "ui/renderer-primitives.js",
             "domain/risk.js",
             "domain/economics-capture.js",
             "domain/analysis-workbench-coverage.js",
@@ -950,7 +986,7 @@
             "domain/process-asis-layers.js",
             "domain/process-asis-review.js",
             "domain/process-consultant-pages.js",
-            "ui/shell.js",
+            "ui/shell-bind.js",
             "uat/visible.js",
             "domain/internal-ai-pilot-audit.js",
             "domain/internal-ai-pilot-panels.js",
@@ -1030,7 +1066,7 @@
             "styles.css"
           ],
           "consumers": [
-            "core/state.js",
+            "core/state-nav.js",
             "pages/diagnostic-stages.js",
             "domain/no-reask-render.js",
             "domain/risk.js",
@@ -1044,10 +1080,11 @@
             "styles.css"
           ],
           "consumers": [
-            "core/state.js",
+            "core/state-ui.js",
             "services/backend-client.js",
             "pages/diagnostic-stages.js",
             "ui/renderer.js",
+            "ui/renderer-primitives.js",
             "domain/no-reask-render.js",
             "domain/company.js",
             "domain/contact.js",
@@ -1097,9 +1134,10 @@
             "ui-system.css"
           ],
           "consumers": [
-            "core/state.js",
+            "core/state-study.js",
             "pages/diagnostic-stages.js",
             "ui/renderer.js",
+            "ui/renderer-primitives.js",
             "domain/no-reask.js",
             "domain/no-reask-reuse.js",
             "domain/no-reask-derived.js",
@@ -1135,6 +1173,7 @@
             "domain/completion.js",
             "pages/projects.js",
             "ui/shell.js",
+            "ui/shell-bind.js",
             "pages/internal-work-events.js",
             "domain/internal-ai-pilot.js",
             "domain/internal-ai-pilot-draft.js"
@@ -1147,7 +1186,7 @@
             "ui-system.css"
           ],
           "consumers": [
-            "core/state.js",
+            "core/state-study.js",
             "pages/diagnostic-stages.js",
             "domain/company.js",
             "domain/contact.js",
@@ -1173,7 +1212,7 @@
             "ui-system.css"
           ],
           "consumers": [
-            "core/state.js",
+            "core/state-study.js",
             "ui/renderer.js",
             "domain/company.js",
             "domain/contact.js",
@@ -1192,6 +1231,7 @@
           "consumers": [
             "pages/diagnostic-stages.js",
             "ui/renderer.js",
+            "ui/renderer-controls.js",
             "domain/economics.js",
             "domain/economics-capture.js",
             "domain/process-controls.js",
@@ -1217,7 +1257,47 @@
       "path": "core/state.js",
       "layer": "core",
       "blockId": "AUNEA-FE-CORE-STATE-020",
-      "lines": 826,
+      "lines": 168,
+      "family": [
+        "CRM / PG00"
+      ],
+      "view": false,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "field-status-icon",
+        "on",
+        "required-mark"
+      ]
+    },
+    {
+      "path": "core/state-answers.js",
+      "layer": "core",
+      "blockId": "AUNEA-FE-STATE-ANSWERS-833",
+      "lines": 194,
+      "family": [
+        "CRM / PG00"
+      ],
+      "view": false,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "backend-badge",
+        "confirmed",
+        "field-help",
+        "open",
+        "progress",
+        "required",
+        "required-legend",
+        "show",
+        "stage-clock",
+        "step-dots",
+        "step-progress"
+      ]
+    },
+    {
+      "path": "core/state-nav.js",
+      "layer": "core",
+      "blockId": "AUNEA-FE-STATE-NAV-834",
+      "lines": 222,
       "family": [
         "CRM / PG00"
       ],
@@ -1227,9 +1307,6 @@
         "ab-right",
         "action-bar",
         "aunea-brand-logo",
-        "aunea-select",
-        "aunea-select-menu",
-        "backend-badge",
         "brand",
         "btn",
         "btn-primary",
@@ -1237,49 +1314,24 @@
         "card",
         "card-pad",
         "chip",
-        "confirmed",
-        "contact-form-select",
-        "field",
-        "field-help",
-        "field-status-icon",
-        "form-grid",
-        "full",
         "head-actions",
-        "hidden",
-        "icon-btn",
         "ins-head",
         "inspector",
         "kv",
-        "modal",
-        "modal-backdrop",
-        "modal-body",
-        "modal-foot",
-        "modal-head",
         "n",
         "nav-group",
         "nav-icon",
         "nav-item",
         "nav-num",
         "nav-step",
-        "now",
         "on",
         "open",
         "page-head",
         "prefill-chip",
-        "progress",
-        "required",
-        "required-legend",
-        "required-mark",
         "section",
         "section-actions",
         "section-title",
-        "selected",
-        "show",
         "sidebar",
-        "stage-clock",
-        "status",
-        "step-dots",
-        "step-progress",
         "subtitle",
         "topbar-no-study",
         "topbar-study",
@@ -1288,6 +1340,57 @@
         "topbar-study-menu",
         "topbar-study-menu-status",
         "workspace"
+      ]
+    },
+    {
+      "path": "core/state-ui.js",
+      "layer": "core",
+      "blockId": "AUNEA-FE-STATE-UI-835",
+      "lines": 188,
+      "family": [
+        "CRM / PG00"
+      ],
+      "view": false,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "card",
+        "card-pad",
+        "confirmed",
+        "inspector",
+        "on",
+        "section",
+        "selected",
+        "status"
+      ]
+    },
+    {
+      "path": "core/state-study.js",
+      "layer": "core",
+      "blockId": "AUNEA-FE-STATE-STUDY-836",
+      "lines": 148,
+      "family": [
+        "CRM / PG00"
+      ],
+      "view": false,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "aunea-select",
+        "aunea-select-menu",
+        "btn",
+        "btn-primary",
+        "contact-form-select",
+        "field",
+        "form-grid",
+        "full",
+        "hidden",
+        "icon-btn",
+        "modal",
+        "modal-backdrop",
+        "modal-body",
+        "modal-foot",
+        "modal-head",
+        "now",
+        "on"
       ]
     },
     {
@@ -1447,41 +1550,58 @@
       "path": "ui/renderer.js",
       "layer": "ui",
       "blockId": "AUNEA-FE-DIAG-RENDER-040",
-      "lines": 933,
+      "lines": 173,
       "family": [
         "Sesión / PG01–PG09",
         "Transversal / engine"
       ],
       "view": false,
-      "inlineStyleAttributes": 4,
+      "inlineStyleAttributes": 2,
       "referencedCssClasses": [
-        "answered-inline",
         "aunea-select",
         "aunea-select-menu",
         "aunea-select-search",
-        "aunea-ui-disclosure__description",
-        "aunea-ui-disclosure__heading",
-        "aunea-ui-disclosure__number",
-        "aunea-ui-disclosure__status",
-        "aunea-ui-disclosure__summary",
-        "aunea-ui-disclosure__title",
-        "aunea-ui-numeric",
+        "btn",
+        "btn-small",
+        "canonical-aunea-select",
+        "choice",
+        "choice-grid",
+        "compound-control",
+        "detail-wrap",
+        "field",
+        "field-help",
+        "hidden",
+        "number-count-period",
+        "priority-order",
+        "priority-rank",
+        "priority-row",
+        "row-actions",
+        "segment",
+        "segmented",
+        "selected",
+        "status",
+        "unit-label"
+      ]
+    },
+    {
+      "path": "ui/renderer-duplicates.js",
+      "layer": "ui",
+      "blockId": "AUNEA-FE-RENDERER-DUPLICATES-837",
+      "lines": 182,
+      "family": [
+        "Sesión / PG01–PG09",
+        "Transversal / engine"
+      ],
+      "view": false,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
         "btn",
         "btn-outline",
         "btn-primary",
         "btn-small",
         "candidate",
-        "canonical-aunea-select",
-        "card",
-        "choice",
-        "choice-grid",
         "complete",
-        "compound-control",
         "confirmed",
-        "data-table",
-        "date-with-preview",
-        "demand-seasonality-pair",
-        "detail-wrap",
         "duplicate-entry-add",
         "duplicate-entry-control",
         "duplicate-entry-draft",
@@ -1495,18 +1615,45 @@
         "duplicate-entry-suggestion",
         "duplicate-entry-suggestions",
         "empty",
-        "field",
         "field-help",
-        "filter-row",
-        "hidden",
         "info",
         "integration-candidates",
         "integration-empty",
         "integration-guidance",
+        "notice",
+        "off",
+        "pg09-calendar-trigger",
+        "pg09-native-date",
+        "pg09-spanish-date",
+        "row-actions",
+        "user-chip"
+      ]
+    },
+    {
+      "path": "ui/renderer-controls.js",
+      "layer": "ui",
+      "blockId": "AUNEA-FE-RENDERER-CONTROLS-838",
+      "lines": 203,
+      "family": [
+        "Sesión / PG01–PG09",
+        "Transversal / engine"
+      ],
+      "view": false,
+      "inlineStyleAttributes": 2,
+      "referencedCssClasses": [
+        "answered-inline",
+        "btn",
+        "btn-small",
+        "card",
+        "compound-control",
+        "date-with-preview",
+        "demand-seasonality-pair",
+        "detail-wrap",
+        "empty",
+        "field-help",
         "linked-field-block",
         "linked-step-group",
         "linked-step-label",
-        "metric",
         "nextstep-action",
         "nextstep-cell",
         "nextstep-cell-label",
@@ -1514,39 +1661,79 @@
         "nextstep-other-wrap",
         "nextstep-owner",
         "notice",
-        "number-count-period",
-        "off",
         "on",
         "permission-choice",
         "permission-inline",
         "permission-scope",
-        "pg09-calendar-trigger",
-        "pg09-native-date",
-        "pg09-spanish-date",
-        "pg12-metric",
-        "priority-order",
-        "priority-rank",
-        "priority-row",
         "readonly-box",
         "readonly-checklist",
         "readonly-checklist-followup",
         "readonly-checklist-item",
         "readonly-checklist-list",
         "reuse-context",
-        "row-actions",
         "s08-context-action-note",
         "s08-context-cell",
         "s08-context-grid",
         "s08-context-info",
         "s08-prior-context",
-        "segment",
-        "segmented",
+        "selected",
+        "warn"
+      ]
+    },
+    {
+      "path": "ui/renderer-bind.js",
+      "layer": "ui",
+      "blockId": "AUNEA-FE-RENDERER-BIND-839",
+      "lines": 275,
+      "family": [
+        "Sesión / PG01–PG09",
+        "Transversal / engine"
+      ],
+      "view": false,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "btn",
+        "confirmed",
+        "on",
+        "selected"
+      ]
+    },
+    {
+      "path": "ui/renderer-primitives.js",
+      "layer": "ui",
+      "blockId": "AUNEA-FE-RENDERER-PRIMITIVES-840",
+      "lines": 186,
+      "family": [
+        "Sesión / PG01–PG09",
+        "Transversal / engine"
+      ],
+      "view": false,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "aunea-ui-disclosure__description",
+        "aunea-ui-disclosure__heading",
+        "aunea-ui-disclosure__number",
+        "aunea-ui-disclosure__status",
+        "aunea-ui-disclosure__summary",
+        "aunea-ui-disclosure__title",
+        "aunea-ui-numeric",
+        "btn",
+        "btn-outline",
+        "btn-small",
+        "canonical-aunea-select",
+        "card",
+        "data-table",
+        "empty",
+        "field",
+        "field-help",
+        "filter-row",
+        "metric",
+        "notice",
+        "off",
+        "pg12-metric",
         "selected",
         "status",
-        "table-wrap",
-        "unit-label",
-        "user-chip",
-        "warn"
+        "table-wrap"
       ]
     },
     {
@@ -3911,7 +4098,7 @@
       "path": "ui/shell.js",
       "layer": "ui",
       "blockId": "AUNEA-FE-SHELL-NAV-010",
-      "lines": 348,
+      "lines": 160,
       "family": [
         "CRM / PG00",
         "Transversal / engine"
@@ -3921,10 +4108,8 @@
       "referencedCssClasses": [
         "arrow",
         "audit-line",
-        "aunea-ui-mt-12",
         "btn",
         "btn-danger",
-        "btn-outline",
         "btn-primary",
         "card",
         "code",
@@ -3932,7 +4117,6 @@
         "data-table",
         "empty",
         "field",
-        "field-help",
         "g4",
         "good",
         "grid",
@@ -3940,11 +4124,9 @@
         "hero-actions",
         "hidden",
         "home-screen-marker",
-        "inspector",
         "kebab-btn",
         "metric",
         "notice",
-        "on",
         "primary",
         "section",
         "selected",
@@ -3954,6 +4136,31 @@
         "studies-table-foot",
         "table-foot",
         "table-wrap"
+      ]
+    },
+    {
+      "path": "ui/shell-bind.js",
+      "layer": "ui",
+      "blockId": "AUNEA-FE-SHELL-BIND-841",
+      "lines": 202,
+      "family": [
+        "CRM / PG00",
+        "Transversal / engine"
+      ],
+      "view": false,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "audit-line",
+        "aunea-ui-mt-12",
+        "btn",
+        "btn-outline",
+        "field",
+        "field-help",
+        "good",
+        "inspector",
+        "notice",
+        "on",
+        "selected"
       ]
     },
     {
@@ -4372,7 +4579,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-nav.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -4395,7 +4602,7 @@
       ],
       "ruleOccurrences": 7,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-nav.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -4453,7 +4660,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "ui/renderer.js",
+        "ui/renderer-controls.js",
         "domain/no-reask-render.js"
       ],
       "frozenRisk": true,
@@ -5273,7 +5480,8 @@
       "ruleOccurrences": 1,
       "runtimeConsumers": [
         "pages/projects.js",
-        "ui/shell.js"
+        "ui/shell.js",
+        "ui/shell-bind.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -5285,7 +5493,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-nav.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -5297,7 +5505,7 @@
       ],
       "ruleOccurrences": 22,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-study.js",
         "ui/renderer.js",
         "domain/company.js",
         "domain/contact.js",
@@ -5316,7 +5524,7 @@
       ],
       "ruleOccurrences": 28,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-study.js",
         "ui/renderer.js",
         "domain/company.js",
         "domain/contact.js",
@@ -5453,7 +5661,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-primitives.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -5465,7 +5673,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-primitives.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -5477,7 +5685,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-primitives.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -5489,7 +5697,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-primitives.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -5501,7 +5709,7 @@
       ],
       "ruleOccurrences": 11,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-primitives.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -5513,7 +5721,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-primitives.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -5596,7 +5804,7 @@
         "pages/results-official.js",
         "pages/comparison.js",
         "pages/session-display.js",
-        "ui/shell.js",
+        "ui/shell-bind.js",
         "uat/visible.js"
       ],
       "frozenRisk": true,
@@ -5645,7 +5853,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-primitives.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -5777,7 +5985,7 @@
       ],
       "ruleOccurrences": 12,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-answers.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -5866,7 +6074,7 @@
       ],
       "ruleOccurrences": 7,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-nav.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -5900,9 +6108,14 @@
       ],
       "ruleOccurrences": 74,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-nav.js",
+        "core/state-study.js",
         "pages/diagnostic-stages.js",
         "ui/renderer.js",
+        "ui/renderer-duplicates.js",
+        "ui/renderer-controls.js",
+        "ui/renderer-bind.js",
+        "ui/renderer-primitives.js",
         "domain/no-reask-render.js",
         "domain/process-suggestions.js",
         "domain/risk.js",
@@ -5937,6 +6150,7 @@
         "domain/process-consultant-pages.js",
         "pages/projects.js",
         "ui/shell.js",
+        "ui/shell-bind.js",
         "services/persistence.js",
         "services/study-sync.js",
         "uat/visible.js",
@@ -5986,7 +6200,8 @@
       "ruleOccurrences": 3,
       "runtimeConsumers": [
         "pages/diagnostic-stages.js",
-        "ui/renderer.js",
+        "ui/renderer-duplicates.js",
+        "ui/renderer-primitives.js",
         "domain/risk.js",
         "domain/economics-capture.js",
         "domain/analysis-workbench-coverage.js",
@@ -6008,7 +6223,7 @@
         "domain/process-asis-layers.js",
         "domain/process-asis-review.js",
         "domain/process-consultant-pages.js",
-        "ui/shell.js",
+        "ui/shell-bind.js",
         "uat/visible.js",
         "domain/internal-ai-pilot-audit.js",
         "domain/internal-ai-pilot-panels.js",
@@ -6025,9 +6240,10 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-nav.js",
+        "core/state-study.js",
         "pages/diagnostic-stages.js",
-        "ui/renderer.js",
+        "ui/renderer-duplicates.js",
         "domain/no-reask-render.js",
         "domain/risk.js",
         "domain/economics-overlap.js",
@@ -6067,9 +6283,12 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-nav.js",
         "pages/diagnostic-stages.js",
         "ui/renderer.js",
+        "ui/renderer-duplicates.js",
+        "ui/renderer-controls.js",
+        "ui/renderer-primitives.js",
         "domain/no-reask-render.js",
         "domain/process-suggestions.js",
         "domain/risk.js",
@@ -6106,7 +6325,7 @@
       "ruleOccurrences": 1,
       "runtimeConsumers": [
         "services/backend-client.js",
-        "ui/renderer.js",
+        "ui/renderer-duplicates.js",
         "domain/risk.js",
         "domain/economics-overlap.js",
         "domain/internal-ai-global-quality.js",
@@ -6177,7 +6396,8 @@
       ],
       "ruleOccurrences": 16,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer.js",
+        "ui/renderer-primitives.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -6200,10 +6420,12 @@
       ],
       "ruleOccurrences": 11,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-nav.js",
+        "core/state-ui.js",
         "services/schema.js",
         "pages/diagnostic-stages.js",
-        "ui/renderer.js",
+        "ui/renderer-controls.js",
+        "ui/renderer-primitives.js",
         "pages/results.js",
         "pages/results-official.js",
         "pages/session-display.js",
@@ -6226,7 +6448,8 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-nav.js",
+        "core/state-ui.js",
         "services/schema.js",
         "pages/results.js",
         "pages/results-official.js",
@@ -6279,7 +6502,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-nav.js",
         "pages/diagnostic-stages.js",
         "domain/no-reask-render.js",
         "domain/risk.js",
@@ -6785,7 +7008,7 @@
       "ruleOccurrences": 1,
       "runtimeConsumers": [
         "services/backend-client.js",
-        "ui/renderer.js",
+        "ui/renderer-duplicates.js",
         "domain/no-reask-render.js",
         "domain/economics.js",
         "domain/analysis-workbench.js",
@@ -6840,6 +7063,7 @@
       "runtimeConsumers": [
         "pages/diagnostic-stages.js",
         "ui/renderer.js",
+        "ui/renderer-controls.js",
         "domain/economics.js",
         "domain/economics-capture.js",
         "domain/process-controls.js",
@@ -6871,10 +7095,12 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-answers.js",
+        "core/state-ui.js",
         "core/i18n.js",
         "pages/diagnostic-stages.js",
-        "ui/renderer.js",
+        "ui/renderer-duplicates.js",
+        "ui/renderer-bind.js",
         "domain/no-reask-derived.js",
         "domain/engagement.js",
         "domain/session-snapshot.js",
@@ -6961,7 +7187,7 @@
       ],
       "ruleOccurrences": 4,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-study.js",
         "domain/contact.js"
       ],
       "frozenRisk": true,
@@ -7102,7 +7328,7 @@
       ],
       "ruleOccurrences": 5,
       "runtimeConsumers": [
-        "ui/renderer.js",
+        "ui/renderer-primitives.js",
         "pages/crm-companies.js",
         "pages/crm-contacts.js",
         "pages/crm-interactions.js",
@@ -7131,7 +7357,7 @@
       ],
       "ruleOccurrences": 11,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-controls.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -7193,7 +7419,7 @@
       ],
       "ruleOccurrences": 5,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-controls.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -7339,6 +7565,7 @@
       "ruleOccurrences": 6,
       "runtimeConsumers": [
         "ui/renderer.js",
+        "ui/renderer-controls.js",
         "domain/no-reask-render.js",
         "domain/risk.js",
         "domain/process.js",
@@ -7758,7 +7985,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-duplicates.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -7771,7 +7998,7 @@
       ],
       "ruleOccurrences": 4,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-duplicates.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -7784,7 +8011,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-duplicates.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -7796,7 +8023,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-duplicates.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -7808,7 +8035,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-duplicates.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -7831,7 +8058,7 @@
       ],
       "ruleOccurrences": 14,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-duplicates.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -7843,7 +8070,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-duplicates.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -7855,7 +8082,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-duplicates.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -7867,7 +8094,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-duplicates.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -7880,7 +8107,7 @@
       ],
       "ruleOccurrences": 7,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-duplicates.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -7892,7 +8119,7 @@
       ],
       "ruleOccurrences": 5,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-duplicates.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -7905,7 +8132,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-duplicates.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -8098,7 +8325,9 @@
       ],
       "ruleOccurrences": 4,
       "runtimeConsumers": [
-        "ui/renderer.js",
+        "ui/renderer-duplicates.js",
+        "ui/renderer-controls.js",
+        "ui/renderer-primitives.js",
         "domain/risk.js",
         "domain/economics-overlap.js",
         "domain/economics-capture.js",
@@ -8337,9 +8566,10 @@
       ],
       "ruleOccurrences": 96,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-study.js",
         "pages/diagnostic-stages.js",
         "ui/renderer.js",
+        "ui/renderer-primitives.js",
         "domain/no-reask.js",
         "domain/no-reask-reuse.js",
         "domain/no-reask-derived.js",
@@ -8375,6 +8605,7 @@
         "domain/completion.js",
         "pages/projects.js",
         "ui/shell.js",
+        "ui/shell-bind.js",
         "pages/internal-work-events.js",
         "domain/internal-ai-pilot.js",
         "domain/internal-ai-pilot-draft.js"
@@ -8390,9 +8621,12 @@
       ],
       "ruleOccurrences": 37,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-answers.js",
         "pages/diagnostic-stages.js",
         "ui/renderer.js",
+        "ui/renderer-duplicates.js",
+        "ui/renderer-controls.js",
+        "ui/renderer-primitives.js",
         "domain/no-reask-render.js",
         "domain/company.js",
         "domain/contact.js",
@@ -8426,7 +8660,7 @@
         "domain/process-asis-review.js",
         "domain/process-consultant-pages.js",
         "pages/projects.js",
-        "ui/shell.js",
+        "ui/shell-bind.js",
         "services/study-sync.js",
         "domain/internal-ai-pilot-audit.js"
       ],
@@ -8533,7 +8767,7 @@
       ],
       "ruleOccurrences": 8,
       "runtimeConsumers": [
-        "ui/renderer.js",
+        "ui/renderer-primitives.js",
         "pages/crm-companies.js",
         "pages/crm-contacts.js",
         "pages/crm-interactions.js",
@@ -8684,7 +8918,7 @@
       ],
       "ruleOccurrences": 45,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-study.js",
         "pages/diagnostic-stages.js",
         "domain/company.js",
         "domain/contact.js",
@@ -8749,7 +8983,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-study.js",
         "pages/diagnostic-stages.js",
         "domain/no-reask-derived.js",
         "domain/no-reask-render.js",
@@ -8837,7 +9071,8 @@
         "domain/analysis-workbench-coverage.js",
         "pages/session-display.js",
         "pages/projects.js",
-        "ui/shell.js"
+        "ui/shell.js",
+        "ui/shell-bind.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -9059,7 +9294,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-nav.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -9123,7 +9358,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-study.js",
         "pages/diagnostic-stages.js",
         "ui/renderer.js",
         "domain/company.js",
@@ -9157,7 +9392,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-study.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -9195,7 +9430,7 @@
       "ruleOccurrences": 3,
       "runtimeConsumers": [
         "pages/diagnostic-stages.js",
-        "ui/renderer.js",
+        "ui/renderer-duplicates.js",
         "domain/risk.js",
         "domain/economics-overlap.js",
         "domain/economics-capture.js",
@@ -9235,7 +9470,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-nav.js",
         "pages/crm-companies.js"
       ],
       "frozenRisk": true,
@@ -9276,7 +9511,8 @@
       ],
       "ruleOccurrences": 7,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-nav.js",
+        "core/state-ui.js",
         "pages/diagnostic-stages.js",
         "domain/no-reask-render.js",
         "pages/tobe-selection.js",
@@ -9285,7 +9521,7 @@
         "pages/crm-companies.js",
         "pages/crm-interactions.js",
         "pages/crm-opportunities.js",
-        "ui/shell.js",
+        "ui/shell-bind.js",
         "pages/internal-work-events.js",
         "domain/internal-ai-pilot.js",
         "domain/internal-ai-pilot-panels.js"
@@ -9301,7 +9537,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-duplicates.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -9313,7 +9549,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-duplicates.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -9326,7 +9562,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-duplicates.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -9579,7 +9815,7 @@
       ],
       "ruleOccurrences": 6,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-nav.js",
         "services/schema.js",
         "pages/session-display.js"
       ],
@@ -9639,7 +9875,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-controls.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -9652,7 +9888,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-controls.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -9665,7 +9901,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-controls.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -9729,7 +9965,7 @@
       ],
       "ruleOccurrences": 4,
       "runtimeConsumers": [
-        "ui/renderer.js",
+        "ui/renderer-primitives.js",
         "pages/results-official.js",
         "domain/completion.js",
         "ui/shell.js",
@@ -9756,7 +9992,7 @@
       ],
       "ruleOccurrences": 129,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-study.js",
         "domain/economics.js",
         "domain/process-step-modal.js",
         "domain/process-consultant-pages.js",
@@ -9773,7 +10009,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-study.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -9786,7 +10022,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-study.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -9799,7 +10035,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-study.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -9812,7 +10048,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-study.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -9834,7 +10070,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-nav.js",
         "pages/diagnostic-stages.js",
         "domain/company.js",
         "domain/analysis-workbench-points.js",
@@ -9852,7 +10088,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-nav.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -9864,7 +10100,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-nav.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -9877,7 +10113,7 @@
       ],
       "ruleOccurrences": 6,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-nav.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -9890,7 +10126,7 @@
       ],
       "ruleOccurrences": 6,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-nav.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -9913,7 +10149,7 @@
       ],
       "ruleOccurrences": 10,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-nav.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -9938,7 +10174,7 @@
       ],
       "ruleOccurrences": 4,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-controls.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -9950,7 +10186,7 @@
       ],
       "ruleOccurrences": 5,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-controls.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -9962,7 +10198,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-controls.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -9974,7 +10210,7 @@
       ],
       "ruleOccurrences": 8,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-controls.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -9986,7 +10222,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-controls.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -9998,7 +10234,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-controls.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -10012,7 +10248,9 @@
       "ruleOccurrences": 46,
       "runtimeConsumers": [
         "pages/diagnostic-stages.js",
-        "ui/renderer.js",
+        "ui/renderer-duplicates.js",
+        "ui/renderer-controls.js",
+        "ui/renderer-primitives.js",
         "domain/risk.js",
         "domain/economics-overlap.js",
         "domain/economics-capture.js",
@@ -10038,6 +10276,7 @@
         "domain/process-asis-layers.js",
         "pages/projects.js",
         "ui/shell.js",
+        "ui/shell-bind.js",
         "services/study-sync.js",
         "uat/visible.js",
         "pages/internal-work-events.js",
@@ -10056,7 +10295,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-study.js",
         "domain/no-reask.js",
         "domain/no-reask-reuse.js",
         "domain/no-reask-derived.js",
@@ -10098,7 +10337,8 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-duplicates.js",
+        "ui/renderer-primitives.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -10136,8 +10376,12 @@
       "ruleOccurrences": 3,
       "runtimeConsumers": [
         "core/state.js",
+        "core/state-nav.js",
+        "core/state-ui.js",
+        "core/state-study.js",
         "services/backend-client.js",
-        "ui/renderer.js",
+        "ui/renderer-controls.js",
+        "ui/renderer-bind.js",
         "domain/no-reask.js",
         "domain/no-reask-derived.js",
         "domain/no-reask-render.js",
@@ -10158,7 +10402,7 @@
         "domain/process-graph-draw.js",
         "domain/process-asis-review.js",
         "domain/process-finding-actions.js",
-        "ui/shell.js",
+        "ui/shell-bind.js",
         "services/study-sync.js",
         "pages/internal-work-events.js",
         "domain/internal-ai-pilot-audit.js",
@@ -10186,7 +10430,8 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-answers.js",
+        "core/state-nav.js",
         "domain/economics-capture.js",
         "pages/results.js",
         "pages/tobe-inspector.js",
@@ -10333,7 +10578,7 @@
       ],
       "ruleOccurrences": 10,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-nav.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -10399,7 +10644,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-controls.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -10411,7 +10656,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-controls.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -10423,7 +10668,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-controls.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11001,7 +11246,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-duplicates.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11287,7 +11532,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-duplicates.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11467,7 +11712,7 @@
       ],
       "ruleOccurrences": 8,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-duplicates.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -12995,7 +13240,7 @@
       ],
       "ruleOccurrences": 4,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-primitives.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -13143,7 +13388,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-nav.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -13619,7 +13864,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-answers.js",
         "domain/process-asis-overview.js",
         "domain/completion.js",
         "domain/internal-ai-pilot-global.js",
@@ -13747,7 +13992,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "ui/renderer.js",
+        "ui/renderer-controls.js",
         "domain/no-reask-render.js"
       ],
       "frozenRisk": true,
@@ -13760,7 +14005,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-controls.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -13772,7 +14017,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-controls.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -13784,7 +14029,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-controls.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -13796,7 +14041,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-controls.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -13820,7 +14065,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-answers.js",
         "core/i18n.js",
         "domain/no-reask.js",
         "domain/no-reask-reuse.js",
@@ -13838,7 +14083,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-answers.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -13957,7 +14202,7 @@
       ],
       "ruleOccurrences": 6,
       "runtimeConsumers": [
-        "ui/renderer.js",
+        "ui/renderer-controls.js",
         "domain/no-reask-render.js"
       ],
       "frozenRisk": true,
@@ -14184,6 +14429,7 @@
       "ruleOccurrences": 8,
       "runtimeConsumers": [
         "ui/renderer.js",
+        "ui/renderer-duplicates.js",
         "domain/no-reask-render.js",
         "domain/risk.js",
         "domain/process.js",
@@ -14219,7 +14465,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-controls.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -14241,7 +14487,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-controls.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -14263,7 +14509,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-controls.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -14275,7 +14521,7 @@
       ],
       "ruleOccurrences": 6,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-controls.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -14329,7 +14575,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "ui/renderer.js"
+        "ui/renderer-controls.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -14426,7 +14672,8 @@
       ],
       "ruleOccurrences": 13,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-nav.js",
+        "core/state-ui.js",
         "domain/no-reask.js",
         "domain/company.js",
         "pages/results.js",
@@ -14446,7 +14693,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-nav.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -14459,7 +14706,7 @@
       ],
       "ruleOccurrences": 7,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-nav.js",
         "pages/diagnostic-stages.js"
       ],
       "frozenRisk": true,
@@ -14502,8 +14749,11 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-ui.js",
         "ui/renderer.js",
+        "ui/renderer-controls.js",
+        "ui/renderer-bind.js",
+        "ui/renderer-primitives.js",
         "domain/economics.js",
         "domain/economics-capture.js",
         "pages/results-official.js",
@@ -14516,6 +14766,7 @@
         "domain/process-asis-review.js",
         "domain/process-consultant-pages.js",
         "ui/shell.js",
+        "ui/shell-bind.js",
         "services/persistence.js",
         "domain/internal-ai-pilot-steps.js",
         "domain/internal-ai-pilot-register.js"
@@ -14717,7 +14968,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-answers.js",
         "domain/no-reask.js",
         "domain/no-reask-reuse.js",
         "domain/no-reask-render.js",
@@ -14734,7 +14985,7 @@
       ],
       "ruleOccurrences": 19,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-nav.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -14791,7 +15042,7 @@
       ],
       "ruleOccurrences": 5,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-answers.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -14895,10 +15146,11 @@
       ],
       "ruleOccurrences": 10,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-ui.js",
         "services/backend-client.js",
         "pages/diagnostic-stages.js",
         "ui/renderer.js",
+        "ui/renderer-primitives.js",
         "domain/no-reask-render.js",
         "domain/company.js",
         "domain/contact.js",
@@ -14938,7 +15190,7 @@
       ],
       "ruleOccurrences": 8,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-answers.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -14984,7 +15236,7 @@
       ],
       "ruleOccurrences": 5,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-answers.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -15116,7 +15368,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-nav.js",
         "services/schema.js",
         "pages/session-display.js"
       ],
@@ -15178,7 +15430,7 @@
       ],
       "ruleOccurrences": 8,
       "runtimeConsumers": [
-        "ui/renderer.js",
+        "ui/renderer-primitives.js",
         "pages/crm-companies.js",
         "pages/crm-contacts.js",
         "pages/crm-interactions.js",
@@ -18382,7 +18634,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-nav.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -18425,7 +18677,7 @@
       ],
       "ruleOccurrences": 7,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-nav.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -18437,7 +18689,7 @@
       ],
       "ruleOccurrences": 8,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-nav.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -18449,7 +18701,7 @@
       ],
       "ruleOccurrences": 11,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-nav.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -18461,7 +18713,7 @@
       ],
       "ruleOccurrences": 5,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-nav.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -18473,7 +18725,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "core/state.js"
+        "core/state-nav.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -18513,7 +18765,7 @@
       ],
       "ruleOccurrences": 16,
       "runtimeConsumers": [
-        "ui/renderer.js",
+        "ui/renderer-duplicates.js",
         "domain/company.js"
       ],
       "frozenRisk": true,
@@ -18554,7 +18806,7 @@
       "ruleOccurrences": 2,
       "runtimeConsumers": [
         "pages/diagnostic-stages.js",
-        "ui/renderer.js",
+        "ui/renderer-controls.js",
         "domain/risk.js",
         "domain/economics-capture.js",
         "domain/analysis-workbench-points.js",
@@ -18599,7 +18851,7 @@
       ],
       "ruleOccurrences": 9,
       "runtimeConsumers": [
-        "core/state.js",
+        "core/state-nav.js",
         "services/backend-client.js"
       ],
       "frozenRisk": true,
@@ -20463,7 +20715,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js"
+          "core/state-nav.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -20479,7 +20731,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js"
+          "core/state-nav.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -20520,7 +20772,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "ui/renderer.js",
+          "ui/renderer-controls.js",
           "domain/no-reask-render.js"
         ],
         "status": "FROZEN_PROTECTED",
@@ -20599,7 +20851,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js"
+          "core/state-answers.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -20649,7 +20901,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js"
+          "core/state-nav.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -20679,9 +20931,14 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js",
+          "core/state-nav.js",
+          "core/state-study.js",
           "pages/diagnostic-stages.js",
           "ui/renderer.js",
+          "ui/renderer-duplicates.js",
+          "ui/renderer-controls.js",
+          "ui/renderer-bind.js",
+          "ui/renderer-primitives.js",
           "domain/no-reask-render.js",
           "domain/process-suggestions.js",
           "domain/risk.js",
@@ -20716,6 +20973,7 @@
           "domain/process-consultant-pages.js",
           "pages/projects.js",
           "ui/shell.js",
+          "ui/shell-bind.js",
           "services/persistence.js",
           "services/study-sync.js",
           "uat/visible.js",
@@ -20739,7 +20997,8 @@
         ],
         "consumers": [
           "pages/diagnostic-stages.js",
-          "ui/renderer.js",
+          "ui/renderer-duplicates.js",
+          "ui/renderer-primitives.js",
           "domain/risk.js",
           "domain/economics-capture.js",
           "domain/analysis-workbench-coverage.js",
@@ -20761,7 +21020,7 @@
           "domain/process-asis-layers.js",
           "domain/process-asis-review.js",
           "domain/process-consultant-pages.js",
-          "ui/shell.js",
+          "ui/shell-bind.js",
           "uat/visible.js",
           "domain/internal-ai-pilot-audit.js",
           "domain/internal-ai-pilot-panels.js",
@@ -20781,9 +21040,10 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js",
+          "core/state-nav.js",
+          "core/state-study.js",
           "pages/diagnostic-stages.js",
-          "ui/renderer.js",
+          "ui/renderer-duplicates.js",
           "domain/no-reask-render.js",
           "domain/risk.js",
           "domain/economics-overlap.js",
@@ -20826,9 +21086,12 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js",
+          "core/state-nav.js",
           "pages/diagnostic-stages.js",
           "ui/renderer.js",
+          "ui/renderer-duplicates.js",
+          "ui/renderer-controls.js",
+          "ui/renderer-primitives.js",
           "domain/no-reask-render.js",
           "domain/process-suggestions.js",
           "domain/risk.js",
@@ -20868,10 +21131,12 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js",
+          "core/state-nav.js",
+          "core/state-ui.js",
           "services/schema.js",
           "pages/diagnostic-stages.js",
-          "ui/renderer.js",
+          "ui/renderer-controls.js",
+          "ui/renderer-primitives.js",
           "pages/results.js",
           "pages/results-official.js",
           "pages/session-display.js",
@@ -20897,7 +21162,8 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js",
+          "core/state-nav.js",
+          "core/state-ui.js",
           "services/schema.js",
           "pages/results.js",
           "pages/results-official.js",
@@ -20968,6 +21234,7 @@
         "consumers": [
           "pages/diagnostic-stages.js",
           "ui/renderer.js",
+          "ui/renderer-controls.js",
           "domain/economics.js",
           "domain/economics-capture.js",
           "domain/process-controls.js",
@@ -21005,10 +21272,12 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js",
+          "core/state-answers.js",
+          "core/state-ui.js",
           "core/i18n.js",
           "pages/diagnostic-stages.js",
-          "ui/renderer.js",
+          "ui/renderer-duplicates.js",
+          "ui/renderer-bind.js",
           "domain/no-reask-derived.js",
           "domain/engagement.js",
           "domain/session-snapshot.js",
@@ -21116,6 +21385,7 @@
         ],
         "consumers": [
           "ui/renderer.js",
+          "ui/renderer-controls.js",
           "domain/no-reask-render.js",
           "domain/risk.js",
           "domain/process.js",
@@ -21152,7 +21422,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "ui/renderer.js"
+          "ui/renderer-duplicates.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -21168,7 +21438,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "ui/renderer.js"
+          "ui/renderer-duplicates.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -21184,7 +21454,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "ui/renderer.js"
+          "ui/renderer-duplicates.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -21200,7 +21470,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "ui/renderer.js"
+          "ui/renderer-duplicates.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -21216,7 +21486,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "ui/renderer.js"
+          "ui/renderer-duplicates.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -21232,7 +21502,9 @@
           "ui-system.css"
         ],
         "consumers": [
-          "ui/renderer.js",
+          "ui/renderer-duplicates.js",
+          "ui/renderer-controls.js",
+          "ui/renderer-primitives.js",
           "domain/risk.js",
           "domain/economics-overlap.js",
           "domain/economics-capture.js",
@@ -21279,9 +21551,10 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js",
+          "core/state-study.js",
           "pages/diagnostic-stages.js",
           "ui/renderer.js",
+          "ui/renderer-primitives.js",
           "domain/no-reask.js",
           "domain/no-reask-reuse.js",
           "domain/no-reask-derived.js",
@@ -21317,6 +21590,7 @@
           "domain/completion.js",
           "pages/projects.js",
           "ui/shell.js",
+          "ui/shell-bind.js",
           "pages/internal-work-events.js",
           "domain/internal-ai-pilot.js",
           "domain/internal-ai-pilot-draft.js"
@@ -21335,9 +21609,12 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js",
+          "core/state-answers.js",
           "pages/diagnostic-stages.js",
           "ui/renderer.js",
+          "ui/renderer-duplicates.js",
+          "ui/renderer-controls.js",
+          "ui/renderer-primitives.js",
           "domain/no-reask-render.js",
           "domain/company.js",
           "domain/contact.js",
@@ -21371,7 +21648,7 @@
           "domain/process-asis-review.js",
           "domain/process-consultant-pages.js",
           "pages/projects.js",
-          "ui/shell.js",
+          "ui/shell-bind.js",
           "services/study-sync.js",
           "domain/internal-ai-pilot-audit.js"
         ],
@@ -21422,7 +21699,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "ui/renderer.js",
+          "ui/renderer-primitives.js",
           "pages/crm-companies.js",
           "pages/crm-contacts.js",
           "pages/crm-interactions.js",
@@ -21530,7 +21807,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js",
+          "core/state-study.js",
           "pages/diagnostic-stages.js",
           "domain/company.js",
           "domain/contact.js",
@@ -21579,7 +21856,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js",
+          "core/state-study.js",
           "pages/diagnostic-stages.js",
           "domain/no-reask-derived.js",
           "domain/no-reask-render.js",
@@ -21617,7 +21894,8 @@
           "domain/analysis-workbench-coverage.js",
           "pages/session-display.js",
           "pages/projects.js",
-          "ui/shell.js"
+          "ui/shell.js",
+          "ui/shell-bind.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -21688,7 +21966,7 @@
         ],
         "consumers": [
           "pages/diagnostic-stages.js",
-          "ui/renderer.js",
+          "ui/renderer-duplicates.js",
           "domain/risk.js",
           "domain/economics-overlap.js",
           "domain/economics-capture.js",
@@ -21735,7 +22013,8 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js",
+          "core/state-nav.js",
+          "core/state-ui.js",
           "pages/diagnostic-stages.js",
           "domain/no-reask-render.js",
           "pages/tobe-selection.js",
@@ -21744,7 +22023,7 @@
           "pages/crm-companies.js",
           "pages/crm-interactions.js",
           "pages/crm-opportunities.js",
-          "ui/shell.js",
+          "ui/shell-bind.js",
           "pages/internal-work-events.js",
           "domain/internal-ai-pilot.js",
           "domain/internal-ai-pilot-panels.js"
@@ -21763,7 +22042,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "ui/renderer.js"
+          "ui/renderer-duplicates.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -21779,7 +22058,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "ui/renderer.js"
+          "ui/renderer-duplicates.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -21809,7 +22088,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js",
+          "core/state-nav.js",
           "services/schema.js",
           "pages/session-display.js"
         ],
@@ -21827,7 +22106,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "ui/renderer.js"
+          "ui/renderer-controls.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -21843,7 +22122,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "ui/renderer.js"
+          "ui/renderer-controls.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -21882,7 +22161,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js",
+          "core/state-study.js",
           "domain/economics.js",
           "domain/process-step-modal.js",
           "domain/process-consultant-pages.js",
@@ -21903,7 +22182,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js"
+          "core/state-study.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -21919,7 +22198,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js"
+          "core/state-study.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -21935,7 +22214,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js"
+          "core/state-study.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -21951,7 +22230,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js"
+          "core/state-nav.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -21967,7 +22246,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js"
+          "core/state-nav.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -21983,7 +22262,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js"
+          "core/state-nav.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -21999,7 +22278,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js"
+          "core/state-nav.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -22016,7 +22295,9 @@
         ],
         "consumers": [
           "pages/diagnostic-stages.js",
-          "ui/renderer.js",
+          "ui/renderer-duplicates.js",
+          "ui/renderer-controls.js",
+          "ui/renderer-primitives.js",
           "domain/risk.js",
           "domain/economics-overlap.js",
           "domain/economics-capture.js",
@@ -22042,6 +22323,7 @@
           "domain/process-asis-layers.js",
           "pages/projects.js",
           "ui/shell.js",
+          "ui/shell-bind.js",
           "services/study-sync.js",
           "uat/visible.js",
           "pages/internal-work-events.js",
@@ -22063,7 +22345,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js",
+          "core/state-study.js",
           "domain/no-reask.js",
           "domain/no-reask-reuse.js",
           "domain/no-reask-derived.js",
@@ -22099,8 +22381,12 @@
         ],
         "consumers": [
           "core/state.js",
+          "core/state-nav.js",
+          "core/state-ui.js",
+          "core/state-study.js",
           "services/backend-client.js",
-          "ui/renderer.js",
+          "ui/renderer-controls.js",
+          "ui/renderer-bind.js",
           "domain/no-reask.js",
           "domain/no-reask-derived.js",
           "domain/no-reask-render.js",
@@ -22121,7 +22407,7 @@
           "domain/process-graph-draw.js",
           "domain/process-asis-review.js",
           "domain/process-finding-actions.js",
-          "ui/shell.js",
+          "ui/shell-bind.js",
           "services/study-sync.js",
           "pages/internal-work-events.js",
           "domain/internal-ai-pilot-audit.js",
@@ -22156,7 +22442,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js"
+          "core/state-nav.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -22284,7 +22570,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "ui/renderer.js",
+          "ui/renderer-controls.js",
           "domain/no-reask-render.js"
         ],
         "status": "FROZEN_PROTECTED",
@@ -22302,6 +22588,7 @@
         ],
         "consumers": [
           "ui/renderer.js",
+          "ui/renderer-duplicates.js",
           "domain/no-reask-render.js",
           "domain/risk.js",
           "domain/process.js",
@@ -22335,7 +22622,8 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js",
+          "core/state-nav.js",
+          "core/state-ui.js",
           "domain/no-reask.js",
           "domain/company.js",
           "pages/results.js",
@@ -22359,7 +22647,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js",
+          "core/state-nav.js",
           "pages/diagnostic-stages.js"
         ],
         "status": "FROZEN_PROTECTED",
@@ -22410,7 +22698,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js"
+          "core/state-nav.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -22456,7 +22744,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js"
+          "core/state-answers.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -22472,7 +22760,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js"
+          "core/state-answers.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -22509,7 +22797,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js"
+          "core/state-answers.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -22547,7 +22835,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "ui/renderer.js",
+          "ui/renderer-primitives.js",
           "pages/crm-companies.js",
           "pages/crm-contacts.js",
           "pages/crm-interactions.js",
@@ -22632,7 +22920,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "ui/renderer.js",
+          "ui/renderer-duplicates.js",
           "domain/company.js"
         ],
         "status": "FROZEN_PROTECTED",
@@ -22650,7 +22938,7 @@
         ],
         "consumers": [
           "pages/diagnostic-stages.js",
-          "ui/renderer.js",
+          "ui/renderer-controls.js",
           "domain/risk.js",
           "domain/economics-capture.js",
           "domain/analysis-workbench-points.js",
@@ -22688,7 +22976,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "core/state.js",
+          "core/state-nav.js",
           "services/backend-client.js"
         ],
         "status": "FROZEN_PROTECTED",
