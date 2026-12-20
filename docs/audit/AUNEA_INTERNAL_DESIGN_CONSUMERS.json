@@ -1,13 +1,13 @@
 {
   "status": "STATIC_DESIGN_INVENTORY",
-  "scope": "141 runtime JS files, 2 CSS, 9 FROZEN pages; read-only and heuristic",
+  "scope": "146 runtime JS files, 2 CSS, 9 FROZEN pages; read-only and heuristic",
   "restrictions": [
     "No modify FROZEN",
     "No infer dead CSS from static absence",
     "No move backend calculations or data owners"
   ],
   "metrics": {
-    "modules": 141,
+    "modules": 146,
     "cssClasses": 1147,
     "classesCrossFile": 107,
     "repeatedSelectorContextGroups": 138,
@@ -199,6 +199,8 @@
       "services/engine-input.js",
       "services/engine-adapter.js",
       "services/persistence.js",
+      "services/persistence-sync.js",
+      "services/persistence-recovery.js",
       "services/schema.js",
       "ui/renderer.js",
       "ui/renderer-duplicates.js",
@@ -980,7 +982,7 @@
             "pages/projects.js",
             "ui/shell.js",
             "ui/shell-bind.js",
-            "services/persistence.js",
+            "services/persistence-recovery.js",
             "services/study-sync.js",
             "uat/visible.js",
             "pages/internal-work-events-actions.js",
@@ -1192,7 +1194,7 @@
             "pages/tobe-review-inline.js",
             "pages/crm-contacts.js",
             "pages/session-display.js",
-            "services/persistence.js",
+            "services/persistence-recovery.js",
             "services/study-sync.js",
             "uat/visible.js",
             "pages/internal-work-events-actions.js",
@@ -4561,7 +4563,37 @@
       "path": "services/persistence.js",
       "layer": "services",
       "blockId": "AUNEA-FE-PERSIST-050",
-      "lines": 331,
+      "lines": 50,
+      "family": [
+        "Transversal / engine"
+      ],
+      "view": false,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": []
+    },
+    {
+      "path": "services/persistence-sync.js",
+      "layer": "services",
+      "blockId": "AUNEA-FE-PERSISTENCE-SYNC-865",
+      "lines": 197,
+      "family": [
+        "Transversal / engine"
+      ],
+      "view": false,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "complete",
+        "modal",
+        "open",
+        "selected",
+        "tab"
+      ]
+    },
+    {
+      "path": "services/persistence-recovery.js",
+      "layer": "services",
+      "blockId": "AUNEA-FE-PERSISTENCE-RECOVERY-866",
+      "lines": 108,
       "family": [
         "Transversal / engine"
       ],
@@ -4569,19 +4601,24 @@
       "inlineStyleAttributes": 0,
       "referencedCssClasses": [
         "btn",
-        "complete",
-        "modal",
-        "open",
-        "selected",
-        "status",
-        "tab"
+        "status"
       ]
+    },
+    {
+      "path": "services/study-sync-core.js",
+      "layer": "services",
+      "blockId": "AUNEA-FE-STUDY-SYNC-CORE-867",
+      "lines": 146,
+      "family": [],
+      "view": false,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": []
     },
     {
       "path": "services/study-sync.js",
       "layer": "services",
       "blockId": "AUNEA-FE-STUDY-SYNC-608",
-      "lines": 415,
+      "lines": 276,
       "family": [],
       "view": false,
       "inlineStyleAttributes": 0,
@@ -4631,13 +4668,33 @@
       "path": "uat/endtoend-cases.js",
       "layer": "uat",
       "blockId": "AUNEA-UAT-ENDTOEND-110",
-      "lines": 438,
+      "lines": 141,
       "family": [],
       "view": false,
       "inlineStyleAttributes": 0,
       "referencedCssClasses": [
         "empty"
       ]
+    },
+    {
+      "path": "uat/endtoend-cases-seed.js",
+      "layer": "uat",
+      "blockId": "AUNEA-FE-ENDTOEND-CASES-SEED-868",
+      "lines": 186,
+      "family": [],
+      "view": false,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": []
+    },
+    {
+      "path": "uat/endtoend-cases-invoice.js",
+      "layer": "uat",
+      "blockId": "AUNEA-FE-ENDTOEND-CASES-INVOICE-869",
+      "lines": 136,
+      "family": [],
+      "view": false,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": []
     },
     {
       "path": "pages/internal-work-events-actions.js",
@@ -6647,7 +6704,7 @@
         "pages/projects.js",
         "ui/shell.js",
         "ui/shell-bind.js",
-        "services/persistence.js",
+        "services/persistence-recovery.js",
         "services/study-sync.js",
         "uat/visible.js",
         "pages/internal-work-events-actions.js",
@@ -7532,7 +7589,7 @@
         "pages/tobe-coherence.js",
         "domain/process-graph-draw.js",
         "domain/process-asis-overview.js",
-        "services/persistence.js",
+        "services/persistence-sync.js",
         "domain/internal-ai-pilot-global.js"
       ],
       "frozenRisk": true,
@@ -10556,7 +10613,7 @@
         "domain/process-step-modal.js",
         "domain/process-consultant-pages.js",
         "ui/process-help.js",
-        "services/persistence.js"
+        "services/persistence-sync.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -11006,7 +11063,7 @@
         "pages/tobe-inspector.js",
         "pages/crm-opportunities.js",
         "pages/session-display.js",
-        "services/persistence.js"
+        "services/persistence-sync.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -15340,7 +15397,7 @@
         "domain/process-consultant-pages.js",
         "ui/shell.js",
         "ui/shell-bind.js",
-        "services/persistence.js",
+        "services/persistence-sync.js",
         "domain/internal-ai-pilot-steps.js",
         "domain/internal-ai-pilot-register.js"
       ],
@@ -15748,7 +15805,7 @@
         "pages/tobe-review-inline.js",
         "pages/crm-contacts.js",
         "pages/session-display.js",
-        "services/persistence.js",
+        "services/persistence-recovery.js",
         "services/study-sync.js",
         "uat/visible.js",
         "pages/internal-work-events-actions.js",
@@ -15979,7 +16036,7 @@
         "domain/process-editor-lease.js",
         "pages/crm-companies.js",
         "services/engine-adapter.js",
-        "services/persistence.js",
+        "services/persistence-sync.js",
         "services/study-sync.js"
       ],
       "frozenRisk": true,
@@ -21571,7 +21628,7 @@
           "pages/projects.js",
           "ui/shell.js",
           "ui/shell-bind.js",
-          "services/persistence.js",
+          "services/persistence-recovery.js",
           "services/study-sync.js",
           "uat/visible.js",
           "pages/internal-work-events-actions.js",
@@ -22817,7 +22874,7 @@
           "domain/process-step-modal.js",
           "domain/process-consultant-pages.js",
           "ui/process-help.js",
-          "services/persistence.js"
+          "services/persistence-sync.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -23483,7 +23540,7 @@
           "domain/process-editor-lease.js",
           "pages/crm-companies.js",
           "services/engine-adapter.js",
-          "services/persistence.js",
+          "services/persistence-sync.js",
           "services/study-sync.js"
         ],
         "status": "FROZEN_PROTECTED",
