@@ -9,227 +9,33 @@ from __future__ import annotations
 from enum import Enum
 from typing import Any, Literal
 from pydantic import BaseModel, Field, model_serializer
+from .models_inputs import (  # noqa: F401  reexportado
+    CommercialScope,
+    CoverageState,
+    EconomicInput,
+    EngagementInput,
+    Evidence,
+    PainObservation,
+    PainSignalInput,
+    PainState,
+    QuoteStatus,
+    RiskInput,
+    ScenarioAssumption,
+)
+from .models_results import (  # noqa: F401  reexportado
+    CapabilityRequirement,
+    ECONOMIC_CONTRACT_VERSION,
+    EconomicResult,
+    InputCoverageItem,
+    InputCoverageResult,
+    PainCandidate,
+    PainCandidateResult,
+    PainResult,
+    Quote,
+    Recommendation,
+    RiskResult,
+)
 
-class PainState(str, Enum):
-    CONFIRMED = "CONFIRMED"
-    INDICATED = "INDICATED"
-    INSUFFICIENT_EVIDENCE = "INSUFFICIENT_EVIDENCE"
-    NOT_DETECTED = "NOT_DETECTED"
-
-class CoverageState(str, Enum):
-    RESOLVED = "RESOLVED"
-    PARTIAL = "PARTIAL"
-    UNRESOLVED = "UNRESOLVED"
-    NOT_APPLICABLE = "NOT_APPLICABLE"
-
-class QuoteStatus(str, Enum):
-    READY = "READY"
-    PROVISIONAL = "PROVISIONAL"
-    MANUAL_REVIEW = "MANUAL_REVIEW"
-    BLOCKED = "BLOCKED"
-
-class Evidence(BaseModel):
-    evidence_id: str
-    type: Literal["MEASURED","CLIENT_DECLARED","AUNEA_ESTIMATE","SPECIFIC_BENCHMARK","HYPOTHESIS"]
-    description: str | None = None
-    source: str | None = None
-
-class PainSignalInput(BaseModel):
-    pain_id: str
-    direct_mechanism_present: bool | None = None
-    concrete_evidence_present: bool = False
-    exclusion_condition_present: bool = False
-    signal_present: bool = False
-    evidence_ids: list[str] = Field(default_factory=list)
-    rationale: str | None = None
-
-class PainObservation(BaseModel):
-    pain_id: str
-    state: PainState
-    evidence_ids: list[str] = Field(default_factory=list)
-    mechanism: str | None = None
-    rationale: str | None = None
-
-class EconomicInput(BaseModel):
-    # DEC-065: optional technical references to existing ProcessSteps, not new capture fields.
-    step_ids: list[str] = Field(default_factory=list)
-    pain_id: str | None = None
-    driver_id: str
-    annual_active_hours: float | None = None
-    annual_wait_hours: float | None = None
-    capacity_cost_rate_eur_hour: float | None = None
-    role_or_resource: str | None = None
-    value: float | None = None
-    unit: str | None = None
-    period: str | None = None
-    direct_loss_eur_annual: float | None = None
-    current_tool_cost_eur_annual: float | None = None
-    realized_cash_saving_eur_annual: float | None = None
-    # Evidence provenance must come from the capture owner, never a silent fallback.
-    evidence_type: Literal["MEASURED","CLIENT_DECLARED","AUNEA_ESTIMATE","SPECIFIC_BENCHMARK","HYPOTHESIS"] | None = None
-    deduplication_key: str | None = None
-
-class RiskInput(BaseModel):
-    # Stable technical identity owned by the risk record, not a new questionnaire field.
-    risk_id: str | None = None
-    # DEC-065: traceability only; risk scoring does not derive from these step IDs.
-    step_ids: list[str] = Field(default_factory=list)
-    category: str
-    likelihood_1_5: int = Field(ge=1, le=5)
-    impact_1_5: int = Field(ge=1, le=5)
-    # Reversibility is a risk-owner declaration, never a silent default.
-    reversible: bool | None = None
-    sensitive_or_high_impact: bool | None = None
-    material_financial_or_compliance: bool | None = None
-    critical_trigger: bool | None = None
-    # Existing controls must be declared by the source; unknown is not YES.
-    controls_present: bool | None = None
-    description: str | None = None
-
-class ScenarioAssumption(BaseModel):
-    pain_id: str
-    future_active_hours: float | None = Field(default=None, allow_inf_nan=False, ge=0)
-    future_wait_hours: float | None = Field(default=None, allow_inf_nan=False, ge=0)
-    explicit_reduction_factor: float | None = Field(default=None, allow_inf_nan=False, ge=0, le=1)
-    preventable_loss_fraction: float | None = Field(default=None, allow_inf_nan=False, ge=0, le=1)
-    realized_cash_saving_eur_annual: float | None = Field(default=None, allow_inf_nan=False, ge=0)
-    # RT_SCENARIO_PAIN provenance: future-state assumptions must remain explainable.
-    rationale: str | None = None
-    confidence_type: str = "HYPOTHESIS"
-    source_or_rule_id: str | None = None
-
-class CommercialScope(BaseModel):
-    scope_bounded: bool = False
-    integrations_known: bool = False
-    data_migration_bounded: bool = True
-    tool_tco_current: bool = False
-    support_monthly_eur: float = Field(default=0.0, ge=0, allow_inf_nan=False)
-    # El esfuerzo se estima en HORAS a CFG-P02 (2026-12-18). CFG-P09 (2026-12-19): el grado de IA
-    # es un recargo sobre TODAS las horas, asi que ai_effort_hours sale del contrato.
-    additional_effort_hours: float = Field(default=0.0, ge=0, allow_inf_nan=False)
-    external_one_off_eur: float = Field(default=0.0, ge=0, allow_inf_nan=False)
-    tool_cost_monthly_eur: float = Field(default=0.0, ge=0, allow_inf_nan=False)
-    discount_or_credit_eur: float = Field(default=0.0, ge=0, allow_inf_nan=False)
-
-class EngagementInput(BaseModel):
-    engagement_id: str
-    process_instance_id: str
-    process_name: str
-    evidence: list[Evidence] = Field(default_factory=list)
-    pains: list[PainObservation] = Field(default_factory=list)
-    pain_signals: list[PainSignalInput] = Field(default_factory=list)
-    questionnaire_answers: dict[str, Any] = Field(default_factory=dict)
-    economics: list[EconomicInput] = Field(default_factory=list)
-    risks: list[RiskInput] = Field(default_factory=list)
-    existing_tool_can_cover: bool = False
-    process_design_preconditions_ok: bool = True
-    requires_unstructured_ai_assistance: bool = False
-    requires_bounded_agent_action: bool = False
-    requires_management_visibility: bool = False
-    commercial_scope: CommercialScope = Field(default_factory=CommercialScope)
-
-class InputCoverageItem(BaseModel):
-    input_id: str
-    engine: str
-    input_name: str
-    criticality: str
-    branch_rule_id: str
-    applicable: bool | None = None
-    present: bool = False
-    blocking: bool = False
-    status: Literal["COVERED","GAP","NOT_APPLICABLE","UNKNOWN_APPLICABILITY"]
-    source_fields: list[str] = Field(default_factory=list)
-    present_sources: list[str] = Field(default_factory=list)
-
-class InputCoverageResult(BaseModel):
-    status: Literal["COMPLETE","PARTIAL","BLOCKED","NOT_EVALUATED"] = "NOT_EVALUATED"
-    items: list[InputCoverageItem] = Field(default_factory=list)
-    blocking_gaps: list[str] = Field(default_factory=list)
-    warnings: list[str] = Field(default_factory=list)
-
-class PainCandidate(BaseModel):
-    # DERIVE_CANDIDATE only: never becomes RT_PAIN/RT_FRICTION until consultant confirmation.
-    pain_id: str
-    step_ids: list[str] = Field(default_factory=list)
-    signal_codes: list[str] = Field(default_factory=list)
-    rationale: str
-    review_questions: list[str] = Field(default_factory=list)
-    status: Literal["DERIVE_CANDIDATE"] = "DERIVE_CANDIDATE"
-
-class PainCandidateResult(BaseModel):
-    candidates: list[PainCandidate] = Field(default_factory=list)
-    evaluated_step_ids: list[str] = Field(default_factory=list)
-    note: str = "Las señales son candidatas para revisión humana; no confirman una fricción ni un Pain."
-
-class PainResult(BaseModel):
-    pain_id: str
-    state: PainState
-    confidence: Literal["HIGH","MEDIUM","LOW","UNKNOWN"]
-    rationale: str | None = None
-
-ECONOMIC_CONTRACT_VERSION = 2
-
-class EconomicResult(BaseModel):
-    # Missing on legacy outputs where null measurements were padded with zeros.
-    contract_version: int | None = None
-    annual_active_hours: float | None = None
-    annual_wait_hours: float | None = None
-    capacity_value_eur_annual: float | None = None
-    direct_loss_eur_annual: float | None = None
-    current_tool_cost_eur_annual: float | None = None
-    realized_cash_saving_eur_annual: float | None = None
-    status: str = "COMPLETE"
-    # EO07 / P0-E: baseline evidence completeness is separate from the existence of rows.
-    coverage_status: str = "NOT_EVALUATED"
-    covered_input_ids: list[str] = Field(default_factory=list)
-    missing_input_ids: list[str] = Field(default_factory=list)
-
-class RiskResult(BaseModel):
-    inherent_level: Literal["R0","R1","R2","R3","UNKNOWN"]
-    residual_level: Literal["R0","R1","R2","R3","UNKNOWN"]
-    status: str
-    rationale: str
-    # P0-D: auditable MAP_QUESTION_ENGINE_INPUT inputs actually available to RiskEngine.
-    input_ids_used: list[str] = Field(default_factory=list)
-
-class CapabilityRequirement(BaseModel):
-    pain_id: str
-    capability_id: str
-    role: str
-    required: bool = True
-
-class Recommendation(BaseModel):
-    action_id: str
-    functional_level_id: Literal["N1","N2","N3","N4"] | None = None
-    ai_level_id: Literal["I0","I1","I2","I3"] | None = None
-    capabilities: list[CapabilityRequirement] = Field(default_factory=list)
-    confidence: str = "MEDIUM"
-    rationale: list[str] = Field(default_factory=list)
-    # RT_RECOMMENDATION canonical contract: retain preconditions and unresolved discovery explicitly.
-    preconditions: list[str] = Field(default_factory=list)
-    missing_information: list[str] = Field(default_factory=list)
-    input_ids_used: list[str] = Field(default_factory=list)
-
-class Quote(BaseModel):
-    product_id: str | None = None
-    product_option_id: str | None = None
-    missing_effort: Literal["IMPLEMENTATION","AI"] | None = None
-
-    @model_serializer(mode="wrap")
-    def serialize_quote(self, handler):
-        result = handler(self)
-        if self.missing_effort is None:
-            result.pop("missing_effort", None)
-        return result
-
-    one_off_eur: float = 0
-    recurring_monthly_eur: float = 0
-    tool_cost_monthly_eur: float = 0
-    tco_12m_eur: float = 0
-    tco_36m_eur: float = 0
-    status: QuoteStatus = QuoteStatus.PROVISIONAL
-    pricing_confidence: str = "MEDIUM"
-    notes: list[str] = Field(default_factory=list)
 
 # [AUNEA-BE-SCOPE-BINDING-621] START — Internal scenario trace, not a second price list.
 # PURPOSE: Bind an implementation estimate to the reviewed design and saved diagnosis.

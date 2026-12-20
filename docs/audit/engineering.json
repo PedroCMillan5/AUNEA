@@ -1465,6 +1465,294 @@
       "operations": [
         "OP-M-VALIDAR"
       ]
+    },
+    "CMP-940169": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/engines.py"
+      ],
+      "purpose": "Motores de diagnóstico y recomendación",
+      "operations": [
+        "OP-M-RECOMENDAR"
+      ]
+    },
+    "CMP-940170": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/engines_base.py"
+      ],
+      "purpose": "Contexto de los motores, dolor y economía",
+      "operations": [
+        "OP-M-RECOMENDAR"
+      ]
+    },
+    "CMP-940171": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/engines_risk.py"
+      ],
+      "purpose": "Motor de riesgo",
+      "operations": [
+        "OP-M-RECOMENDAR"
+      ]
+    },
+    "CMP-940172": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/engines_pricing.py"
+      ],
+      "purpose": "Motor de precio",
+      "operations": [
+        "OP-M-RECOMENDAR"
+      ]
+    },
+    "CMP-940173": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/engines_scenarios.py"
+      ],
+      "purpose": "Comparador de escenarios",
+      "operations": [
+        "OP-M-RECOMENDAR"
+      ]
+    },
+    "CMP-940174": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/internal_ai_review.py"
+      ],
+      "purpose": "Revisión cruzada acotada del TO-BE",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940175": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/internal_ai_review_schema.py"
+      ],
+      "purpose": "Contrato de la revisión cruzada PG11",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940176": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/internal_ai_review_integrity.py"
+      ],
+      "purpose": "Integridad de la fuente en la revisión PG11",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940177": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/internal_ai_review_batches.py"
+      ],
+      "purpose": "Lotes y controles de la revisión PG11",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940178": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/session_time.py"
+      ],
+      "purpose": "Normalización del tiempo de sesión y capacidad actual",
+      "operations": [
+        "OP-M-ECONOMIA"
+      ]
+    },
+    "CMP-940179": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/session_time_inputs.py"
+      ],
+      "purpose": "Entradas normalizadas del tiempo de sesión",
+      "operations": [
+        "OP-M-ECONOMIA"
+      ]
+    },
+    "CMP-940180": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/session_time_projection.py"
+      ],
+      "purpose": "Proyección del tiempo de sesión",
+      "operations": [
+        "OP-M-ECONOMIA"
+      ]
+    },
+    "CMP-940181": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/session_time_reconcile.py"
+      ],
+      "purpose": "Conciliación del tiempo de sesión",
+      "operations": [
+        "OP-M-ECONOMIA"
+      ]
+    },
+    "CMP-940182": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/internal_ai_ollama.py"
+      ],
+      "purpose": "IA local para el TO-BE por actividad",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940183": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/internal_ai_ollama_local.py"
+      ],
+      "purpose": "Adaptador local de Ollama",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940184": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/internal_ai_ollama_step_context.py"
+      ],
+      "purpose": "Contexto por actividad para la IA local",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940185": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/internal_ai_ollama_step_call.py"
+      ],
+      "purpose": "Llamada por actividad a la IA local",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940186": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/internal_ai_global_review.py"
+      ],
+      "purpose": "Revisión global acotada de oportunidades",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940187": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/internal_ai_global_review_limits.py"
+      ],
+      "purpose": "Límites y contexto de la revisión global",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940188": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/internal_ai_global_review_assess.py"
+      ],
+      "purpose": "Evaluación de carga y alineación",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940189": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/internal_ai_global.py"
+      ],
+      "purpose": "Análisis global del proceso con IA local",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940190": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/internal_ai_global_brief.py"
+      ],
+      "purpose": "Contrato de la IA global",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940191": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/internal_ai_global_context.py"
+      ],
+      "purpose": "Contexto y validación de la IA global",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940192": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/input_coverage.py"
+      ],
+      "purpose": "Cobertura diagnóstica e integridad relacional",
+      "operations": [
+        "OP-M-VALIDAR"
+      ]
+    },
+    "CMP-940193": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/input_coverage_fields.py"
+      ],
+      "purpose": "Presencia de entradas por su origen",
+      "operations": [
+        "OP-M-VALIDAR"
+      ]
+    },
+    "CMP-940194": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/input_coverage_sufficiency.py"
+      ],
+      "purpose": "Suficiencia y bloqueo de la cobertura",
+      "operations": [
+        "OP-M-VALIDAR"
+      ]
+    },
+    "CMP-940195": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/pdf_export.py"
+      ],
+      "purpose": "Exportación del entregable en PDF",
+      "operations": [
+        "OP-M-ENTREGA"
+      ]
+    },
+    "CMP-940196": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/pdf_export_format.py"
+      ],
+      "purpose": "Formato del PDF de cliente",
+      "operations": [
+        "OP-M-ENTREGA"
+      ]
+    },
+    "CMP-940197": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/pdf_export_document.py"
+      ],
+      "purpose": "Composición del PDF de cliente",
+      "operations": [
+        "OP-M-ENTREGA"
+      ]
+    },
+    "CMP-940198": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/models.py"
+      ],
+      "purpose": "Contrato de datos de los motores",
+      "operations": [
+        "OP-M-RECOMENDAR"
+      ]
+    },
+    "CMP-940199": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/models_inputs.py"
+      ],
+      "purpose": "Contrato de entrada de los motores",
+      "operations": [
+        "OP-M-RECOMENDAR"
+      ]
+    },
+    "CMP-940200": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/models_results.py"
+      ],
+      "purpose": "Contrato de resultado de los motores",
+      "operations": [
+        "OP-M-RECOMENDAR"
+      ]
     }
   },
   "legacy": {
@@ -1486,28 +1774,19 @@
     "3_SYSTEM/backend/aunea_backend/design_economics.py": 300,
     "3_SYSTEM/backend/aunea_backend/diagnostics.py": 300,
     "3_SYSTEM/backend/aunea_backend/economic_overlap.py": 300,
-    "3_SYSTEM/backend/aunea_backend/engines.py": 789,
     "3_SYSTEM/backend/aunea_backend/execution.py": 300,
     "3_SYSTEM/backend/aunea_backend/friction_review.py": 300,
-    "3_SYSTEM/backend/aunea_backend/input_coverage.py": 389,
     "3_SYSTEM/backend/aunea_backend/internal_ai.py": 300,
-    "3_SYSTEM/backend/aunea_backend/internal_ai_global.py": 394,
     "3_SYSTEM/backend/aunea_backend/internal_ai_global_alternative.py": 300,
-    "3_SYSTEM/backend/aunea_backend/internal_ai_global_review.py": 429,
-    "3_SYSTEM/backend/aunea_backend/internal_ai_ollama.py": 521,
     "3_SYSTEM/backend/aunea_backend/internal_ai_provider.py": 300,
-    "3_SYSTEM/backend/aunea_backend/internal_ai_review.py": 565,
     "3_SYSTEM/backend/aunea_backend/internal_ai_review_basic.py": 300,
     "3_SYSTEM/backend/aunea_backend/intervention_projection.py": 300,
     "3_SYSTEM/backend/aunea_backend/intervention_reconciliation.py": 300,
     "3_SYSTEM/backend/aunea_backend/main.py": 300,
-    "3_SYSTEM/backend/aunea_backend/models.py": 319,
     "3_SYSTEM/backend/aunea_backend/orchestrator.py": 300,
     "3_SYSTEM/backend/aunea_backend/pain_candidates.py": 300,
-    "3_SYSTEM/backend/aunea_backend/pdf_export.py": 359,
     "3_SYSTEM/backend/aunea_backend/publication.py": 300,
     "3_SYSTEM/backend/aunea_backend/registry.py": 300,
-    "3_SYSTEM/backend/aunea_backend/session_time.py": 528,
     "3_SYSTEM/backend/aunea_backend/solution_models.py": 300,
     "3_SYSTEM/backend/aunea_backend/solution_spec.py": 300,
     "3_SYSTEM/backend/aunea_backend/studies.py": 300,
@@ -2608,7 +2887,85 @@
     "FN-940841": "clearUat3",
     "FN-940842": "uat3ShowStatus",
     "FN-940843": "loadUat3",
-    "FN-940844": "uat3Audit"
+    "FN-940844": "uat3Audit",
+    "FN-940845": "_covered_input_ids",
+    "FN-940846": "_missing_input_ids",
+    "FN-940847": "_present_value",
+    "FN-940848": "_constraint_text",
+    "FN-940849": "_economic_rows",
+    "FN-940850": "_total",
+    "FN-940851": "_source_quantities",
+    "FN-940852": "source_integrity_issues",
+    "FN-940853": "_context",
+    "FN-940854": "_batches",
+    "FN-940855": "_review_schema",
+    "FN-940856": "_request_bytes",
+    "FN-940857": "_parse_review_result",
+    "FN-940858": "_clear_transformation_conflicts",
+    "FN-940859": "_missing_structured_actions",
+    "FN-940860": "_transformation_field_gaps",
+    "FN-940861": "consolidate",
+    "FN-940862": "_number",
+    "FN-940863": "_volume_per_year",
+    "FN-940864": "_step_share",
+    "FN-940865": "_error_share",
+    "FN-940866": "project_session_time",
+    "FN-940867": "numeric_time_consistency",
+    "FN-940868": "reconcile_session_time",
+    "FN-940869": "estimate_process_labor_capacity",
+    "FN-940870": "model_name",
+    "FN-940871": "context_window",
+    "FN-940872": "request_timeout_seconds",
+    "FN-940873": "_get_models",
+    "FN-940874": "readiness",
+    "FN-940875": "propose",
+    "FN-940876": "_compact_context_value",
+    "FN-940877": "_compact_pilot_step",
+    "FN-940878": "_compact_process_flow",
+    "FN-940879": "_step_context",
+    "FN-940880": "step_context_trace",
+    "FN-940881": "_bounded_step_schema",
+    "FN-940882": "_validated_step_json",
+    "FN-940883": "propose_step",
+    "FN-940884": "redact_audit",
+    "FN-940885": "audited_step",
+    "FN-940886": "_values",
+    "FN-940887": "explain_limits",
+    "FN-940888": "focus_plan",
+    "FN-940889": "scoped_context",
+    "FN-940890": "_normalized",
+    "FN-940891": "_positive_action",
+    "FN-940892": "_action_dependency",
+    "FN-940893": "assess_operational_burden",
+    "FN-940894": "assess_alignment",
+    "FN-940895": "assess_recommendation",
+    "FN-940896": "global_context",
+    "FN-940897": "global_schema",
+    "FN-940898": "global_text_is_complete",
+    "FN-940899": "validate_global_brief",
+    "FN-940900": "global_plan",
+    "FN-940901": "analyze_global",
+    "FN-940902": "input_contract",
+    "FN-940903": "_present",
+    "FN-940904": "_num",
+    "FN-940905": "_steps",
+    "FN-940906": "_frictions",
+    "FN-940907": "_source_present",
+    "FN-940908": "_branch_applicable",
+    "FN-940909": "_critical_sufficiency",
+    "FN-940910": "_risk_source_complete",
+    "FN-940911": "_blocking",
+    "FN-940912": "relational_integrity_issues",
+    "FN-940913": "_status_value",
+    "FN-940914": "_es",
+    "FN-940915": "_safe",
+    "FN-940916": "_fmt_eur",
+    "FN-940917": "_fmt_hours",
+    "FN-940918": "_lookup_name",
+    "FN-940919": "_pain_name",
+    "FN-940920": "_product_name",
+    "FN-940921": "_product_option_name",
+    "FN-940922": "_selected_scenario"
   },
   "retired": [],
   "links": [

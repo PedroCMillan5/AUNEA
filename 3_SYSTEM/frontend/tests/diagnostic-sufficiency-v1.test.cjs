@@ -30,7 +30,7 @@ test('every diagnostic field declares engine consumers',()=>{
 
 
 test('core engine consumers use normalized entities plus canonical input coverage',()=>{
- const engines=fs.readFileSync(path.join(root,'..','backend','aunea_backend','engines.py'),'utf8');
+ const engines=['engines.py','engines_base.py','engines_risk.py','engines_pricing.py','engines_scenarios.py'].map(f=>fs.readFileSync(path.join(root,'..','backend','aunea_backend',f),'utf8')).join('\n'); // engines.py se partió por motor
  assert.match(engines,/PainEngine:[\s\S]*ctx\.engagement\.pain_signals/);
  assert.match(engines,/class EconomicsEngine:[\s\S]*ctx\.engagement\.economics/);
  assert.match(engines,/_covered_input_ids\(coverage, "EconomicsEngine"\)/);
