@@ -3,6 +3,14 @@
 Estado: ACTIVE · versión del espejo: 1.2 · verificación: 30/09/2026.
 Drive continúa como fuente de gobierno humano. Este archivo es únicamente navegación.
 
+## Estado 2026-12-20 · V2.0 REVIEW cerrada en papel
+
+- Rama `work/as-is-ux-simplification-20260930`, acreditada en `ae1dfc91`: frontend 724/724,
+  backend 510/510, Chromium (tres expedientes, PG11, PG12) y No-Reask en verde; CI en GitHub.
+- Cifras y bloqueos vivos en `RELEASE_MANIFEST.json` (generado por `tools/aunea-release.cjs`, con
+  guarda en la suite) y cambios en `CHANGELOG.md`.
+- Sigue en REVIEW: falta la aceptación visual humana en Windows/Edge y un expediente real.
+
 ## Fuentes vigentes consultadas
 
 - `00_AUNEA_INTERNAL_MASTER_INDEX` v1.37: Drive `16ZaNWcBHZ0WoHKH1aizAfrxnAJLeD89O9_ruu5Q1OZ4`.

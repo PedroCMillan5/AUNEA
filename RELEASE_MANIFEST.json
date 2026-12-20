@@ -57,5 +57,25 @@
     "pg12-browser-acceptance.cjs",
     "three-cases-end-to-end.cjs",
     "uat-browser-smoke.cjs"
-  ]
+  ],
+  "accreditation": {
+    "date": "2026-12-20",
+    "source_head": "ae1dfc9153a8c0603dea20b6aa4fc5aaa87f7641",
+    "frontend": {
+      "tests": 724,
+      "pass": 724,
+      "fail": 0
+    },
+    "backend": {
+      "passed": 510,
+      "failed": 0
+    },
+    "note": "Sellado por node tools/aunea-release.cjs --acreditar y los tres arneses de Chromium contra el backend local, sobre source_head. Informativo: no se comprueba en la suite. La huella de píxel y Windows/Edge automático los acredita CI.",
+    "browser": [
+      "TRES_CASOS_PASS",
+      "PG11_BROWSER_INVOICE_PASS",
+      "PG11_BROWSER_LOGISTICS_PASS",
+      "PG12_CHROMIUM_ACCEPTANCE_PASS"
+    ]
+  }
 }

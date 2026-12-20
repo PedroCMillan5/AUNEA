@@ -21,6 +21,11 @@ Ninguna de estas tres dice nada sobre la aceptación visual humana, que está pe
 
 ---
 
+> **Actualización 2026-12-20.** La lista de decisiones pendientes de este documento está
+> superada. Se revisó una a una: las que eran datos del expediente sintético o ya estaban decididas
+> pasan a resueltas, con su prueba, en `RELEASE_MANIFEST.json` (`open_blockers`). Lo que queda para
+> salir de REVIEW es la aceptación visual humana en Windows/Edge y un expediente de cliente real.
+
 ## 1 · Las 36 superficies
 
 36, no 24: **24 rutas** registradas en el mapa `pages`, **9 etapas** S01–S09 que se pintan a través
