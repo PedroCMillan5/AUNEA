@@ -1914,6 +1914,14 @@
       ],
       "purpose": "Estilos base: tramo de styles.css",
       "operations": []
+    },
+    "CMP-940224": {
+      "paths": [
+        "tools/aunea-mapa-pruebas.cjs",
+        "3_SYSTEM/frontend/tests/mapa-pruebas.test.cjs"
+      ],
+      "purpose": "Agrupar las pruebas por módulo con un mapa medido y lanzar sólo las de lo que ha cambiado",
+      "operations": []
     }
   },
   "legacy": {
@@ -2207,6 +2215,7 @@
     "3_SYSTEM/frontend/tests/frozen/session-s08-v1.css.snapshot",
     "3_SYSTEM/frontend/tests/frozen/studies-page-v1.js.snapshot",
     "3_SYSTEM/frontend/tests/frozen/studies-style-v1.css.snapshot",
+    "3_SYSTEM/frontend/tests/mapa-pruebas.json",
     "3_SYSTEM/frontend/uat/cases/email-orders.json",
     "3_SYSTEM/frontend/uat/cases/invoices.json",
     "3_SYSTEM/frontend/uat/cases/unified-requests.json"
@@ -3124,7 +3133,15 @@
     "FN-940919": "_pain_name",
     "FN-940920": "_product_name",
     "FN-940921": "_product_option_name",
-    "FN-940922": "_selected_scenario"
+    "FN-940922": "_selected_scenario",
+    "FN-940923": "indiceFunciones",
+    "FN-940924": "modulosProducto",
+    "FN-940925": "rehacer",
+    "FN-940926": "cambiados",
+    "FN-940927": "seleccion",
+    "FN-940928": "lanza",
+    "FN-940929": "regiones",
+    "FN-940930": "funcionesTocadas"
   },
   "retired": [],
   "links": [

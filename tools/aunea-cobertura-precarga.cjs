@@ -82,7 +82,34 @@ if(jsdomRuta){
   jsdom.JSDOM=JSDOMParcheado;
 }
 
+// 3 · Mapa prueba → modulo (tools/aunea-mapa-pruebas.cjs). Ademas de lo que se ejecuta, se anota
+//     lo que la prueba LEE como texto del producto: muchas aserciones comprueban el fuente sin
+//     ejecutarlo, y tambien protegen ese fichero.
+const MAPA=process.env.AUNEA_MAPA_SALIDA;
+const FE=path.resolve(__dirname,'..','3_SYSTEM','frontend')+path.sep;
+const leidos=new Set();
+if(MAPA){
+  const origLee=fs.readFileSync;
+  fs.readFileSync=function(p,...r){
+    try{
+      const abs=path.resolve(String(p));
+      if(abs.startsWith(FE)){
+        const rel=abs.slice(FE.length).split(path.sep).join('/');
+        if(!/^(tests|node_modules)\//.test(rel))leidos.add(rel);
+      }
+    }catch{}
+    return origLee.call(this,p,...r);
+  };
+}
+
 process.on('exit',()=>{
+  if(MAPA){
+    const prueba=path.basename(process.argv[1]||'');
+    if(prueba.endsWith('.test.cjs'))try{
+      fs.appendFileSync(MAPA,[...[...vistas].map(f=>`${prueba}\tF\t${f}`),
+        ...[...leidos].map(f=>`${prueba}\tL\t${f}`)].join('\n')+'\n');
+    }catch{}
+  }
   if(!SALIDA)return;
   try{
     if(vistas.size)fs.appendFileSync(SALIDA,[...vistas].join('\n')+'\n');

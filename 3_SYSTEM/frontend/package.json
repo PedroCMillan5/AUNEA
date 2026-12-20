@@ -4,9 +4,9 @@
   "scripts": {
     "test": "node --test tests/*.test.cjs",
     "t": "bash -c 'node --test tests/*$0*.test.cjs'",
-    "t:dominio": "bash -c 'node --test $(grep -l \"domain/\" tests/*.test.cjs)'",
-    "t:paginas": "bash -c 'node --test $(grep -l \"pages/\" tests/*.test.cjs)'",
-    "t:motor": "bash -c 'node --test $(grep -lE \"8017|backendUrl\" tests/*.test.cjs)'"
+    "t:cambios": "node ../../tools/aunea-mapa-pruebas.cjs",
+    "t:modulo": "node ../../tools/aunea-mapa-pruebas.cjs --modulo",
+    "t:mapa": "node ../../tools/aunea-mapa-pruebas.cjs --rehacer"
   },
   "devDependencies": {
     "jsdom": "26.1.0",
