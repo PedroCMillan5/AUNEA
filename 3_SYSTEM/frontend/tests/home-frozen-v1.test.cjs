@@ -29,7 +29,7 @@ test('FINALIZED Inicio page block is byte-for-byte frozen',()=>{
 });
 
 test('FINALIZED Inicio styles are byte-for-byte frozen',()=>{
-  const css=read('ui-system.css');
+  const css=require('./contract-source.cjs')('ui-system.css');
   const id='AUNEA-FROZEN-'+'PAGE-HOME-001';
   assert.equal(
     block(css,'/* ['+id+'] START','/* ['+id+'] END */'),

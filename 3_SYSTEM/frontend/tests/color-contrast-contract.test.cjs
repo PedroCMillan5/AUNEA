@@ -12,7 +12,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 
-const css=fs.readFileSync(path.join(__dirname,'..','styles.css'),'utf8');
+const css=require('./contract-source.cjs')('styles.css');
 const root=css.match(/:root\s*\{([\s\S]*?)\n\}/)?.[1];
 assert.ok(root,'Missing shared :root tokens in styles.css');
 const tokens=new Map([...root.matchAll(/--([a-z][a-z0-9-]*)\s*:\s*(#[0-9A-Fa-f]{6})(?:\s*[;,])/g)]

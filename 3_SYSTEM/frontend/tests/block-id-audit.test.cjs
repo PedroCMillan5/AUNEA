@@ -35,8 +35,7 @@ function listFrontendJs(dir) {
 function listScanFiles() {
   const files = listFrontendJs(frontendDir);
   files.push(path.join(frontendDir, 'scripts/qa-session90-b02-b03.cjs'));
-  files.push(path.join(frontendDir, 'styles.css'));
-  files.push(path.join(frontendDir, 'ui-system.css'));
+  for (const f of fs.readdirSync(frontendDir)) if (f.endsWith('.css')) files.push(path.join(frontendDir, f)); // hojas partidas
   files.push(path.join(frontendDir, 'index.html'));
   const testsDir = path.join(frontendDir, 'tests');
   for (const f of fs.readdirSync(testsDir)) {

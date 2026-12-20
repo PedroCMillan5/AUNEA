@@ -76,7 +76,7 @@ test('global component ownership reuses current implementations, not parallel re
 });
 
 test('corporate identity, WCAG principles and FROZEN stay protected',()=>{
-  const css=read('styles.css'),freeze=JSON.parse(read('FROZEN_PAGES.json'));
+  const css=require('./contract-source.cjs')('styles.css'),freeze=JSON.parse(read('FROZEN_PAGES.json'));
   for(const token of ['--gold:#D4AF37','--system:#0F3B2E',
     '--sage:#6FA885','--space-1:4px','--radius-md:12px'])
     assert.ok(css.includes(token),'Official token missing: '+token);
@@ -97,7 +97,7 @@ test('contract explicitly distinguishes specification from implementation and ac
     'REVIEW must not be claimed as fully migrated');
 });
 test('L4/L5 automated gates are scoped and do not replace F6',()=>{
-  const css=read('ui-system.css'),base=read('styles.css');
+  const css=require('./contract-source.cjs')('ui-system.css'),base=require('./contract-source.cjs')('styles.css');
   const browser=read('tests/ui-l4-l5-browser.cjs');
   assert.match(css,/\[AUNEA-FE-UI-ACCESSIBILITY-L4-486\] START/);
   assert.doesNotMatch(base,/AUNEA-FE-UI-ACCESSIBILITY-L4-486/);

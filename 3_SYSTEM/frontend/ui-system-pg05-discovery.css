@@ -1,0 +1,300 @@
+/* [AUNEA-FE-UI-SYSTEM-PG05-DISCOVERY-897] START — Estilos de pantalla, tramo 6 de 21 (líneas 1331-1628 del ui-system.css original). */
+/* [AUNEA-FE-PG05-DISCOVERY-STYLE-084] START — Full-width review and accessible, compact optional discovery. */
+.content:has(.pg05-review) .page-head{width:100%;max-width:none}
+.content:has(.pg05-review)>*{max-width:none}
+.pg05-review>.section{width:100%;max-width:none;box-sizing:border-box}
+.pg05-step-list{gap:12px}
+.pg05-step-card{padding:14px 18px}
+.pg05-step-top{gap:12px;align-items:center}
+.pg05-step-number{width:30px;height:30px}
+.pg05-step-heading{gap:3px}
+.pg05-step-metrics{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.pg05-step-metrics>span{display:flex;gap:7px;align-items:baseline;background:#f7f9f7;padding:6px 10px;font-size:13px}
+.pg05-step-metrics small{font-size:12px}
+.pg05-step-io{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:12px}
+.pg05-step-details{margin-top:12px;padding-top:10px}
+.pg05-step-facts{gap:12px 20px;margin:12px 0}
+.pg05-field-grid{gap:12px}
+.pg05-field-list{gap:10px}
+.pg05-field{padding:14px 18px;gap:7px}
+.pg05-field-action{gap:8px;padding-top:10px}
+.pg05-field-action .field{margin:0}
+.pg05-discovery-control{min-width:0}
+.pg05-discovery-control[open]>.field,.pg05-discovery-control[open]>.pg05-handoff-options{margin-top:12px}
+.pg05-discovery-control [data-field]>label:first-child,.pg05-discovery-control [data-field]>.field-label:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.pg05-discovery-hint{color:var(--muted);font-size:12px;margin:8px 0;line-height:1.5}
+.pg05-manual-pairs{margin:12px 0}
+.pg05-manual-pairs>summary{cursor:pointer;font-weight:600;color:var(--system)}
+.pg05-handoff-options{display:grid;gap:8px;margin-top:10px}
+.pg05-handoff-options>.choice-grid{display:flex;flex-wrap:wrap;gap:10px}
+.pg05-handoff-options>.choice-grid>.choice{min-width:min(100%,320px)}
+@media(max-width:760px){.pg05-review{gap:20px}.pg05-step-card,.pg05-field{padding:14px}.pg05-step-metrics{gap:6px}.pg05-step-metrics>span{padding:5px 8px}.pg05-step-io{display:grid}}
+/* [AUNEA-FE-PG05-DISCOVERY-STYLE-084] END */
+
+
+
+/* [AUNEA-FE-SHELL-LAYOUT-091] START — Header study selector; no scrolling sidebar / bottom duplicate brand. */
+.sidebar{overflow:hidden!important;padding-bottom:0}
+.sidebar nav{min-height:0;overflow:visible;flex:1 1 auto}
+.sidebar .sidebar-foot{display:none!important}
+.topbar{display:grid;grid-template-columns:minmax(185px,.75fr) minmax(220px,.98fr) minmax(0,1.65fr);gap:14px;align-items:center;min-width:0}
+.topbar-left,.topbar-right,.topbar-active-study{min-width:0}
+.topbar-left{display:flex;align-items:center;justify-self:stretch}
+.topbar .topbar-location{min-width:0}
+.topbar .breadcrumb{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar-active-study{width:100%;align-self:center;min-width:0}
+.topbar-no-study{font-size:12px;color:#b9d1c5;padding-left:12px}
+.topbar-study{min-width:0;max-width:100%;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 14px;border:1px solid rgba(255,255,255,.22);border-radius:10px;background:rgba(255,255,255,.075)}
+.topbar-study-main{display:flex;flex:1 1 auto;min-width:0;flex-direction:column;gap:2px}
+.topbar-study-main small{font-size:10px;color:#b9d1c5;line-height:1.2}
+.topbar-study-main b{font-size:12px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}
+.topbar-study-main>span{font-size:11px;color:#c7ded1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}
+.topbar-study-disclosure{position:relative;flex:none}
+.topbar-study-disclosure>summary{cursor:pointer;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:7px 9px;list-style:none;white-space:nowrap;font-size:11px;font-weight:600;color:#fff}
+.topbar-study-disclosure>summary::-webkit-details-marker{display:none}
+.topbar-study-disclosure>summary:hover,.topbar-study-disclosure[open]>summary{background:rgba(255,255,255,.14)}
+.topbar-study-disclosure>summary:focus-visible{outline:2px solid #d4af37;outline-offset:3px}
+.topbar-study-menu{z-index:70;position:absolute;right:0;top:calc(100% + 10px);width:210px;display:grid;gap:7px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 36px rgba(4,27,20,.2);color:var(--ink)}
+.topbar-study-menu .btn{width:100%;min-height:32px;justify-content:center;color:var(--ink);border-color:var(--line);background:#fff}
+.topbar-study-menu .btn-primary{background:var(--system);color:#fff;border-color:var(--system)}
+.topbar-study-menu .btn:hover{filter:brightness(.95)}
+.topbar-study-menu-status{margin-bottom:4px}
+.topbar-right{display:flex;align-items:center;flex-wrap:nowrap;gap:9px;justify-self:end}
+.topbar-right #stepProgress{display:flex;min-width:0}
+.topbar-right .user-chip{min-width:0}
+@media(max-width:1280px){
+  .topbar{display:flex;height:auto;min-height:76px;flex-wrap:wrap;column-gap:12px;row-gap:6px;padding:8px 16px}
+  .topbar-left{order:0;flex:1 1 185px}
+  .topbar-right{order:1;flex:0 1 auto;margin-left:auto}
+  .topbar-active-study{order:2;flex:1 1 100%;min-width:0}
+  .topbar-study{max-width:540px}
+  .topbar .backend-badge{display:none}
+}
+@media(max-width:900px){
+  .topbar .step-progress{display:none}
+  .topbar-right .user-chip>div:last-child{display:none}
+  .topbar-right .user-chip{padding-left:8px}
+  .sidebar nav{padding-top:4px}
+  .sidebar .nav-item{padding:8px 11px;gap:8px}
+  .sidebar .nav-group{padding:10px 14px 3px}
+}
+@media(max-height:760px){
+  .sidebar .brand{padding-top:12px;padding-bottom:10px}
+  .sidebar nav{padding-top:2px;gap:0}
+  .sidebar .nav-item{padding-top:6px;padding-bottom:6px;gap:7px;font-size:12px;line-height:1.15}
+  .sidebar .nav-step .nav-num{height:19px;width:19px;min-width:19px;font-size:10px}
+  .sidebar .nav-group{padding-top:8px;padding-bottom:3px}
+}
+@media(max-width:760px){
+  .topbar{padding:10px 12px}
+  .topbar-left{flex:1 1 160px}
+  .topbar-right{gap:7px}
+  .topbar .stage-clock,.topbar #backendBadge,.topbar #saveState{display:none}
+  .topbar .breadcrumb{font-size:13px}
+  .topbar-active-study{flex:1 0 100%}
+  .topbar-study{max-width:none}
+}
+@media print{.topbar-study-menu{display:none}}
+/* [AUNEA-FE-SHELL-LAYOUT-091] END */
+
+
+/* [AUNEA-FE-SHELL-HEADER-093] START — Single horizontal session header; no duplicate title or console chip. */
+.topbar{display:flex;flex-flow:row nowrap;align-items:center;gap:16px;
+  min-height:70px;height:70px;padding:9px 20px;min-width:0}
+.topbar-left{flex:0 1 auto;min-width:0;max-width:210px}
+body.shell-session .topbar-left{display:none}
+.topbar-active-study{order:1;flex:1 1 310px;width:auto;min-width:175px;max-width:none}
+.topbar-study{min-height:50px;width:100%;max-width:none;box-sizing:border-box;
+  display:flex;align-items:center;gap:14px;padding:6px 12px}
+.topbar-study-main{gap:2px;min-width:0}
+.topbar-study-main small{font-size:10px}
+.topbar-study-main b{font-size:13px;line-height:1.25}
+.topbar-study-main>span{font-size:11px;line-height:1.3}
+.topbar-study-disclosure>summary{font-size:12px;min-height:29px;display:flex;align-items:center}
+.topbar-progress{order:2;flex:0 1 auto;min-width:160px;display:flex;align-items:center;justify-content:center}
+.topbar-progress .step-progress{display:flex;align-items:center;gap:10px}
+.topbar-progress .stage-clock{white-space:nowrap}
+.topbar-right{order:3;flex:0 0 auto;min-width:0;display:flex;align-items:center;
+  gap:10px;flex-wrap:nowrap;justify-self:auto}
+.topbar-right .save-state{white-space:nowrap;font-size:11px}
+.topbar-right .user-chip{min-width:0;max-width:150px}
+.topbar-right .user-chip>div:last-child{min-width:0}
+.topbar-right .user-chip b,.topbar-right .user-chip small{white-space:nowrap}
+@media(max-width:1370px){
+  .topbar{gap:11px;padding:8px 14px}
+  .topbar .backend-badge{display:none}
+  .topbar-progress{min-width:125px}
+  .topbar-right{gap:8px}
+}
+@media(max-width:1080px){
+  .topbar{gap:8px;padding:8px 12px}
+  .topbar .stage-clock,.topbar-right .save-state{display:none}
+  .topbar-right .user-chip>div:last-child{display:none}
+  .topbar-progress{min-width:90px}
+  .topbar-study{gap:8px}
+  .topbar-study-main>span{font-size:10px}
+}
+@media(max-width:840px){
+  .topbar{gap:8px}
+  .topbar-progress .step-dots{display:none}
+  .topbar-progress{min-width:65px}
+  .topbar .topbar-study-disclosure>summary{padding:6px;font-size:11px}
+  .topbar-right .user-chip{padding:0}
+}
+@media(max-width:670px){
+  .topbar{min-height:61px;height:61px;padding:7px 8px;gap:6px}
+  .topbar-progress{display:none}
+  .topbar-active-study{min-width:0;flex:1 1 160px}
+  .topbar-study{padding:5px 7px;gap:5px;min-height:44px}
+  .topbar-study-main>span{display:none}
+  .topbar-study-main b{font-size:11px}
+  .topbar-right{gap:5px}
+  .topbar-right .user-chip{display:none}
+  .topbar #saveBtn{padding:6px 8px;min-height:34px}
+  .topbar .topbar-left{display:none}
+}
+/* [AUNEA-FE-SHELL-HEADER-093] END */
+
+/* [AUNEA-FE-PG05-SOURCE-REVIEW-100] START — review selected ProcessStep values in place. */
+.pg05-source-review{display:grid;gap:8px;margin:10px 0 12px;padding:12px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--bg,#fff)}
+.pg05-source-review>small{line-height:1.45;color:var(--muted)}
+.pg05-source-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.pg05-source-row>span{line-height:1.5;min-width:0;overflow-wrap:anywhere}
+.pg05-source-row button{flex-shrink:0}
+.duplicate-entry-draft .row-actions{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+.duplicate-entry-row .duplicate-entry-fields{margin-bottom:12px}
+@media(max-width:700px){.pg05-source-row{align-items:flex-start;flex-direction:column}.duplicate-entry-draft .row-actions{justify-content:flex-start}}
+/* [AUNEA-FE-PG05-SOURCE-REVIEW-100] END */
+
+/* [AUNEA-FE-PG05-DF051-INLINE-103] START — One full-width, always-visible finding editor. */
+.pg05-inline-duplicate{width:100%;min-width:0;box-sizing:border-box}
+.pg05-inline-duplicate>.field{width:100%;margin:0}
+.pg05-inline-duplicate [data-field="DF051"]>label:first-child{position:absolute;width:1px;height:1px;overflow:hidden;white-space:nowrap;clip-path:inset(50%)}
+.pg05-inline-duplicate .duplicate-entry-control{display:grid;gap:12px;min-width:0}
+.pg05-inline-duplicate .duplicate-entry-row{min-width:0;box-sizing:border-box}
+.pg05-inline-duplicate .duplicate-entry-fields{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.pg05-inline-duplicate .duplicate-entry-fields .canonical-aunea-select{min-width:0;width:100%}
+.pg05-inline-duplicate .duplicate-entry-row .row-actions{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px}
+.pg05-inline-duplicate .duplicate-entry-suggestions{min-width:0}
+@media(max-width:900px){.pg05-inline-duplicate .duplicate-entry-fields{grid-template-columns:1fr}}
+/* [AUNEA-FE-PG05-DF051-INLINE-103] END */
+
+/* [AUNEA-FE-PG05-SOURCE-SELECTION-STYLE-114] START */
+.pg05-source-step{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:10px}
+.pg05-source-step-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pg05-source-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px 12px}
+.pg05-source-choice{display:flex;align-items:flex-start;gap:8px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius-sm);line-height:1.4;cursor:pointer}
+.pg05-source-choice:has(input:checked){border-color:var(--system-line);background:var(--surface,#faf9f6)}
+.pg05-source-choice input{flex-shrink:0;margin-top:3px}
+.pg05-source-choice span{overflow-wrap:anywhere}
+@media(max-width:700px){.pg05-source-step-title{flex-direction:column;align-items:flex-start}.pg05-source-options{grid-template-columns:1fr}}
+/* [AUNEA-FE-PG05-SOURCE-SELECTION-STYLE-114] END */
+
+/* PG05: the expand/collapse options control sizes to its wording. */
+.pg05-source-review .contextual-show-all{display:inline-flex;width:max-content;max-width:100%;justify-self:start;align-self:flex-start;flex:0 0 auto;white-space:normal;text-align:center}
+
+/* [AUNEA-FE-RISKS-RECONCILE-111] Explicitly distinguish unavailable next-step actions. */
+.flow-confirm [data-page][disabled],.flow-confirm [data-stage-nav][disabled]{opacity:.45;cursor:not-allowed;filter:grayscale(.25);pointer-events:none}
+
+/* [AUNEA-FE-RISKS-AIR-113] START — rhythm between risk sections, no global component changes */
+.risk-review-card + .risk-review-card{margin-top:14px}
+.risk-review-card .pg05-step-details{margin-top:10px}
+.pg05-locked-risk-data{display:grid;gap:14px}
+.pg05-locked-risk-data .pg05-step-io{margin:0}
+.pg05-risk-reuse{margin-top:16px}
+.pg05-risk-reuse .field-help + .field-help{margin-top:10px}
+.derived-structured-review{display:grid;gap:12px}
+.derived-structured-review .derived-structured-row + .derived-structured-row{margin-top:0}
+.derived-structured-facts{row-gap:8px}
+.pg05-status + .pg05-step-list{margin-top:14px}
+@media(max-width:700px){.risk-review-card + .risk-review-card{margin-top:12px}}
+/* [AUNEA-FE-RISKS-AIR-113] END */
+
+/* Align sensitive/materiality selects despite wrapped question labels. */
+.risk-modal-form .field:has(#riskSensitive) label,
+.risk-modal-form .field:has(#riskMat) label{min-height:2.8em;display:block;align-content:end;text-align:left}
+.risk-modal-form .field:has(#riskMat) label .required,.risk-modal-form .field:has(#riskMat) label .required-mark{display:inline!important;float:none!important;position:static!important;margin-left:2px}
+.risk-related-problems .risk-friction-separator{display:inline-block;font-weight:900;font-size:1.15em;margin-inline:13px;vertical-align:middle;line-height:1}
+@media(max-width:700px){.risk-modal-form .field:has(#riskSensitive) label,.risk-modal-form .field:has(#riskMat) label{min-height:0;display:block}}
+
+/* PG05: confirmed derived cards remain compact; reversal is a secondary inline action. */
+.pg05-field-grid{align-items:start}
+.pg05-field-grid .pg05-field--confirmed{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 14px}
+.pg05-field-grid .pg05-field--confirmed .pg05-field-top{grid-column:1/-1}
+.pg05-field-grid .pg05-field--confirmed .pg05-field-value{grid-column:1;grid-row:2}
+.pg05-field-grid .pg05-field--confirmed>small{grid-column:1;grid-row:3}
+.pg05-field-grid .pg05-field--confirmed .pg05-field-confirmation{grid-column:2;grid-row:2/span 2;border-top:0;padding-top:0;display:flex;justify-content:flex-end;align-self:center}
+.pg05-field-grid .pg05-field--confirmed .pg05-field-confirmation>.btn{min-height:34px;height:auto;padding:6px 12px;white-space:nowrap}
+@media(max-width:540px){.pg05-field-grid .pg05-field--confirmed{grid-template-columns:1fr}.pg05-field-grid .pg05-field--confirmed .pg05-field-confirmation{grid-column:1;grid-row:4;justify-content:flex-start}}
+
+/* PG03: current/target share a row; backlog and proportion of cases form the left-column vertical sequence. Preserve conditional controls. */
+.content:has(.diagnostic-stage-s03) .stage-card>.form-grid>.field[data-field="DF026"],
+.content:has(.diagnostic-stage-s03) .stage-card>.form-grid>.demand-target-cycle{grid-column:auto;min-width:0;width:100%;box-sizing:border-box}
+.content:has(.diagnostic-stage-s03) .stage-card>.form-grid>.field[data-field="DF027"],
+.content:has(.diagnostic-stage-s03) .stage-card>.form-grid>.field[data-field="DF028"]{grid-column:1;min-width:0;width:100%;box-sizing:border-box}
+.content:has(.diagnostic-stage-s03) .demand-target-cycle .compound-control{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px;align-items:center}
+.content:has(.diagnostic-stage-s03) .demand-target-cycle .compound-control>input{min-width:0;width:100%;box-sizing:border-box}
+.content:has(.diagnostic-stage-s03) .demand-target-cycle .compound-control>.canonical-aunea-select{width:100%;min-width:0}
+@media(max-width:760px){.content:has(.diagnostic-stage-s03) .stage-card>.form-grid>.field[data-field="DF026"],.content:has(.diagnostic-stage-s03) .stage-card>.form-grid>.demand-target-cycle,.content:has(.diagnostic-stage-s03) .stage-card>.form-grid>.field[data-field="DF027"],.content:has(.diagnostic-stage-s03) .stage-card>.form-grid>.field[data-field="DF028"]{grid-column:1/-1}}
+/* Give the active engagement more of the header without hiding actions. */
+@media(min-width:1100px){.topbar{grid-template-columns:minmax(155px,.55fr) minmax(360px,1.45fr) minmax(0,1.45fr)}.topbar-center{max-width:none}}
+
+/* Fricciones: allow natural page height; do not reserve the generic 70px bottom scroll area. */
+.main:has(.flow-confirm [data-confirm-process-layer="frictions"])>.content{min-height:0;padding-bottom:0;box-sizing:border-box}
+/* Preserve a compact visual footer without adding 20px to the scrollable document. */
+.main:has(.flow-confirm [data-confirm-process-layer="frictions"]) .flow-confirm{margin-bottom:0}
+
+.modal .pain-review-card .pain-overlap-note{margin:12px 0;padding:10px 12px;border-left:2px solid #A66300;background:#fff8ed;color:#664b20;line-height:1.5}
+
+/* Explicit popup spacing: independent of :has() sibling matching. */
+.modal .pain-review-intro{margin-bottom:24px!important}
+.modal .pain-review-intro + .result-list{display:flex;flex-direction:column;gap:16px}
+.modal .pain-review-intro + .result-list > .pain-review-card{margin:0}
+
+/* PG07: separación clara entre contexto y sugerencias de riesgo. */
+.modal .risk-review-intro{margin-bottom:24px!important}
+.modal .risk-review-intro + .result-list{display:flex;flex-direction:column;gap:16px}
+.modal .risk-review-intro + .result-list > .risk-candidate-card{margin:0}
+.modal .risk-candidate-related{margin:12px 0;padding:10px 12px;border-left:2px solid #ad8a3e;background:#f9f5eb;line-height:1.5}
+
+/* Unified candidate review: clear summary, comfortable typography, consistent spacing. */
+.modal .economic-review-intro{margin-bottom:24px!important}
+.modal .economic-review-intro + .result-list > .economic-review-card{margin:0;padding:20px}
+.modal .pain-review-card,.modal .risk-candidate-card{padding:20px!important}
+.modal .pain-review-card .pain-overlap-note,.modal .risk-candidate-card .risk-candidate-related,.modal .economic-review-card .candidate-review-explanation{max-width:none;margin:14px 0;padding:12px 14px;background:var(--surface-muted,#f7f7f5);border:1px solid var(--border,#e2dfd8);border-left:3px solid #ad8a3e;border-radius:6px;line-height:1.55;overflow-wrap:anywhere;color:inherit}
+.modal .pain-review-card .field-help,.modal .risk-candidate-card .field-help,.modal .economic-review-card .field-help{line-height:1.6;margin-top:12px}
+
+/* Unified candidate review presentation: one restrained summary, clear reading order. */
+.modal .candidate-review-summary{margin:12px 0 14px;padding:12px 14px;border:1px solid #d9e6df;border-left:3px solid #0f3b2e;border-radius:8px;background:#f6faf8;line-height:1.5;max-width:100%;box-sizing:border-box}
+.modal .candidate-review-summary>b{display:block;color:#0f3b2e;margin-bottom:6px}
+.modal .candidate-review-summary>p{margin:0 0 7px;color:#354a42}
+.modal .candidate-review-summary>p:last-child{margin-bottom:0}
+.modal .economic-review-intro{margin-bottom:24px!important}
+.modal .economic-review-intro + .result-list{display:flex;flex-direction:column;gap:16px}
+.modal .economic-review-intro + .result-list>.economic-review-card{margin:0}
+
+/* Candidate review: full-width body under its title/action header. */
+.modal .pain-review-card .result-item-head,.modal .risk-candidate-card .result-item-head,.modal .economic-review-card .result-item-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;column-gap:12px}
+.modal .pain-review-card .result-item-head>div:first-child,.modal .risk-candidate-card .result-item-head>div:first-child,.modal .economic-review-card .result-item-head>div:first-child{display:contents}
+.modal .pain-review-card .result-item-head>div:first-child>b,.modal .risk-candidate-card .result-item-head>div:first-child>b,.modal .economic-review-card .result-item-head>div:first-child>b{grid-column:1;grid-row:1}
+.modal .pain-review-card .result-item-head>.result-actions,.modal .risk-candidate-card .result-item-head>.result-actions,.modal .economic-review-card .result-item-head>.result-actions{grid-column:2;grid-row:1}
+.modal .pain-review-card .result-item-head>div:first-child>p,.modal .risk-candidate-card .result-item-head>div:first-child>p,.modal .economic-review-card .result-item-head>div:first-child>p,.modal .pain-review-card .result-item-head>div:first-child>.candidate-review-summary,.modal .risk-candidate-card .result-item-head>div:first-child>.candidate-review-summary,.modal .economic-review-card .result-item-head>div:first-child>.candidate-review-summary,.modal .pain-review-card .result-item-head>div:first-child>.field-help,.modal .risk-candidate-card .result-item-head>div:first-child>.field-help,.modal .economic-review-card .result-item-head>div:first-child>.field-help{grid-column:1/-1;width:100%;min-width:0;box-sizing:border-box}
+@media(max-width:580px){.modal .pain-review-card .result-item-head,.modal .risk-candidate-card .result-item-head,.modal .economic-review-card .result-item-head{grid-template-columns:minmax(0,1fr)}.modal .pain-review-card .result-item-head>.result-actions,.modal .risk-candidate-card .result-item-head>.result-actions,.modal .economic-review-card .result-item-head>.result-actions{grid-column:1;grid-row:auto}}
+
+/* Candidate cards: compact two-line heading by the action; full-width details thereafter. */
+.modal .pain-review-card .result-item-head,
+.modal .risk-candidate-card .result-item-head,
+.modal .economic-review-card .result-item-head{row-gap:4px;align-items:start}
+.modal .pain-review-card .result-item-head>div:first-child>p:first-of-type,
+.modal .risk-candidate-card .result-item-head>div:first-child>p:first-of-type,
+.modal .economic-review-card .result-item-head>div:first-child>p:first-of-type{grid-column:1;grid-row:2;margin:0 0 4px;line-height:1.35}
+.modal .pain-review-card .result-item-head>.result-actions,
+.modal .risk-candidate-card .result-item-head>.result-actions,
+.modal .economic-review-card .result-item-head>.result-actions{grid-row:1/3;align-self:start}
+.modal .pain-review-card .result-item-head>div:first-child>.candidate-review-summary,
+.modal .risk-candidate-card .result-item-head>div:first-child>.candidate-review-summary,
+.modal .economic-review-card .result-item-head>div:first-child>.candidate-review-summary{margin:8px 0}
+.modal .pain-review-card .result-item-head>div:first-child>p:not(:first-of-type),
+.modal .risk-candidate-card .result-item-head>div:first-child>p:not(:first-of-type),
+.modal .economic-review-card .result-item-head>div:first-child>p:not(:first-of-type){margin:4px 0}
+/* [AUNEA-FE-UI-SYSTEM-PG05-DISCOVERY-897] END */

@@ -1,0 +1,220 @@
+/* [AUNEA-FE-UI-SYSTEM-PG10-TIME-900] START — Estilos de pantalla, tramo 9 de 21 (líneas 2224-2441 del ui-system.css original). */
+/* [AUNEA-FE-PG10-TIME-UX-169] START — Step-linked time walkthrough, not a scaled elapsed chart. */
+.pg10-temporal-walkthrough{padding:16px 18px 15px;border:1px solid var(--line,#d8dedc);border-radius:12px;background:var(--card,#fff);margin-bottom:22px}
+.pg10-temporal-heading{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px 18px;margin-bottom:15px}
+.pg10-temporal-heading h4{font-size:15px;line-height:1.4;margin:0}
+.pg10-temporal-heading p{font-size:12px;line-height:1.55;margin:0;color:var(--muted,#67736d)}
+.pg10-time-legend{display:flex;gap:15px;flex-wrap:wrap;margin:0 0 18px}
+.pg10-time-legend span{font-size:11px;display:inline-flex;align-items:center;gap:7px}
+.pg10-time-legend span:before{content:'';width:10px;height:10px;border-radius:3px;background:var(--neutral-500,#64748b)}
+.pg10-time-legend .pg10-time-work:before{background:#137352}
+.pg10-time-legend .pg10-time-wait:before{background:#ba8339}
+.pg10-time-legend .pg10-time-rework:before{background:#a85b51}
+.pg10-time-route{padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));list-style:none;gap:17px}
+.pg10-time-step{min-width:0;position:relative}
+.pg10-time-step:not(:last-child):after{content:'›';position:absolute;right:-14px;top:7px;font-size:22px;color:var(--muted,#67736d)}
+.pg10-time-node{height:31px;display:flex;align-items:center;margin-bottom:8px}
+.pg10-time-node span{width:27px;height:27px;border:2px solid #256c55;background:#eaf3ef;color:#175b45;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-size:12px;font-weight:700}
+.pg10-time-card{height:calc(100% - 39px);border:1px solid var(--line,#d8dedc);border-radius:10px;padding:13px;background:var(--surface,#fff);display:flex;flex-direction:column;gap:12px}
+.pg10-time-card-header{display:flex;flex-direction:column;gap:5px}
+.pg10-time-card-header b{font-size:13px;line-height:1.45}
+.pg10-time-card-header small{font-size:11px;color:var(--muted,#67736d);line-height:1.5}
+.pg10-time-lanes{display:grid;gap:6px}
+.pg10-time-lane{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-radius:6px;border-left:4px solid var(--line,#d8dedc);padding:8px 10px;font-size:11px;line-height:1.45;background:#f4f6f5}
+.pg10-time-lane strong{white-space:nowrap;font-size:12px}
+.pg10-time-work{border-left-color:#137352}
+.pg10-time-wait{border-left-color:#ba8339}
+.pg10-time-rework{border-left-color:#a85b51}
+.pg10-time-year{font-size:11px;line-height:1.55;display:flex;flex-direction:column;gap:3px;border-top:1px solid var(--line,#d8dedc);padding-top:9px;margin:0}
+.pg10-time-year strong{font-size:12px}
+.pg10-time-year span{color:var(--muted,#67736d)}
+.pg10-time-extra{margin-top:auto;border-top:1px solid var(--line,#d8dedc);padding-top:10px}
+.pg10-time-extra>b{font-size:11px}
+.pg10-time-extra ul{list-style:none;padding:0;margin:7px 0 0}
+.pg10-time-extra li{display:flex;flex-direction:column;gap:3px;font-size:11px;line-height:1.5}
+.pg10-time-source{margin-top:auto;font-size:11px;font-weight:600;line-height:1.5}
+.pg10-time-warning{margin:15px 0 0!important;line-height:1.65}
+.pg10-time-summary{margin-top:16px}
+.pg10-time-summary .diagnosis-process-baseline{gap:13px}
+@media(max-width:650px){.pg10-temporal-walkthrough{padding:13px}.pg10-time-route{grid-template-columns:1fr;gap:9px}.pg10-time-step:not(:last-child):after{content:'⌄';right:auto;left:8px;top:auto;bottom:-20px}.pg10-time-node{margin-bottom:4px}.pg10-time-card{height:auto}}
+/* [AUNEA-FE-PG10-TIME-UX-169] END */
+
+
+/* [AUNEA-FE-PG10-TIME-UX-170] START — True confirmed branch + compact annual metrics.
+   SOURCE: ProcessStep.normal_next_step / exception_path and session_time; PG10 REVIEW.
+   The branch is a route schematic, never an elapsed-time scale. */
+.pg10-time-branches{margin:5px 0 22px;display:grid;gap:12px}
+.pg10-time-branches h5{font-size:12px;line-height:1.5;margin:0}
+.pg10-time-branch{border:1px solid var(--line,#d8dedc);border-radius:10px;padding:13px 15px;background:var(--surface-soft,#f8faf9)}
+.pg10-time-branch>b{display:block;font-size:12px;margin-bottom:10px}
+.pg10-time-branch-paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pg10-time-branch-paths>div{display:flex;gap:11px;align-items:start;padding:11px 12px;border-radius:8px;border-left:3px solid #137352;background:var(--card,#fff);min-width:0;font-size:12px;line-height:1.55}
+.pg10-time-branch-paths>div.pg10-time-branch-no{border-left-color:#c18b47}
+.pg10-time-branch-paths strong{flex:0 0 auto;min-width:24px}
+.pg10-time-branch-paths span{min-width:0;overflow-wrap:anywhere}
+.pg10-time-branches .field-help{margin:9px 0 0;line-height:1.6}
+.pg10-time-route-branched>.pg10-time-step:not(:last-child):after{content:none}
+.pg10-time-card .pg10-time-explainer{font-size:11px;color:var(--muted,#67736d);line-height:1.6;margin:0;padding:6px 0 0;border-top:1px dashed var(--line,#d8dedc)}
+.pg10-time-year>b{font-size:11px;line-height:1.4}
+.pg10-time-year>div{font-size:11px;line-height:1.6}
+.pg10-time-extra li>small{font-size:11px;color:var(--muted,#67736d)}
+.pg10-time-summary-card{min-height:100px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:14px 15px}
+.pg10-time-summary-card>b{font-size:12px;line-height:1.5}
+.pg10-time-summary-card>strong{font-size:17px;line-height:1.4;font-weight:700;overflow-wrap:anywhere}
+.pg10-time-summary-card>small{font-size:11px;line-height:1.5;color:var(--muted,#67736d)}
+.pg10-time-summary-detail{margin:13px 0 15px;padding:13px 15px;border-radius:9px;border:1px solid var(--line,#d8dedc)}
+.pg10-time-summary-detail>summary{font-size:12px;line-height:1.6;font-weight:700;cursor:pointer}
+.pg10-time-summary-detail[open]>summary{margin-bottom:14px}
+.pg10-time-reconciliation{margin-top:14px}
+.pg10-time-reconciliation p{font-size:12px;line-height:1.6;margin:8px 0 0}
+.pg10-time-gaps{margin-top:12px}
+@media(max-width:700px){.pg10-time-branch-paths{grid-template-columns:1fr}}
+/* [AUNEA-FE-PG10-TIME-UX-170] END */
+
+/* [AUNEA-FE-PG10-EXPLANATIONS-171] START — Coherence, source overlap and readable evidence. */
+.pg10-numeric-comparison{border:1px solid var(--line,#d8dedc);border-radius:10px;background:var(--card,#fff);margin-top:14px;padding:16px 18px;line-height:1.6}
+.pg10-numeric-comparison>b{font-size:14px;display:block;margin-bottom:10px}
+.pg10-numeric-comparison-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:11px}
+.pg10-numeric-comparison-values>span{padding:11px 12px;border:1px solid var(--line,#d8dedc);border-radius:8px;display:flex;flex-direction:column;gap:5px;font-size:12px}
+.pg10-numeric-comparison-values strong{font-size:16px;font-weight:700;overflow-wrap:anywhere}
+.pg10-numeric-comparison p,.pg10-time-overlap p{font-size:12px;line-height:1.65;margin:8px 0 0}
+.pg10-time-overlap{margin-top:11px}
+.pg10-risk-explanation{font-size:12px;line-height:1.55;margin:9px 0 0}
+.pg10-technical-trace{margin:12px 0;padding:12px 14px;border:1px solid var(--line,#d8dedc);border-radius:8px}
+.pg10-technical-trace summary{cursor:pointer;font-size:11px;font-weight:600}
+.pg10-technical-trace p{font-size:11px;color:var(--muted,#67736d);line-height:1.6;overflow-wrap:anywhere}
+@media(max-width:750px){.pg10-numeric-comparison-values{grid-template-columns:1fr}.pg10-numeric-comparison{padding:13px}}
+/* [AUNEA-FE-PG10-EXPLANATIONS-171] END */
+
+/* [AUNEA-FE-PG10-COST-RISK-172] START — Evidence-driven operating cost and plain-language controls. */
+.pg10-cost-estimate{padding:16px 18px;border:1px solid var(--line,#d8dedc);border-radius:10px;background:var(--card,#fff);margin:0 0 17px}
+.pg10-cost-estimate>div:first-child{display:flex;flex-direction:column;gap:8px}
+.pg10-cost-estimate b{font-size:13px}
+.pg10-cost-estimate strong{font-size:24px;line-height:1.3}
+.pg10-cost-estimate small{font-size:12px;line-height:1.6;color:var(--muted,#67736d)}
+.pg10-cost-estimate details{margin-top:13px;border-top:1px solid var(--line,#d8dedc);padding-top:12px}
+.pg10-cost-estimate summary{font-size:12px;font-weight:700;cursor:pointer}
+.pg10-cost-estimate details>p{font-size:12px;line-height:1.6;margin:13px 0 0}
+.pg10-cost-conditional{margin:14px 0;padding:12px 0;border-top:1px solid var(--line,#d8dedc);border-bottom:1px solid var(--line,#d8dedc)}
+.pg10-cost-conditional>b{font-size:12px}
+.pg10-cost-conditional p,.pg10-cost-conditional li{font-size:12px;line-height:1.65}
+.pg10-cost-conditional ul{padding-left:18px;margin:10px 0 0}
+.pg10-cost-steps{display:grid;gap:0;margin-top:12px}
+.pg10-cost-steps>div{padding:10px 0;display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid var(--line,#d8dedc);font-size:12px}
+.pg10-cost-steps b{font-size:12px;text-align:right}
+.pg10-risk-lead{margin-bottom:14px}
+.pg10-risk-lead>b{font-size:14px}
+.pg10-risk-lead>p,.pg10-risk-context{font-size:12px;line-height:1.65;margin:8px 0 15px}
+.pg10-risk-card{display:flex;flex-direction:column;gap:8px;padding:15px}
+.pg10-risk-card>b{font-size:12px}
+.pg10-risk-card>strong{font-size:16px}
+.pg10-risk-card>small{font-size:11px;line-height:1.55}
+.pg10-risk-explain-list{display:grid;gap:10px;margin-top:14px}
+.pg10-risk-item{padding:14px 16px}
+.pg10-risk-item>b{font-size:13px}
+.pg10-risk-item>p{font-size:12px;line-height:1.6;margin:8px 0 0}
+@media(max-width:680px){.pg10-cost-steps>div{align-items:flex-start;flex-direction:column;gap:6px}.pg10-cost-steps b{text-align:left}.pg10-cost-estimate{padding:12px}}
+/* [AUNEA-FE-PG10-COST-RISK-172] END */
+
+
+/* [AUNEA-FE-PG10-COST-ROLES-173] START — Compact, readable role-based economic allocation. */
+.pg10-cost-roles{margin:16px 0 14px;border-top:1px solid var(--line,#d8dedc);padding-top:14px}
+.pg10-cost-roles h5{font-size:13px;line-height:1.5;margin:0 0 11px}
+.pg10-cost-roles-scroll{width:100%;overflow-x:auto}
+.pg10-cost-roles table{width:100%;min-width:560px;border-collapse:collapse;text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.pg10-cost-roles th,.pg10-cost-roles td{padding:11px 9px;border-bottom:1px solid var(--line,#d8dedc);vertical-align:top}
+.pg10-cost-roles th:first-child,.pg10-cost-roles td:first-child{text-align:left}
+.pg10-cost-roles thead th{font-size:11px;font-weight:600;color:var(--muted,#67736d)}
+.pg10-cost-roles tbody th{font-weight:600}
+.pg10-cost-roles tfoot th,.pg10-cost-roles tfoot td{font-weight:700;border-top:2px solid var(--line,#d8dedc)}
+.pg10-cost-roles p,.pg10-cost-roles-missing{font-size:11px;line-height:1.65;color:var(--muted,#67736d);margin:12px 0 0}
+@media(max-width:650px){.pg10-cost-roles table{min-width:520px}}
+/* [AUNEA-FE-PG10-COST-ROLES-173] END */
+
+
+/* [AUNEA-FE-PG10-ECON-SOURCE-174] START — Two source groups in one non-duplicating economic detail. */
+.diagnosis-economic-detail .pg10-economic-source-group{padding:12px 0 4px}
+.diagnosis-economic-detail .pg10-economic-source-group+.pg10-economic-source-group{border-top:1px solid var(--line,#d8dedc);margin-top:14px}
+.diagnosis-economic-detail .pg10-economic-source-group h5{font-size:13px;font-weight:700;line-height:1.5;margin:0 0 7px}
+.diagnosis-economic-detail .pg10-economic-source-group>.field-help{font-size:11px;line-height:1.65;margin:5px 0 11px}
+.diagnosis-economic-detail .pg10-economic-source-group .diagnosis-economic-source-values{margin:7px 0 11px}
+/* [AUNEA-FE-PG10-ECON-SOURCE-174] END */
+
+
+/* [AUNEA-FE-PG10-ECON-LAYOUT-175] START — Unified baseline, compact roles/other impacts and one drilldown. */
+.pg10-econ-overview{display:grid;gap:13px}
+.pg10-econ-hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pg10-econ-hero>div{padding:14px 16px;border:1px solid var(--line,#d8dedc);border-radius:10px;background:var(--card,#fff);display:flex;flex-direction:column;gap:7px;min-width:0}
+.pg10-econ-hero small{font-size:11px;color:var(--muted,#67736d);line-height:1.4}
+.pg10-econ-hero strong{font-size:24px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
+.pg10-econ-overview .pg10-cost-roles{margin:0;padding:3px 0 0;border:0}
+.pg10-econ-overview .pg10-cost-roles h5,.pg10-econ-other h5,.pg10-econ-detail-group h5{font-size:13px;line-height:1.45;margin:0 0 9px;font-weight:700}
+.pg10-econ-other{border-top:1px solid var(--line,#d8dedc);padding-top:15px}
+.pg10-econ-other-grid{gap:10px}
+.pg10-econ-other-grid>.notice{border:1px solid var(--line,#d8dedc);border-radius:9px;background:transparent;min-width:0;padding:12px 14px;display:flex;flex-direction:column;gap:7px}
+.pg10-econ-other-grid>.notice b{font-size:11px}
+.pg10-econ-other-grid>.notice strong{font-size:17px;line-height:1.3;font-variant-numeric:tabular-nums}
+.pg10-econ-other-grid>.notice small{font-size:11px;line-height:1.5;color:var(--muted,#67736d)}
+.pg10-econ-overview .pg10-econ-summary-note{font-size:12px;line-height:1.6;margin:0}
+.pg10-econ-overview .diagnosis-economic-detail{margin:0;border:1px solid var(--line,#d8dedc);border-radius:9px;padding:13px 15px}
+.pg10-econ-overview .diagnosis-economic-detail>summary{font-size:12px;font-weight:700;cursor:pointer}
+.pg10-econ-detail-group{padding:15px 0 2px;display:grid;gap:7px}
+.pg10-econ-detail-group+.pg10-econ-detail-group{margin-top:9px;border-top:1px solid var(--line,#d8dedc)}
+.pg10-econ-detail-group p{font-size:12px;line-height:1.65;margin:0}
+.pg10-econ-overview .pg10-cost-conditional{margin:13px 0 0}
+.pg10-econ-overview .diagnosis-economic-input-list{margin:4px 0 0;list-style:none;padding:0;display:grid;gap:8px}
+.pg10-econ-overview .diagnosis-economic-input-list>li{border:1px solid var(--line,#d8dedc);border-radius:8px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:7px 12px;font-size:12px}
+.pg10-econ-overview .diagnosis-economic-input-list>li>small{flex-basis:100%;color:var(--muted,#67736d)}
+@media(max-width:700px){.pg10-econ-hero{grid-template-columns:1fr}.pg10-econ-hero strong{font-size:21px}.pg10-econ-other-grid{grid-template-columns:1fr}}
+/* [AUNEA-FE-PG10-ECON-LAYOUT-175] END */
+
+
+/* [AUNEA-FE-PG10-ECON-AUDIT-176] START — source-only hour splits and optional zero-value disclosure. */
+.pg10-econ-overview .pg10-step-source-row>span{display:flex;flex-direction:column;gap:5px}
+.pg10-econ-overview .pg10-step-hour-split{font-size:11px;line-height:1.45;color:var(--muted,#67736d)}
+.pg10-econ-overview .pg10-step-source-row>b{font-variant-numeric:tabular-nums}
+.pg10-econ-overview .pg10-econ-zero-fields{flex-basis:100%;border-top:1px solid var(--line,#d8dedc);margin-top:3px;padding-top:7px}
+.pg10-econ-overview .pg10-econ-zero-fields>summary{font-size:11px;color:var(--muted,#67736d);cursor:pointer}
+.pg10-econ-overview .pg10-econ-zero-fields p{font-size:11px;line-height:1.6;margin:6px 0 0}
+@media(max-width:700px){.pg10-econ-overview .pg10-step-source-row{align-items:flex-start;flex-direction:column;gap:7px}.pg10-econ-overview .pg10-step-source-row>b{text-align:left}}
+/* [AUNEA-FE-PG10-ECON-AUDIT-176] END */
+
+
+/* [AUNEA-FE-PG10-SYNTHESIS-REVIEW-177] START — Evidence-bound conclusions and single primary continuation. */
+.pg10-conclusion-list>li.pg10-conclusion-item{gap:8px;padding:15px 16px}
+.pg10-conclusion-item>span{color:var(--muted,#67736d)}
+.pg10-conclusion-item>small{font-size:12px;line-height:1.55}
+.pg10-conclusion-item>small b{font-weight:650}
+.pg10-conclusion-measures{padding:9px 12px;border-left:2px solid var(--line,#d8dedc);display:grid;gap:5px}
+.pg10-conclusion-measures>b{font-size:11px}
+.pg10-conclusion-measures>p{font-size:12px;line-height:1.6;margin:0}
+.pg10-conclusion-source{font-size:12px;align-self:flex-start;line-height:1.5;font-weight:600;margin-top:4px}
+.pg10-conclusion-source-unavailable{font-size:12px;color:var(--muted,#67736d)}
+.pg10-conclusion-boundaries{padding:13px 0 0;border-top:1px solid var(--line,#d8dedc)}
+.pg10-conclusion-boundaries>b{font-size:12px}
+.pg10-conclusion-boundaries p{margin:8px 0 0;font-size:12px;line-height:1.6}
+.pg10-review-actions{margin-top:15px}
+.pg10-review-support{margin-top:15px;padding-top:13px;border-top:1px solid var(--line,#d8dedc)}
+.pg10-review-support>summary{cursor:pointer;font-size:12px;font-weight:600}
+.pg10-review-support-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+@media(max-width:680px){.pg10-review-support-actions{flex-direction:column;align-items:stretch}.pg10-review-support-actions>.btn{white-space:normal}}
+/* [AUNEA-FE-PG10-SYNTHESIS-REVIEW-177] END */
+
+/* [AUNEA-FE-PG10-RETURN-GATE-179] START */
+#pg10-review-section{scroll-margin-top:18px}
+.pg10-recommendation-check{border:1px solid var(--line,#d8dedc);border-radius:9px;padding:11px 14px;margin-top:15px}
+.pg10-recommendation-check>summary{cursor:pointer;font-size:12px;font-weight:650}
+.pg10-recommendation-check>p{font-size:12px;line-height:1.65;margin:10px 0 0}
+#returnFromAsisToPg10{margin-right:10px}
+/* [AUNEA-FE-PG10-RETURN-GATE-179] END */
+
+/* [AUNEA-FE-PG10-DECISION-HIERARCHY-180] START — Primary progression uses existing AUNEA button variants; support stays neutral. */
+.pg10-review-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
+.pg10-review-actions>.btn{min-height:40px;max-width:100%;white-space:normal}
+.pg10-recommendation-check{background:transparent}
+.modal .engine-review-number{display:block;margin:0 0 6px;font-size:11px;line-height:1.4;font-weight:700;color:#587064}
+@media(max-width:680px){.pg10-review-actions>.btn{width:100%}}
+/* [AUNEA-FE-PG10-DECISION-HIERARCHY-180] END */
+
+
+/* [AUNEA-FE-UI-SYSTEM-PG10-TIME-900] END */

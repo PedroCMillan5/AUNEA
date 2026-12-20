@@ -180,7 +180,7 @@ test('the projection is republished on navigation, not only on data change', () 
 });
 
 test('the shared window renders no console chrome', () => {
-  const css = read('styles.css');
+  const css = require('./contract-source.cjs')('styles.css');
   assert.match(css, /body\.session-display \.sidebar,body\.session-display \.topbar\{display:none\}/);
 });
 // [AUNEA-UAT-SESSION-DISPLAY-010] END

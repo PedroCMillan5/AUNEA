@@ -12,7 +12,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
-const core=require('./contract-source.cjs')('core/state.js'),css=read('styles.css');
+const core=require('./contract-source.cjs')('core/state.js'),css=require('./contract-source.cjs')('styles.css');
 const block=core.match(/\/\/ \[AUNEA-FE-UI-SEMANTIC-475\] START[\s\S]*?\/\/ \[AUNEA-FE-UI-SEMANTIC-475\] END/)?.[0];
 assert.ok(block,'Missing shared semantic owner 475');
 const escapeHtml=value=>String(value).replace(/[&<>"']/g,c=>({

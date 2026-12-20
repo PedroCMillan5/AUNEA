@@ -75,7 +75,7 @@ test('PG10 has exactly three global paths grounded in AS-IS and preserves govern
   assert.match(official,/Tiempo futuro, ahorro y precio pendientes/);
 });
 test('PG10 compact hierarchy stays Spanish, responsive and does not duplicate the diagram or stages',()=>{
-  const css=fs.readFileSync(path.join(root,'ui-system.css'),'utf8');
+  const css=require('./contract-source.cjs')('ui-system.css');
   assert.match(css,/\.asis-opportunity-point:target/);
   assert.match(css,/\.asis-point-review-grid/);
   assert.match(css,/\.asis-direction-source/);
@@ -96,7 +96,7 @@ test('PG10 compact hierarchy stays Spanish, responsive and does not duplicate th
 
 // [AUNEA-UAT-PG10-REFERENCE-159] START — Reference-card typography regression.
 test('PG10 reference cards always separate the value and its supporting explanation',()=>{
-  const css=fs.readFileSync(path.join(root,'ui-system.css'),'utf8');
+  const css=require('./contract-source.cjs')('ui-system.css');
   const pageStart=results.indexOf('const reference=');
   const pageEnd=results.indexOf('const map=diagnosisReadonlyMap(e,record)',pageStart);
   const section=results.slice(pageStart,pageEnd);
@@ -159,7 +159,7 @@ test('PG10 map nodes open their matching read-only analysis cards and are keyboa
   assert.equal(targets['asis-source-step-P4'].classList.contains('is-selected'),true);
   assert.equal(targets['asis-source-step-P1'].classList.contains('is-selected'),false);
   assert.match(results,/bindDiagnosticMapPointNavigation\(\);/);
-  const css=fs.readFileSync(path.join(root,'ui-system.css'),'utf8');
+  const css=require('./contract-source.cjs')('ui-system.css');
   assert.match(css,/\.diagnosis-map-selectable:focus-visible/);
 });
 test('PG10 map click handler does not alter confirmed process records or call an editor',()=>{

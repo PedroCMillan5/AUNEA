@@ -187,7 +187,7 @@ test('una página con puerta explica por qué está cerrada, no se queda en blan
 });
 
 test('el texto explicativo de un KPI no se pega al valor',()=>{
-  const styles=fs.readFileSync(path.join(root,'styles.css'),'utf8');
+  const styles=require('./contract-source.cjs')('styles.css');
   assert.match(styles,/\.scenario-kpi b\+span\{display:block/,
     'el «No calculada» y su explicación son dos líneas, no una palabra pegada a la frase');
 });

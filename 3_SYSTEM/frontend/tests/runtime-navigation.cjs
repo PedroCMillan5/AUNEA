@@ -55,7 +55,7 @@ module.exports=async function verifyNavigation({t,w,d,click,fill,until,schema,ra
     assert.match(html,/value="OTHER"/,'DF086 expone la opción canónica Otro');
     assert.match(html,/data-multi="DF086"/,'la opción Otro escribe sobre DF086');
     assert.match(html,/data-detail-wrap="DF086" style="display:none"/,'el detalle de Otro empieza oculto');
-    const css=await fs.readFile(path.join(root,'ui-system.css'),'utf8');
+    const css=require('./contract-source.cjs')('ui-system.css');
     assert.match(css,/\.field\[data-field="DF087"\],[\s\S]*?\.field\[data-field="DF088"\]\{grid-column:1\/-1\}/,'DF087 y DF088 ocupan filas completas independientes');
   });
   await t.test('PG03 real DOM aligns filled seasonality controls and retains SLA unit when peak period changes',async()=>{
@@ -67,7 +67,7 @@ module.exports=async function verifyNavigation({t,w,d,click,fill,until,schema,ra
       assert.ok(pair,'seasonality is one paired DOM unit even when prefilled');
       assert.ok(pair.querySelector(':scope > .canonical-aunea-select'),'left-hand select exists');
       assert.ok(pair.querySelector(':scope > .detail-wrap input'),'right-hand detailed cause exists');
-      const css=await fs.readFile(path.join(root,'ui-system.css'),'utf8');
+      const css=require('./contract-source.cjs')('ui-system.css');
       assert.match(css,/\.demand-seasonality-pair\{[\s\S]*?grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
       const slaUnit=d.querySelector('[data-number-unit="DF025"]');
       assert.equal(slaUnit?.value,'h','the owner value 48 h must render with a selected unit');

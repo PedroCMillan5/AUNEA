@@ -25,7 +25,7 @@ for(const [name,source,snapshot] of FINALIZED){
 }
 
 test('FINALIZED CRM list page-specific styles are byte-for-byte frozen',()=>{
-  const css=read('ui-system.css');
+  const css=require('./contract-source.cjs')('ui-system.css');
   const frozenId='AUNEA-FE-'+'CRM-LIST-VIEWPORT-010';
   const start='/* ['+frozenId+'] START';
   const end='/* ['+frozenId+'] END */';

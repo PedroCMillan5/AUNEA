@@ -49,7 +49,7 @@ test('AUNEA Select has exactly one renderer definition and one base visual contr
   assert.deepEqual(definitions,['ui/renderer.js'],
     'auneaSelectControl must have one implementation in ui/renderer.js only');
 
-  const css=fs.readFileSync(path.join(root,'ui-system.css'),'utf8');
+  const css=require('./contract-source.cjs')('ui-system.css');
   assert.equal((css.match(/(?:^|\n)\.aunea-select\{/g)||[]).length,1,
     '.aunea-select base skin must be defined exactly once');
   assert.match(css,/IMMUTABLE AUNEA SELECT CONTRACT/);

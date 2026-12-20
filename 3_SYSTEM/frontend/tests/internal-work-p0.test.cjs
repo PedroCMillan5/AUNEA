@@ -117,7 +117,7 @@ test('PG10 provides an inspectable trace for each engine finding',()=>{
 
 
 test('client presentation helper note uses the shared block and 8px spacing',()=>{
-  const shared=fs.readFileSync(path.join(root,'styles.css'),'utf8');
+  const shared=require('./contract-source.cjs')('styles.css');
   assert.match(results,/class="client-presentation-note aunea-ui-block aunea-ui-mt-8"/);
   assert.match(shared,/\.aunea-ui-block\{display:block\}/);
   assert.match(shared,/\.aunea-ui-mt-8\{margin-top:8px\}/);

@@ -1753,6 +1753,167 @@
       "operations": [
         "OP-M-RECOMENDAR"
       ]
+    },
+    "CMP-940201": {
+      "paths": [
+        "3_SYSTEM/frontend/ui-system.css"
+      ],
+      "purpose": "Estilos de pantalla: tramo de ui-system.css",
+      "operations": []
+    },
+    "CMP-940202": {
+      "paths": [
+        "3_SYSTEM/frontend/ui-system-proc-style.css"
+      ],
+      "purpose": "Estilos de pantalla: tramo de ui-system.css",
+      "operations": []
+    },
+    "CMP-940203": {
+      "paths": [
+        "3_SYSTEM/frontend/ui-system-page-companies.css"
+      ],
+      "purpose": "Estilos de pantalla: tramo de ui-system.css",
+      "operations": []
+    },
+    "CMP-940204": {
+      "paths": [
+        "3_SYSTEM/frontend/ui-system-asis-ux.css"
+      ],
+      "purpose": "Estilos de pantalla: tramo de ui-system.css",
+      "operations": []
+    },
+    "CMP-940205": {
+      "paths": [
+        "3_SYSTEM/frontend/ui-system-risk-final.css"
+      ],
+      "purpose": "Estilos de pantalla: tramo de ui-system.css",
+      "operations": []
+    },
+    "CMP-940206": {
+      "paths": [
+        "3_SYSTEM/frontend/ui-system-pg05-discovery.css"
+      ],
+      "purpose": "Estilos de pantalla: tramo de ui-system.css",
+      "operations": []
+    },
+    "CMP-940207": {
+      "paths": [
+        "3_SYSTEM/frontend/ui-system-pg09-final.css"
+      ],
+      "purpose": "Estilos de pantalla: tramo de ui-system.css",
+      "operations": []
+    },
+    "CMP-940208": {
+      "paths": [
+        "3_SYSTEM/frontend/ui-system-engine-gates.css"
+      ],
+      "purpose": "Estilos de pantalla: tramo de ui-system.css",
+      "operations": []
+    },
+    "CMP-940209": {
+      "paths": [
+        "3_SYSTEM/frontend/ui-system-pg10-time.css"
+      ],
+      "purpose": "Estilos de pantalla: tramo de ui-system.css",
+      "operations": []
+    },
+    "CMP-940210": {
+      "paths": [
+        "3_SYSTEM/frontend/ui-system-pg11-ai.css"
+      ],
+      "purpose": "Estilos de pantalla: tramo de ui-system.css",
+      "operations": []
+    },
+    "CMP-940211": {
+      "paths": [
+        "3_SYSTEM/frontend/ui-system-pg11-human.css"
+      ],
+      "purpose": "Estilos de pantalla: tramo de ui-system.css",
+      "operations": []
+    },
+    "CMP-940212": {
+      "paths": [
+        "3_SYSTEM/frontend/ui-system-pg11-original.css"
+      ],
+      "purpose": "Estilos de pantalla: tramo de ui-system.css",
+      "operations": []
+    },
+    "CMP-940213": {
+      "paths": [
+        "3_SYSTEM/frontend/ui-system-pg11-ux.css"
+      ],
+      "purpose": "Estilos de pantalla: tramo de ui-system.css",
+      "operations": []
+    },
+    "CMP-940214": {
+      "paths": [
+        "3_SYSTEM/frontend/ui-system-pg11-global.css"
+      ],
+      "purpose": "Estilos de pantalla: tramo de ui-system.css",
+      "operations": []
+    },
+    "CMP-940215": {
+      "paths": [
+        "3_SYSTEM/frontend/ui-system-pg11-artifact.css"
+      ],
+      "purpose": "Estilos de pantalla: tramo de ui-system.css",
+      "operations": []
+    },
+    "CMP-940216": {
+      "paths": [
+        "3_SYSTEM/frontend/ui-system-pg11-review.css"
+      ],
+      "purpose": "Estilos de pantalla: tramo de ui-system.css",
+      "operations": []
+    },
+    "CMP-940217": {
+      "paths": [
+        "3_SYSTEM/frontend/ui-system-pg11-origin.css"
+      ],
+      "purpose": "Estilos de pantalla: tramo de ui-system.css",
+      "operations": []
+    },
+    "CMP-940218": {
+      "paths": [
+        "3_SYSTEM/frontend/ui-system-pg11-ux-2.css"
+      ],
+      "purpose": "Estilos de pantalla: tramo de ui-system.css",
+      "operations": []
+    },
+    "CMP-940219": {
+      "paths": [
+        "3_SYSTEM/frontend/ui-system-pg11-visual.css"
+      ],
+      "purpose": "Estilos de pantalla: tramo de ui-system.css",
+      "operations": []
+    },
+    "CMP-940220": {
+      "paths": [
+        "3_SYSTEM/frontend/ui-system-pg11-opportunity.css"
+      ],
+      "purpose": "Estilos de pantalla: tramo de ui-system.css",
+      "operations": []
+    },
+    "CMP-940221": {
+      "paths": [
+        "3_SYSTEM/frontend/ui-system-pg11-section.css"
+      ],
+      "purpose": "Estilos de pantalla: tramo de ui-system.css",
+      "operations": []
+    },
+    "CMP-940222": {
+      "paths": [
+        "3_SYSTEM/frontend/styles.css"
+      ],
+      "purpose": "Estilos base: tramo de styles.css",
+      "operations": []
+    },
+    "CMP-940223": {
+      "paths": [
+        "3_SYSTEM/frontend/styles-shared-components.css"
+      ],
+      "purpose": "Estilos base: tramo de styles.css",
+      "operations": []
     }
   },
   "legacy": {
@@ -1869,7 +2030,6 @@
     "3_SYSTEM/frontend/scripts/qa-session90-b02-b03.cjs": 300,
     "3_SYSTEM/frontend/services/backend-client.js": 300,
     "3_SYSTEM/frontend/services/schema.js": 300,
-    "3_SYSTEM/frontend/styles.css": 454,
     "3_SYSTEM/frontend/tests/acciones-sin-red.test.cjs": 300,
     "3_SYSTEM/frontend/tests/admin-page.test.cjs": 300,
     "3_SYSTEM/frontend/tests/ai-agent-service-v1.test.cjs": 300,
@@ -2000,7 +2160,6 @@
     "3_SYSTEM/frontend/tests/workbench-continuity-v1.test.cjs": 300,
     "3_SYSTEM/frontend/tests/workbench-invoice-dryrun-v1.test.cjs": 300,
     "3_SYSTEM/frontend/uat/visible.js": 300,
-    "3_SYSTEM/frontend/ui-system.css": 5191,
     "3_SYSTEM/frontend/ui/process-help.js": 300,
     "tools/aunea-cobertura-precarga.cjs": 300,
     "tools/aunea-cobertura.cjs": 300,

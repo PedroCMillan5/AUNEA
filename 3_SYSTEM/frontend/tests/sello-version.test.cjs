@@ -42,7 +42,7 @@ test('la huella escrita es la del frontend que hay en disco',()=>{
 test('la huella cubre todo lo que el navegador carga, y nada más',()=>{
   const entradas=generador.entradas();
   const manifiesto=JSON.parse(fs.readFileSync(path.join(__dirname,'..','module-manifest.json'),'utf8'));
-  // La página y sus dos hojas de estilo también cambian lo que se ve, así que entran en la huella.
+  // La página y sus hojas de estilo también cambian lo que se ve, así que entran en la huella.
   for(const fijo of ['index.html','styles.css','ui-system.css'])
     assert.ok(entradas.includes(fijo),`${fijo} tiene que entrar en la huella: cambia lo que el navegador sirve`);
   for(const m of manifiesto.modules){
@@ -51,8 +51,9 @@ test('la huella cubre todo lo que el navegador carga, y nada más',()=>{
   }
   // El fichero donde se escribe el resultado queda fuera: incluirlo haría el cálculo circular.
   assert.ok(!entradas.includes('core/version.js'),'core/version.js no puede entrar en su propia huella');
-  assert.equal(entradas.length,manifiesto.modules.length-1+3,
-    'la huella son los módulos del manifiesto menos el propio sello, más la página y las dos hojas de estilo');
+  const hojas=[...fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').matchAll(/<link rel="stylesheet" href="([^"]+\.css)">/g)].length;
+  assert.equal(entradas.length,manifiesto.modules.length-1+1+hojas,
+    'la huella son los módulos del manifiesto menos el propio sello, más la página y todas sus hojas de estilo');
 });
 
 test('cambiar un módulo mueve la huella, y mover código de sitio también',()=>{

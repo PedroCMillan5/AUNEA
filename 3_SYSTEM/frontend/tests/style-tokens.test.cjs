@@ -1,6 +1,6 @@
 // [AUNEA-UAT-STYLE-010] START — Design token regression
 const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');
-const css=fs.readFileSync(path.join(__dirname,'..','styles.css'),'utf8');
+const css=require('./contract-source.cjs')('styles.css');
 
 test(':root defines the exact TOKENS_AUNEA color values',()=>{
   const expected={

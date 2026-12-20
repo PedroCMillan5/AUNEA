@@ -50,7 +50,7 @@ test('PG11 section 03 uses one vocabulary and keeps map routing outside the guid
  assert.doesNotMatch(view,/03\.2 · Revisar propuestas IA/);
  const guide=view.slice(view.indexOf('<section class="tobe-task-guide"'),view.indexOf('</section>'+String.fromCharCode(39)+'+',view.indexOf('<section class="tobe-task-guide"')));
  assert.doesNotMatch(guide,/03\.4 · Conectar el proceso futuro/,'map instructions stay in map mode');
- const hiddenRules=[...read('ui-system.css').matchAll(/([^{}]+)\{display:none\}/g)];
+ const hiddenRules=[...require('./contract-source.cjs')('ui-system.css').matchAll(/([^{}]+)\{display:none\}/g)];
  assert.ok(hiddenRules.some(rule=>rule[1].includes('.tobe-workspace[data-tobe-mode="guided"] #tobeStepRoutes')),
    'Map routes must remain hidden during guided review, including grouped equivalent CSS rules');
  assert.match(view,/activityItems=\[\.\.\.\(p\.items\|\|\[\]\),\.\.\.tobeAddedSteps\(p\)\]/);

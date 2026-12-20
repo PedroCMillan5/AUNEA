@@ -11,7 +11,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 const root=path.resolve(__dirname,'..');
 const adapter=require('./contract-source.cjs')('services/engine-adapter.js');
-const css=fs.readFileSync(path.join(root,'ui-system.css'),'utf8');
+const css=require('./contract-source.cjs')('ui-system.css');
 const start=adapter.indexOf('const ENGINE_GATE_CONTRACT=');
 const end=adapter.indexOf('function evidenceTypeBackend(v){',start);
 assert.ok(start>=0&&end>start,'Governed gate review source missing');

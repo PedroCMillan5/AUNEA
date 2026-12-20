@@ -13,7 +13,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.join(__dirname, '..');
-const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
+const css = require('./contract-source.cjs')('styles.css');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const stateJs = require('./contract-source.cjs')('core/state.js');
 const diagJs = require('./contract-source.cjs')('pages/diagnostic-stages.js');

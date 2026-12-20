@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'..');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-const css=fs.readFileSync(path.join(root,'ui-system.css'),'utf8');
+const css=require('./contract-source.cjs')('ui-system.css');
 const project=fs.readFileSync(path.join(root,'domain/project.js'),'utf8');
 const state=require('./contract-source.cjs')('core/state.js');
 const shell=require('./contract-source.cjs')('ui/shell.js');

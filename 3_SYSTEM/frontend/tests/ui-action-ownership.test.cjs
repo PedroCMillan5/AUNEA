@@ -26,7 +26,7 @@ test('styled navigational links opt in to one shared action contract across non-
   assert.ok(total>=1,'PG10 diagnostic source link must be audited');
 });
 test('one opt-in CSS owner removes underline and uses a shared spacing token, not page-specific margins',()=>{
- const css=read('styles.css'),local=read('ui-system.css');
+ const css=require('./contract-source.cjs')('styles.css'),local=require('./contract-source.cjs')('ui-system.css');
  assert.match(css,/\[AUNEA-FE-UI-ACTION-LINK-489\] START/);
  assert.match(css,/a\.aunea-ui-action-link\.btn\{text-decoration:none\}/);
  assert.match(css,/\.aunea-ui-after-content\{margin-block-start:var\(--space-3\)\}/);

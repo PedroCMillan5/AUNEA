@@ -1,0 +1,270 @@
+/* [AUNEA-FE-UI-SYSTEM-ASIS-UX-895] START — Estilos de pantalla, tramo 4 de 21 (líneas 770-1037 del ui-system.css original). */
+/* [AUNEA-FE-ASIS-UX-CSS-072] START — Simplified AS-IS consultant overview and compact client display.
+   Scoped additions only: no changes to FROZEN CRM styles or canonical controls. */
+.asis-private-nav{padding-left:34px!important}
+.session-map-canvas .process-graph-board{grid-template-columns:repeat(var(--graph-cols),142px);grid-template-rows:repeat(var(--graph-rows),minmax(120px,auto));gap:24px 44px}
+.session-map-canvas{overflow-anchor:none}
+.asis-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:14px}
+.asis-facts>div{padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;min-width:0}
+.asis-facts small{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
+.asis-facts b{display:block;font-size:13px;overflow-wrap:anywhere;line-height:1.35}
+.asis-map-hint{font-size:12px;color:var(--muted);padding:9px 12px;border-left:3px solid var(--system);margin:0 0 10px;background:var(--system-soft)}
+
+/* DEC-074: one summary component for internal and client layers; never alters canvas. */
+.asis-temporal-card{background:#fff;border:1px solid var(--line);border-radius:11px;padding:13px 15px;margin:0 0 12px;min-width:0}
+.asis-temporal-title{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin-bottom:10px}
+.asis-temporal-title b{font-size:14px;line-height:1.3}
+.asis-temporal-title small{font-size:11px;color:var(--muted);line-height:1.3}
+.asis-temporal-content{font-size:12px;color:var(--muted)}
+.asis-temporal-metrics{display:flex;flex-wrap:wrap;gap:10px 24px;margin-bottom:10px}
+.asis-temporal-metrics>div{display:flex;flex-direction:column;gap:2px}
+.asis-temporal-metrics small{font-size:11px}
+.asis-temporal-metrics strong{font-size:16px;color:var(--text)}
+.asis-temporal-track{height:17px;border-radius:6px;overflow:hidden;display:flex;background:#eef0f2;width:100%;max-width:100%;min-width:0;position:relative;box-sizing:border-box}
+.asis-temporal-track-overrun{outline:1px solid #ae4840;outline-offset:0}
+.asis-temporal-overrun-edge{position:absolute;right:0;top:0;bottom:0;width:5px;background:#a83935;box-shadow:-2px 0 0 #fff;pointer-events:none}
+.asis-temporal-overrun-summary{font-size:11px;line-height:1.5;margin:8px 0 0;color:#8c3731;overflow-wrap:anywhere}
+.asis-temporal-overrun-summary b{font-weight:700}
+.asis-temporal-fill,.asis-temporal-unreconciled{height:100%;flex:0 0 auto;min-width:0}
+.asis-temporal-active{background:#297b67}
+.asis-temporal-wait{background:#bc913d}
+.asis-temporal-rework{background:#ba6455}
+.asis-temporal-additional{background:#62788b}
+.asis-temporal-unreconciled{background:#e2e6ea}
+.asis-temporal-legend{display:flex;flex-wrap:wrap;gap:5px 16px;margin-top:9px}
+.asis-temporal-label{display:inline-flex;align-items:center;gap:4px;color:var(--muted);font-size:11px}
+.asis-temporal-label b{color:var(--text);font-weight:600}
+.asis-temporal-label i{width:9px;height:9px;display:inline-block;border-radius:2px;flex:0 0 9px}
+.asis-temporal-notice{font-size:11px;line-height:1.5;margin:9px 0 0;color:var(--muted)}
+.asis-temporal-issues{font-size:11px;line-height:1.5;margin:5px 0 0;color:var(--muted)}
+
+.asis-variant-hint{display:flex;align-items:flex-start;gap:12px;padding:10px 12px;margin:0 0 10px;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:7px;background:#fff}
+.asis-variant-hint b{flex:0 0 auto;font-size:12px}
+.asis-variant-hint span{font-size:12px;color:var(--muted);line-height:1.4}
+body:not(.mode-process-editor) .content [data-process-engagement] .flow-step-tools,
+body:not(.mode-process-editor) .content [data-process-engagement] .process-node-actions,
+body:not(.mode-process-editor) .content [data-process-engagement] .flow-insert{display:none!important}
+.content [data-process-engagement] .flow-step{cursor:default}
+.content [data-process-engagement] .flow-canvas{overflow-x:auto;max-width:100%;overscroll-behavior-inline:contain}
+.session-map-canvas{overflow-x:auto;max-width:100%;overscroll-behavior-inline:contain;scroll-behavior:auto}
+.session-map-canvas .flow-track{flex-wrap:nowrap;min-width:max-content}
+.session-map-canvas .session-compact-step{
+  flex:0 0 142px;width:142px;min-width:142px;max-width:142px;
+  min-height:92px;padding:11px 12px;text-align:left;cursor:pointer;
+  display:flex;flex-direction:column;gap:5px;align-items:flex-start;
+  font-family:inherit;color:inherit;background:#fff
+}
+.session-map-canvas .session-compact-step h4{font-size:12px;line-height:1.3;margin:0;max-width:100%;overflow-wrap:anywhere}
+.session-map-canvas .session-compact-step small{font-size:10px;color:var(--muted)}
+.session-map-canvas .session-compact-step .boundary-kicker{font-size:9px;margin:0}
+.session-step-more{font-size:10px;color:var(--system);margin-top:auto;font-weight:700}
+.session-map-canvas .session-compact-step:hover,.session-map-canvas .session-compact-step:focus-visible{outline:2px solid var(--system);outline-offset:2px}
+.session-map-canvas .flow-boundary{flex:0 0 132px;width:132px;min-width:132px;max-width:132px;min-height:86px;padding:12px}
+.session-detail-overlay{position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:9999;display:flex;justify-content:center;align-items:center;padding:18px}
+.session-detail-dialog{background:#fff;color:var(--ink);width:min(460px,100%);max-height:calc(100vh - 36px);overflow:auto;border-radius:12px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.session-detail-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.session-detail-heading h2{margin:0 0 18px;font-size:19px}
+.session-detail-heading button{border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;font-size:24px;width:34px;height:34px;flex:0 0 34px}
+.session-detail-dialog .kv{margin:0}.session-detail-dialog .kv dt,.session-detail-dialog .kv dd{padding:7px 0}
+.session-detail-dialog h3{font-size:14px;margin:16px 0 8px}
+.session-detail-foot{text-align:right;margin-top:18px}
+@media(max-width:950px){.asis-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.asis-facts{grid-template-columns:1fr}}
+/* [AUNEA-FE-ASIS-UX-CSS-072] END */
+
+
+/* [AUNEA-FE-DIAG-PRIORITY-086] START — Ordered top-3 outcome priorities for canonical DF086. */
+.priority-order{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--panel-soft,#f7f8f6)}
+.priority-order>.field-help{margin:0 0 8px}
+.priority-row{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.priority-row:first-of-type{border-top:0}
+.priority-rank{font-size:11px;font-weight:700;color:var(--muted)}
+.priority-row strong{font-size:12px;line-height:1.35}
+.priority-row .row-actions{display:flex;gap:5px}
+.priority-row .btn-small{min-width:30px;padding:4px 8px}
+@media(max-width:700px){.priority-row{grid-template-columns:90px minmax(0,1fr)}.priority-row .row-actions{grid-column:2}}
+/* [AUNEA-FE-DIAG-PRIORITY-086] END */
+
+
+/* [AUNEA-FE-ECON-GUIDED-040] START — Guided Impact capture over canonical EconomicInput fields.
+   SOURCE: Diagnostic Master v1.2; DEC-068; current EconomicInput contract.
+   Presentation only: context -> concept -> quantified result -> relevant monetary fields. */
+.economic-modal-form{display:flex;flex-direction:column;gap:12px}
+.economic-modal-form .step-group{margin:0}
+.impact-evidence-compact{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.impact-evidence-compact>b{font-size:13px}
+.impact-evidence-compact>span{padding:5px 9px;border-radius:999px;background:var(--system-soft);color:var(--system);font-weight:700;font-size:12px}
+.impact-evidence-compact>small{flex-basis:100%;color:var(--muted);line-height:1.35}
+.impact-layer-review-summary{margin:14px 0}
+.readonly-checklist{display:grid;gap:6px}
+.readonly-checklist-item{padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fbfcfb;line-height:1.35}
+.readonly-checklist-followup{display:block;margin-top:4px;color:var(--muted);line-height:1.4}
+.date-es-preview{display:block;margin-top:4px;color:var(--muted);font-size:11px}
+.date-with-preview{align-items:flex-start;flex-wrap:wrap}
+
+.economic-context-card{border:1px solid #cfded5;border-radius:12px;background:#f5faf7;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.economic-context-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.economic-context-head>div{display:flex;flex-direction:column;gap:2px}
+.economic-context-head b{font-size:14px}
+.economic-context-head span{font-size:12px;color:var(--muted)}
+.economic-context-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.economic-context-step{border:1px solid #dbe7e0;background:#fff;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.economic-context-step b{font-size:13px}
+.economic-context-step span,.economic-context-empty{font-size:12px;color:var(--muted)}
+.economic-context-links{border-top:1px solid #dbe7e0;padding-top:8px}
+.economic-context-links p,.economic-context-meta{margin:4px 0;font-size:12px;line-height:1.4}
+.economic-context-meta{color:var(--muted)}
+.economic-derived-card{border:1px solid #d6e1eb;border-radius:12px;background:#f7fbff;padding:12px}
+.economic-derived-card .notice{margin:6px 0 0}
+.economic-derived-kicker{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--system)}
+.economic-value-empty{border:1px dashed var(--line);border-radius:10px;padding:12px;color:var(--muted);background:#fafafa}
+.economic-modal-form [data-econ-ui]{transition:opacity .12s ease}
+.economic-modal-form input:disabled{background:#f1f5f3;color:#41574c;border-color:#d4ded8}
+@media(max-width:760px){
+  .economic-context-steps{grid-template-columns:1fr}
+}
+/* [AUNEA-FE-ECON-GUIDED-040] END */
+
+/* [AUNEA-FE-CLOSE-STAGE-041] START — S09 compact validation/closure controls.
+   DF098 keeps the canonical action + consultant + date contract; DF099 keeps canonical yes/no/unknown + scope. */
+.content:has(.diagnostic-stage-s09) .stage-card>.form-grid{gap:16px 14px;align-items:start}
+.content:has(.diagnostic-stage-s09) .field.full{min-width:0}
+.content:has(.diagnostic-stage-s09) .nextstep-inline{
+  display:grid;grid-template-columns:minmax(280px,1.35fr) minmax(210px,.75fr) minmax(180px,.65fr);
+  gap:10px;align-items:end;width:100%
+}
+.content:has(.diagnostic-stage-s09) .nextstep-cell>.canonical-aunea-select,
+.content:has(.diagnostic-stage-s09) .nextstep-cell input{width:100%;min-width:0}
+.content:has(.diagnostic-stage-s09) .nextstep-cell-label{
+  display:block;font-size:11px;font-weight:700;color:var(--muted);margin:0 0 5px
+}
+.content:has(.diagnostic-stage-s09) .nextstep-owner input[readonly]{
+  background:#f4f7f5;border-color:#d7e1dc;color:var(--system);font-weight:700;cursor:default
+}
+.content:has(.diagnostic-stage-s09) .nextstep-other-wrap{margin-top:8px;max-width:520px}
+.content:has(.diagnostic-stage-s09) .permission-inline{
+  display:grid;grid-template-columns:max-content minmax(320px,1fr);gap:14px;align-items:center;width:100%
+}
+.content:has(.diagnostic-stage-s09) .permission-choice .segmented{margin:0;white-space:nowrap}
+.content:has(.diagnostic-stage-s09) .permission-scope{min-width:0}
+.content:has(.diagnostic-stage-s09) .permission-scope[hidden]{display:none!important}
+.content:has(.diagnostic-stage-s09) .permission-scope input{width:100%;min-width:0}
+@media(max-width:980px){
+  .content:has(.diagnostic-stage-s09) .nextstep-inline{grid-template-columns:1fr 1fr}
+  .content:has(.diagnostic-stage-s09) .nextstep-action{grid-column:1/-1}
+  .content:has(.diagnostic-stage-s09) .permission-inline{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .content:has(.diagnostic-stage-s09) .nextstep-action{grid-column:auto}
+}
+/* [AUNEA-FE-CLOSE-STAGE-041] END */
+
+/* [AUNEA-FE-CLOSE-STAGE-042] START — objective first readings in S09. */
+.content:has(.diagnostic-stage-s09) .closing-first-readings{
+  margin-top:18px;padding-top:16px;border-top:1px solid var(--line)
+}
+.content:has(.diagnostic-stage-s09) .closing-first-readings h3{margin:0 0 4px}
+.content:has(.diagnostic-stage-s09) .closing-first-readings>.grid{margin-top:12px}
+.content:has(.diagnostic-stage-s09) .closing-reading-list{margin-top:14px}
+.content:has(.diagnostic-stage-s09) .closing-reading-list>div{margin-top:7px;display:flex;flex-wrap:wrap;gap:7px}
+.content:has(.diagnostic-stage-s09) .closing-impact-list{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px!important}
+.content:has(.diagnostic-stage-s09) .closing-impact-item{
+  border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fafbf9;display:flex;flex-direction:column;gap:2px
+}
+.content:has(.diagnostic-stage-s09) .closing-impact-item strong{font-size:12px}
+.content:has(.diagnostic-stage-s09) .closing-impact-item small{font-size:11px;color:var(--muted)}
+/* PG09 visual hierarchy: neutral facts; red blockers; amber review; green final confirmation.
+   Spacing and scoped selectors preserve all frozen pages and the existing capture contract. */
+.content:has(.diagnostic-stage-s09) .stage-card{padding:24px}
+.content:has(.diagnostic-stage-s09) .stage-card>.form-grid{gap:28px 24px}
+.content:has(.diagnostic-stage-s09) .field>label{margin-bottom:10px}
+.content:has(.diagnostic-stage-s09) .field-help{line-height:1.6}
+.content:has(.diagnostic-stage-s09) .nextstep-inline{gap:16px}
+.content:has(.diagnostic-stage-s09) .readonly-checklist{gap:12px}
+.content:has(.diagnostic-stage-s09) .readonly-checklist-item{padding:14px 16px;background:#f7f8f9;border-color:#dfe3e8;line-height:1.6}
+.content:has(.diagnostic-stage-s09) .readonly-checklist-followup{margin-top:8px;padding-top:12px;border-top:1px solid var(--line)}
+.content:has(.diagnostic-stage-s09) .nextstep-owner input[readonly]{background:#f7f8f9;border-color:#dfe3e8;color:#374151}
+.content:has(.diagnostic-stage-s09) .stage-card>.section{margin-top:32px;padding:24px;box-shadow:none}
+.content:has(.diagnostic-stage-s09) .section-title{margin-bottom:24px}
+.content:has(.diagnostic-stage-s09) .grid{gap:16px}
+.content:has(.diagnostic-stage-s09) .notice{padding:16px 18px;background:#f7f8f9;border-color:#dfe3e8;color:#374151;line-height:1.6}
+.content:has(.diagnostic-stage-s09) .notice b{display:inline-block;margin-bottom:6px;color:inherit}
+.content:has(.diagnostic-stage-s09) .notice.good{background:#f7f8f9;border-color:#dfe3e8;color:#374151}
+.content:has(.diagnostic-stage-s09) .notice.warn{background:#fff4f3;border-color:#e5b2ac;border-left:4px solid #ad3026;color:#80251f}
+.content:has(.diagnostic-stage-s09) .notice.info{background:#fff9ed;border-color:#e7cf99;border-left:4px solid #9a6b12;color:#745113}
+.content:has(.diagnostic-stage-s09) .closing-consistency-review,
+.content:has(.diagnostic-stage-s09) .closing-first-readings{margin-top:32px;padding-top:28px;border-top:1px solid var(--line)}
+.content:has(.diagnostic-stage-s09) .closing-consistency-review h3,
+.content:has(.diagnostic-stage-s09) .closing-first-readings h3{margin:0 0 10px}
+.content:has(.diagnostic-stage-s09) .closing-consistency-review>.grid,
+.content:has(.diagnostic-stage-s09) .closing-first-readings>.grid{margin-top:20px;margin-bottom:20px}
+.content:has(.diagnostic-stage-s09) .blocker-list{gap:14px;margin:20px 0}
+.content:has(.diagnostic-stage-s09) .blocker-list .notice{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px 20px}
+.content:has(.diagnostic-stage-s09) .blocker-list .notice>b{grid-column:1; margin:0}
+.content:has(.diagnostic-stage-s09) .blocker-list .notice>br{display:none}
+.content:has(.diagnostic-stage-s09) .blocker-list .notice>span{grid-column:1}
+.content:has(.diagnostic-stage-s09) .blocker-list .notice>.btn{grid-column:2;grid-row:1/3;align-self:center}
+.content:has(.diagnostic-stage-s09) .closing-final-action{margin-top:28px;padding-top:24px;border-top:1px solid var(--line);display:flex;align-items:center;flex-wrap:wrap;gap:16px}
+@media(max-width:640px){
+ .content:has(.diagnostic-stage-s09) .stage-card,
+ .content:has(.diagnostic-stage-s09) .stage-card>.section{padding:18px}
+ .content:has(.diagnostic-stage-s09) .blocker-list .notice{grid-template-columns:1fr}
+ .content:has(.diagnostic-stage-s09) .blocker-list .notice>.btn{grid-column:1;grid-row:auto;justify-self:start}
+}
+.content:has(.diagnostic-stage-s09) .readonly-checklist-list{margin:0;padding-left:22px;display:grid;gap:12px;list-style:disc}
+.content:has(.diagnostic-stage-s09) .readonly-checklist-item{display:list-item}
+.content:has(.diagnostic-stage-s09) .date-with-preview input:disabled{background:#eef0f2;color:#68717c;cursor:not-allowed}
+.content:has(.diagnostic-stage-s09) .date-with-preview .is-selected{background:#e9eef3;border-color:#758597;color:#263749;font-weight:700}
+.content:has(.diagnostic-stage-s09) .nextstep-inline{align-items:start;grid-template-columns:minmax(0,1.35fr) minmax(0,.75fr) minmax(0,.65fr)}
+.content:has(.diagnostic-stage-s09) .nextstep-cell-label{min-height:18px;margin-bottom:8px}
+.content:has(.diagnostic-stage-s09) .nextstep-cell input,
+.content:has(.diagnostic-stage-s09) .nextstep-cell .aunea-select>summary{height:42px;box-sizing:border-box}
+.content:has(.diagnostic-stage-s09) .date-es-preview{display:block;margin-top:6px}
+.content:has(.diagnostic-stage-s09) .closing-review-actions{grid-column:2;grid-row:1/3;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+@media(max-width:640px){
+ .content:has(.diagnostic-stage-s09) .nextstep-inline{grid-template-columns:1fr}
+ .content:has(.diagnostic-stage-s09) .closing-review-actions{grid-column:1;grid-row:auto}
+}
+/* [AUNEA-FE-CLOSE-STAGE-042] END */
+
+/* [AUNEA-FE-INTERNAL-DIAG-043] START — PG10 internal diagnosis workspace.
+   SOURCE: Simulator CANONICAL orchestration PG10; DEC-041/052/053; backend DiagnosticOutput contract.
+   Presentation only: readiness -> engine result -> traceability -> TO-BE handoff. */
+.diagnosis-readiness,.diagnosis-result-kpis{margin-bottom:16px}
+.diagnosis-pipeline{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.diagnosis-pipeline span{border:1px solid var(--line);border-radius:999px;background:#f7f9f8;padding:7px 11px;font-size:12px;font-weight:800}
+.diagnosis-pipeline i{font-style:normal;color:var(--muted)}
+.diagnosis-findings{display:flex;flex-direction:column;gap:12px}
+.diagnosis-finding{border:1px solid var(--line);border-radius:12px;background:#fff;padding:14px 16px}
+.diagnosis-finding-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.diagnosis-finding-head>div:first-child{display:flex;align-items:flex-start;gap:10px;min-width:0}
+.diagnosis-rank{width:28px;height:28px;border-radius:50%;background:#e8f2ed;color:var(--system);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;flex:0 0 auto}
+.diagnosis-finding h3{margin:1px 0 4px;font-size:15px}
+.diagnosis-finding p{margin:0;color:var(--muted);font-size:12px;line-height:1.45}
+.diagnosis-state{display:flex;flex-direction:column;align-items:flex-end;gap:3px;white-space:nowrap}
+.diagnosis-state span{font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;background:#edf6f1;color:var(--system)}
+.diagnosis-state small{font-size:10px;color:var(--muted)}
+.diagnosis-trace-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.diagnosis-trace-grid>div{border-top:1px solid var(--line);padding-top:8px;min-width:0}
+.diagnosis-trace-grid small{display:block;font-size:10px;color:var(--muted);margin-bottom:3px}
+.diagnosis-trace-grid b{display:block;font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+.diagnosis-tech{margin-top:10px;font-size:10px;color:var(--muted)}
+.diagnosis-econ-grid .notice,.diagnosis-risk-summary .notice,.diagnosis-rec-grid .notice{min-height:82px}
+.diagnosis-econ-grid .notice small{display:block;margin-top:4px;color:var(--muted);font-size:10px}
+.diagnosis-inputs{margin-top:14px}
+.diagnosis-inputs>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:8px}
+.diagnosis-risk-rationale,.diagnosis-rec-rationale{margin-top:10px}
+.diagnosis-risk-list{margin-top:10px}
+.process-graph-readonly .flow-step-tools,.process-graph-readonly .process-node-action{display:none!important}
+@media(max-width:1100px){
+  .diagnosis-trace-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+  .diagnosis-finding-head{flex-direction:column}
+  .diagnosis-state{align-items:flex-start}
+  .diagnosis-trace-grid{grid-template-columns:1fr}
+}
+/* [AUNEA-FE-INTERNAL-DIAG-043] END */
+
+
+/* [AUNEA-FE-UI-SYSTEM-ASIS-UX-895] END */

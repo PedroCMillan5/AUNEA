@@ -28,7 +28,10 @@ const SALIDA=path.join(raiz,'core','version.js');
 function entradas(){
   const manifiesto=JSON.parse(fs.readFileSync(path.join(raiz,'module-manifest.json'),'utf8'));
   const modulos=manifiesto.modules.map(m=>m.path).filter(p=>p!=='core/version.js');
-  return ['index.html','styles.css','ui-system.css',...modulos];
+  // Las hojas de estilo, en el orden en que index.html las enlaza (styles.css y ui-system.css se partieron).
+  const html=fs.readFileSync(path.join(raiz,'index.html'),'utf8');
+  const hojas=[...html.matchAll(/<link rel="stylesheet" href="([^"]+\.css)">/g)].map(m=>m[1]);
+  return ['index.html',...hojas,...modulos];
 }
 
 // El cálculo se separa de la lectura para que la guarda pueda comprobar que la huella es

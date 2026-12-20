@@ -1,0 +1,238 @@
+/* [AUNEA-FE-UI-SYSTEM-PG11-UX-904] START — Estilos de pantalla, tramo 13 de 21 (líneas 3213-3448 del ui-system.css original). */
+/* [AUNEA-FE-PG11-UX-CLARITY-256] START — original AUNEA tokens, readable controls and less duplicated guidance. */
+.tobe-task-guide{display:grid;gap:12px;padding:16px 20px;
+  background:var(--system-soft);border:1px solid var(--system-line);
+  border-radius:var(--radius-md)}
+.tobe-task-guide-intro{display:flex;justify-content:space-between;
+  align-items:flex-start;flex-wrap:wrap;gap:12px 24px}
+.tobe-task-guide h2{font-size:17px;color:var(--system);line-height:1.4;margin:0}
+.tobe-task-guide p{font-size:13px;line-height:1.55;color:var(--ink);margin:0}
+.tobe-task-guide-progress{border-radius:var(--radius-pill);border:1px solid var(--system-line);
+  background:#fff;color:var(--system);font-weight:700;font-size:12px;padding:7px 12px}
+.tobe-task-guide-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tobe-task-guide-steps>span{padding:10px 12px;border:1px solid var(--system-line);
+  border-radius:var(--radius-sm);background:#fff;font-size:12px;line-height:1.5;color:var(--ink)}
+.tobe-task-guide-result{padding-top:9px;border-top:1px solid var(--system-line)}
+/* [AUNEA-FE-PG11-REQUIRED-MARK-591] Lo obligatorio se ve antes de rellenarlo, no al fallar. */
+.tobe-required-mark{margin-left:7px;padding:2px 7px;border-radius:var(--radius-pill);
+  border:1px solid var(--system-line);background:var(--system-soft);color:var(--system);
+  font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;
+  vertical-align:middle;white-space:nowrap}
+.tobe-design-fields .field[data-tobe-required] > label{font-weight:700}
+/* [AUNEA-FE-PG11-ASSISTANT-595] El asistente fijo. Sustituye a .tobe-task-guide-next, que decía
+   la siguiente acción pero se perdía al primer scroll de una página de 6,6 pantallas.
+   Es hijo directo de .tobe-workspace: sticky se resuelve contra el bloque contenedor, así que
+   colgarlo de la guía —578 px de alto— no lo mantendría a la vista. */
+.tobe-assistant{position:sticky;top:0;z-index:40;display:flex;flex-direction:column;gap:6px;
+  margin-bottom:12px;padding:11px 15px;border-radius:var(--radius-md);
+  background:#fff;border:1px solid var(--system-line);border-left:3px solid var(--system);
+  box-shadow:0 2px 10px rgba(16,32,25,.07)}
+.tobe-assistant-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.tobe-assistant-where{font-weight:700;font-size:13px;color:var(--system)}
+.tobe-assistant-progress{font-size:11px;color:var(--muted)}
+.tobe-assistant-head [data-tobe-assistant-toggle]{margin-left:auto;font-size:11px}
+.tobe-assistant-now,.tobe-assistant-how,.tobe-assistant-left,.tobe-assistant-end,
+.tobe-assistant-sections{margin:0;font-size:12px;line-height:1.45}
+.tobe-assistant-how,.tobe-assistant-left,.tobe-assistant-end,
+.tobe-assistant-sections{color:var(--muted)}
+.tobe-assistant-sections{font-size:11px}
+.tobe-assistant-blockers{margin:0}
+/* Pegado arriba, el asistente no puede comerse la pantalla: con seis actividades pendientes el
+   cuerpo medía 650 px de los 900 del viewport y tapaba justo el campo al que manda ir. Se acota y
+   el detalle se desplaza dentro; la cabecera y la línea «Ahora» quedan siempre visibles. */
+
+.tobe-assistant-blockers[hidden]{display:none}
+.tobe-assistant-sections b{color:var(--system)}
+.tobe-assistant-body{display:flex;flex-direction:column;gap:6px;max-height:40vh;overflow:auto}
+.tobe-assistant-steps{display:flex;flex-wrap:wrap;gap:4px 14px;margin:2px 0 0;padding:0;
+  list-style:none;font-size:11px}
+.tobe-assistant-steps li{display:flex;align-items:baseline;gap:5px}
+.tobe-assistant-steps li[data-tobe-assistant-state="hecha"]{opacity:.62}
+.tobe-assistant-steps li[aria-current="step"]{font-weight:700}
+/* No se nombra .link-btn: es una clase protegida por las páginas congeladas y declararla aquí
+   convertiría ui-system.css en un segundo propietario suyo. Se apunta al botón del bloque. */
+.tobe-assistant button{white-space:normal;text-align:left}
+/* Plegado: queda la cabecera y la acción de ahora, que es lo que no puede perderse de vista. */
+.tobe-assistant[data-tobe-assistant-collapsed] .tobe-assistant-body{display:none}
+/* La pestaña de actividad dice si está configurada, para no bajar a la última pantalla a mirarlo. */
+.tobe-activity-state{margin-left:5px;font-weight:700;color:var(--system)}
+.tobe-guided-tabs [data-tobe-activity-state="hecha"]:not(.is-selected){opacity:.66}
+
+/* The map reuses existing AUNEA .btn styling; use a consistent minimum
+   spacing and hit area instead of a dense, single-line cluster. */
+.tobe-process-canvas .tobe-free-board .process-graph-cell{
+  width:224px;min-width:224px;height:300px;min-height:300px}
+.tobe-process-canvas .tobe-free-board .tobe-graph-node{
+  flex:0 0 190px;min-height:190px}
+.tobe-node-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;gap:8px;margin-top:8px;min-height:0}
+.tobe-node-tools .btn{font-size:12px;line-height:1.3;
+  min-height:34px;padding:7px 9px;white-space:normal;
+  justify-content:center;text-align:center}
+.tobe-review-steps{gap:10px}
+.tobe-review-steps .btn{min-height:34px;padding:7px 10px}
+.tobe-human-review-actions{gap:10px;row-gap:10px}
+.tobe-human-review-actions .btn{min-height:36px}
+.tobe-inspector .field textarea::placeholder,.tobe-inspector .field input::placeholder{
+  color:var(--muted);opacity:1}
+.tobe-inspector .field textarea{line-height:1.55}
+.pg11-ai-step-heading .pg11-ai-step-code{font-weight:500;font-size:11px;
+  margin-top:4px;margin-bottom:0}
+@media(max-width:950px){.tobe-task-guide-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+  .tobe-task-guide{padding:13px}
+  .tobe-task-guide-steps{grid-template-columns:1fr}
+  .tobe-process-canvas .tobe-free-board .process-graph-cell{width:224px;min-width:224px}
+  .tobe-node-tools{gap:8px}
+}
+/* [AUNEA-FE-PG11-UX-CLARITY-256] END */
+
+/* [AUNEA-FE-PG11-INSPECTOR-BUTTON-SPACING-257] START */
+.tobe-inspector nav.tobe-review-steps{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;
+  column-gap:12px!important;row-gap:10px!important
+}
+.tobe-inspector nav.tobe-review-steps > button.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  flex:0 0 auto;margin:0 12px 10px 0!important;
+  min-height:36px;padding:8px 12px
+}
+@media(max-width:760px){
+  .tobe-inspector nav.tobe-review-steps > button.btn{
+    flex:0 1 auto;min-width:125px
+  }
+}
+/* [AUNEA-FE-PG11-INSPECTOR-BUTTON-SPACING-257] END */
+
+/* [AUNEA-FE-PG11-TRANSFORMATION-STYLE-289] START — only scoped feedback; existing AUNEA components remain unchanged. */
+.tobe-inspector [data-tobe-ai-difference][hidden]{display:none!important}
+.tobe-inspector [data-tobe-ai-difference]:not([hidden]){margin:8px 0 12px}
+.tobe-inspector [data-tobe-transformation-message],
+.tobe-inspector [data-tobe-rationale-wrapper] .field-help{line-height:1.5}
+/* [AUNEA-FE-PG11-TRANSFORMATION-STYLE-289] END */
+
+
+
+/* [AUNEA-FE-PG11-GUIDED-STYLE-265] START — scoped spacing with existing AUNEA tokens. */
+.tobe-guided-nav{display:grid;gap:10px;padding:14px 18px;
+  position:sticky;top:0;z-index:10;
+  border:1px solid var(--system-line);border-radius:var(--radius-md);background:#fff}
+.tobe-guided-modes,.tobe-guided-tabs,.tobe-guided-switch{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tobe-guided-tabs{max-width:100%;max-height:110px;overflow-y:auto;padding:3px 0}
+.tobe-guided-tabs .btn.is-selected{border-color:var(--system);background:var(--system-soft)}
+.tobe-guided-switch{justify-content:flex-end}
+.tobe-workspace[data-tobe-mode="guided"] .tobe-map-area,
+.tobe-workspace[data-tobe-mode="guided"] #tobeStepRoutes,
+.tobe-workspace[data-tobe-mode="map"] #tobeStepOrigin,
+.tobe-workspace[data-tobe-mode="map"] #tobeStepAdvice,
+.tobe-workspace[data-tobe-mode="map"] #tobeStepDesign,
+.tobe-workspace[data-tobe-mode="map"] .tobe-review-steps,
+.tobe-workspace .tobe-review-steps{display:none}
+/* La leyenda de 03.1/03.2/03.3 y la línea de cierre se ocultaban en modo guiado, que es el modo
+   por defecto: quien entraba por primera vez no tenía dónde leer qué hace cada sección ni qué
+   pasa al terminar. Se quedan visibles en los dos modos. */
+.tobe-ai-inline{margin-top:9px;padding:9px 11px;background:var(--system-soft);
+  border:1px solid var(--system-line);border-radius:var(--radius-sm);display:grid;gap:7px}
+.tobe-ai-inline .field-help{margin:0;line-height:1.5}
+.tobe-ai-inline .tobe-subdetails{margin:0}
+.tobe-ai-inline-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tobe-ai-inline-actions .btn{min-height:34px;white-space:normal}
+.tobe-guided-field-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;
+  padding-top:12px;border-top:1px solid var(--system-line)}
+.tobe-workspace[data-tobe-mode="map"] .tobe-guided-field-actions{display:none}
+.tobe-ai-inline details p{line-height:1.5;font-size:12px}
+@media(max-width:650px){
+ .tobe-guided-nav{padding:12px;position:static}
+ .tobe-guided-tabs{max-height:150px}
+ .tobe-guided-switch{justify-content:space-between}
+ .tobe-guided-switch .btn{flex:1 1 auto}
+}
+/* [AUNEA-FE-PG11-GUIDED-STYLE-265] END */
+
+/* [AUNEA-FE-PG11-CANONICAL-ROWS-268] START
+   DEC-050/056: presentation only; one canonical control and one read-only IA
+   suggestion per row. Reuse existing AUNEA field, select, multi-select and buttons. */
+.tobe-workspace[data-tobe-mode="guided"] .tobe-edit>.form-grid{
+  
+  align-items:start;
+  border:1px solid var(--system-line);border-radius:var(--radius-sm);
+  overflow:visible;
+}
+.tobe-workspace[data-tobe-mode="guided"] .tobe-edit>.form-grid>.tobe-data-pair{display:block}
+.tobe-ai-field-row{
+  grid-template-columns:minmax(255px,42%) minmax(0,1fr);
+  align-items:stretch;gap:14px;min-width:0;
+  padding:12px 14px;
+}
+.tobe-edit>.form-grid>.tobe-ai-field-row:last-child,
+.tobe-edit>.form-grid>.tobe-data-pair:last-child>.tobe-ai-field-row{
+  border-bottom:0;
+}
+.tobe-ai-field-control{display:flex;align-items:stretch}
+.tobe-ai-field-control>.field{margin:0;align-self:stretch}
+.tobe-ai-field-control>.field label{display:block;margin-bottom:7px}
+.tobe-ai-field-control .tobe-artifact-field{width:100%}
+.tobe-ai-field-row .tobe-ai-inline{
+  align-content:start;gap:7px;
+  padding:11px 13px;box-sizing:border-box;
+}
+.tobe-ai-field-row .tobe-ai-inline .field-help{
+  font-size:12px;line-height:1.55;overflow-wrap:anywhere;
+}
+.tobe-ai-field-row .tobe-ai-inline-actions{gap:10px;row-gap:9px}
+.tobe-ai-field-row .tobe-ai-inline-actions .btn{
+  min-height:38px;padding:9px 12px;white-space:normal;
+}
+.tobe-ai-field-row .tobe-ai-inline details summary{
+  line-height:1.5;white-space:normal;
+}
+.tobe-ai-field-row .tobe-ai-inline details p{overflow-wrap:anywhere}
+.tobe-ai-inline-empty{background:#fbfcfb!important}
+.tobe-inspector .tobe-edit>h3{margin-bottom:8px}
+.tobe-inspector .tobe-edit>.tobe-muted{line-height:1.55}
+@media(max-width:1000px){
+ .tobe-ai-field-row{grid-template-columns:minmax(0,1fr);gap:9px;padding:12px}
+ .tobe-ai-field-row .tobe-ai-inline{padding:10px 12px}
+}
+@media(max-width:600px){
+ .tobe-ai-field-row .tobe-ai-inline-actions .btn{flex:1 1 125px}
+}
+/* [AUNEA-FE-PG11-CANONICAL-ROWS-268] END */
+
+/* [AUNEA-FE-PG11-OPERATIONAL-UX-271] START — Context is sourced from
+   versioned IA proposal; not evidence of client confirmation. */
+.tobe-ai-operational-context{
+  margin:12px 0 14px;padding:12px 14px;
+  border:1px solid var(--system-line);border-radius:var(--radius-sm);
+  background:var(--system-soft);color:var(--ink);
+  display:grid;gap:8px;min-width:0;
+}
+.tobe-ai-operational-context strong{font-size:var(--font-small);color:var(--system)}
+.tobe-ai-operational-context p{
+  margin:0;font-size:var(--font-small);line-height:1.55;overflow-wrap:anywhere;
+}
+.tobe-ai-operational-context details{padding:8px 10px;background:#fff}
+.tobe-ai-operational-context details p{margin:7px 0 0!important}
+.tobe-ai-field-row .tobe-ai-field-why{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  overflow:hidden;overflow-wrap:anywhere;
+}
+.tobe-human-review-shell{
+  border:1px solid var(--system-line);border-radius:var(--radius-sm);
+  padding:10px 12px;margin:12px 0;background:#fff;
+}
+.tobe-human-review-shell>summary{
+  cursor:pointer;font-weight:700;color:var(--system);
+  font-size:12px;line-height:1.5;overflow-wrap:anywhere;
+}
+.tobe-human-review-shell[open]>summary{margin-bottom:12px}
+.tobe-human-review-shell .tobe-human-review{margin:0}
+.tobe-ai-field-row .tobe-ai-inline .tobe-subdetails{background:#fff}
+@media(max-width:700px){
+ .tobe-human-review-shell{padding:10px}
+ .tobe-ai-operational-context{padding:10px 12px}
+}
+/* [AUNEA-FE-PG11-OPERATIONAL-UX-271] END */
+
+
+/* [AUNEA-FE-UI-SYSTEM-PG11-UX-904] END */

@@ -22,7 +22,7 @@ test('FINALIZED Empresas page source is byte-for-byte frozen',()=>{
 });
 
 test('FINALIZED Empresas page-specific styles are byte-for-byte frozen',()=>{
-  const css=read('ui-system.css');
+  const css=require('./contract-source.cjs')('ui-system.css');
   const frozenId='AUNEA-FROZEN-'+'PAGE-COMPANIES-001';
   const start='/* ['+frozenId+'] START';
   const end='/* ['+frozenId+'] END */';
@@ -37,7 +37,7 @@ test('FINALIZED Empresas page-specific styles are byte-for-byte frozen',()=>{
 });
 
 test('FINALIZED Empresas keeps the document viewport locked at root',()=>{
-  const state=require('./contract-source.cjs')('core/state.js'),css=read('ui-system.css');
+  const state=require('./contract-source.cjs')('core/state.js'),css=require('./contract-source.cjs')('ui-system.css');
   assert.match(state,/state\.activePage==='empresas'/);
   assert.match(state,/document\.documentElement\.classList\.toggle\('page-companies',companiesViewport\)/);
   assert.match(state,/document\.body\.classList\.toggle\('page-companies',companiesViewport\)/);

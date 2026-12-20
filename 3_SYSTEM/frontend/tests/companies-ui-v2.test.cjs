@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const root=path.join(__dirname,'..');
 const page=fs.readFileSync(path.join(root,'pages/crm-companies.js'),'utf8');
 const domain=fs.readFileSync(path.join(root,'domain/company.js'),'utf8');
-const css=fs.readFileSync(path.join(root,'ui-system.css'),'utf8');
+const css=require('./contract-source.cjs')('ui-system.css');
 
 test('Empresas uses the CNAE-2025 business-sector catalogue and never treats REF_DOMAIN as sector',()=>{
   assert.match(domain,/labelFrom\('REF_INDUSTRY_CNAE25',value\)/);

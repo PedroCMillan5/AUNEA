@@ -472,7 +472,7 @@ test('the in-panel save actually saves local state and does not require another 
 });
 
 test('PG11 styles use AUNEA System tokens, explicit spacing, responsive cards and contained audit',()=>{
-  const css=fs.readFileSync(path.join(root,'ui-system.css'),'utf8');
+  const css=require('./contract-source.cjs')('ui-system.css');
   assert.match(css,/AUNEA-FE-PG11-AI-LAYOUT-203/);
   assert.match(css,/\.pg11-ai-panel\.card\{[\s\S]*?padding:clamp\(18px,2vw,28px\)/);
   assert.match(css,/\.pg11-ai-step-list\{display:grid;gap:14px/);

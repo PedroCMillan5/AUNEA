@@ -9,7 +9,7 @@ const path=require('node:path');
 const root=path.join(__dirname,'..');
 const stages=require('./contract-source.cjs')('pages/diagnostic-stages.js');
 const renderer=require('./contract-source.cjs')('ui/renderer.js');
-const css=fs.readFileSync(path.join(root,'ui-system.css'),'utf8');
+const css=require('./contract-source.cjs')('ui-system.css');
 
 function excerpt(src,start,end){
   const a=src.indexOf(start),b=src.indexOf(end,a);

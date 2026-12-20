@@ -305,7 +305,7 @@ test('PG11 03.1 uses the common read-only layout and preserves declared AS-IS va
  assert.equal((html.match(/0 min/g)||[]).length,2,'zero is a declared value, not missing evidence');
  assert.equal((html.match(/<dt>/g)||[]).length,8,'original fact contract retains all eight values');
  assert.doesNotMatch(html,/<input|<textarea|contenteditable/i,'AS-IS remains read-only');
- const stylesheet=fs.readFileSync(path.resolve(__dirname,'../ui-system.css'),'utf8');
+ const stylesheet=require('./contract-source.cjs')('ui-system.css');
  assert.ok(stylesheet.includes('.tobe-workspace[data-tobe-mode="guided"] .tobe-inspector #tobeStepOrigin{'));
  assert.ok(stylesheet.includes('.tobe-origin-fact-group{display:grid'));
  assert.ok(stylesheet.includes('#tobeStepOrigin .tobe-source-list{'));

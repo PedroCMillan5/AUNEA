@@ -1,0 +1,238 @@
+/* [AUNEA-FE-UI-SYSTEM-PAGE-COMPANIES-894] START — Estilos de pantalla, tramo 3 de 21 (líneas 534-769 del ui-system.css original). */
+/* [AUNEA-FROZEN-PAGE-COMPANIES-001] START — FINALIZADA / FROZEN
+   User-approved Companies page. Do not modify this block after closure; Acceptance Gate snapshots it. */
+/* P01 Empresas — page-specific layout only. Dropdown skin remains the immutable global AUNEA Select. */
+.company-filter-row{align-items:flex-end;gap:12px}
+.company-filter-row .filter-group:first-child{min-width:190px;max-width:220px;flex:0 1 220px}
+.company-filter-row .filter-group:first-child .aunea-select-menu{min-width:100%;width:100%}
+.company-filter-row .filter-group:first-child .aunea-select-menu button{display:block;min-height:40px;padding:9px 34px 9px 11px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.company-archive-check{margin-bottom:1px}
+.company-table th:nth-child(4),.company-table td:nth-child(4){white-space:nowrap}
+.company-table td:nth-child(4) .badge{white-space:nowrap;display:inline-flex;width:max-content}
+.company-ins-tabs{padding-right:14px;gap:6px}
+.company-ins-tabs .tab:last-child{margin-right:4px}
+.company-table-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.company-pagination{display:flex;align-items:center;gap:5px}
+.company-pagination button{min-width:32px;height:32px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:var(--font-small);font-weight:700;cursor:pointer}
+.company-pagination button:hover:not(:disabled){border-color:var(--system);background:var(--system-soft);color:var(--system)}
+.company-pagination button.active{border-color:var(--system);background:var(--system-soft);color:var(--system)}
+.company-pagination button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:900px){.company-filter-row .filter-group:first-child{min-width:180px;max-width:100%;flex:1 1 220px}.company-table-foot{align-items:flex-start}.company-pagination{flex-wrap:wrap}}
+
+
+/* Empresas viewport contract — the page itself must not create vertical document scroll.
+   Main owns exactly one viewport; topbar keeps its natural height and content consumes the remainder. */
+.main:has(.companies-screen-marker){height:100vh;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.main:has(.companies-screen-marker)>.topbar{flex:0 0 auto}
+.main:has(.companies-screen-marker)>.content{flex:1 1 auto;height:auto;min-height:0;overflow:hidden;box-sizing:border-box;padding-top:18px;padding-bottom:68px}
+.content:has(.companies-screen-marker) .page-head{margin-bottom:12px}
+.content:has(.companies-screen-marker) .workspace{height:100%;min-height:0;max-height:none;overflow:hidden}
+.content:has(.companies-screen-marker) .inspector{max-height:100%;overflow:hidden}
+.content:has(.companies-screen-marker) .ins-card{max-height:100%;overflow:hidden}
+.content:has(.companies-screen-marker) .table-wrap{overflow:hidden}
+.content:has(.companies-screen-marker) .company-table{width:100%;min-width:0;max-width:100%;table-layout:fixed}
+.content:has(.companies-screen-marker) .company-table th,
+.content:has(.companies-screen-marker) .company-table td{min-width:0;max-width:0;overflow:hidden;text-overflow:ellipsis}
+.content:has(.companies-screen-marker) .company-table th:nth-child(1){width:18%}
+.content:has(.companies-screen-marker) .company-table th:nth-child(2){width:17%}
+.content:has(.companies-screen-marker) .company-table th:nth-child(3){width:10%}
+.content:has(.companies-screen-marker) .company-table th:nth-child(4){width:15%}
+.content:has(.companies-screen-marker) .company-table th:nth-child(5){width:20%}
+.content:has(.companies-screen-marker) .company-table th:nth-child(6){width:12%}
+.content:has(.companies-screen-marker) .company-table th:nth-child(7){width:8%}
+.content:has(.companies-screen-marker) .company-table td:not(:nth-child(4)){overflow-wrap:anywhere}
+.content:has(.companies-screen-marker) .workspace,
+.content:has(.companies-screen-marker) .workspace>*{min-width:0;max-width:100%}
+.company-filter-row .filter-group:first-child .aunea-select-menu button[data-full-label]{position:relative}
+.company-filter-row .filter-group:first-child .aunea-select-menu button[data-full-label]:hover::before{
+  content:attr(data-full-label);position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);
+  z-index:120;max-width:420px;width:max-content;padding:7px 9px;border:1px solid var(--line);border-radius:8px;
+  background:#fff;color:var(--ink);box-shadow:var(--shadow);white-space:normal;line-height:1.35;font-weight:600;pointer-events:none
+}
+
+
+/* Empresas root viewport lock — browser/document scrollbar must not exist while CRM Empresas is active. */
+html.page-companies,body.page-companies{height:100%;max-height:100%;overflow:hidden!important}
+body.page-companies .app-shell{height:100vh;min-height:0;overflow:hidden}
+body.page-companies .main{height:100vh;min-height:0;overflow:hidden}
+/* [AUNEA-FROZEN-PAGE-COMPANIES-001] END */
+
+.opportunity-linked-studies{display:grid;gap:8px}
+
+
+/* [AUNEA-FE-CRM-LIST-VIEWPORT-010] START — Contactos/Interacciones compact list viewport
+   PURPOSE: Keep CRM list pages inside the viewport, paginate instead of vertical scrolling, and preserve compact readable filters.
+   SOURCE: User review 2026-09-22; DEC-050/058/061; shared AUNEA Select contract.
+   INPUTS: contacts-screen-marker, interactions-screen-marker.
+   OUTPUTS: page-scoped viewport, pagination and dropdown option truncation.
+   SIDE_EFFECTS: visual only; Empresas FROZEN selectors are not targeted.
+   CHANGE_RISK: MEDIUM. */
+html:has(.contacts-screen-marker),body:has(.contacts-screen-marker),
+html:has(.interactions-screen-marker),body:has(.interactions-screen-marker),
+html:has(.opportunities-screen-marker),body:has(.opportunities-screen-marker){height:100%;max-height:100%;overflow:hidden!important}
+body:has(.contacts-screen-marker) .app-shell,
+body:has(.interactions-screen-marker) .app-shell,
+body:has(.opportunities-screen-marker) .app-shell{height:100vh;min-height:0;overflow:hidden}
+.main:has(.contacts-screen-marker),
+.main:has(.interactions-screen-marker),
+.main:has(.opportunities-screen-marker){height:100vh;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.main:has(.contacts-screen-marker)>.topbar,
+.main:has(.interactions-screen-marker)>.topbar,
+.main:has(.opportunities-screen-marker)>.topbar{flex:0 0 auto}
+.main:has(.contacts-screen-marker)>.content,
+.main:has(.interactions-screen-marker)>.content,
+.main:has(.opportunities-screen-marker)>.content{flex:1 1 auto;width:100%;max-width:1620px;margin-left:auto;margin-right:auto;height:auto;min-height:0;overflow:hidden;box-sizing:border-box;padding-top:18px;padding-bottom:68px}
+.content:has(.contacts-screen-marker) .page-head,
+.content:has(.interactions-screen-marker) .page-head,
+.content:has(.opportunities-screen-marker) .page-head{margin-bottom:12px}
+.content:has(.contacts-screen-marker) .workspace,
+.content:has(.interactions-screen-marker) .workspace,
+.content:has(.opportunities-screen-marker) .workspace{min-height:0;max-height:100%;overflow:hidden}
+.content:has(.contacts-screen-marker) .inspector,
+.content:has(.interactions-screen-marker) .inspector,
+.content:has(.opportunities-screen-marker) .inspector{min-height:0;max-height:100%;overflow:hidden}
+.content:has(.contacts-screen-marker) .table-wrap,
+.content:has(.interactions-screen-marker) .table-wrap,
+.content:has(.opportunities-screen-marker) .table-wrap{overflow-x:auto;overflow-y:hidden}
+
+.contact-role-filter{min-width:190px;max-width:230px;flex:0 1 230px}
+.contact-role-filter .aunea-select-menu button,
+.interaction-entity-filter .aunea-select-menu button,
+.opportunity-entity-filter .aunea-select-menu button{display:block;width:100%;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:40px;padding:9px 34px 9px 11px;line-height:1.35}
+.contact-role-filter .aunea-select-menu button[data-full-label],
+.interaction-entity-filter .aunea-select-menu button[data-full-label],
+.opportunity-entity-filter .aunea-select-menu button[data-full-label]{cursor:default}
+
+.interaction-entity-filter,.opportunity-entity-filter{min-width:190px;max-width:245px;flex:0 1 245px}
+.interaction-table th,.interaction-table td{padding-top:7px;padding-bottom:7px}
+.interaction-table td small{line-height:1.2}
+
+.contact-table-foot,.interaction-table-foot,.opportunity-table-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.crm-pagination{display:flex;align-items:center;gap:5px}
+.crm-pagination button{min-width:32px;height:32px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:var(--font-small);font-weight:700;cursor:pointer}
+.crm-pagination button:hover:not(:disabled){border-color:var(--system);background:var(--system-soft);color:var(--system)}
+.crm-pagination button.active{border-color:var(--system);background:var(--system-soft);color:var(--system)}
+.crm-pagination button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:900px){
+  .contact-role-filter,.interaction-entity-filter,.opportunity-entity-filter{min-width:180px;max-width:100%;flex:1 1 220px}
+  .contact-table-foot,.interaction-table-foot,.opportunity-table-foot{align-items:flex-start}
+  .crm-pagination{flex-wrap:wrap}
+}
+/* [AUNEA-FE-CRM-LIST-VIEWPORT-010] END */
+
+
+/* [AUNEA-FE-DEMAND-STAGE-030] START — S03 Demanda, volumen y servicio · REVIEW
+   PURPOSE: Keep numeric/compound controls aligned and custom dropdown menus visible above adjacent fields.
+   SOURCE: Diagnostic Master v1.2 DF021–DF029; explicit UAT review 2026-09-24.
+   STATUS: REVIEW — intentionally not frozen. */
+.content:has(.diagnostic-stage-s03) .stage-card,
+.content:has(.diagnostic-stage-s03) .stage-card>.form-grid,
+.content:has(.diagnostic-stage-s03) .field{overflow:visible}
+.content:has(.diagnostic-stage-s03) .stage-card>.form-grid{align-items:start}
+.content:has(.diagnostic-stage-s03) .field:has(.aunea-select[open]){position:relative;z-index:120}
+.content:has(.diagnostic-stage-s03) .aunea-select[open]{z-index:130}
+.content:has(.diagnostic-stage-s03) .aunea-select-menu{z-index:140;max-height:240px}
+.content:has(.diagnostic-stage-s03) .compound-control{width:100%;min-width:0}
+.content:has(.diagnostic-stage-s03) .compound-control>input{min-width:110px}
+.content:has(.diagnostic-stage-s03) .compound-control>.canonical-aunea-select{min-width:150px}
+.content:has(.diagnostic-stage-s03) .volume-sentence{display:grid;grid-template-columns:minmax(130px,.75fr) auto minmax(190px,1fr);gap:10px;align-items:center}
+.content:has(.diagnostic-stage-s03) .volume-sentence>.canonical-aunea-select{min-width:0}
+@media(max-width:980px){.content:has(.diagnostic-stage-s03) .volume-sentence{grid-template-columns:1fr}.content:has(.diagnostic-stage-s03) .volume-sentence .unit-label{white-space:normal}}
+
+.content:has(.diagnostic-stage-s03) .stage-card{padding:18px 20px}
+.content:has(.diagnostic-stage-s03) .stage-card>.form-grid{gap:18px 14px}
+.content:has(.diagnostic-stage-s03) .field>label{margin-bottom:7px}
+.content:has(.diagnostic-stage-s03) .field-help{margin-top:6px;line-height:1.35}
+.content:has(.diagnostic-stage-s03) .demand-sla-target{
+  border:1px solid var(--line);border-radius:12px;background:#fbfcfb;padding:14px 16px;
+  display:flex;flex-direction:column;gap:12px
+}
+.content:has(.diagnostic-stage-s03) .demand-sla-head{
+  display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:18px;align-items:end
+}
+.content:has(.diagnostic-stage-s03) .demand-sla-head label{display:flex;align-items:center;gap:7px;margin:0}
+.content:has(.diagnostic-stage-s03) .demand-sla-head .field-help{margin:5px 0 0;max-width:780px}
+.content:has(.diagnostic-stage-s03) .demand-sla-exists .canonical-aunea-select{min-width:0;width:100%}
+.content:has(.diagnostic-stage-s03) .demand-sla-value{
+  display:grid;grid-template-columns:150px minmax(160px,260px) 180px;gap:10px;align-items:center;
+  border-top:1px solid var(--line);padding-top:12px
+}
+.content:has(.diagnostic-stage-s03) .demand-sla-value[hidden]{display:none!important}
+.content:has(.diagnostic-stage-s03) .demand-sla-value-label{font-size:12px;font-weight:700;color:var(--muted)}
+.content:has(.diagnostic-stage-s03) .demand-sla-value input{width:100%}
+.content:has(.diagnostic-stage-s03) .demand-sla-value .canonical-aunea-select{min-width:0;width:100%}
+@media(max-width:900px){
+  .content:has(.diagnostic-stage-s03) .demand-sla-head{grid-template-columns:1fr}
+  .content:has(.diagnostic-stage-s03) .demand-sla-value{grid-template-columns:1fr 1fr}
+  .content:has(.diagnostic-stage-s03) .demand-sla-value-label{grid-column:1/-1}
+}
+.content:has(.diagnostic-stage-s03) .percent-count-control{display:grid;grid-template-columns:minmax(160px,1fr) 150px minmax(170px,.7fr);gap:10px;align-items:center}
+.content:has(.diagnostic-stage-s03) .percent-count-control .number-count-period[hidden]{display:none!important}
+.content:has(.diagnostic-stage-s03) .percent-count-control:has(.number-count-period[hidden]){grid-template-columns:minmax(160px,1fr) 150px}
+.content:has(.diagnostic-stage-s03) .number-count-period,.content:has(.diagnostic-stage-s03) .number-count-period>.canonical-aunea-select{min-width:0;width:100%}
+@media(max-width:900px){.content:has(.diagnostic-stage-s03) .percent-count-control,.content:has(.diagnostic-stage-s03) .percent-count-control:has(.number-count-period[hidden]){grid-template-columns:1fr}}
+/* [AUNEA-FE-DEMAND-LAYOUT-145] START — PG03 real DOM structure, no schema changes.
+   DF024 is a full-width renderQuestion with an optional answered-inline wrapper.
+   Its renderControl owns a nested .demand-seasonality-pair, not two direct field children. */
+.content:has(.diagnostic-stage-s03) .field[data-field="DF024"]{grid-column:1/-1;min-width:0}
+.content:has(.diagnostic-stage-s03) .field[data-field="DF024"] .answered-inline{width:100%;min-width:0}
+.content:has(.diagnostic-stage-s03) .demand-seasonality-pair{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;width:100%;min-width:0;
+}
+.content:has(.diagnostic-stage-s03) .demand-seasonality-pair>.canonical-aunea-select,
+.content:has(.diagnostic-stage-s03) .demand-seasonality-pair>.detail-wrap{margin:0;width:100%;min-width:0}
+.content:has(.diagnostic-stage-s03) .demand-seasonality-pair>.detail-wrap input{box-sizing:border-box;width:100%}
+.content:has(.diagnostic-stage-s03) .field[data-field="DF027"]{grid-column:1}
+.content:has(.diagnostic-stage-s03) .field[data-field="DF028"]{grid-column:1}
+.content:has(.diagnostic-stage-s03) .demand-service-comparison{border-top:1px solid var(--line);padding-top:11px;display:grid;gap:6px;font-size:var(--font-caption);line-height:1.5}
+.content:has(.diagnostic-stage-s03) .demand-service-comparison strong{font-size:var(--font-small);color:var(--ink)}
+.content:has(.diagnostic-stage-s03) .demand-service-comparison p{margin:0;color:var(--muted)}
+.content:has(.diagnostic-stage-s03) .demand-service-comparison .demand-service-observation{font-weight:700;color:var(--system)}
+@media(max-width:760px){
+  .content:has(.diagnostic-stage-s03) .demand-seasonality-pair{grid-template-columns:1fr}
+  .content:has(.diagnostic-stage-s03) .field[data-field="DF027"]{grid-column:auto}
+  .content:has(.diagnostic-stage-s03) .field[data-field="DF028"]{grid-column:auto}
+}
+/* [AUNEA-FE-DEMAND-LAYOUT-145] END */
+
+/* [AUNEA-FE-DEMAND-STAGE-030] END */
+
+
+/* [AUNEA-FE-STUDIES-LIST-VIEWPORT-010] START — Estudios list viewport and actions
+   PURPOSE: Keep Estudios inside one viewport, paginate at 10 rows and use a contextual three-dot action menu.
+   SOURCE: User review 2026-09-22; DEC-042/050/051/055/066; Architecture Contract P05.
+   INPUTS: studies-screen-marker and studies page markup.
+   OUTPUTS: page-scoped layout only.
+   SIDE_EFFECTS: none.
+   CHANGE_RISK: MEDIUM. */
+html:has(.studies-screen-marker),body:has(.studies-screen-marker){height:100%;max-height:100%;overflow:hidden!important}
+body:has(.studies-screen-marker) .app-shell{height:100vh;min-height:0;overflow:hidden}
+.main:has(.studies-screen-marker){height:100vh;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.main:has(.studies-screen-marker)>.topbar{flex:0 0 auto}
+.main:has(.studies-screen-marker)>.content{flex:1 1 auto;width:100%;max-width:1620px;margin-left:auto;margin-right:auto;height:auto;min-height:0;overflow:hidden;box-sizing:border-box;padding-top:18px;padding-bottom:24px}
+.content:has(.studies-screen-marker) .page-head{margin-bottom:12px}
+.content:has(.studies-screen-marker) .section{margin-top:0;min-height:0;overflow:hidden}
+.content:has(.studies-screen-marker) .table-wrap{overflow-x:auto;overflow-y:hidden}
+.studies-table th,.studies-table td{padding-top:8px;padding-bottom:8px}
+.studies-table th:last-child,.studies-table td:last-child{width:72px;text-align:center}
+.studies-table-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:10px}
+.studies-table .kebab-btn{margin:0 auto}
+@media(max-width:900px){.studies-table-foot{align-items:flex-start}.studies-pagination{flex-wrap:wrap}}
+/* [AUNEA-FE-STUDIES-LIST-VIEWPORT-010] END */
+
+
+/* [AUNEA-FROZEN-PAGE-HOME-001] START — FINALIZADA / FROZEN
+   CRM Inicio approved after removing document vertical scroll. Do not modify after closure. */
+html:has(.home-screen-marker),body:has(.home-screen-marker){height:100%;max-height:100%;overflow:hidden!important}
+body:has(.home-screen-marker) .app-shell{height:100vh;min-height:0;overflow:hidden}
+.main:has(.home-screen-marker){height:100vh;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.main:has(.home-screen-marker)>.topbar{flex:0 0 auto}
+.main:has(.home-screen-marker)>.content{flex:1 1 auto;width:100%;max-width:1620px;margin-left:auto;margin-right:auto;height:auto;min-height:0;overflow:hidden;box-sizing:border-box;padding-top:18px;padding-bottom:24px}
+.content:has(.home-screen-marker) .page-head{margin-bottom:12px}
+.content:has(.home-screen-marker) .hero-actions{margin-top:0}
+.content:has(.home-screen-marker) .section{margin-top:12px}
+.content:has(.home-screen-marker) .card-pad.section{padding-top:16px;padding-bottom:16px}
+/* [AUNEA-FROZEN-PAGE-HOME-001] END */
+
+
+/* [AUNEA-FE-UI-SYSTEM-PAGE-COMPANIES-894] END */

@@ -14,7 +14,7 @@ const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const contacts=read('pages/crm-contacts.js');
 const interactions=read('pages/crm-interactions.js');
 const shell=require('./contract-source.cjs')('ui/shell.js');
-const css=read('ui-system.css');
+const css=require('./contract-source.cjs')('ui-system.css');
 
 test('Contactos paginates at five records and resets page on filters/search/company scope',()=>{
   assert.match(contacts,/const CONTACT_PAGE_SIZE=5/);

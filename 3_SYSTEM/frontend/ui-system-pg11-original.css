@@ -1,0 +1,227 @@
+/* [AUNEA-FE-UI-SYSTEM-PG11-ORIGINAL-903] START — Estilos de pantalla, tramo 12 de 21 (líneas 2988-3212 del ui-system.css original). */
+/* [AUNEA-FE-PG11-ORIGINAL-FACTS-STYLE-244] START — unified PG11 read-only AS-IS.
+   SOURCE: Simulator CANONICAL PG11, DEC-050/056, existing AUNEA System tokens.
+   INPUTS: read-only original facts and linked confirmed frictions/risks.
+   OUTPUTS: a grouped responsive inspector; no state, calculations or persistence.
+   CHANGE RISK: LOW (scoped exclusively to PG11 step origin). */
+.tobe-workspace[data-tobe-mode="guided"] .tobe-inspector #tobeStepOrigin{
+  display:block;min-width:0;margin:0;padding:0;overflow:hidden;
+  border:1px solid var(--system-line);border-radius:var(--radius-md);
+  background:var(--surface,#fff);box-shadow:none;
+}
+.tobe-inspector #tobeStepOrigin>.tobe-subdetails{
+  display:block;min-width:0;margin:0;padding:0;
+  border:0;border-radius:inherit;background:transparent;
+}
+.tobe-inspector #tobeStepOrigin>.tobe-subdetails>summary{
+  display:flex;align-items:center;flex-wrap:wrap;gap:9px 13px;
+  padding:14px 16px;margin:0;
+  background:var(--system-soft);cursor:pointer;
+  font-family:inherit;font-weight:700;
+}
+.tobe-inspector #tobeStepOrigin>.tobe-subdetails>summary::before{
+  content:"▸";color:var(--system);font-size:var(--font-small);
+  flex:0 0 auto;
+}
+.tobe-inspector #tobeStepOrigin>.tobe-subdetails[open]>summary::before{
+  content:"▾";
+}
+.tobe-inspector #tobeStepOrigin>.tobe-subdetails[open]>summary{
+  border-bottom:1px solid var(--system-line);
+}
+.tobe-inspector #tobeStepOrigin .tobe-origin-header-status{
+  display:inline-flex;align-items:center;margin-left:auto;
+  border:1px solid var(--system-line);border-radius:var(--radius-pill);
+  background:var(--surface,#fff);padding:4px 10px;
+  color:var(--muted);font-size:var(--font-caption);
+  font-weight:600;line-height:1.45;
+}
+.tobe-original-facts{
+  display:grid;gap:12px;min-width:0;width:100%;
+  padding:12px 15px 13px;box-sizing:border-box;
+}
+#tobeStepOrigin .tobe-original-facts .tobe-origin-provenance{
+  margin:0!important;color:var(--muted);
+  font-size:var(--font-small);line-height:1.5;
+}
+.tobe-origin-fact-group{display:grid;gap:8px;min-width:0}
+#tobeStepOrigin .tobe-origin-fact-group h4,
+#tobeStepOrigin .tobe-origin-issues h4{
+  margin:0;color:var(--system);font-size:var(--font-small);
+  font-weight:700;line-height:1.45;
+}
+.tobe-original-facts dl{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;margin:0;min-width:0;
+}
+.tobe-original-facts dl>div{
+  min-width:0;padding:10px 12px;
+  border:1px solid var(--system-line);
+  border-radius:var(--radius-sm);background:var(--canvas,#f8faf9);
+}
+.tobe-original-facts dt{
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+  font-size:var(--font-caption);font-weight:700;line-height:1.5;color:var(--system)
+}
+.tobe-original-facts dd{
+  margin:4px 0 0;font-family:Inter,"Segoe UI",Arial,sans-serif;
+  font-size:var(--font-small);font-weight:400;line-height:1.5;
+  color:var(--ink);overflow-wrap:anywhere
+}
+.tobe-original-facts .tobe-muted{margin:0}
+#tobeStepOrigin .tobe-origin-issues{
+  display:grid;gap:10px;min-width:0;
+  padding:12px 15px 13px;border-top:1px solid var(--system-line);
+  background:var(--surface,#fff);
+}
+#tobeStepOrigin .tobe-origin-issues>.tobe-muted{
+  margin:0!important;line-height:1.5;
+}
+#tobeStepOrigin .tobe-source-list{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;min-width:0;padding:0;margin:0;list-style:none;
+}
+#tobeStepOrigin .tobe-origin-issue{
+  display:grid;align-content:start;gap:6px;min-width:0;
+  padding:10px 12px;border:1px solid var(--system-line);
+  border-radius:var(--radius-sm);background:var(--canvas,#f8faf9);
+  font-size:var(--font-small);line-height:1.5;
+}
+#tobeStepOrigin .tobe-origin-issue-head{
+  display:flex;flex-wrap:wrap;gap:4px 7px;align-items:baseline;
+  overflow-wrap:anywhere;
+}
+#tobeStepOrigin .tobe-origin-issue-head b{
+  color:var(--system);font-weight:750;
+}
+#tobeStepOrigin .tobe-origin-issue p{
+  margin:0!important;color:var(--ink);
+  font-size:var(--font-small);line-height:1.5;overflow-wrap:anywhere;
+}
+#tobeStepOrigin .tobe-origin-issue-head,
+#tobeStepOrigin .tobe-origin-issue-head b,
+#tobeStepOrigin .tobe-origin-issue-head span{
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+  font-size:var(--font-small);
+}
+#tobeStepOrigin .tobe-origin-reference{
+  display:block;color:var(--muted);
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+  font-size:var(--font-caption);line-height:1.45;
+}
+#tobeStepOrigin .tobe-origin-issue-data{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:7px;margin:2px 0 0;min-width:0;
+}
+#tobeStepOrigin .tobe-origin-issue-data>div{
+  min-width:0;padding:7px 9px;border:1px solid var(--system-line);
+  border-radius:var(--radius-sm);background:var(--surface,#fff);
+}
+#tobeStepOrigin .tobe-origin-issue-data dt{
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+  font-size:var(--font-caption);font-weight:700;color:var(--system);
+}
+#tobeStepOrigin .tobe-origin-issue-data dd{
+  margin:3px 0 0;font-family:Inter,"Segoe UI",Arial,sans-serif;
+  font-size:var(--font-small);line-height:1.5;color:var(--ink);
+  overflow-wrap:anywhere;
+}
+#tobeStepOrigin .tobe-origin-issue-signal{line-height:1.5}
+#tobeStepOrigin .tobe-origin-issue-signal-details{
+  margin:2px 0 0;padding:0;background:transparent;border:0;
+}
+#tobeStepOrigin .tobe-origin-issue-signal-details>summary{
+  color:var(--system);font-family:Inter,"Segoe UI",Arial,sans-serif;
+  font-size:var(--font-caption);font-weight:700;line-height:1.5;cursor:pointer;
+}
+#tobeStepOrigin .tobe-origin-issue-signal-details[open]>.tobe-origin-issue-signal{
+  margin:6px 0 0!important;
+}
+#tobeStepAdvice .tobe-ai-source-context{
+  margin:10px 0 0!important;padding:10px 12px;
+  color:var(--muted);background:var(--canvas,#f8faf9);
+  border:1px solid var(--system-line);border-radius:var(--radius-sm);
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+  font-size:var(--font-small);line-height:1.5;
+}
+@media(max-width:1050px){
+  .tobe-original-facts dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+  .tobe-workspace[data-tobe-mode="guided"] .tobe-inspector #tobeStepOrigin{
+    border-radius:var(--radius-sm);
+  }
+  .tobe-inspector #tobeStepOrigin>.tobe-subdetails>summary{padding:12px}
+  .tobe-inspector #tobeStepOrigin .tobe-origin-header-status{
+    margin-left:0;
+  }
+  .tobe-original-facts{padding:12px;gap:12px}
+  #tobeStepOrigin .tobe-origin-issues{padding:12px}
+  #tobeStepOrigin .tobe-source-list{grid-template-columns:1fr}
+  #tobeStepOrigin .tobe-origin-issue-data{grid-template-columns:1fr}
+}
+@media(max-width:570px){
+  .tobe-original-facts dl{grid-template-columns:1fr}
+}
+/* [AUNEA-FE-PG11-ORIGINAL-FACTS-STYLE-244] END */
+
+// [AUNEA-FE-PG11-FREE-CANVAS-STYLE-249] START — version-owned movable TO-BE nodes.
+.tobe-process-canvas .process-graph-board.tobe-free-board{
+  position:relative;display:block!important;padding:0!important;box-sizing:border-box;
+  min-width:850px!important;max-width:none;grid-template-columns:none!important;
+  grid-template-rows:none!important;isolation:isolate
+}
+.tobe-process-canvas .tobe-free-board .process-graph-cell{
+  position:absolute!important;display:flex;flex-direction:column;align-items:stretch;
+  justify-content:flex-start;width:195px;min-width:195px;height:275px;min-height:275px;
+  z-index:1;touch-action:none
+}
+.tobe-process-canvas .tobe-free-board .tobe-graph-node{
+  width:100%;cursor:grab;touch-action:none;user-select:none
+}
+.tobe-process-canvas .tobe-free-board .tobe-graph-node:active{cursor:grabbing}
+.tobe-node-tools{display:flex;flex-wrap:wrap;align-items:center;gap:3px;
+  min-height:38px;margin-top:5px;position:relative;z-index:2}
+.tobe-node-tools [data-tobe-move]{cursor:grab;touch-action:none}
+.tobe-node-tools [data-tobe-discard-added]{color:var(--red)}
+.tobe-free-board .process-graph-lines{position:absolute;inset:0;
+  width:100%;height:100%;pointer-events:none}
+.tobe-connect-active .tobe-graph-node{outline:2px dashed var(--system);outline-offset:2px}
+.tobe-move-active{z-index:5!important}
+.tobe-move-active .tobe-graph-node{box-shadow:0 9px 24px rgba(20,40,29,.18)!important}
+// [AUNEA-FE-PG11-FREE-CANVAS-STYLE-249] END
+
+/* [AUNEA-FE-PG11-GUIDED-INSPECTOR-STYLE-254] START
+   Use the existing AUNEA buttons, spacing and surface tokens. No parallel design system. */
+.tobe-review-steps{display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  padding:10px 12px;border:1px solid var(--system-line);
+  background:var(--system-soft);border-radius:var(--radius-sm)}
+.tobe-review-steps .btn{flex:0 0 auto;min-width:0;white-space:normal;
+  text-align:center;line-height:1.3}
+.tobe-inspector #tobeStepOrigin,.tobe-inspector #tobeStepAdvice,
+.tobe-inspector #tobeStepDesign,.tobe-inspector #tobeStepRoutes{
+  scroll-margin-top:90px}
+.tobe-inspector #tobeStepAdvice{padding:16px 18px;
+  background:var(--surface, #fff);border:1px solid var(--system-line);
+  border-radius:var(--radius-sm)}
+.tobe-inspector #tobeStepDesign{padding:16px 18px;
+  border:1px solid var(--line);border-radius:var(--radius-sm)}
+.tobe-flow-actions #tobeFlowModeStatus:not(:empty){
+  display:block;width:100%;color:var(--system);font-size:12px;font-weight:700;
+  padding:8px 10px;border:1px solid var(--system-line);
+  border-radius:var(--radius-sm);background:#fff}
+@media(max-width:760px){
+  .tobe-review-steps .btn{flex:1 1 calc(50% - 8px)}
+  .tobe-inspector #tobeStepAdvice,.tobe-inspector #tobeStepDesign{padding:12px}
+}
+.tobe-inspector #tobeStepOrigin>.tobe-subdetails,.tobe-inspector #tobeStepAdvice>.tobe-subdetails{background:transparent;border:0;padding:0}
+.tobe-inspector #tobeStepOrigin>.tobe-subdetails>summary,
+.tobe-inspector #tobeStepAdvice>.tobe-subdetails>summary{
+  font-family:Sora,"Segoe UI",Arial,sans-serif;font-size:var(--font-body);
+  font-weight:700;line-height:1.4;color:var(--system);
+}
+.tobe-inspector #tobeStepAiProgress{margin:5px 0 10px;font-size:var(--font-small);color:var(--muted);line-height:1.5}
+.tobe-inspector .tobe-ai-source-value{font-size:var(--font-caption);color:var(--system);line-height:1.5;margin:0 0 8px}
+/* [AUNEA-FE-PG11-GUIDED-INSPECTOR-STYLE-254] END */
+
+/* [AUNEA-FE-UI-SYSTEM-PG11-ORIGINAL-903] END */

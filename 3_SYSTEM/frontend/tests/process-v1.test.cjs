@@ -182,8 +182,8 @@ test('PG11 may color canonical multiselect choices by confirmed AS-IS or TO-BE o
   assert.doesNotMatch(original,/data-artifact-provenance/);
 });
 test('selectable controls share the Acciones manuales visual contract and modal dropdowns are width-constrained',()=>{
-  const styles=fs.readFileSync(path.join(__dirname,'..','styles.css'),'utf8');
-  const ui=fs.readFileSync(path.join(__dirname,'..','ui-system.css'),'utf8');
+  const styles=require('./contract-source.cjs')('styles.css');
+  const ui=require('./contract-source.cjs')('ui-system.css');
   assert.match(styles,/\.choice label,\.segment\{/);
   assert.match(styles,/\.choice input:checked\+label,\.segment\.active\{/);
   assert.match(ui,/\.aunea-select summary span\{[^}]*text-overflow:ellipsis/);
@@ -193,7 +193,7 @@ test('selectable controls share the Acciones manuales visual contract and modal 
 
 
 test('standalone client editor is one full-height page without document scroll or blank shell area',()=>{
-  const ui=fs.readFileSync(path.join(__dirname,'..','ui-system.css'),'utf8');
+  const ui=require('./contract-source.cjs')('ui-system.css');
   assert.match(ui,/body\.mode-process-editor\{[^}]*overflow:hidden!important/);
   assert.match(ui,/body\.mode-process-editor \.app-shell\{[^}]*height:100vh[^}]*overflow:hidden!important/);
   assert.match(ui,/body\.mode-process-editor \.content\{[^}]*height:100vh!important[^}]*overflow:hidden!important/);
@@ -221,7 +221,7 @@ test('decision/bifurcation requires explicit YES and NO destinations and can cre
 });
 
 test('Process Step, Friction, Risk and Economics modals scroll internally and keep compound/dropdown controls structured',()=>{
-  const ui=fs.readFileSync(path.join(__dirname,'..','ui-system.css'),'utf8');
+  const ui=require('./contract-source.cjs')('ui-system.css');
   assert.match(ui,/\.modal:has\(\.process-modal-form\)\{[^}]*max-height:90vh[^}]*overflow:hidden[^}]*display:flex/);
   assert.match(ui,/\.modal:has\(\.process-modal-form\) \.modal-body\{[^}]*overflow-y:auto/);
   assert.match(ui,/\.process-modal-form \.compound-control\{display:grid;grid-template-columns:repeat\(auto-fit,minmax\(120px,1fr\)\)/);
@@ -255,7 +255,7 @@ test('Inputs and Outputs wrap horizontally to popup width without changing other
   assert.doesNotMatch(ctx.selectedHtml('step_manual',choices,[]),/choice-grid-wrapped/);
   assert.match(code,/selectedHtml\('step_inputs',artifacts,s.inputs,\{wrapped:true/);
   assert.match(code,/selectedHtml\('step_outputs',artifacts,s.outputs,\{wrapped:true/);
-  assert.match(fs.readFileSync(path.join(__dirname,'..','ui-system.css'),'utf8'),/\.process-modal-form \.choice-grid-wrapped\{display:flex;flex-wrap:wrap/);
+  assert.match(require('./contract-source.cjs')('ui-system.css'),/\.process-modal-form \.choice-grid-wrapped\{display:flex;flex-wrap:wrap/);
 });
 test('step save persists the saved step and selected Inputs/Outputs immediately',()=>{
   const oldQuery=ctx.document.querySelectorAll,oldPersist=ctx.persistRecoverySnapshot,oldToast=ctx.toast,oldSegmented=ctx.segmented,oldClone=ctx.structuredClone,oldFieldOptions=ctx.fieldOptions;

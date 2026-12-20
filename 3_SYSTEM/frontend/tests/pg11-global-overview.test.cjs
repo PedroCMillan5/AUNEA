@@ -13,8 +13,8 @@ const sharedUi=productionAttr+'\n'+productionBlock('AUNEA-FE-GLOBAL-DISCLOSURE-4
   '\n'+productionBlock('AUNEA-FE-UI-DATA-L3-481');
 if(!sharedUi)throw Error('Missing production shared disclosure renderer');
 const ai=require('./contract-source.cjs')('domain/internal-ai-pilot.js');
-const css=fs.readFileSync(path.join(__dirname,'../ui-system.css'),'utf8');
-const baseCss=fs.readFileSync(path.join(__dirname,'../styles.css'),'utf8');
+const css=require('./contract-source.cjs')('ui-system.css');
+const baseCss=require('./contract-source.cjs')('styles.css');
 // Test-only stubs for the shared PG11 IA execution controller.
 // The production controller is exercised separately; this harness isolates global orchestration.
 const aiHarnessPrelude=[

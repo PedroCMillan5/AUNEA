@@ -3,6 +3,33 @@
 // A source oracle for isolated VM tests. Runtime and browser tests load the manifest directly.
 const fs=require('node:fs'),path=require('node:path');
 const groups={
+  "styles.css": [
+    "styles.css",
+    "styles-shared-components.css"
+  ],
+  "ui-system.css": [
+    "ui-system.css",
+    "ui-system-proc-style.css",
+    "ui-system-page-companies.css",
+    "ui-system-asis-ux.css",
+    "ui-system-risk-final.css",
+    "ui-system-pg05-discovery.css",
+    "ui-system-pg09-final.css",
+    "ui-system-engine-gates.css",
+    "ui-system-pg10-time.css",
+    "ui-system-pg11-ai.css",
+    "ui-system-pg11-human.css",
+    "ui-system-pg11-original.css",
+    "ui-system-pg11-ux.css",
+    "ui-system-pg11-global.css",
+    "ui-system-pg11-artifact.css",
+    "ui-system-pg11-review.css",
+    "ui-system-pg11-origin.css",
+    "ui-system-pg11-ux-2.css",
+    "ui-system-pg11-visual.css",
+    "ui-system-pg11-opportunity.css",
+    "ui-system-pg11-section.css"
+  ],
   "uat/endtoend-cases.js": [
     "uat/endtoend-cases.js",
     "uat/endtoend-cases-seed.js",

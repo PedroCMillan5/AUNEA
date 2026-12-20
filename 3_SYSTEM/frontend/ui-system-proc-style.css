@@ -1,0 +1,253 @@
+/* [AUNEA-FE-UI-SYSTEM-PROC-STYLE-893] START — Estilos de pantalla, tramo 2 de 21 (líneas 283-533 del ui-system.css original). */
+/* [AUNEA-FE-PROC-STYLE-045] START — four-layer sequence, adaptive choice chips, routed AS-IS graph.
+   PURPOSE: One incremental client workspace, modal-scoped consistent selectors, visual branch connectors.
+   SOURCE: Diagnostic Master v1.2 Process/Friction/Risk/Economic; DEC-064/065; user UAT.
+   CHANGE_RISK: HIGH. No CRM or finalized stage styles are changed. */
+.process-modal-form .choice-grid{display:flex;flex-wrap:wrap;align-items:flex-start;gap:7px;min-width:0;max-width:100%}
+.process-modal-form .choice{flex:0 0 auto;max-width:100%}
+.process-modal-form .choice label{height:auto;width:auto;max-width:100%;white-space:normal}
+.process-chip-control{width:100%;min-width:0}
+.process-modal-form .process-chip-list{display:flex;flex-wrap:wrap;align-items:center;gap:7px;width:100%}
+.process-modal-form .process-chip{appearance:none;flex:0 0 auto;max-width:100%;border:1px solid #d8d4cc;border-radius:8px;padding:7px 9px;background:#fff;color:var(--ink);font:inherit;font-size:var(--font-small);font-weight:600;line-height:1.25;cursor:pointer;white-space:normal;text-align:left}
+.process-modal-form .process-chip:hover{border-color:var(--system-line);background:#fbfdfc}
+.process-modal-form .process-chip.active,.process-modal-form .process-chip[aria-pressed="true"]{border-color:var(--system);background:var(--system-soft);color:var(--system);font-weight:700}
+.process-modal-form .process-chip:focus-visible,.process-modal-form .choice input:focus-visible+label{outline:2px solid var(--system);outline-offset:2px}
+.process-modal-form .process-applies-control{display:grid;gap:10px;min-width:0}
+.process-modal-form .process-applies-detail{max-width:320px}
+.process-modal-form .process-applies-detail input:disabled{background:#f2f4f1;color:var(--muted);cursor:not-allowed}
+.client-process-sequence{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:14px 6px 12px;padding:0 8px}
+.client-process-sequence:before{content:"";position:absolute;left:12%;right:12%;top:19px;height:3px;background:var(--system-line);z-index:0}
+.client-sequence-stage{appearance:none;position:relative;z-index:1;border:0;background:transparent;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;cursor:pointer;padding:0 8px 7px;min-width:0}
+.client-sequence-stage .sequence-number{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border:2px solid var(--system-line);border-radius:50%;background:#fff;color:var(--system);font-weight:800;font-size:14px}
+.client-sequence-stage.complete .sequence-number{background:var(--system);color:#fff}
+.client-sequence-stage.active .sequence-number{box-shadow:0 0 0 5px var(--system-soft);border-color:var(--system)}
+.client-sequence-stage .sequence-copy{display:flex;flex-direction:column;min-width:0}
+.client-sequence-stage b{font-size:12px}
+.client-sequence-stage small{font-size:11px;color:var(--muted)}
+.client-sequence-stage:hover b,.client-sequence-stage:focus-visible b{color:var(--system)}
+.client-process-lineage{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:10px 14px;margin:0 8px 12px;border-radius:9px;border:1px solid var(--system-line);background:var(--system-soft)}
+.client-process-lineage b{font-size:12px;color:var(--system)}
+.client-process-lineage span{font-size:12px;color:var(--ink)}
+.client-process-next{margin:12px 8px 20px}
+.client-process-layer-rail .client-rail-item{position:relative;margin-left:10px}
+.client-process-layer-rail .client-rail-item:before{content:"";position:absolute;left:-13px;top:calc(50% - 5px);width:9px;height:9px;border:2px solid var(--system-line);border-radius:50%;background:#fff}
+.client-process-layer-rail .client-rail-item:not(:last-of-type):after{content:"";position:absolute;left:-8px;top:calc(50% + 7px);width:2px;height:calc(100% + 4px);background:var(--system-line)}
+.client-process-layer-rail .client-rail-item.active:before{background:var(--system)}
+.process-graph-canvas{padding:10px 6px 18px}
+.process-graph-board{position:relative;display:grid;grid-template-columns:repeat(var(--graph-cols),minmax(0,1fr));grid-template-rows:repeat(var(--graph-rows),minmax(104px,auto));gap:10px 16px;min-width:0;width:100%;box-sizing:border-box;align-items:center;padding:14px 12px;isolation:isolate}
+.process-graph-cell{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;min-width:0;min-height:42px}
+.process-graph-cell .graph-flow-step{width:100%;max-width:none;min-width:0;cursor:grab}
+.process-graph-cell .flow-boundary{width:100%;min-width:0;max-width:none;text-align:center}
+.process-graph-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
+.process-graph-lines .graph-path{fill:none;stroke:#718e80;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.process-graph-lines .graph-path-alternative{stroke:#b0835c;stroke-dasharray:6 4}
+.process-graph-lines .graph-path-label{font-size:11px;font-weight:800;fill:var(--system);paint-order:stroke;stroke:#fff;stroke-width:5px}
+.graph-route-controls{display:grid;grid-template-columns:1fr;gap:5px;margin:8px 0}
+.graph-route-controls button,.graph-route-pending{border:1px solid var(--system-line);border-radius:8px;background:var(--system-soft);color:var(--system);padding:6px 8px;font:inherit;cursor:pointer;text-align:left}
+.graph-route-controls button{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;gap:6px}
+.graph-route-controls button b,.graph-route-pending b{font-size:10px;letter-spacing:.04em}
+.graph-route-controls button span,.graph-route-pending span{display:block;font-size:10px;font-weight:600;line-height:1.25}
+.graph-route-controls .route-no{background:#fff8f1;border-color:#dfc3a4;color:#77502b}
+.graph-route-controls button:hover,.graph-route-pending:hover{border-color:var(--system);background:#e2eee7}
+.graph-route-pending{display:grid;gap:3px;border-style:dashed;max-width:180px}
+.graph-flow-step .flow-step-tools{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:4px;white-space:nowrap;margin:-4px -4px 7px}
+.graph-flow-step .flow-step-tools button{flex:0 0 auto;min-width:24px;height:24px;padding:0 6px;font-size:10px}
+.graph-flow-step .flow-step-tools .danger-text{margin:0}
+.process-node-links button{appearance:none;font-family:inherit;line-height:1.2;cursor:pointer}
+.process-node-links .friction-badge,
+.process-node-links .risk-badge,
+.process-node-links .economic-badge{
+  display:flex;
+  align-items:flex-start;
+  justify-content:flex-start;
+  width:100%;
+  min-height:30px;
+  box-sizing:border-box;
+  border-radius:8px;
+  padding:7px 9px;
+  font-size:10px;
+  font-weight:700;
+  line-height:1.3;
+  text-align:left;
+  white-space:normal;
+  box-shadow:0 1px 4px rgba(20,24,28,.035)
+}
+
+.process-node-links .friction-badge{background:#fff7f5;color:#93483f;border:1px solid #ebc8c2}
+.process-node-links .risk-badge{background:#fff8ef;color:#7a4e27;border:1px solid #e4c49f}
+.process-node-links .economic-badge{background:#f3f7fb;color:#315f8b;border:1px solid #bfd2e5}
+.process-node-links .friction-badge:hover,
+.process-node-links .risk-badge:hover,
+.process-node-links .economic-badge:hover{filter:brightness(.985);box-shadow:0 2px 7px rgba(20,24,28,.07)}
+.process-node-links .process-node-link-text{
+  display:-webkit-box;
+  width:100%;
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  line-clamp:2;
+  white-space:normal;
+  line-height:1.3;
+  text-align:left
+}
+.branch-decision-blocked{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid var(--system-line);border-radius:9px;background:var(--system-soft);color:var(--system)}
+.branch-decision-blocked b{font-size:12px}.branch-decision-blocked span{font-size:11px;line-height:1.4;color:var(--muted)}
+body.mode-process-editor .client-process-canvas.process-graph-canvas{overflow-x:hidden;overflow-y:visible;max-width:100%}
+body.mode-process-editor .process-graph-board{width:100%;min-width:0}
+body.mode-process-editor .process-graph-cell .flow-step{padding:10px}
+body.mode-process-editor .process-graph-cell .flow-step h4{font-size:12px;overflow-wrap:anywhere}
+body.mode-process-editor .process-graph-cell .flow-step p{font-size:10px;line-height:1.3}
+body.asis-console-locked [data-process-engagement] button:disabled,
+body.asis-console-locked .process-list button:disabled,
+body.asis-console-locked .result-list button:disabled{cursor:not-allowed;opacity:.48}
+.asis-editor-lock-notice{margin-bottom:14px}
+@media(max-width:760px){
+  .client-process-sequence{padding:0 2px}
+  .client-sequence-stage{padding:0 3px}.client-sequence-stage small{font-size:10px}
+  .client-sequence-stage .sequence-number{width:32px;height:32px}
+  .client-process-sequence:before{top:16px}
+  .process-graph-board{gap:10px 12px;padding:12px 8px}
+}
+.client-inherited-context{border:1px solid var(--system-line);background:var(--system-soft);border-radius:9px;padding:12px 14px;margin-bottom:14px}
+.client-inherited-context b{display:block;font-size:12px;color:var(--system);margin-bottom:5px}
+.client-inherited-context p{font-size:12px;margin:3px 0;color:var(--ink)}
+.client-inherited-context small{display:block;font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5}
+
+/* [AUNEA-FE-PROC-FRIENDLY-FLOW-080] START — AS-IS friendly flow visual layer
+   PURPOSE: Improve only process-map legibility and functional iconography; brand, typography,
+   navigation, data ownership and routing contracts remain unchanged.
+   SOURCE: DEC-069; AUNEA System Simulator CANONICAL v1.14; owner visual approval 2026-10-01 and gateway/solid-merge refinement approved 2026-10-02.
+   CHANGE_RISK: MEDIUM. */
+.process-graph-canvas{position:relative;border:1px solid var(--line);border-radius:12px;background:#fbfcfb;padding:46px 10px 20px}
+.process-graph-legend{position:absolute;top:11px;right:14px;z-index:4;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.process-graph-legend span{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:10px;font-weight:700;color:var(--muted)}
+.process-graph-legend i{display:block;width:18px;height:3px;border-radius:999px;background:#4f7563}
+.process-graph-legend .legend-alt i{background:#b9783c}
+.process-graph-board{--graph-card-height:238px;grid-template-columns:repeat(var(--graph-cols),170px);grid-template-rows:repeat(var(--graph-rows),var(--graph-card-height));gap:18px 62px;padding:156px 24px 108px;width:max-content;min-width:max-content}
+.process-graph-cell{align-items:stretch}
+.process-graph-cell .graph-flow-step,
+.process-graph-cell .flow-boundary{display:flex;flex-direction:column;justify-content:flex-start;height:var(--graph-card-height);min-height:var(--graph-card-height);max-height:none;overflow:visible;box-sizing:border-box;border-radius:12px;border:1px solid var(--line);background:#fff;padding:12px;box-shadow:0 3px 12px rgba(20,24,28,.035);text-align:left}
+.process-graph-cell .graph-flow-step:hover{border-color:var(--system-line);box-shadow:0 5px 18px rgba(20,24,28,.06)}
+.process-node-heading{display:flex;align-items:flex-start;gap:9px;min-width:0}
+.process-node-title{min-width:0;flex:1}
+.process-node-title .boundary-kicker{margin-bottom:3px}
+.process-node-title h4{margin:0;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;text-overflow:ellipsis}
+.process-graph-cell .flow-boundary h4{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;text-overflow:ellipsis}
+
+/* PG05 shared AS-IS graph boundaries (owner block AUNEA-FE-PROC-FRIENDLY-FLOW-080).
+   Both the client editor and the console draw these same DF014/DF015 nodes. */
+.process-graph-canvas .flow-boundary .process-node-heading{
+  display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;gap:5px 7px;
+}
+.process-graph-canvas .flow-boundary .process-node-icon{width:26px;height:26px;min-width:26px;grid-column:1;grid-row:1}
+.process-graph-canvas .flow-boundary .process-node-title{display:contents}
+.process-graph-canvas .flow-boundary .boundary-kicker{grid-column:2;grid-row:1;margin:0}
+.process-graph-canvas .flow-boundary .process-node-title h4{
+  grid-column:1 / -1;grid-row:2;width:100%;max-width:none;
+  display:block!important;-webkit-line-clamp:none!important;line-clamp:unset;
+  overflow:visible!important;text-overflow:clip!important;
+  white-space:normal;overflow-wrap:anywhere;word-break:normal;
+  font-size:12px;line-height:1.32;margin:2px 0 0;
+}
+.asis-demand-facts .asis-fact-reference{
+  display:block;font-size:10px;line-height:1.4;font-weight:500;
+  color:var(--muted);margin-top:3px;
+}
+/* End shared AS-IS boundary presentation. */
+
+/* The same step-title typography in the console and client editor, for each node kind.
+   The boundary uses a separate grid only for space; its font is identical. */
+.process-graph-canvas .graph-flow-step .process-node-title h4,
+.process-graph-canvas .graph-decision-copy h4,
+.process-graph-canvas .flow-boundary .process-node-title h4{
+  font-size:12px;line-height:1.32;
+}
+.process-node-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.process-node-icon{display:grid;place-items:center;width:32px;height:32px;min-width:32px;border-radius:9px;background:var(--system-soft);color:var(--system);border:1px solid var(--system-line)}
+.process-node-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.process-node-icon-decision{width:36px;height:36px;min-width:36px;background:#eef5f0}
+.process-node-icon-approval{background:#eef5f0}
+.process-node-icon-system,.process-node-icon-record{background:#f1f4f3}
+.process-node-icon-wait{background:#fff8f1;color:#8b5b2f;border-color:#ead0b6}
+.process-node-meta{margin-top:10px!important;color:var(--muted)!important}
+.process-graph-decision-cell{align-items:stretch}
+.graph-decision-inline{position:relative;width:100%;min-width:0;height:var(--graph-card-height);min-height:var(--graph-card-height);max-height:none;display:block;padding:0;box-sizing:border-box;overflow:visible}
+.graph-decision-inline .flow-step-tools{position:absolute;top:8px;left:0;right:0;display:flex;gap:4px;flex-wrap:nowrap;justify-content:center;align-items:center;white-space:nowrap;z-index:4}
+.graph-decision-inline .flow-step-tools button{flex:0 0 auto;min-width:24px;height:24px;padding:0 6px;font-size:10px}
+.graph-decision-gateway{position:absolute;top:calc(50% - 29px);left:50%;display:grid;place-items:center;width:58px;height:58px;min-width:58px;min-height:58px;margin-left:-29px;border:2px solid var(--system);border-radius:7px;background:#eef5f0;transform:rotate(45deg);box-shadow:0 4px 14px rgba(42,81,63,.08);z-index:2}
+.graph-decision-gateway-icon{transform:rotate(-45deg)}
+.graph-decision-gateway .process-node-icon{width:30px;height:30px;min-width:30px;border:0;background:transparent}
+.graph-decision-copy{position:absolute;top:calc(50% + 43px);left:50%;width:160px;margin-left:-80px;text-align:center;z-index:2}
+.graph-decision-copy .boundary-kicker{display:block;margin-bottom:2px}
+.graph-decision-copy h4{margin:0;font-size:12px;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:ellipsis}
+.graph-decision-copy p{margin:3px 0 0!important;font-size:10px!important;line-height:1.25}
+.graph-decision-inline>.process-node-actions{position:absolute;top:40px;left:0;right:0;bottom:auto;width:100%;margin:0;padding:0;background:transparent;z-index:4;display:flex;justify-content:center}
+.graph-decision-inline>.process-node-actions button{display:inline-flex;width:auto;min-width:0;box-sizing:border-box;white-space:nowrap;line-height:1.2;padding:5px 10px;text-align:center;align-items:center;justify-content:center}
+.graph-decision-inline>.process-node-links{position:absolute;left:0;right:0;top:40px;display:flex;align-items:center;justify-content:center;gap:5px;margin:0;width:100%;z-index:4;white-space:nowrap;overflow:visible}
+.graph-decision-inline.has-layer-action>.process-node-links{top:78px}
+.graph-decision-inline>.process-node-links .decision-link-chip{display:inline-flex;align-items:center;justify-content:center;width:30px;min-width:30px;height:26px;box-sizing:border-box;padding:0 5px;border-radius:999px;font-size:10px;font-weight:800;line-height:1;white-space:nowrap}
+.graph-decision-inline>.process-node-links .decision-link-chip span{display:block;line-height:1}
+.graph-decision-inline.has-node-links{padding-top:0}
+.graph-decision-inline.has-node-links>.process-node-links{max-height:26px}
+
+.process-graph-yes-branch-cell{transform:none;z-index:2}
+.graph-flow-step.is-decision{border:2px solid var(--system);background:#fbfdfc;box-shadow:0 5px 18px rgba(42,81,63,.08)}
+.graph-flow-step.step-type-st05{border-color:var(--system-line);background:#fcfefd}
+.flow-boundary.start,.flow-boundary.end{border-style:solid;background:var(--system-soft);border-color:var(--system-line)}
+.flow-boundary.start .process-node-icon,.flow-boundary.end .process-node-icon{border-radius:50%;background:#fff}
+.flow-boundary p{margin-top:auto!important;padding-top:8px;border-top:1px solid rgba(79,117,99,.14)}
+.graph-flow-step>.process-node-stack{display:flex;flex:0 0 auto;min-height:0;flex-direction:column;gap:6px;margin-top:auto;padding-top:8px}
+.graph-flow-step>.process-node-stack .process-node-links{display:grid;grid-template-columns:1fr;gap:5px;margin:0;min-height:0}
+.graph-flow-step>.process-node-stack .process-node-actions{margin:0;padding:0;flex:0 0 auto}
+.graph-flow-step>.process-node-stack .process-node-actions button{display:block;width:100%;box-sizing:border-box;white-space:nowrap}
+.process-node-stack .process-node-links button{display:flex;width:100%;box-sizing:border-box;justify-content:flex-start;white-space:normal;text-align:left;min-height:30px}
+.process-node-stack .process-node-link-text{display:-webkit-box;width:100%;max-width:100%;overflow:hidden;text-overflow:ellipsis;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;white-space:normal;line-height:1.3;text-align:left}
+.graph-route-controls{display:flex;gap:6px;margin-top:auto;padding-top:9px;border-top:1px solid var(--line)}
+.graph-route-controls button{display:flex;align-items:center;gap:5px;min-width:0;padding:5px 7px;border-radius:999px}
+.graph-route-controls button b{font-size:9px}.graph-route-controls button span{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.graph-route-controls .route-yes{background:#eef5f0;border-color:#b7d0c2;color:#355c49}
+.graph-route-controls .route-no{background:#fff7ef;border-color:#e2c09f;color:#7a4e27}
+.process-graph-lines .graph-path{stroke:#4f7563;stroke-width:2.5}
+.process-graph-lines .graph-path-alternative{stroke:#b9783c;stroke-width:2.5;stroke-dasharray:none}
+.process-graph-lines .graph-path-label{font-size:14px;font-weight:900;letter-spacing:.02em;paint-order:stroke;stroke:#fff;stroke-width:5px}
+.process-graph-lines .graph-path-label-main{fill:#0b8f4d}
+.process-graph-lines .graph-path-label-alt{fill:#e87518}
+.process-graph-lines .graph-merge-dot{fill:var(--system);stroke:#fff;stroke-width:3px}
+.graph-route-pending{min-height:54px;align-self:center;border-width:1.5px;background:#fff}
+body.mode-process-editor .client-process-main{overflow-x:hidden}
+body.mode-process-editor .client-process-canvas.process-graph-canvas{display:block;width:100%;min-width:0;max-width:100%;overflow-x:auto;overflow-y:visible;box-sizing:border-box;overscroll-behavior-inline:contain}
+body.mode-process-editor .process-graph-board{width:max-content;min-width:max-content}
+body.mode-process-editor .process-graph-cell .flow-step{padding:11px;height:var(--graph-card-height);min-height:var(--graph-card-height);max-height:none}
+body.mode-process-editor .process-graph-cell .flow-step h4{font-size:12px;line-height:1.28}
+body.mode-process-editor .process-graph-canvas .graph-flow-step .process-node-title h4,
+body.mode-process-editor .process-graph-canvas .flow-boundary .process-node-title h4,
+body.mode-process-editor .process-graph-canvas .graph-decision-copy h4{font-size:12px;line-height:1.32}
+body.mode-process-editor .process-graph-cell .flow-step p{font-size:10px;line-height:1.35}
+@media(max-width:1100px){
+  .process-graph-board{gap:14px 50px}
+  .process-node-icon{width:28px;height:28px;min-width:28px}
+  .process-node-icon svg{width:16px;height:16px}
+  .graph-route-controls button span{display:none}
+}
+@media(max-width:760px){
+  .process-graph-canvas{padding-top:68px}
+  .process-graph-legend{left:10px;right:auto}
+}
+/* [AUNEA-FE-PROC-FRIENDLY-FLOW-080] END */
+
+/* [AUNEA-FE-PROC-STYLE-045] END */
+
+
+/* [AUNEA-FROZEN-STAGE-S08-001] START — Estado objetivo y restricciones
+   DF087–DF089 use the same full-row width; DF089 is Preferencias o restricciones de plataforma. */
+.field[data-field="DF087"],
+.field[data-field="DF088"]{grid-column:1/-1}
+.field[data-field="DF089"]{grid-column:1/-1}
+/* [AUNEA-FROZEN-STAGE-S08-001] END */
+
+.mode-process-editor .action-bar{left:0}
+
+
+/* [AUNEA-FE-UI-SYSTEM-PROC-STYLE-893] END */

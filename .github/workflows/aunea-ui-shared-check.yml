@@ -11,6 +11,8 @@ on:
       - 'tools/aunea-ui-component-map.cjs'
       - '3_SYSTEM/frontend/styles.css'
       - '3_SYSTEM/frontend/ui-system.css'
+      - '3_SYSTEM/frontend/ui-system-*.css'
+      - '3_SYSTEM/frontend/styles-*.css'
       - '3_SYSTEM/frontend/ui/renderer.js'
       - '3_SYSTEM/frontend/pages/results.js'
       - '3_SYSTEM/frontend/pages/tobe.js'

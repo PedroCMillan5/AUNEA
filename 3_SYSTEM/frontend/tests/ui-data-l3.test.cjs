@@ -43,7 +43,7 @@ test('tables use shared DOM and keep page-owned empty messages with no invented 
  assert.throws(()=>a.auneaUiDataTable([],row),/requires headings/);
  assert.match(a.auneaUiDataTable(headers,row,{numericColumns:[1]}),
   /<th class="aunea-ui-numeric">Horas \(h\)<\/th>/);
- assert.match(read('styles.css'),/\.data-table :is\(th,td\)\.aunea-ui-numeric\{text-align:right;font-variant-numeric:tabular-nums\}/);
+ assert.match(require('./contract-source.cjs')('styles.css'),/\.data-table :is\(th,td\)\.aunea-ui-numeric\{text-align:right;font-variant-numeric:tabular-nums\}/);
  const project=read('pages/projects.js');
  assert.ok((project.match(/auneaUiDataTable\(/g)||[]).length>=2);
  assert.ok((project.match(/auneaUiTableRow\(/g)||[]).length>=2);

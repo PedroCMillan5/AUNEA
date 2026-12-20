@@ -155,7 +155,7 @@ async t=>{
 test('La orientación no se oculta en el modo por defecto',()=>{
   // El fallo que esto persigue era de CSS: la leyenda de 03.1/03.2/03.3 y la línea de cierre
   // estaban en display:none justo en modo guiado, que es el que ve quien entra por primera vez.
-  const css=fs.readFileSync(path.join(__dirname,'..','ui-system.css'),'utf8');
+  const css=require('./contract-source.cjs')('ui-system.css');
   const oculta=css.split('}').find(bloque=>/display:\s*none/.test(bloque)
     &&/\[data-tobe-mode="guided"\][^{]*\.tobe-task-guide-(steps|result)/.test(bloque));
   assert.equal(oculta,undefined,

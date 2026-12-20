@@ -8,7 +8,7 @@ const root=path.join(__dirname,'..');
 const process=require('./contract-source.cjs')('domain/process.js');
 const risk=fs.readFileSync(path.join(root,'domain/risk.js'),'utf8');
 const econ=require('./contract-source.cjs')('domain/economics.js');
-const css=fs.readFileSync(path.join(root,'ui-system.css'),'utf8');
+const css=require('./contract-source.cjs')('ui-system.css');
 function setup(){
   const e={processSteps:[],frictions:[],risks:[],economicInputs:[],answers:{DF014:'Inicio',DF015:'Fin'},processTab:'cliente'};
   const fields={},events={},label={textContent:''},help={textContent:''};

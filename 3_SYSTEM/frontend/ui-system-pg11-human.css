@@ -1,0 +1,272 @@
+/* [AUNEA-FE-UI-SYSTEM-PG11-HUMAN-902] START — Estilos de pantalla, tramo 11 de 21 (líneas 2718-2987 del ui-system.css original). */
+/* [AUNEA-FE-PG11-HUMAN-UX-228] START — canonical PG11 review in the
+   existing activity inspector; AUNEA System tokens, responsive controls. */
+.tobe-human-review{display:grid;gap:13px;min-width:0;padding:18px;
+  border:1px solid var(--system-line);border-radius:var(--radius-sm);
+  background:var(--system-soft)}
+.tobe-human-review h4{font-size:14px;font-weight:750;color:var(--system);line-height:1.4}
+.tobe-human-review .tobe-human-review-status{margin:0;font-size:12px;line-height:1.6;color:var(--ink)}
+.tobe-human-review .field{min-width:0;margin:0}
+.tobe-human-review .field textarea{width:100%;min-width:0;min-height:100px;
+  max-width:100%;box-sizing:border-box;resize:vertical;line-height:1.6;
+  font-size:13px;background:#fff}
+.tobe-human-review-actions{display:flex;flex-wrap:wrap;align-items:stretch}
+.tobe-human-review-actions .btn{min-height:40px;white-space:normal;max-width:100%;
+  line-height:1.35;flex:0 1 auto}
+@media(max-width:600px){
+  .tobe-human-review{padding:14px}
+  .tobe-human-review-actions{flex-direction:column}
+  .tobe-human-review-actions>.btn{width:100%}
+}
+/* 03.2 uses the same white review surface and shared typography as 03.1. */
+#tobeStepAdvice .tobe-human-review{
+  background:#fff;border:0;padding:3px 0 0;
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+}
+#tobeStepAdvice .tobe-human-review h4{
+  font-family:Sora,"Segoe UI",Arial,sans-serif;
+  font-size:var(--font-small);
+}
+#tobeStepAdvice .tobe-ai-review-method{
+  margin:0;color:var(--muted);font-size:var(--font-small);line-height:1.5;
+}
+#tobeStepAdvice .tobe-ai-confirmed-facts{
+  padding:10px 12px;border:1px solid var(--system-line);
+  border-left:3px solid var(--system);
+  border-radius:var(--radius-sm);
+  background:#fff;color:var(--ink);font-size:var(--font-small);line-height:1.55;
+}
+#tobeStepAdvice .tobe-ai-quality-issues{display:grid;gap:8px;font-size:var(--font-small)}
+#tobeStepAdvice .tobe-ai-quality-issues ul{
+  padding:0;margin:0;list-style:none;display:grid;gap:8px;
+}
+#tobeStepAdvice .tobe-ai-quality-issues li{
+  padding:10px 12px;border:1px solid var(--system-line);
+  border-radius:var(--radius-sm);background:#fff;line-height:1.5;
+  overflow-wrap:anywhere;
+}
+#tobeStepAdvice .tobe-ai-quality-issues li span{
+  display:block;margin:5px 0 0;color:var(--muted);
+}
+#tobeStepAdvice .tobe-ai-accept-explanation{
+  margin:0;font-size:var(--font-small);line-height:1.5;
+}
+/* [AUNEA-FE-PG11-HUMAN-UX-228] END */
+
+/* [AUNEA-FE-PG11-FLOW-STYLE-232] START — versioned TO-BE routes and added-step control.
+   Scoped exclusively to PG11; reuse validated AUNEA Select and PG04 graph sizing. */
+.tobe-flow-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  margin:0 0 16px;padding:11px 14px;background:var(--system-soft);
+  border:1px solid var(--system-line);border-radius:var(--radius-sm)}
+.tobe-flow-actions .btn{white-space:normal}
+.tobe-flow-start{margin:15px 0 8px;max-width:420px}
+.tobe-flow-start label{font-size:12px;font-weight:700;color:var(--system)}
+.tobe-route-editor{display:grid;gap:10px;min-width:0;
+  padding:16px 18px;border:1px solid var(--system-line);border-radius:var(--radius-sm);
+  background:#fbfdfc}
+.tobe-route-editor h3{margin:0;font-size:15px;color:var(--system)}
+.tobe-route-editor .form-grid{align-items:start;gap:12px}
+.tobe-route-editor .field{min-width:0;margin:0}
+.tobe-route-editor .field label{display:block;font-size:12px;line-height:1.5}
+.tobe-removed-list{display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+  padding:13px 15px;background:#fffaf1;border:1px solid #ead4ab;
+  border-radius:var(--radius-sm);margin-top:12px}
+.tobe-removed-list>b{font-size:12px;font-weight:700;flex:1 1 100%;color:#725321}
+.tobe-removed-list .btn{white-space:normal;overflow-wrap:anywhere}
+.tobe-ai-apply-step{display:flex;align-items:flex-start;flex-wrap:wrap;
+  flex-direction:column;gap:7px;padding:12px 14px;
+  border-radius:var(--radius-sm);border:1px solid var(--system-line);
+  background:var(--system-soft)}
+.tobe-ai-apply-step .btn{white-space:normal}
+.tobe-advice-content .tobe-ai-apply-step p{margin:0}
+.tobe-process-canvas .tobe-graph-node.is-selected{border-width:2px}
+.tobe-process-canvas .tobe-graph-node .tobe-node-status{max-width:100%}
+@media(max-width:600px){
+  .tobe-flow-actions{display:grid;padding:12px}
+  .tobe-flow-actions .btn{width:100%;justify-content:center}
+  .tobe-route-editor{padding:13px 12px}
+  .tobe-removed-list{padding:11px 12px}
+}
+/* [AUNEA-FE-PG11-FLOW-STYLE-232] END */
+
+/* [AUNEA-FE-PG12-GRAPH-STYLE-236] START — original native process map + TO-BE layer.
+   SOURCE: Simulator CANONICAL PG12 / shared Design System / DEC-050.
+   Only scoped comparison adornments; process cards, decision geometry and base routes
+   remain owned by domain/process.js, never duplicated in PG12. */
+.pg12-workspace{display:grid;gap:var(--space-3);min-width:0;max-width:100%}
+.pg12-workspace>.pg12-primary,.pg12-workspace>.pg12-secondary{min-width:0}
+.pg12-work-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.pg12-work-head h2{margin:4px 0}
+.pg12-work-head .aunea-ui-section-caption{margin:0;max-width:820px}
+.pg12-view-selector{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0}
+.pg12-view-selector .btn{min-width:95px;display:inline-flex;align-items:center;
+  justify-content:center;text-align:center;line-height:1.25}
+.pg12-diff-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.pg12-diff-stats>div{display:flex;flex-direction:column;gap:3px;
+  border:1px solid var(--system-line);background:var(--system-soft);
+  border-radius:var(--radius-sm);padding:10px 13px}
+.pg12-diff-stats strong{color:var(--system);font-size:19px}
+.pg12-diff-stats span{font-size:11px;color:var(--muted)}
+.pg12-overlay-legend{display:flex;align-items:center;gap:12px 18px;
+  flex-wrap:wrap;color:var(--muted);font-size:11px}
+.pg12-overlay-legend span{display:inline-flex;align-items:center;gap:6px}
+.pg12-overlay-legend i{display:inline-block;width:19px;height:7px;
+  border-radius:3px;border:1px solid transparent;flex:0 0 auto}
+.pg12-key-original{background:#9cbaaa;border-color:#7d9d8e!important}
+.pg12-key-change{background:#e9bc8b;border-color:#b47c43!important}
+.pg12-key-add{background:#d3e2f2;border-color:#628cb4!important}
+.pg12-key-remove{background:#e1e3df;border:1px dashed #8c958e!important}
+.pg12-key-routing{height:0!important;border-top:3px dashed #bd813e!important}
+/* The canonical map is preserved: its original HTML, nodes, decision gateways,
+   SÍ/NO connections, frictions and risks are rendered by processGraphHtml. */
+.pg12-native-map{min-width:0;width:100%;overflow:auto;
+  border:1px solid var(--system-line);border-radius:var(--radius-sm);
+  background:var(--canvas);overscroll-behavior-x:contain}
+.pg12-native-map .flow-canvas{margin:0;max-width:none;min-width:100%}
+.pg12-native-map .process-graph-board{position:relative}
+.pg12-native-map .process-graph-cell[data-pg12-source]{cursor:pointer}
+.pg12-native-map .process-graph-cell[data-pg12-source]:focus-visible{
+  outline:3px solid var(--system);outline-offset:3px}
+.pg12-native-map .process-graph-cell.pg12-node-selected>.graph-flow-step,
+.pg12-native-map .process-graph-cell.pg12-node-selected .graph-decision-gateway,
+.pg12-native-map .process-graph-cell[data-pg12-selected="true"]>.graph-flow-step,
+.pg12-native-map .process-graph-cell[data-pg12-selected="true"] .graph-decision-gateway{
+  outline:3px solid var(--system);outline-offset:4px}
+.pg12-native-map .process-graph-cell[data-pg12-state=changed]>.graph-flow-step,
+.pg12-native-map .process-graph-cell[data-pg12-state=changed] .graph-decision-gateway{
+  box-shadow:0 0 0 3px #c48c53}
+.pg12-native-map .process-graph-cell[data-pg12-state=added]>.graph-flow-step{
+  box-shadow:0 0 0 3px #628cb4}
+.pg12-native-map .process-graph-cell[data-pg12-state=removed]>.graph-flow-step{
+  opacity:.75;outline:2px dashed #7c8980;text-decoration:line-through}
+.pg12-native-map .process-graph-cell[data-pg12-state]:after{
+  content:attr(data-pg12-change);position:absolute;z-index:4;bottom:-22px;left:3px;
+  max-width:95%;overflow-wrap:anywhere;
+  background:#fff3e3;border:1px solid #edc9a1;border-radius:5px;
+  color:#784c1d;font-size:10px;font-weight:700;padding:3px 6px}
+.pg12-native-map .process-graph-cell[data-pg12-state=unchanged]:after{
+  background:var(--system-soft);border-color:var(--system-line);color:var(--system)}
+.pg12-native-map .process-graph-cell[data-pg12-state=added]:after{
+  background:var(--blue-soft);border-color:#b5cbe3;color:var(--blue)}
+.pg12-native-map .process-graph-cell[data-pg12-state=removed]:after{
+  background:#eceeeb;border:1px dashed #999;color:#555}
+.pg12-native-map .process-graph-cell[data-pg12-signals]:before{
+  content:attr(data-pg12-signals);position:absolute;z-index:4;top:-23px;left:3px;
+  color:var(--amber);background:var(--amber-soft);border:1px solid #efcfa9;
+  border-radius:5px;padding:3px 6px;font-size:10px;font-weight:650}
+.pg12-native-map [data-pg12-mode="comparison"] .process-graph-cell[data-pg12-warnings] .graph-flow-step,
+.pg12-native-map [data-pg12-mode="proposed"] .process-graph-cell[data-pg12-warnings] .graph-flow-step{
+  border-color:#d09b52}
+.pg12-native-map .pg12-future-lines{position:absolute;inset:0;width:100%;height:100%;
+  overflow:visible;pointer-events:none;z-index:1}
+.pg12-native-map .process-graph-lines{z-index:0}
+.pg12-native-map .process-graph-cell{z-index:2}
+.pg12-native-map [data-pg12-mode="actual"] .pg12-future-lines{display:none}
+.pg12-native-map [data-pg12-mode="actual"] .process-graph-cell[data-pg12-state]:after,
+.pg12-native-map [data-pg12-mode="actual"] .process-graph-cell[data-pg12-signals]:before{display:none}
+.pg12-native-map [data-pg12-mode="actual"] .process-graph-cell[data-pg12-state=changed]>.graph-flow-step,
+.pg12-native-map [data-pg12-mode="actual"] .process-graph-cell[data-pg12-state=changed] .graph-decision-gateway{
+  box-shadow:none}
+.pg12-native-map [data-pg12-mode="actual"] .pg12-added-cell{display:none}
+.pg12-native-map [data-pg12-mode="actual"] .process-graph-cell[data-pg12-state=removed]>.graph-flow-step{
+  opacity:1;outline:none;text-decoration:none
+}
+/* Proposed mode draws native TO-BE routes into the one existing process SVG;
+   comparison mode draws the same native renderer into a second route layer. */
+.pg12-native-map [data-pg12-mode="proposed"] .process-graph-lines .graph-path-main,
+.pg12-native-map [data-pg12-mode="comparison"] .pg12-future-lines .graph-path-main{
+  stroke:#bd813e;stroke-width:3}
+.pg12-native-map [data-pg12-mode="proposed"] .process-graph-lines .graph-path-alternative,
+.pg12-native-map [data-pg12-mode="comparison"] .pg12-future-lines .graph-path-alternative{
+  stroke:#b9783c;stroke-width:3}
+.pg12-native-map [data-pg12-mode="proposed"] .process-graph-lines #auneaGraphArrowMain path,
+.pg12-native-map [data-pg12-mode="comparison"] .pg12-future-lines #pg12FutureArrowMain path{
+  fill:#bd813e}
+.pg12-native-map [data-pg12-mode="comparison"] .pg12-future-lines .graph-path-label-main{
+  fill:#bd813e}
+.pg12-native-map [data-pg12-mode="proposed"] .process-graph-cell[data-pg12-state=removed]{opacity:.35}
+.pg12-selected-detail{border:1px solid var(--system-line);border-radius:var(--radius-sm);
+  background:var(--system-soft);padding:16px 18px;min-width:0}
+.pg12-difference-detail{display:grid;gap:11px;min-width:0}
+.pg12-difference-detail h3{font-size:17px;color:var(--system);margin:0}
+.pg12-difference-detail p{font-size:12px;line-height:1.55;margin:0;overflow-wrap:anywhere}
+.pg12-before-after{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+.pg12-before-after>div,.pg12-evidence-grid>div{background:#fff;
+  border:1px solid var(--system-line);border-radius:var(--radius-sm);padding:10px 12px;min-width:0}
+.pg12-before-after dt{font-size:10px;color:var(--muted);font-weight:600}
+.pg12-before-after dd{font-size:12px;margin:5px 0 0;overflow-wrap:anywhere}
+.pg12-detail-text{display:grid;gap:9px}
+.pg12-evidence-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pg12-evidence-grid b{font-size:11px;color:var(--system)}
+.pg12-evidence-grid p,.pg12-evidence-grid li{font-size:11px}
+.pg12-evidence-grid ul,.pg12-detail-alerts ul{padding-left:18px;margin:8px 0}
+.pg12-evidence-grid small{font-size:10px;color:var(--muted)}
+.pg12-detail-alerts{border:1px solid #e7cba5;background:var(--amber-soft);
+  border-radius:var(--radius-sm);padding:12px}
+.pg12-detail-alerts>strong{font-size:12px}
+.pg12-detail-alerts li{font-size:11px;margin:5px 0}
+.pg12-alert-block{font-weight:700;color:var(--red)}
+.pg12-count-audit{border:1px solid var(--system-line);border-radius:var(--radius-sm);
+  padding:11px 14px;background:#fff}
+.pg12-count-audit>summary{font-size:12px;font-weight:700;color:var(--system);cursor:pointer}
+.pg12-count-audit[open]>summary{margin-bottom:9px}
+.pg12-count-audit p,.pg12-count-audit small{font-size:11px;color:var(--muted)}
+.pg12-changes-disclosure{min-width:0}
+.pg12-changes-disclosure>summary{font-size:14px;font-weight:750;color:var(--system);cursor:pointer}
+.pg12-changes-disclosure[open]>summary{padding-bottom:10px;margin-bottom:10px;
+  border-bottom:1px solid var(--system-line)}
+.pg12-changes-disclosure .table-wrap{margin-top:12px}
+.pg12-secondary header h2{margin:4px 0 0}
+.pg12-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pg12-metric{display:flex;flex-direction:column;gap:7px;background:var(--canvas);
+  border:1px solid var(--system-line);border-radius:var(--radius-sm);padding:12px}
+.pg12-metric b{color:var(--system);font-size:11px}
+.pg12-metric strong{font-size:13px;font-weight:700}
+.pg12-metric small{font-size:10px;color:var(--muted)}
+@media(max-width:950px){
+  .pg12-diff-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pg12-evidence-grid,.pg12-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:580px){
+  .pg12-diff-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pg12-evidence-grid,.pg12-before-after,.pg12-metrics{grid-template-columns:1fr}
+  .pg12-view-selector .btn{min-width:0;flex:1}
+  .pg12-selected-detail{padding:13px}
+  .pg12-workspace>.pg12-primary,.pg12-workspace>.pg12-secondary{padding:14px}
+}
+/* [AUNEA-FE-PG12-GRAPH-STYLE-236] END */
+
+/* [AUNEA-FE-PG11-COHERENCE-STYLE-240] START — coherent, source-linked review before PG12.
+   SOURCE: Simulator CANONICAL PG11; existing AUNEA System visual tokens. */
+.tobe-completion .tobe-coherence{flex:1 1 100%;width:100%;min-width:0;
+  display:grid;gap:12px;border-top:1px solid var(--system-line);padding-top:16px}
+.tobe-coherence .tobe-muted{margin:0}
+.tobe-coherence-list{padding:0;list-style:none;margin:0;display:grid;gap:8px}
+.tobe-coherence-list li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  border:1px solid var(--line);border-radius:var(--radius-sm);
+  background:#fff;padding:10px 12px;min-width:0}
+.tobe-coherence-list li>span:nth-child(2){flex:1 1 250px;min-width:0;
+  font-size:12px;line-height:1.65;overflow-wrap:anywhere}
+.tobe-coherence-severity{font-size:10px;font-weight:750;border-radius:var(--radius-pill);
+  background:var(--system-soft);border:1px solid var(--system-line);color:var(--system);padding:4px 8px}
+.tobe-coherence-list li:has(.tobe-coherence-severity:first-child) .btn{white-space:normal}
+/* [AUNEA-FE-PG11-COHERENCE-STYLE-240] END */
+
+/* [AUNEA-FE-PG11-MAP-PRIMARY-STYLE-242] START — source-based TO-BE map first,
+   AI global review on demand; no changes to validated PG04 or AUNEA dropdown. */
+.tobe-ai-stage{display:block;padding:16px 20px}
+.tobe-ai-stage>summary{display:flex;align-items:flex-start;justify-content:space-between;
+  flex-wrap:wrap;gap:8px 22px;cursor:pointer;list-style:revert}
+.tobe-ai-stage>summary .tobe-muted{max-width:620px}
+.tobe-ai-stage[open]>summary{padding-bottom:16px;border-bottom:1px solid var(--system-line)}
+.tobe-ai-stage #tobeAiMount>.pg11-ai-panel.card{margin:16px 0 0;padding:0;
+  border:0;box-shadow:none;max-width:100%;min-width:0}
+.tobe-ai-stage #tobeAiMount{width:100%;min-width:0;max-width:100%}
+@media(max-width:600px){
+  .tobe-ai-stage{padding:14px}
+  .tobe-ai-stage>summary{display:block}
+  .tobe-ai-stage>summary .tobe-muted{display:block;margin-top:7px}
+}
+/* [AUNEA-FE-PG11-MAP-PRIMARY-STYLE-242] END */
+
+/* [AUNEA-FE-UI-SYSTEM-PG11-HUMAN-902] END */

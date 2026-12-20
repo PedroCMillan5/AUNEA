@@ -26,6 +26,10 @@ const files=walk(root);
 const active=files.filter(x=>!x.archived),historical=files.filter(x=>x.archived);
 const byPath=new Map(files.map(x=>[x.path,x]));
 const read=p=>fs.readFileSync(file(p),'utf8');
+// styles.css y ui-system.css se partieron: cada familia se lee entera, en el orden de index.html.
+const cssHojas=[...read('3_SYSTEM/frontend/index.html').matchAll(/<link rel="stylesheet" href="([^"]+\.css)">/g)].map(m=>m[1]);
+const cssFamilia=p=>{const raiz=p.replace(/^.*\//,'').replace(/\.css$/,'');
+  return cssHojas.filter(h=>h===raiz+'.css'||h.startsWith(raiz+'-')).map(h=>read('3_SYSTEM/frontend/'+h)).join('\n');};
 const lineCount=s=>s.split(/\r?\n/).length;
 const checksum=s=>crypto.createHash('sha256').update(s).digest('hex');
 const manifest=JSON.parse(read('3_SYSTEM/frontend/module-manifest.json')).modules;
@@ -73,7 +77,7 @@ function cssRules(css){
 }
 const css={};
 for(const p of ['3_SYSTEM/frontend/styles.css','3_SYSTEM/frontend/ui-system.css']){
-  const s=read(p),rules=cssRules(s),counts=new Map();
+  const s=cssFamilia(p),rules=cssRules(s),counts=new Map();
   rules.forEach(r=>{const key=r.context+' | '+r.selector;counts.set(key,(counts.get(key)||0)+1);});
   const repeats=[...counts].filter(([,n])=>n>1).map(([selectorContext,count])=>({selectorContext,count})).sort((a,b)=>b.count-a.count);
   css[p]={lines:lineCount(s),bytes:Buffer.byteLength(s),rules:rules.length,
@@ -118,7 +122,7 @@ for(const [p,source] of activeRuntimeSources){
 }
 const cssClassCandidates=new Map();
 for(const p of ['3_SYSTEM/frontend/styles.css','3_SYSTEM/frontend/ui-system.css']){
-  for(const rule of cssRules(read(p))){
+  for(const rule of cssRules(cssFamilia(p))){
     for(const found of rule.selector.matchAll(/\.([A-Za-z_][A-Za-z0-9_-]*)/g)){
       const className=found[1];
       const current=cssClassCandidates.get(className)||{styles:new Set(),occurrences:0};

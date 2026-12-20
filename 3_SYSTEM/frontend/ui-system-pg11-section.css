@@ -1,0 +1,92 @@
+/* [AUNEA-FE-UI-SYSTEM-PG11-SECTION-912] START — Estilos de pantalla, tramo 21 de 21 (líneas 5102-5191 del ui-system.css original). */
+/* [AUNEA-FE-PG11-SECTION-COMPOSITION-453] START — PG11 section 03
+   consumes the SAME shared outer surface as 01/02. Page owns layout,
+   not the presentation of the global disclosure or card component. */
+.tobe-workspace .tobe-review-workbench{min-width:0}
+.tobe-workspace .tobe-review-workbench>.tobe-review-section-head{
+  display:grid;gap:4px;margin:0;padding:0;min-width:0;
+}
+.tobe-workspace .tobe-review-workbench>.tobe-guided-nav{
+  position:static;top:auto;z-index:auto;
+  padding:12px 0;margin:0;
+  border:0;border-top:1px solid var(--system-line);
+  border-bottom:1px solid var(--system-line);
+  border-radius:0;background:transparent;box-shadow:none;
+}
+.tobe-workspace .tobe-review-workbench>.tobe-inspector,
+.tobe-workspace .tobe-review-workbench>.tobe-map-area{
+  gap:12px;min-width:0;
+  padding:0;margin:0;border:0;border-radius:0;
+  background:transparent;box-shadow:none;
+}
+.tobe-workspace .tobe-review-workbench>.tobe-inspector{display:grid}
+.tobe-workspace .tobe-context-details>.tobe-context-facts{
+  margin:0;padding:12px 14px;
+}
+.tobe-workspace .tobe-context-details>p{
+  padding:0 14px 12px;margin:0;
+}
+@media(max-width:720px){
+  .tobe-workspace .tobe-review-workbench>.tobe-guided-nav{padding:10px 0}
+}
+/* [AUNEA-FE-PG11-SECTION-COMPOSITION-453] END */
+
+/* [AUNEA-FE-PG11-CONFIRM-FEEDBACK-462] START — status adjacent to the action */
+.tobe-alternative-dialog .tobe-preview-action-feedback{
+  margin:8px 0 0;padding:11px 14px;
+  border:1px solid var(--system-line);border-radius:var(--radius-sm);
+  color:var(--system);font:600 var(--font-small)/1.55 Inter,"Segoe UI",Arial,sans-serif;
+}
+.tobe-alternative-dialog .tobe-preview-action-feedback[data-state="blocked"]{
+  background:var(--canvas,#f8faf9);border-left:3px solid var(--gold);
+}
+.tobe-alternative-dialog [data-tobe-confirm-alternative][data-tobe-confirm-ready="0"]{
+  background:var(--system);opacity:1;cursor:pointer;
+}
+.tobe-alternative-dialog .tobe-preview-action-feedback:focus-visible{
+  outline:2px solid var(--system);outline-offset:2px;
+}
+/* [AUNEA-FE-PG11-CONFIRM-FEEDBACK-462] END */
+
+/* [AUNEA-FE-UI-ACCESSIBILITY-L4-486] START — opt-in visible focus and reduced motion.
+   SOURCE: UI/UX Master Contract L4; WCAG 2.2 2.4.7/2.4.11; TOKENS_AUNEA v1.0.
+   Scope: PG11/PG12 and explicitly role=dialog project dialogs ONLY.
+   The 9 FROZEN pages, system tokens, brand colours and generic selectors are untouched.
+   CHANGE_RISK: LOW — visual focus only, no business ownership or data changes. */
+.tobe-workspace [data-tobe-mode-switch]:focus-visible,
+.tobe-workspace [data-tobe-ai-keep-field]:focus-visible,
+.pg12-workspace .pg12-view-selector .btn:focus-visible,
+.pg12-workspace .pg12-changes-disclosure>summary:focus-visible,
+#modalRoot .modal[role="dialog"] :is(button,input,select,textarea):focus-visible{
+  outline:3px solid var(--system);
+  outline-offset:2px;
+}
+@media(prefers-reduced-motion:reduce){
+  .tobe-workspace :is(button,summary,[data-aunea-ui-region]),
+  .pg12-workspace :is(button,summary,[data-aunea-ui-region]),
+  #modalRoot .modal[role="dialog"] :is(button,input,select,textarea){
+    animation-duration:0.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:0.01ms!important;
+  }
+}
+/* [AUNEA-FE-UI-ACCESSIBILITY-L4-486] END */
+
+/* [AUNEA-FE-SCENARIO-TABLE-629] START — PG14 comparison on the shared data table.
+   SOURCE: Simulator §39, DS-010. INPUT: selected order. OUTPUT: stable labels across scroll.
+   SIDE_EFFECTS: PG14 only. CHANGE_RISK: LOW. */
+#scenarioDecision .table-wrap{max-height:70vh}
+#scenarioMatrix{border-collapse:separate;border-spacing:0;min-width:100%}
+#scenarioMatrix :is(th,td){min-width:205px;max-width:320px;vertical-align:top;white-space:normal;overflow-wrap:anywhere}
+#scenarioMatrix :is(th,td):first-child{position:sticky;left:0;min-width:155px;background:var(--paper);font-weight:600;z-index:1}
+#scenarioMatrix :is(th,td):nth-child(2){background:var(--system-soft);color:var(--system)}
+#scenarioMatrix thead th{position:sticky;top:0;background:var(--paper);z-index:2}
+#scenarioMatrix thead th:first-child{z-index:3}
+#scenarioMatrix thead th:nth-child(2){background:var(--system);color:white}
+#scenarioMatrix :is(button,.conditional-tag){margin:2px 6px 2px 0;white-space:normal}
+#scenarioMatrix details summary{cursor:pointer;color:var(--system);font-weight:600}
+#scenarioMatrix details p{margin:6px 0}
+#scenarioDecision .field-help{margin-block:8px}
+@media(max-width:600px){#scenarioMatrix :is(th,td):first-child{min-width:108px}#scenarioMatrix :is(th,td){min-width:164px}}
+/* [AUNEA-FE-SCENARIO-TABLE-629] END */
+/* [AUNEA-FE-UI-SYSTEM-PG11-SECTION-912] END */

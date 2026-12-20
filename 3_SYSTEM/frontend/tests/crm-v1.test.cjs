@@ -242,7 +242,7 @@ test('AUNEA dropdowns close when focus moves outside or to another selector',()=
 });
 
 test('Contactos company picker is one anchored AUNEA control, not duplicated text plus selector',()=>{
-  const page=read('pages/crm-contacts.js'),css=read('ui-system.css');
+  const page=read('pages/crm-contacts.js'),css=require('./contract-source.cjs')('ui-system.css');
   assert.match(page,/contact-company-control/);
   assert.match(page,/class="aunea-select entity-picker-select"/);
   assert.doesNotMatch(page,/ep-grow"><small>Empresa<\/small><b>\$\{esc\(label\)\}<\/b><\/div>\s*<details class="aunea-select entity-picker-select"/);
@@ -289,7 +289,7 @@ test('Oportunidades has nested Company then Contact filters',()=>{
 });
 
 test('Contact modal has one Active option and Contact rows use row click without checkbox',()=>{
-  const domain=read('domain/contact.js'),page=read('pages/crm-contacts.js'),css=read('ui-system.css');
+  const domain=read('domain/contact.js'),page=read('pages/crm-contacts.js'),css=require('./contract-source.cjs')('ui-system.css');
   assert.match(domain,/contactSelectControl\('cContactStatus','Estado',CONTACT_STATUS,ct\.status\|\|'Activo','Selecciona estado'\)/);
   assert.doesNotMatch(page,/aria-label="Seleccionar \$\{attr\(contactFullName\(c\)\)\}"/);
   assert.doesNotMatch(page,/<th><\/th><th>Nombre<\/th>/);
@@ -298,7 +298,7 @@ test('Contact modal has one Active option and Contact rows use row click without
 });
 
 test('Interaction outcome badge sizes to text and never wraps',()=>{
-  const page=read('pages/crm-interactions.js'),css=read('ui-system.css');
+  const page=read('pages/crm-interactions.js'),css=require('./contract-source.cjs')('ui-system.css');
   assert.match(page,/class="interaction-outcome-cell"/);
   assert.match(page,/badge interaction-outcome/);
   assert.match(css,/\.interaction-outcome-cell\{width:1%;white-space:nowrap\}/);

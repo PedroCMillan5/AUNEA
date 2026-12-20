@@ -1,0 +1,231 @@
+/* [AUNEA-FE-UI-SYSTEM-PG11-REVIEW-907] START — Estilos de pantalla, tramo 16 de 21 (líneas 3993-4221 del ui-system.css original). */
+/* [AUNEA-FE-PG11-REVIEW-DENSITY-308] START — page-level UX hierarchy, using shared tokens. */
+.tobe-workspace[data-tobe-mode="guided"] .tobe-inspector{
+  gap:12px;
+}
+.tobe-workspace[data-tobe-mode="guided"] .tobe-ai-field-summary{
+  display:flex;align-items:center;flex-wrap:wrap;gap:7px 12px;
+  padding:9px 12px;margin:10px 0;
+  color:var(--ink);background:var(--system-soft);
+  font-size:var(--font-small);line-height:1.4;
+}
+.tobe-workspace[data-tobe-mode="guided"] .tobe-ai-field-summary>b{
+  flex:1 1 195px;color:var(--system);
+}
+.tobe-ai-field-count{
+  display:inline-flex;align-items:center;gap:5px;
+  background:#fff;border:1px solid var(--system-line);
+  border-radius:var(--radius-pill);padding:4px 9px;
+}
+.tobe-ai-field-count strong{font-size:14px;color:var(--system)}
+.tobe-ai-field-summary>details{flex-basis:100%;margin:0;font-size:var(--font-small)}
+.tobe-ai-field-summary>details>summary{cursor:pointer;font-weight:600}
+.tobe-ai-field-summary>details p{margin:6px 0 0;line-height:1.5}
+details.tobe-ai-operational-context{
+  display:block;padding:9px 12px;margin:8px 0;
+  background:#fff;border:1px solid var(--system-line);
+}
+details.tobe-ai-operational-context>summary{
+  cursor:pointer;font-weight:650;color:var(--system);
+  font-size:var(--font-small);
+}
+details.tobe-ai-operational-context:not([open])>.tobe-ai-operational-body{
+  display:none;
+}
+.tobe-ai-operational-body{display:grid;gap:8px;margin-top:9px}
+.tobe-ai-operational-body p{margin:0;font-size:var(--font-small);line-height:1.5}
+.tobe-workspace[data-tobe-mode="guided"] .tobe-ai-field-row:has(.tobe-ai-no-candidate){
+  padding-top:8px;padding-bottom:8px;min-height:0;
+}
+.tobe-workspace[data-tobe-mode="guided"] .tobe-ai-field-row .tobe-ai-no-candidate{
+  border:0;background:transparent;padding:3px 0;
+  align-content:center;box-shadow:none;
+}
+.tobe-workspace[data-tobe-mode="guided"] .tobe-ai-no-candidate .field-help{
+  color:var(--muted);font-size:var(--font-small);line-height:1.4;
+}
+.tobe-workspace[data-tobe-mode="guided"] .tobe-ai-row-actions{
+  align-items:center;align-self:center;
+}
+.tobe-workspace[data-tobe-mode="guided"] .tobe-ai-row-actions .btn{
+  min-height:35px;line-height:1.35;
+}
+.tobe-inspector #tobeStepOrigin .tobe-subdetails>summary,
+.tobe-inspector #tobeStepAdvice .tobe-subdetails>summary{
+  font-size:var(--font-h4);line-height:1.4;
+}
+@media(max-width:800px){
+  .tobe-workspace[data-tobe-mode="guided"] .tobe-ai-field-summary{
+    padding:9px 10px;gap:7px;
+  }
+  .tobe-workspace[data-tobe-mode="guided"] .tobe-ai-row-actions{
+    justify-content:flex-start;width:100%;max-width:none;
+  }
+}
+/* [AUNEA-FE-PG11-REVIEW-DENSITY-308] END */
+
+/* [AUNEA-FE-PG11-EXECUTION-GROUP-309] START — progressive disclosure in 03.3.
+   Editable field owners are unchanged; only secondary information is folded. */
+.tobe-workspace[data-tobe-mode="guided"] .tobe-execution-fields{
+  border:1px solid var(--system-line);
+  border-radius:var(--radius-sm);
+  margin:6px 0 10px;background:#fff;min-width:0;
+}
+.tobe-execution-fields>summary .tobe-muted{font-weight:400;font-size:var(--font-small)}
+.tobe-workspace[data-tobe-mode="guided"] .tobe-execution-fields>.form-grid{
+  display:grid;grid-template-columns:minmax(0,1fr);
+  gap:0;align-items:start;min-width:0;
+}
+.tobe-execution-fields>.form-grid>.tobe-ai-field-row,
+.tobe-execution-fields>.form-grid>.tobe-data-pair{
+  min-width:0;grid-column:1/-1;
+}
+.tobe-execution-fields>.form-grid>.tobe-data-pair{display:block}
+.tobe-execution-fields>.form-grid>.tobe-ai-field-row:last-child,
+.tobe-execution-fields>.form-grid>.tobe-data-pair:last-child>.tobe-ai-field-row{
+  border-bottom:0;
+}
+/* [AUNEA-FE-PG11-EXECUTION-GROUP-309] END */
+
+/* [AUNEA-FE-PG11-DESIGN-LAYOUT-311] START
+   CANONICAL PG11, DEC-050/055/056. Source: versioned TO-BE DRAFT, confirmed
+   AS-IS and read-only IA advice. Presentation-only, low change risk.
+   Reuses AUNEA System tokens and original single-owner field controls. */
+.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign.tobe-design-workspace{
+  
+  padding:16px 18px;
+  border:1px solid var(--system-line);
+  border-radius:var(--radius-md);
+  background:#fff;
+}
+.tobe-design-status{
+  flex-shrink:0;font-size:var(--font-small);font-weight:650;color:var(--system);
+  border:1px solid var(--system-line);padding:5px 10px;border-radius:var(--radius-pill);
+}
+.tobe-workspace[data-tobe-mode="guided"] .tobe-design-evidence{
+  border:1px solid var(--system-line);border-radius:var(--radius-sm);
+  margin:0;background:var(--system-soft);
+}
+.tobe-design-evidence>summary{
+  padding:11px 14px;cursor:pointer;font-size:var(--font-small);
+  font-weight:700;color:var(--system);line-height:1.4;
+}
+.tobe-design-evidence[open]>summary{border-bottom:1px solid var(--system-line)}
+.tobe-design-warning-count{
+  display:inline-block;margin-left:10px;font-weight:650;font-size:var(--font-caption);
+}
+.tobe-design-evidence-content{display:grid;gap:8px;padding:10px 13px}
+.tobe-design-evidence-content .tobe-ai-field-summary{margin:0}
+.tobe-design-evidence-content .tobe-ai-operational-context{margin:0!important}
+.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-design-group{
+  display:block;min-width:0;margin:0;padding:0;overflow:visible;
+  background:#fff;border:1px solid var(--system-line);
+  border-radius:var(--radius-sm);
+}
+.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .form-grid.tobe-design-fields{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:0;
+  min-width:0;padding:0;margin:0;align-items:stretch;
+}
+.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-design-fields .tobe-ai-field-row{
+  display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);
+  align-items:start;column-gap:20px;row-gap:6px;
+  min-height:0;padding:14px 16px;margin:0;
+  border-bottom:1px solid var(--system-line);
+}
+.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-design-fields .tobe-ai-field-row:last-child{
+  border-bottom:0;
+}
+.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-design-fields .tobe-ai-field-row.is-without-proposal{
+  grid-template-columns:minmax(0,1fr);
+}
+.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-design-fields .tobe-ai-field-control{
+  min-width:0;max-width:100%;
+}
+.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-design-fields .tobe-ai-field-control>.field{
+  display:grid;grid-template-columns:minmax(0,1fr);
+  gap:7px;align-items:start;min-width:0;
+}
+.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-design-fields .tobe-ai-field-control>.field>*{
+  grid-column:1;
+}
+.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-design-fields .tobe-ai-field-control>.field>label:first-child{
+  font-size:var(--font-small);font-weight:700;color:var(--system);
+  line-height:1.5;margin:0;
+}
+.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-design-fields :is(textarea,input){
+  width:100%;max-width:100%;box-sizing:border-box;
+  font-size:var(--font-small);line-height:1.55;
+}
+.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-design-fields textarea{
+  field-sizing:content;min-height:94px;max-height:none;
+  padding:11px 12px;resize:vertical;overflow:auto;
+}
+.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-design-fields :is(input,textarea):focus-visible{
+  outline:2px solid var(--system);outline-offset:1px;
+}
+.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-ai-field-review{
+  display:flex;flex-direction:column;gap:8px;min-width:0;
+  padding:11px 13px;background:var(--system-soft);
+  border:1px solid var(--system-line);border-radius:var(--radius-sm);
+}
+.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-ai-field-review .tobe-ai-inline{
+  padding:0;border:0;background:transparent;box-shadow:none;display:grid;gap:6px;
+}
+.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-ai-field-review .tobe-ai-inline>p{
+  margin:0;overflow-wrap:anywhere;
+  font-size:var(--font-small);line-height:1.5;
+}
+.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-ai-field-review .tobe-ai-inline>p:first-child{
+  font-weight:600;color:var(--system);
+}
+.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-ai-field-review .tobe-ai-row-actions{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;gap:8px;margin-top:2px;padding-top:9px;
+  border-top:1px solid var(--system-line);
+  grid-column:auto;width:100%;max-width:none;min-width:0;
+}
+.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-ai-field-review .tobe-ai-row-actions .btn{
+  min-height:34px;
+}
+.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-ai-source-value{
+  margin:0 0 4px;color:var(--muted);font-size:var(--font-caption);line-height:1.45;
+}
+.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-ai-source-value b{color:var(--system)}
+.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-design-new-activity>.form-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:14px 16px;
+}
+.tobe-design-group>summary small{
+  display:block;color:var(--muted);font-weight:400;
+  font-size:var(--font-small);line-height:1.45;
+}
+.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-design-time>.form-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;padding:14px 16px;
+}
+.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-design-time>.form-grid .field{min-width:0}
+.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-guided-field-actions{
+  display:flex;gap:9px;align-items:center;justify-content:flex-end;flex-wrap:wrap;
+  padding-top:13px;border-top:1px solid var(--system-line);
+}
+@media(max-width:920px){
+  .tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-design-fields .tobe-ai-field-row{
+    grid-template-columns:minmax(0,1fr);padding:12px 13px;gap:10px;
+  }
+  .tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign :is(.tobe-design-time,.tobe-design-new-activity)>.form-grid{
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+@media(max-width:650px){
+  .tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign.tobe-design-workspace{
+    padding:12px;gap:11px;
+  }
+  .tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-guided-field-actions{
+    justify-content:stretch;
+  }
+  .tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-guided-field-actions .btn{
+    flex:1 1 140px;
+  }
+}
+/* [AUNEA-FE-PG11-DESIGN-LAYOUT-311] END */
+
+/* [AUNEA-FE-UI-SYSTEM-PG11-REVIEW-907] END */

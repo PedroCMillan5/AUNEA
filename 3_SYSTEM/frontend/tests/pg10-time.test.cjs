@@ -55,7 +55,7 @@ test('PG10 temporal UI is linked to source cards and annualization stays server-
   assert.doesNotMatch(source,/annual_cases\s*\*|annual_active_hours\s*=|annual_wait_exposure_hours\s*=/);
   assert.match(results,/diagnosisProcessStepTimelineHtml\(p,record\)/);
   assert.match(results,/\.pg10-time-source\[href/);
-  const css=fs.readFileSync(path.join(root,'ui-system.css'),'utf8');
+  const css=require('./contract-source.cjs')('ui-system.css');
   assert.match(css,/\.pg10-time-route\{/);
   assert.match(css,/\.pg10-time-step:not\(:last-child\):after/);
   assert.match(css,/@media\(max-width:650px\)/);

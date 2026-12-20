@@ -10,7 +10,10 @@ const read=p=>fs.readFileSync(path.join(front,p),'utf8');
 const manifest=JSON.parse(read('module-manifest.json')).modules;
 const frozen=JSON.parse(read('FROZEN_PAGES.json')).frozen_pages.map(x=>({page:x.page_id,screen:x.screen_id,gate:x.gate}));
 const catalogs=require('./aunea-ui-component-map.cjs');
-const rootCss=read('styles.css'),layoutCss=read('ui-system.css');
+// styles.css y ui-system.css se partieron: cada familia se lee entera, en el orden de index.html.
+const hojas=[...read('index.html').matchAll(/<link rel="stylesheet" href="([^"]+\.css)">/g)].map(m=>m[1]);
+const familia=raiz=>hojas.filter(h=>h===raiz+'.css'||h.startsWith(raiz+'-')).map(read).join('\n');
+const rootCss=familia('styles'),layoutCss=familia('ui-system');
 const styles=new Map(),cssRuleGroups=new Map();
 function rules(source,owner){
   let start=0,str='',comment=false,stack=[];

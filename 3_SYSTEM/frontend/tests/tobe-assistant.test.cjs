@@ -148,7 +148,7 @@ test('Plegar el asistente no repinta la página ni mueve el foco',async t=>{
 });
 
 test('El asistente se queda a la vista y nada lo oculta en el modo por defecto',()=>{
-  const css=fs.readFileSync(path.join(__dirname,'..','ui-system.css'),'utf8');
+  const css=require('./contract-source.cjs')('ui-system.css');
   // Sticky resuelto contra .tobe-workspace: si alguien lo devolviera dentro de .tobe-task-guide,
   // volvería a perderse al primer scroll, que es el fallo que este bloque arregla.
   assert.match(css,/\.tobe-assistant\{[^}]*position:sticky/,
