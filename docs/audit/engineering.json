@@ -1950,6 +1950,27 @@
       ],
       "purpose": "Cubrir las roturas de captura y mapa que sobrevivieron a la primera tanda",
       "operations": []
+    },
+    "CMP-940232": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/cobertura-etapas.test.cjs"
+      ],
+      "purpose": "Cubrir por comportamiento qué pasa si las etapas de captura, PG09, riesgos, análisis AS-IS u opciones de solución dejan de comportarse como hoy",
+      "operations": []
+    },
+    "CMP-940233": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/cobertura-tobe.test.cjs"
+      ],
+      "purpose": "Cubrir por comportamiento qué pasa si el modelo, el flujo o el banco de trabajo del TO-BE dejan de comportarse como hoy",
+      "operations": []
+    },
+    "CMP-940234": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/cobertura-ia.test.cjs"
+      ],
+      "purpose": "Cubrir por comportamiento qué pasa si la revisión de resultados, el piloto IA, su auditoría o los eventos de PG11 dejan de comportarse como hoy",
+      "operations": []
     }
   },
   "legacy": {
