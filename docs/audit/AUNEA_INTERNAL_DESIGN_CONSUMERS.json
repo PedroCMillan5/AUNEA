@@ -1,13 +1,13 @@
 {
   "status": "STATIC_DESIGN_INVENTORY",
-  "scope": "119 runtime JS files, 2 CSS, 9 FROZEN pages; read-only and heuristic",
+  "scope": "132 runtime JS files, 2 CSS, 9 FROZEN pages; read-only and heuristic",
   "restrictions": [
     "No modify FROZEN",
     "No infer dead CSS from static absence",
     "No move backend calculations or data owners"
   ],
   "metrics": {
-    "modules": 119,
+    "modules": 132,
     "cssClasses": 1147,
     "classesCrossFile": 107,
     "repeatedSelectorContextGroups": 138,
@@ -82,6 +82,9 @@
     ],
     "Sesión / PG01–PG09": [
       "pages/diagnostic-stages.js",
+      "pages/diagnostic-stages-pg01.js",
+      "pages/diagnostic-stages-stage.js",
+      "pages/diagnostic-stages-pg09.js",
       "domain/process.js",
       "domain/process-controls.js",
       "domain/process-step-modal.js",
@@ -111,10 +114,14 @@
       "ui/renderer-controls.js",
       "ui/renderer-bind.js",
       "ui/renderer-primitives.js",
-      "pages/session-display.js"
+      "pages/session-display.js",
+      "pages/session-display-results.js"
     ],
     "Resultados / PG10": [
       "pages/results.js",
+      "pages/results-baseline.js",
+      "pages/results-workspace.js",
+      "pages/results-trace.js",
       "pages/results-analysis.js",
       "pages/results-official.js",
       "domain/analysis-workbench.js",
@@ -145,8 +152,12 @@
       "pages/tobe-assistant.js",
       "pages/tobe.js",
       "pages/tobe-review.js",
+      "pages/tobe-review-inline.js",
       "pages/tobe-flow.js",
+      "pages/tobe-flow-inspector.js",
+      "pages/tobe-flow-optimization.js",
       "pages/tobe-global.js",
+      "pages/tobe-global-overview.js",
       "pages/internal-work-events.js",
       "domain/tobe-model.js",
       "domain/tobe-transactions.js",
@@ -165,6 +176,8 @@
     ],
     "Comparación / posterior": [
       "pages/comparison.js",
+      "pages/comparison-view.js",
+      "pages/comparison-impact.js",
       "pages/projects.js",
       "domain/project.js",
       "domain/completion.js",
@@ -246,8 +259,8 @@
           "consumers": [
             "pages/tobe-context.js",
             "pages/tobe.js",
-            "pages/comparison.js",
-            "pages/tobe-global.js"
+            "pages/comparison-view.js",
+            "pages/tobe-global-overview.js"
           ]
         },
         {
@@ -278,6 +291,8 @@
           "consumers": [
             "core/state-answers.js",
             "pages/diagnostic-stages.js",
+            "pages/diagnostic-stages-pg01.js",
+            "pages/diagnostic-stages-stage.js",
             "ui/renderer.js",
             "ui/renderer-duplicates.js",
             "ui/renderer-controls.js",
@@ -292,7 +307,8 @@
             "domain/analysis-workbench-values.js",
             "domain/analysis-workbench-points.js",
             "domain/analysis-workbench-coverage.js",
-            "pages/results.js",
+            "pages/results-baseline.js",
+            "pages/results-workspace.js",
             "pages/results-analysis.js",
             "pages/price-same-base.js",
             "pages/results-official.js",
@@ -304,9 +320,10 @@
             "pages/tobe-decision-source.js",
             "pages/tobe-inspector.js",
             "pages/tobe.js",
-            "pages/tobe-review.js",
-            "pages/tobe-flow.js",
-            "pages/comparison.js",
+            "pages/tobe-review-inline.js",
+            "pages/tobe-flow-inspector.js",
+            "pages/tobe-flow-optimization.js",
+            "pages/comparison-impact.js",
             "pages/session-display.js",
             "domain/process-controls.js",
             "domain/process-step-modal.js",
@@ -329,7 +346,7 @@
           "consumers": [
             "pages/tobe-context.js",
             "pages/tobe.js",
-            "pages/comparison.js"
+            "pages/comparison-view.js"
           ]
         },
         {
@@ -347,10 +364,12 @@
             "pages/tobe-navigation.js",
             "pages/tobe.js",
             "pages/tobe-review.js",
-            "pages/tobe-flow.js",
-            "pages/comparison.js",
+            "pages/tobe-review-inline.js",
+            "pages/tobe-flow-inspector.js",
+            "pages/comparison-view.js",
             "pages/internal-work-events.js",
-            "pages/tobe-global.js"
+            "pages/tobe-global.js",
+            "pages/tobe-global-overview.js"
           ]
         },
         {
@@ -360,7 +379,8 @@
             "ui-system.css"
           ],
           "consumers": [
-            "pages/diagnostic-stages.js",
+            "pages/diagnostic-stages-pg01.js",
+            "pages/diagnostic-stages-stage.js",
             "ui/renderer-duplicates.js",
             "ui/renderer-controls.js",
             "ui/renderer-primitives.js",
@@ -371,6 +391,9 @@
             "domain/analysis-workbench-points.js",
             "domain/analysis-workbench-coverage.js",
             "pages/results.js",
+            "pages/results-baseline.js",
+            "pages/results-workspace.js",
+            "pages/results-trace.js",
             "pages/results-analysis.js",
             "pages/price-same-base.js",
             "pages/results-official.js",
@@ -381,9 +404,10 @@
             "pages/tobe-inspector.js",
             "pages/tobe.js",
             "pages/tobe-review.js",
-            "pages/tobe-flow.js",
-            "pages/comparison.js",
-            "pages/session-display.js",
+            "pages/tobe-flow-inspector.js",
+            "pages/tobe-flow-optimization.js",
+            "pages/comparison-impact.js",
+            "pages/session-display-results.js",
             "domain/process.js",
             "domain/process-friction-modal.js",
             "domain/process-asis-layers.js",
@@ -420,12 +444,13 @@
             "core/state-nav.js",
             "core/state-ui.js",
             "services/schema.js",
-            "pages/diagnostic-stages.js",
+            "pages/diagnostic-stages-stage.js",
             "ui/renderer-controls.js",
             "ui/renderer-primitives.js",
-            "pages/results.js",
+            "pages/results-trace.js",
             "pages/results-official.js",
             "pages/session-display.js",
+            "pages/session-display-results.js",
             "domain/process-asis-review.js",
             "ui/shell.js",
             "uat/visible.js",
@@ -445,11 +470,12 @@
             "domain/risk.js",
             "domain/economics-overlap.js",
             "domain/economics-capture.js",
-            "pages/results.js",
+            "pages/results-trace.js",
             "pages/results-analysis.js",
             "pages/results-official.js",
             "pages/crm-companies.js",
             "pages/session-display.js",
+            "pages/session-display-results.js",
             "domain/process-friction-modal.js"
           ]
         },
@@ -461,7 +487,7 @@
           "consumers": [
             "pages/tobe-context.js",
             "pages/tobe.js",
-            "pages/tobe-global.js"
+            "pages/tobe-global-overview.js"
           ]
         }
       ],
@@ -514,7 +540,8 @@
             "ui-system.css"
           ],
           "consumers": [
-            "pages/diagnostic-stages.js",
+            "pages/diagnostic-stages-pg01.js",
+            "pages/diagnostic-stages-stage.js",
             "ui/renderer-duplicates.js",
             "ui/renderer-controls.js",
             "ui/renderer-primitives.js",
@@ -525,6 +552,9 @@
             "domain/analysis-workbench-points.js",
             "domain/analysis-workbench-coverage.js",
             "pages/results.js",
+            "pages/results-baseline.js",
+            "pages/results-workspace.js",
+            "pages/results-trace.js",
             "pages/results-analysis.js",
             "pages/price-same-base.js",
             "pages/results-official.js",
@@ -535,9 +565,10 @@
             "pages/tobe-inspector.js",
             "pages/tobe.js",
             "pages/tobe-review.js",
-            "pages/tobe-flow.js",
-            "pages/comparison.js",
-            "pages/session-display.js",
+            "pages/tobe-flow-inspector.js",
+            "pages/tobe-flow-optimization.js",
+            "pages/comparison-impact.js",
+            "pages/session-display-results.js",
             "domain/process.js",
             "domain/process-friction-modal.js",
             "domain/process-asis-layers.js",
@@ -570,13 +601,14 @@
             "ui-system.css"
           ],
           "consumers": [
-            "pages/diagnostic-stages.js",
+            "pages/diagnostic-stages-pg01.js",
             "ui/renderer-controls.js",
             "domain/risk.js",
             "domain/economics-capture.js",
             "domain/analysis-workbench-points.js",
             "domain/analysis-workbench-coverage.js",
-            "pages/results.js",
+            "pages/results-baseline.js",
+            "pages/results-trace.js",
             "pages/results-official.js",
             "domain/tobe-transactions-workbench.js",
             "pages/tobe-controls.js",
@@ -584,8 +616,9 @@
             "pages/tobe-decisions.js",
             "pages/tobe-inspector.js",
             "pages/tobe-review.js",
-            "pages/tobe-flow.js",
-            "pages/comparison.js",
+            "pages/tobe-flow-inspector.js",
+            "pages/tobe-flow-optimization.js",
+            "pages/comparison-impact.js",
             "domain/process.js",
             "domain/process-friction-modal.js",
             "domain/process-asis-layers.js",
@@ -615,7 +648,8 @@
             "ui-system.css"
           ],
           "consumers": [
-            "pages/diagnostic-stages.js",
+            "pages/diagnostic-stages-pg01.js",
+            "pages/diagnostic-stages-stage.js",
             "ui/renderer-duplicates.js",
             "ui/renderer-controls.js",
             "ui/renderer-primitives.js",
@@ -626,6 +660,9 @@
             "domain/analysis-workbench-points.js",
             "domain/analysis-workbench-coverage.js",
             "pages/results.js",
+            "pages/results-baseline.js",
+            "pages/results-workspace.js",
+            "pages/results-trace.js",
             "pages/results-analysis.js",
             "pages/price-same-base.js",
             "pages/results-official.js",
@@ -636,9 +673,10 @@
             "pages/tobe-inspector.js",
             "pages/tobe.js",
             "pages/tobe-review.js",
-            "pages/tobe-flow.js",
-            "pages/comparison.js",
-            "pages/session-display.js",
+            "pages/tobe-flow-inspector.js",
+            "pages/tobe-flow-optimization.js",
+            "pages/comparison-impact.js",
+            "pages/session-display-results.js",
             "domain/process.js",
             "domain/process-friction-modal.js",
             "domain/process-asis-layers.js",
@@ -675,7 +713,7 @@
             "pages/crm-contacts.js",
             "pages/crm-interactions.js",
             "pages/crm-opportunities.js",
-            "pages/session-display.js",
+            "pages/session-display-results.js",
             "ui/shell.js",
             "uat/visible.js"
           ]
@@ -692,7 +730,7 @@
             "pages/crm-contacts.js",
             "pages/crm-interactions.js",
             "pages/crm-opportunities.js",
-            "pages/session-display.js",
+            "pages/session-display-results.js",
             "ui/shell.js",
             "uat/visible.js"
           ]
@@ -760,6 +798,7 @@
           "consumers": [
             "pages/tobe-canvas.js",
             "pages/session-display.js",
+            "pages/session-display-results.js",
             "domain/process.js",
             "domain/process-graph.js"
           ]
@@ -772,6 +811,7 @@
           ],
           "consumers": [
             "pages/session-display.js",
+            "pages/session-display-results.js",
             "domain/process-friction-modal.js",
             "domain/process-graph.js"
           ]
@@ -821,6 +861,7 @@
           "consumers": [
             "pages/tobe-canvas.js",
             "pages/session-display.js",
+            "pages/session-display-results.js",
             "domain/process.js",
             "domain/process-graph.js"
           ]
@@ -865,7 +906,8 @@
           "consumers": [
             "core/state-nav.js",
             "core/state-study.js",
-            "pages/diagnostic-stages.js",
+            "pages/diagnostic-stages-stage.js",
+            "pages/diagnostic-stages-pg09.js",
             "ui/renderer.js",
             "ui/renderer-duplicates.js",
             "ui/renderer-controls.js",
@@ -879,6 +921,8 @@
             "domain/analysis-workbench-coverage.js",
             "domain/tobe-model.js",
             "pages/results.js",
+            "pages/results-workspace.js",
+            "pages/results-trace.js",
             "pages/results-official.js",
             "domain/tobe-transactions-workbench.js",
             "domain/tobe-transactions-open.js",
@@ -890,13 +934,15 @@
             "pages/tobe-inspector.js",
             "pages/tobe-navigation.js",
             "pages/tobe.js",
-            "pages/tobe-flow.js",
-            "pages/comparison.js",
+            "pages/tobe-flow-optimization.js",
+            "pages/comparison-view.js",
+            "pages/comparison-impact.js",
             "pages/crm-companies.js",
             "pages/crm-contacts.js",
             "pages/crm-interactions.js",
             "pages/crm-opportunities.js",
             "pages/session-display.js",
+            "pages/session-display-results.js",
             "domain/process.js",
             "domain/process-friction-modal.js",
             "domain/process-asis-overview.js",
@@ -912,7 +958,7 @@
             "pages/internal-work-events.js",
             "domain/internal-ai-pilot-audit.js",
             "domain/internal-ai-pilot-panels.js",
-            "pages/tobe-global.js"
+            "pages/tobe-global-overview.js"
           ]
         },
         {
@@ -924,24 +970,27 @@
           "consumers": [
             "core/state-nav.js",
             "core/state-study.js",
-            "pages/diagnostic-stages.js",
+            "pages/diagnostic-stages-stage.js",
+            "pages/diagnostic-stages-pg09.js",
             "ui/renderer-duplicates.js",
             "domain/no-reask-render.js",
             "domain/risk.js",
             "domain/economics-overlap.js",
             "domain/economics-capture.js",
             "domain/analysis-workbench-coverage.js",
-            "pages/results.js",
+            "pages/results-workspace.js",
+            "pages/results-trace.js",
             "pages/results-official.js",
             "domain/tobe-transactions-open.js",
             "pages/tobe-inspector.js",
             "pages/tobe.js",
-            "pages/comparison.js",
+            "pages/comparison-view.js",
             "pages/crm-companies.js",
             "pages/crm-contacts.js",
             "pages/crm-interactions.js",
             "pages/crm-opportunities.js",
             "pages/session-display.js",
+            "pages/session-display-results.js",
             "domain/process.js",
             "domain/process-friction-modal.js",
             "domain/process-asis-layers.js",
@@ -952,7 +1001,7 @@
             "services/study-sync.js",
             "uat/visible.js",
             "domain/internal-ai-pilot-panels.js",
-            "pages/tobe-global.js"
+            "pages/tobe-global-overview.js"
           ]
         },
         {
@@ -962,13 +1011,15 @@
             "ui-system.css"
           ],
           "consumers": [
-            "pages/diagnostic-stages.js",
+            "pages/diagnostic-stages-stage.js",
+            "pages/diagnostic-stages-pg09.js",
             "ui/renderer-duplicates.js",
             "ui/renderer-primitives.js",
             "domain/risk.js",
             "domain/economics-capture.js",
             "domain/analysis-workbench-coverage.js",
             "pages/results.js",
+            "pages/results-workspace.js",
             "pages/results-official.js",
             "domain/tobe-transactions-workbench.js",
             "domain/tobe-transactions-open.js",
@@ -979,8 +1030,9 @@
             "pages/tobe-inspector.js",
             "pages/tobe-navigation.js",
             "pages/tobe.js",
-            "pages/tobe-flow.js",
-            "pages/comparison.js",
+            "pages/tobe-flow-optimization.js",
+            "pages/comparison-view.js",
+            "pages/comparison-impact.js",
             "domain/process.js",
             "domain/process-asis-overview.js",
             "domain/process-asis-layers.js",
@@ -990,7 +1042,7 @@
             "uat/visible.js",
             "domain/internal-ai-pilot-audit.js",
             "domain/internal-ai-pilot-panels.js",
-            "pages/tobe-global.js"
+            "pages/tobe-global-overview.js"
           ]
         },
         {
@@ -999,7 +1051,7 @@
             "styles.css"
           ],
           "consumers": [
-            "pages/tobe-review.js"
+            "pages/tobe-review-inline.js"
           ]
         }
       ],
@@ -1057,7 +1109,7 @@
             "pages/crm-contacts.js",
             "pages/crm-interactions.js",
             "pages/crm-opportunities.js",
-            "pages/session-display.js"
+            "pages/session-display-results.js"
           ]
         },
         {
@@ -1067,7 +1119,7 @@
           ],
           "consumers": [
             "core/state-nav.js",
-            "pages/diagnostic-stages.js",
+            "pages/diagnostic-stages-stage.js",
             "domain/no-reask-render.js",
             "domain/risk.js",
             "domain/process-controls.js",
@@ -1082,7 +1134,8 @@
           "consumers": [
             "core/state-ui.js",
             "services/backend-client.js",
-            "pages/diagnostic-stages.js",
+            "pages/diagnostic-stages-stage.js",
+            "pages/diagnostic-stages-pg09.js",
             "ui/renderer.js",
             "ui/renderer-primitives.js",
             "domain/no-reask-render.js",
@@ -1102,6 +1155,7 @@
             "pages/tobe-assistant.js",
             "pages/tobe.js",
             "pages/tobe-review.js",
+            "pages/tobe-review-inline.js",
             "pages/crm-contacts.js",
             "pages/session-display.js",
             "services/persistence.js",
@@ -1111,7 +1165,7 @@
             "domain/internal-ai-pilot.js",
             "domain/internal-ai-pilot-panels.js",
             "domain/internal-ai-pilot-review.js",
-            "pages/tobe-global.js"
+            "pages/tobe-global-overview.js"
           ]
         }
       ],
@@ -1136,6 +1190,8 @@
           "consumers": [
             "core/state-study.js",
             "pages/diagnostic-stages.js",
+            "pages/diagnostic-stages-pg01.js",
+            "pages/diagnostic-stages-stage.js",
             "ui/renderer.js",
             "ui/renderer-primitives.js",
             "domain/no-reask.js",
@@ -1163,8 +1219,8 @@
             "pages/tobe-time-review.js",
             "pages/tobe-inspector.js",
             "pages/tobe.js",
-            "pages/tobe-review.js",
-            "pages/tobe-flow.js",
+            "pages/tobe-review-inline.js",
+            "pages/tobe-flow-inspector.js",
             "pages/comparison.js",
             "domain/process-controls.js",
             "domain/process-step-modal.js",
@@ -1187,7 +1243,8 @@
           ],
           "consumers": [
             "core/state-study.js",
-            "pages/diagnostic-stages.js",
+            "pages/diagnostic-stages-pg01.js",
+            "pages/diagnostic-stages-stage.js",
             "domain/company.js",
             "domain/contact.js",
             "domain/interaction.js",
@@ -1198,7 +1255,7 @@
             "domain/tobe-transactions-open.js",
             "pages/tobe-time-review.js",
             "pages/tobe-inspector.js",
-            "pages/tobe-flow.js",
+            "pages/tobe-flow-inspector.js",
             "domain/process-controls.js",
             "domain/process-step-modal.js",
             "domain/process-friction-modal.js",
@@ -1230,6 +1287,7 @@
           ],
           "consumers": [
             "pages/diagnostic-stages.js",
+            "pages/diagnostic-stages-pg01.js",
             "ui/renderer.js",
             "ui/renderer-controls.js",
             "domain/economics.js",
@@ -1446,26 +1504,15 @@
       "path": "pages/diagnostic-stages.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-DIAG-CONTROL-030",
-      "lines": 643,
+      "lines": 122,
       "family": [
         "Sesión / PG01–PG09"
       ],
       "view": true,
-      "inlineStyleAttributes": 2,
+      "inlineStyleAttributes": 0,
       "referencedCssClasses": [
-        "amber",
-        "aunea-ui-form-section",
-        "btn",
-        "btn-outline",
-        "btn-primary",
-        "btn-small",
-        "card",
-        "chip",
-        "completion-headline",
         "compound-control",
         "conditional-tag",
-        "confirmed",
-        "coverage-chips",
         "demand-service-comparison",
         "demand-service-observation",
         "demand-sla-exists",
@@ -1474,6 +1521,63 @@
         "demand-sla-value",
         "demand-sla-value-label",
         "demand-target-cycle",
+        "field",
+        "field-help",
+        "full",
+        "hidden",
+        "unit-label",
+        "volume-sentence"
+      ]
+    },
+    {
+      "path": "pages/diagnostic-stages-pg01.js",
+      "layer": "pages",
+      "blockId": "AUNEA-FE-DIAGNOSTIC-STAGES-PG01-850",
+      "lines": 163,
+      "family": [
+        "Sesión / PG01–PG09"
+      ],
+      "view": true,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "aunea-ui-form-section",
+        "compound-control",
+        "conditional-tag",
+        "field",
+        "field-help",
+        "form-grid",
+        "notice",
+        "pg01-disclosure-head",
+        "pg01-disclosure-open",
+        "phone-compound",
+        "phone-prefix",
+        "section-title",
+        "segment",
+        "segmented",
+        "warn"
+      ]
+    },
+    {
+      "path": "pages/diagnostic-stages-stage.js",
+      "layer": "pages",
+      "blockId": "AUNEA-FE-DIAGNOSTIC-STAGES-STAGE-851",
+      "lines": 211,
+      "family": [
+        "Sesión / PG01–PG09"
+      ],
+      "view": true,
+      "inlineStyleAttributes": 2,
+      "referencedCssClasses": [
+        "amber",
+        "btn",
+        "btn-outline",
+        "btn-primary",
+        "btn-small",
+        "card",
+        "chip",
+        "completion-headline",
+        "confirmed",
+        "coverage-chips",
         "df017-final-choice",
         "df017-final-options",
         "df017-final-review",
@@ -1483,7 +1587,6 @@
         "full",
         "gold",
         "green",
-        "hidden",
         "info",
         "ins-note",
         "inspector",
@@ -1491,8 +1594,29 @@
         "n",
         "notice",
         "numbered-list",
-        "pg01-disclosure-head",
-        "pg01-disclosure-open",
+        "pg09-final-page",
+        "pg09-participant-confirmed",
+        "stage-card",
+        "status"
+      ]
+    },
+    {
+      "path": "pages/diagnostic-stages-pg09.js",
+      "layer": "pages",
+      "blockId": "AUNEA-FE-DIAGNOSTIC-STAGES-PG09-852",
+      "lines": 192,
+      "family": [
+        "Sesión / PG01–PG09"
+      ],
+      "view": true,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "btn",
+        "btn-outline",
+        "btn-primary",
+        "btn-small",
+        "confirmed",
+        "green",
         "pg09-asis-state",
         "pg09-block-hint",
         "pg09-close-actions",
@@ -1507,7 +1631,6 @@
         "pg09-evidence-row",
         "pg09-fields",
         "pg09-fields-two",
-        "pg09-final-page",
         "pg09-formblock",
         "pg09-friction-item",
         "pg09-friction-key",
@@ -1517,7 +1640,6 @@
         "pg09-missing-item",
         "pg09-missing-items",
         "pg09-missing-required",
-        "pg09-participant-confirmed",
         "pg09-pending-grid",
         "pg09-process-review",
         "pg09-process-viewport",
@@ -1534,16 +1656,7 @@
         "pg09-status-tile",
         "pg09-validation-section",
         "pg09-validation-title",
-        "phone-compound",
-        "phone-prefix",
-        "section-title",
-        "segment",
-        "segmented",
-        "stage-card",
-        "status",
-        "unit-label",
-        "volume-sentence",
-        "warn"
+        "status"
       ]
     },
     {
@@ -2386,66 +2499,51 @@
       "path": "pages/results.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-RESULTS-VIEW-010",
-      "lines": 623,
+      "lines": 116,
       "family": [
         "Resultados / PG10"
       ],
       "view": true,
       "inlineStyleAttributes": 0,
       "referencedCssClasses": [
-        "asis-opportunity-point",
-        "asis-point-review",
         "aunea-ui-action-link",
         "aunea-ui-after-content",
-        "aunea-ui-block",
-        "aunea-ui-mt-12",
-        "aunea-ui-mt-8",
         "btn",
         "btn-outline",
-        "btn-primary",
-        "card",
-        "card-pad",
-        "confirmed",
         "diagnosis-finding",
         "diagnosis-finding-head",
         "diagnosis-findings",
-        "diagnosis-process-baseline",
         "diagnosis-rank",
-        "diagnosis-readiness",
-        "diagnosis-rec-grid",
-        "diagnosis-rec-rationale",
-        "diagnosis-reference-card",
-        "diagnosis-reference-grid",
-        "diagnosis-reference-note",
-        "diagnosis-reference-value",
         "diagnosis-source-review",
         "diagnosis-state",
         "diagnosis-trace-grid",
-        "empty",
+        "info",
+        "notice",
+        "pg10-technical-trace"
+      ]
+    },
+    {
+      "path": "pages/results-baseline.js",
+      "layer": "pages",
+      "blockId": "AUNEA-FE-RESULTS-BASELINE-847",
+      "lines": 184,
+      "family": [
+        "Resultados / PG10"
+      ],
+      "view": true,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "confirmed",
+        "diagnosis-process-baseline",
+        "diagnosis-rec-grid",
+        "diagnosis-rec-rationale",
         "field-help",
-        "g3",
         "g4",
         "grid",
         "info",
         "notice",
-        "open",
-        "pg10-conclusion-boundaries",
-        "pg10-conclusion-item",
-        "pg10-conclusion-list",
-        "pg10-conclusion-measures",
-        "pg10-conclusion-source",
-        "pg10-conclusion-source-unavailable",
-        "pg10-conclusions",
-        "pg10-diagnostic-parts",
         "pg10-numeric-comparison",
         "pg10-numeric-comparison-values",
-        "pg10-overview-metrics",
-        "pg10-recommendation-check",
-        "pg10-review-actions",
-        "pg10-review-summary",
-        "pg10-review-support",
-        "pg10-review-support-actions",
-        "pg10-technical-trace",
         "pg10-temporal-heading",
         "pg10-temporal-walkthrough",
         "pg10-time-branch",
@@ -2473,11 +2571,81 @@
         "pg10-time-warning",
         "pg10-time-work",
         "pg10-time-year",
+        "warn"
+      ]
+    },
+    {
+      "path": "pages/results-workspace.js",
+      "layer": "pages",
+      "blockId": "AUNEA-FE-RESULTS-WORKSPACE-848",
+      "lines": 236,
+      "family": [
+        "Resultados / PG10"
+      ],
+      "view": true,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "aunea-ui-block",
+        "aunea-ui-mt-12",
+        "aunea-ui-mt-8",
+        "btn",
+        "btn-outline",
+        "btn-primary",
+        "confirmed",
+        "diagnosis-readiness",
+        "diagnosis-reference-card",
+        "diagnosis-reference-grid",
+        "diagnosis-reference-note",
+        "diagnosis-reference-value",
+        "empty",
+        "field-help",
+        "g3",
+        "g4",
+        "grid",
+        "info",
+        "notice",
+        "pg10-conclusion-boundaries",
+        "pg10-conclusion-item",
+        "pg10-conclusion-list",
+        "pg10-conclusion-measures",
+        "pg10-conclusion-source",
+        "pg10-conclusion-source-unavailable",
+        "pg10-conclusions",
+        "pg10-diagnostic-parts",
+        "pg10-overview-metrics",
+        "pg10-recommendation-check",
+        "pg10-review-actions",
+        "pg10-review-summary",
+        "pg10-review-support",
+        "pg10-review-support-actions",
         "primary",
+        "section"
+      ]
+    },
+    {
+      "path": "pages/results-trace.js",
+      "layer": "pages",
+      "blockId": "AUNEA-FE-RESULTS-TRACE-849",
+      "lines": 117,
+      "family": [
+        "Resultados / PG10"
+      ],
+      "view": true,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "asis-opportunity-point",
+        "asis-point-review",
+        "btn",
+        "btn-primary",
+        "card",
+        "card-pad",
+        "confirmed",
+        "diagnosis-finding",
+        "notice",
+        "open",
         "process-graph-readonly",
         "result-item",
         "result-list",
-        "section",
         "warn"
       ]
     },
@@ -3174,33 +3342,19 @@
       "path": "pages/tobe-review.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PG11-ORIGINAL-FACTS-243",
-      "lines": 451,
+      "lines": 261,
       "family": [
         "Trabajo interno / PG11"
       ],
       "view": true,
       "inlineStyleAttributes": 0,
       "referencedCssClasses": [
-        "aunea-ui-button-row",
-        "candidate",
         "confirmed",
-        "field",
-        "field-help",
         "notice",
         "selected",
         "status",
-        "tobe-ai-candidate-gap",
-        "tobe-ai-field-control",
         "tobe-ai-field-count",
-        "tobe-ai-field-review",
-        "tobe-ai-field-row",
         "tobe-ai-field-summary",
-        "tobe-ai-inline",
-        "tobe-ai-operational-body",
-        "tobe-ai-operational-context",
-        "tobe-ai-row-actions",
-        "tobe-ai-source-value",
-        "tobe-ia-provenance",
         "tobe-muted",
         "tobe-origin-issue",
         "tobe-origin-issue-data",
@@ -3217,10 +3371,77 @@
       ]
     },
     {
+      "path": "pages/tobe-review-inline.js",
+      "layer": "pages",
+      "blockId": "AUNEA-FE-TOBE-REVIEW-INLINE-855",
+      "lines": 202,
+      "family": [
+        "Trabajo interno / PG11"
+      ],
+      "view": true,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "aunea-ui-button-row",
+        "candidate",
+        "confirmed",
+        "field",
+        "field-help",
+        "status",
+        "tobe-ai-candidate-gap",
+        "tobe-ai-field-control",
+        "tobe-ai-field-review",
+        "tobe-ai-field-row",
+        "tobe-ai-inline",
+        "tobe-ai-operational-body",
+        "tobe-ai-operational-context",
+        "tobe-ai-row-actions",
+        "tobe-ai-source-value",
+        "tobe-ia-provenance",
+        "tobe-muted",
+        "tobe-subdetails"
+      ]
+    },
+    {
       "path": "pages/tobe-flow.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PG11-FUTURE-FLOW-228",
-      "lines": 507,
+      "lines": 239,
+      "family": [
+        "Trabajo interno / PG11"
+      ],
+      "view": true,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "confirmed"
+      ]
+    },
+    {
+      "path": "pages/tobe-flow-inspector.js",
+      "layer": "pages",
+      "blockId": "AUNEA-FE-TOBE-FLOW-INSPECTOR-853",
+      "lines": 82,
+      "family": [
+        "Trabajo interno / PG11"
+      ],
+      "view": true,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "field",
+        "field-help",
+        "form-grid",
+        "inspector",
+        "notice",
+        "tobe-decision-readout",
+        "tobe-muted",
+        "tobe-route-editor",
+        "warn"
+      ]
+    },
+    {
+      "path": "pages/tobe-flow-optimization.js",
+      "layer": "pages",
+      "blockId": "AUNEA-FE-TOBE-FLOW-OPTIMIZATION-854",
+      "lines": 214,
       "family": [
         "Trabajo interno / PG11"
       ],
@@ -3229,14 +3450,9 @@
       "referencedCssClasses": [
         "btn",
         "btn-outline",
-        "confirmed",
-        "field",
         "field-help",
-        "form-grid",
         "notice",
         "on",
-        "tobe-decision-readout",
-        "tobe-muted",
         "tobe-optimization-body",
         "tobe-optimization-connections",
         "tobe-optimization-details",
@@ -3245,20 +3461,46 @@
         "tobe-optimization-findings",
         "tobe-optimization-severity",
         "tobe-optimization-summary",
-        "tobe-route-editor",
         "warn"
       ]
     },
     {
       "path": "pages/comparison.js",
       "layer": "pages",
-      "blockId": "AUNEA-FE-PG12-OVERLAY-VIEW-470",
-      "lines": 535,
+      "blockId": "AUNEA-FE-PG12-OVERLAY-MODEL-469",
+      "lines": 192,
       "family": [
         "Comparación / posterior"
       ],
       "view": true,
       "inlineStyleAttributes": 1,
+      "referencedCssClasses": [
+        "confirmed",
+        "field",
+        "pg12-added-cell",
+        "pg12-diff-stats",
+        "pg12-future-lines",
+        "pg12-key-add",
+        "pg12-key-change",
+        "pg12-key-original",
+        "pg12-key-remove",
+        "pg12-key-routing",
+        "pg12-overlay-legend",
+        "process-graph-board",
+        "process-graph-cell",
+        "process-graph-lines"
+      ]
+    },
+    {
+      "path": "pages/comparison-view.js",
+      "layer": "pages",
+      "blockId": "AUNEA-FE-COMPARISON-VIEW-842",
+      "lines": 151,
+      "family": [
+        "Comparación / posterior"
+      ],
+      "view": true,
+      "inlineStyleAttributes": 0,
       "referencedCssClasses": [
         "aunea-ui-mt-12",
         "aunea-ui-section-caption",
@@ -3267,35 +3509,40 @@
         "btn-outline",
         "btn-primary",
         "btn-small",
-        "confirmed",
-        "field",
-        "field-help",
-        "notice",
-        "pg12-added-cell",
         "pg12-before-after",
         "pg12-detail-alerts",
         "pg12-detail-text",
-        "pg12-diff-stats",
         "pg12-evidence-grid",
-        "pg12-future-lines",
-        "pg12-key-add",
-        "pg12-key-change",
-        "pg12-key-original",
-        "pg12-key-remove",
-        "pg12-key-routing",
         "pg12-metrics",
-        "pg12-native-map",
-        "pg12-overlay-legend",
         "pg12-view-selector",
         "pg12-work-head",
         "pg12-workspace",
-        "process-graph-board",
-        "process-graph-cell",
-        "process-graph-lines",
-        "required",
         "selected",
         "tobe-eyebrow",
-        "tobe-muted",
+        "tobe-muted"
+      ]
+    },
+    {
+      "path": "pages/comparison-impact.js",
+      "layer": "pages",
+      "blockId": "AUNEA-FE-COMPARISON-IMPACT-843",
+      "lines": 224,
+      "family": [
+        "Comparación / posterior"
+      ],
+      "view": true,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "aunea-ui-mt-12",
+        "btn",
+        "btn-outline",
+        "btn-small",
+        "field-help",
+        "notice",
+        "pg12-metrics",
+        "pg12-native-map",
+        "required",
+        "selected",
         "warn"
       ]
     },
@@ -3486,37 +3733,27 @@
       "path": "pages/session-display.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PAGE-SESSION-DISPLAY-010",
-      "lines": 418,
+      "lines": 197,
       "family": [
         "Sesión / PG01–PG09"
       ],
       "view": true,
       "inlineStyleAttributes": 3,
       "referencedCssClasses": [
-        "aunea-ui-mt-12",
-        "badge",
         "boundary-kicker",
         "btn",
         "btn-primary",
         "card",
         "card-pad",
         "confirmed",
-        "data-table",
         "empty",
         "field-help",
         "flow-canvas",
-        "flow-connector",
         "flow-step",
-        "flow-track",
-        "g3",
-        "good",
         "graph-route-pending",
-        "grid",
         "ins-note",
         "kv",
         "n",
-        "notice",
-        "ok",
         "on",
         "open",
         "process-graph-board",
@@ -3524,8 +3761,6 @@
         "process-graph-lines",
         "result-item",
         "result-list",
-        "screen-id",
-        "selected",
         "session-client-brand",
         "session-client-topbar",
         "session-compact-step",
@@ -3537,7 +3772,46 @@
         "session-map-canvas",
         "session-step-more",
         "session-sync",
-        "status",
+        "status"
+      ]
+    },
+    {
+      "path": "pages/session-display-results.js",
+      "layer": "pages",
+      "blockId": "AUNEA-FE-SESSION-DISPLAY-RESULTS-846",
+      "lines": 258,
+      "family": [
+        "Sesión / PG01–PG09"
+      ],
+      "view": true,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "aunea-ui-mt-12",
+        "badge",
+        "btn",
+        "btn-primary",
+        "card",
+        "card-pad",
+        "confirmed",
+        "data-table",
+        "empty",
+        "flow-canvas",
+        "flow-connector",
+        "flow-step",
+        "flow-track",
+        "g3",
+        "good",
+        "grid",
+        "ins-note",
+        "notice",
+        "ok",
+        "result-item",
+        "result-list",
+        "screen-id",
+        "selected",
+        "session-display-head",
+        "session-idle",
+        "session-sync",
         "subtitle",
         "table-wrap"
       ]
@@ -4486,7 +4760,29 @@
       "path": "pages/tobe-global.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PG11-GLOBAL-OVERVIEW-284",
-      "lines": 493,
+      "lines": 214,
+      "family": [
+        "Trabajo interno / PG11"
+      ],
+      "view": true,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "confirmed",
+        "full",
+        "notice",
+        "on",
+        "section",
+        "tobe-muted",
+        "tobe-source-list",
+        "tobe-subdetails",
+        "warn"
+      ]
+    },
+    {
+      "path": "pages/tobe-global-overview.js",
+      "layer": "pages",
+      "blockId": "AUNEA-FE-TOBE-GLOBAL-OVERVIEW-845",
+      "lines": 298,
       "family": [
         "Trabajo interno / PG11"
       ],
@@ -4499,12 +4795,7 @@
         "btn-outline",
         "btn-primary",
         "btn-small",
-        "confirmed",
-        "full",
         "is-warning",
-        "notice",
-        "on",
-        "section",
         "status",
         "tobe-eyebrow",
         "tobe-global-action",
@@ -4554,9 +4845,7 @@
         "tobe-global-universal-checks",
         "tobe-global-variants-lead",
         "tobe-muted",
-        "tobe-source-list",
-        "tobe-subdetails",
-        "warn"
+        "tobe-source-list"
       ]
     },
     {
@@ -4636,7 +4925,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js",
+        "pages/diagnostic-stages-stage.js",
         "domain/risk.js"
       ],
       "frozenRisk": true,
@@ -5134,7 +5423,7 @@
       "ruleOccurrences": 15,
       "runtimeConsumers": [
         "domain/analysis-workbench-points.js",
-        "pages/results.js"
+        "pages/results-trace.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -5207,7 +5496,7 @@
       "ruleOccurrences": 4,
       "runtimeConsumers": [
         "domain/analysis-workbench-points.js",
-        "pages/results.js"
+        "pages/results-trace.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -5603,7 +5892,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-workspace.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -5615,7 +5904,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/tobe-review.js"
+        "pages/tobe-review-inline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -5775,7 +6064,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg01.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -5799,11 +6088,12 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/results.js",
+        "pages/results-workspace.js",
         "pages/price-same-base.js",
         "pages/results-official.js",
-        "pages/comparison.js",
-        "pages/session-display.js",
+        "pages/comparison-view.js",
+        "pages/comparison-impact.js",
+        "pages/session-display-results.js",
         "ui/shell-bind.js",
         "uat/visible.js"
       ],
@@ -5841,7 +6131,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-workspace.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -5880,7 +6170,7 @@
       "runtimeConsumers": [
         "pages/tobe-context.js",
         "pages/tobe.js",
-        "pages/comparison.js"
+        "pages/comparison-view.js"
       ],
       "frozenRisk": false,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -5894,8 +6184,8 @@
       "runtimeConsumers": [
         "pages/tobe-context.js",
         "pages/tobe.js",
-        "pages/comparison.js",
-        "pages/tobe-global.js"
+        "pages/comparison-view.js",
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -5961,7 +6251,7 @@
       "runtimeConsumers": [
         "pages/tobe-context.js",
         "pages/tobe.js",
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -6002,7 +6292,7 @@
         "pages/crm-contacts.js",
         "pages/crm-interactions.js",
         "pages/crm-opportunities.js",
-        "pages/session-display.js"
+        "pages/session-display-results.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -6110,7 +6400,8 @@
       "runtimeConsumers": [
         "core/state-nav.js",
         "core/state-study.js",
-        "pages/diagnostic-stages.js",
+        "pages/diagnostic-stages-stage.js",
+        "pages/diagnostic-stages-pg09.js",
         "ui/renderer.js",
         "ui/renderer-duplicates.js",
         "ui/renderer-controls.js",
@@ -6124,6 +6415,8 @@
         "domain/analysis-workbench-coverage.js",
         "domain/tobe-model.js",
         "pages/results.js",
+        "pages/results-workspace.js",
+        "pages/results-trace.js",
         "pages/results-official.js",
         "domain/tobe-transactions-workbench.js",
         "domain/tobe-transactions-open.js",
@@ -6135,13 +6428,15 @@
         "pages/tobe-inspector.js",
         "pages/tobe-navigation.js",
         "pages/tobe.js",
-        "pages/tobe-flow.js",
-        "pages/comparison.js",
+        "pages/tobe-flow-optimization.js",
+        "pages/comparison-view.js",
+        "pages/comparison-impact.js",
         "pages/crm-companies.js",
         "pages/crm-contacts.js",
         "pages/crm-interactions.js",
         "pages/crm-opportunities.js",
         "pages/session-display.js",
+        "pages/session-display-results.js",
         "domain/process.js",
         "domain/process-friction-modal.js",
         "domain/process-asis-overview.js",
@@ -6157,7 +6452,7 @@
         "pages/internal-work-events.js",
         "domain/internal-ai-pilot-audit.js",
         "domain/internal-ai-pilot-panels.js",
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -6199,13 +6494,15 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js",
+        "pages/diagnostic-stages-stage.js",
+        "pages/diagnostic-stages-pg09.js",
         "ui/renderer-duplicates.js",
         "ui/renderer-primitives.js",
         "domain/risk.js",
         "domain/economics-capture.js",
         "domain/analysis-workbench-coverage.js",
         "pages/results.js",
+        "pages/results-workspace.js",
         "pages/results-official.js",
         "domain/tobe-transactions-workbench.js",
         "domain/tobe-transactions-open.js",
@@ -6216,8 +6513,9 @@
         "pages/tobe-inspector.js",
         "pages/tobe-navigation.js",
         "pages/tobe.js",
-        "pages/tobe-flow.js",
-        "pages/comparison.js",
+        "pages/tobe-flow-optimization.js",
+        "pages/comparison-view.js",
+        "pages/comparison-impact.js",
         "domain/process.js",
         "domain/process-asis-overview.js",
         "domain/process-asis-layers.js",
@@ -6227,7 +6525,7 @@
         "uat/visible.js",
         "domain/internal-ai-pilot-audit.js",
         "domain/internal-ai-pilot-panels.js",
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -6242,24 +6540,27 @@
       "runtimeConsumers": [
         "core/state-nav.js",
         "core/state-study.js",
-        "pages/diagnostic-stages.js",
+        "pages/diagnostic-stages-stage.js",
+        "pages/diagnostic-stages-pg09.js",
         "ui/renderer-duplicates.js",
         "domain/no-reask-render.js",
         "domain/risk.js",
         "domain/economics-overlap.js",
         "domain/economics-capture.js",
         "domain/analysis-workbench-coverage.js",
-        "pages/results.js",
+        "pages/results-workspace.js",
+        "pages/results-trace.js",
         "pages/results-official.js",
         "domain/tobe-transactions-open.js",
         "pages/tobe-inspector.js",
         "pages/tobe.js",
-        "pages/comparison.js",
+        "pages/comparison-view.js",
         "pages/crm-companies.js",
         "pages/crm-contacts.js",
         "pages/crm-interactions.js",
         "pages/crm-opportunities.js",
         "pages/session-display.js",
+        "pages/session-display-results.js",
         "domain/process.js",
         "domain/process-friction-modal.js",
         "domain/process-asis-layers.js",
@@ -6270,7 +6571,7 @@
         "services/study-sync.js",
         "uat/visible.js",
         "domain/internal-ai-pilot-panels.js",
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -6284,7 +6585,8 @@
       "ruleOccurrences": 2,
       "runtimeConsumers": [
         "core/state-nav.js",
-        "pages/diagnostic-stages.js",
+        "pages/diagnostic-stages-stage.js",
+        "pages/diagnostic-stages-pg09.js",
         "ui/renderer.js",
         "ui/renderer-duplicates.js",
         "ui/renderer-controls.js",
@@ -6302,7 +6604,8 @@
         "pages/tobe-decision-source.js",
         "pages/tobe-inspector.js",
         "pages/tobe-navigation.js",
-        "pages/comparison.js",
+        "pages/comparison-view.js",
+        "pages/comparison-impact.js",
         "pages/crm-companies.js",
         "pages/crm-contacts.js",
         "domain/process.js",
@@ -6312,7 +6615,7 @@
         "domain/process-asis-review.js",
         "domain/process-consultant-pages.js",
         "uat/visible.js",
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -6331,7 +6634,7 @@
         "domain/internal-ai-global-quality.js",
         "domain/tobe-transactions.js",
         "domain/tobe-transactions-open.js",
-        "pages/tobe-review.js",
+        "pages/tobe-review-inline.js",
         "domain/process-asis-review.js",
         "services/engine-input.js"
       ],
@@ -6423,12 +6726,13 @@
         "core/state-nav.js",
         "core/state-ui.js",
         "services/schema.js",
-        "pages/diagnostic-stages.js",
+        "pages/diagnostic-stages-stage.js",
         "ui/renderer-controls.js",
         "ui/renderer-primitives.js",
-        "pages/results.js",
+        "pages/results-trace.js",
         "pages/results-official.js",
         "pages/session-display.js",
+        "pages/session-display-results.js",
         "domain/process-asis-review.js",
         "ui/shell.js",
         "uat/visible.js",
@@ -6451,9 +6755,10 @@
         "core/state-nav.js",
         "core/state-ui.js",
         "services/schema.js",
-        "pages/results.js",
+        "pages/results-trace.js",
         "pages/results-official.js",
         "pages/session-display.js",
+        "pages/session-display-results.js",
         "domain/internal-ai-pilot-audit.js",
         "domain/internal-ai-pilot-panels.js",
         "domain/internal-ai-pilot-steps.js"
@@ -6503,7 +6808,7 @@
       "ruleOccurrences": 2,
       "runtimeConsumers": [
         "core/state-nav.js",
-        "pages/diagnostic-stages.js",
+        "pages/diagnostic-stages-stage.js",
         "domain/no-reask-render.js",
         "domain/risk.js",
         "domain/process-controls.js",
@@ -7028,7 +7333,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-stage.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -7062,6 +7367,7 @@
       "ruleOccurrences": 39,
       "runtimeConsumers": [
         "pages/diagnostic-stages.js",
+        "pages/diagnostic-stages-pg01.js",
         "ui/renderer.js",
         "ui/renderer-controls.js",
         "domain/economics.js",
@@ -7081,6 +7387,7 @@
       "ruleOccurrences": 3,
       "runtimeConsumers": [
         "pages/diagnostic-stages.js",
+        "pages/diagnostic-stages-pg01.js",
         "domain/no-reask-render.js",
         "pages/results-official.js"
       ],
@@ -7098,7 +7405,8 @@
         "core/state-answers.js",
         "core/state-ui.js",
         "core/i18n.js",
-        "pages/diagnostic-stages.js",
+        "pages/diagnostic-stages-stage.js",
+        "pages/diagnostic-stages-pg09.js",
         "ui/renderer-duplicates.js",
         "ui/renderer-bind.js",
         "domain/no-reask-derived.js",
@@ -7110,16 +7418,20 @@
         "domain/analysis-workbench-coverage.js",
         "domain/result-context.js",
         "domain/tobe-model.js",
-        "pages/results.js",
+        "pages/results-baseline.js",
+        "pages/results-workspace.js",
+        "pages/results-trace.js",
         "pages/tobe-controls.js",
         "pages/tobe-selection.js",
         "pages/tobe-canvas.js",
         "pages/tobe-context.js",
         "pages/tobe-review.js",
+        "pages/tobe-review-inline.js",
         "pages/tobe-flow.js",
         "pages/comparison.js",
         "domain/output-review.js",
         "pages/session-display.js",
+        "pages/session-display-results.js",
         "domain/process-asis-layers.js",
         "domain/process-asis-review.js",
         "pages/internal-work-events.js",
@@ -7285,7 +7597,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js",
+        "pages/diagnostic-stages-stage.js",
         "domain/risk.js"
       ],
       "frozenRisk": true,
@@ -7333,7 +7645,7 @@
         "pages/crm-contacts.js",
         "pages/crm-interactions.js",
         "pages/crm-opportunities.js",
-        "pages/session-display.js",
+        "pages/session-display-results.js",
         "ui/shell.js",
         "uat/visible.js"
       ],
@@ -7582,7 +7894,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-stage.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -7594,7 +7906,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-stage.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -7607,7 +7919,7 @@
       ],
       "ruleOccurrences": 5,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-stage.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -7673,7 +7985,8 @@
       ],
       "ruleOccurrences": 4,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results.js",
+        "pages/results-trace.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -7739,7 +8052,7 @@
       ],
       "ruleOccurrences": 8,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -7763,7 +8076,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-workspace.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -7775,7 +8088,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -7787,7 +8100,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -7799,7 +8112,7 @@
       ],
       "ruleOccurrences": 5,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-workspace.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -7811,7 +8124,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-workspace.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -7823,7 +8136,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-workspace.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -7835,7 +8148,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-workspace.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -8331,13 +8644,14 @@
         "domain/risk.js",
         "domain/economics-overlap.js",
         "domain/economics-capture.js",
-        "pages/results.js",
+        "pages/results-workspace.js",
         "pages/tobe-save.js",
         "pages/crm-companies.js",
         "pages/crm-contacts.js",
         "pages/crm-interactions.js",
         "pages/crm-opportunities.js",
         "pages/session-display.js",
+        "pages/session-display-results.js",
         "domain/process.js",
         "domain/process-friction-modal.js",
         "ui/shell.js",
@@ -8568,6 +8882,8 @@
       "runtimeConsumers": [
         "core/state-study.js",
         "pages/diagnostic-stages.js",
+        "pages/diagnostic-stages-pg01.js",
+        "pages/diagnostic-stages-stage.js",
         "ui/renderer.js",
         "ui/renderer-primitives.js",
         "domain/no-reask.js",
@@ -8595,8 +8911,8 @@
         "pages/tobe-time-review.js",
         "pages/tobe-inspector.js",
         "pages/tobe.js",
-        "pages/tobe-review.js",
-        "pages/tobe-flow.js",
+        "pages/tobe-review-inline.js",
+        "pages/tobe-flow-inspector.js",
         "pages/comparison.js",
         "domain/process-controls.js",
         "domain/process-step-modal.js",
@@ -8623,6 +8939,8 @@
       "runtimeConsumers": [
         "core/state-answers.js",
         "pages/diagnostic-stages.js",
+        "pages/diagnostic-stages-pg01.js",
+        "pages/diagnostic-stages-stage.js",
         "ui/renderer.js",
         "ui/renderer-duplicates.js",
         "ui/renderer-controls.js",
@@ -8637,7 +8955,8 @@
         "domain/analysis-workbench-values.js",
         "domain/analysis-workbench-points.js",
         "domain/analysis-workbench-coverage.js",
-        "pages/results.js",
+        "pages/results-baseline.js",
+        "pages/results-workspace.js",
         "pages/results-analysis.js",
         "pages/price-same-base.js",
         "pages/results-official.js",
@@ -8649,9 +8968,10 @@
         "pages/tobe-decision-source.js",
         "pages/tobe-inspector.js",
         "pages/tobe.js",
-        "pages/tobe-review.js",
-        "pages/tobe-flow.js",
-        "pages/comparison.js",
+        "pages/tobe-review-inline.js",
+        "pages/tobe-flow-inspector.js",
+        "pages/tobe-flow-optimization.js",
+        "pages/comparison-impact.js",
         "pages/session-display.js",
         "domain/process-controls.js",
         "domain/process-step-modal.js",
@@ -8799,6 +9119,7 @@
       "runtimeConsumers": [
         "pages/tobe-canvas.js",
         "pages/session-display.js",
+        "pages/session-display-results.js",
         "domain/process.js",
         "domain/process-graph.js"
       ],
@@ -8848,7 +9169,7 @@
       ],
       "ruleOccurrences": 4,
       "runtimeConsumers": [
-        "pages/session-display.js",
+        "pages/session-display-results.js",
         "domain/process.js",
         "domain/process-friction-modal.js"
       ],
@@ -8877,6 +9198,7 @@
       "ruleOccurrences": 20,
       "runtimeConsumers": [
         "pages/session-display.js",
+        "pages/session-display-results.js",
         "domain/process-friction-modal.js",
         "domain/process-graph.js"
       ],
@@ -8904,7 +9226,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/session-display.js",
+        "pages/session-display-results.js",
         "domain/process.js"
       ],
       "frozenRisk": true,
@@ -8919,7 +9241,8 @@
       "ruleOccurrences": 45,
       "runtimeConsumers": [
         "core/state-study.js",
-        "pages/diagnostic-stages.js",
+        "pages/diagnostic-stages-pg01.js",
+        "pages/diagnostic-stages-stage.js",
         "domain/company.js",
         "domain/contact.js",
         "domain/interaction.js",
@@ -8930,7 +9253,7 @@
         "domain/tobe-transactions-open.js",
         "pages/tobe-time-review.js",
         "pages/tobe-inspector.js",
-        "pages/tobe-flow.js",
+        "pages/tobe-flow-inspector.js",
         "domain/process-controls.js",
         "domain/process-step-modal.js",
         "domain/process-friction-modal.js",
@@ -8985,6 +9308,7 @@
       "runtimeConsumers": [
         "core/state-study.js",
         "pages/diagnostic-stages.js",
+        "pages/diagnostic-stages-stage.js",
         "domain/no-reask-derived.js",
         "domain/no-reask-render.js",
         "domain/company.js",
@@ -9024,10 +9348,10 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/results.js",
+        "pages/results-workspace.js",
         "pages/results-analysis.js",
         "pages/results-official.js",
-        "pages/session-display.js",
+        "pages/session-display-results.js",
         "domain/process-asis-layers.js"
       ],
       "frozenRisk": true,
@@ -9040,7 +9364,8 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/results.js",
+        "pages/results-baseline.js",
+        "pages/results-workspace.js",
         "pages/results-official.js",
         "ui/shell.js",
         "uat/visible.js"
@@ -9055,7 +9380,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-stage.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -9069,7 +9394,7 @@
       "ruleOccurrences": 2,
       "runtimeConsumers": [
         "domain/analysis-workbench-coverage.js",
-        "pages/session-display.js",
+        "pages/session-display-results.js",
         "pages/projects.js",
         "ui/shell.js",
         "ui/shell-bind.js"
@@ -9241,7 +9566,8 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js",
+        "pages/diagnostic-stages-stage.js",
+        "pages/diagnostic-stages-pg09.js",
         "domain/no-reask-render.js",
         "domain/risk.js"
       ],
@@ -9256,10 +9582,11 @@
       ],
       "ruleOccurrences": 6,
       "runtimeConsumers": [
-        "pages/results.js",
+        "pages/results-baseline.js",
+        "pages/results-workspace.js",
         "pages/results-analysis.js",
         "pages/results-official.js",
-        "pages/session-display.js",
+        "pages/session-display-results.js",
         "domain/process-asis-layers.js",
         "ui/shell.js",
         "uat/visible.js"
@@ -9429,7 +9756,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js",
+        "pages/diagnostic-stages-stage.js",
         "ui/renderer-duplicates.js",
         "domain/risk.js",
         "domain/economics-overlap.js",
@@ -9437,6 +9764,8 @@
         "domain/process-editor-lease.js",
         "domain/analysis-workbench-coverage.js",
         "pages/results.js",
+        "pages/results-baseline.js",
+        "pages/results-workspace.js",
         "pages/results-analysis.js",
         "pages/price-same-base.js",
         "pages/results-official.js",
@@ -9495,10 +9824,11 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js",
+        "pages/diagnostic-stages-stage.js",
         "pages/crm-companies.js",
         "pages/crm-interactions.js",
-        "pages/session-display.js"
+        "pages/session-display.js",
+        "pages/session-display-results.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -9513,11 +9843,12 @@
       "runtimeConsumers": [
         "core/state-nav.js",
         "core/state-ui.js",
-        "pages/diagnostic-stages.js",
+        "pages/diagnostic-stages-stage.js",
         "domain/no-reask-render.js",
         "pages/tobe-selection.js",
         "pages/tobe-inspector.js",
         "pages/tobe.js",
+        "pages/tobe-flow-inspector.js",
         "pages/crm-companies.js",
         "pages/crm-interactions.js",
         "pages/crm-opportunities.js",
@@ -9777,7 +10108,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -9936,7 +10267,7 @@
       ],
       "ruleOccurrences": 27,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js",
+        "pages/diagnostic-stages-stage.js",
         "domain/no-reask-derived.js",
         "pages/tobe.js",
         "pages/crm-interactions.js",
@@ -10071,7 +10402,7 @@
       "ruleOccurrences": 1,
       "runtimeConsumers": [
         "core/state-nav.js",
-        "pages/diagnostic-stages.js",
+        "pages/diagnostic-stages-stage.js",
         "domain/company.js",
         "domain/analysis-workbench-points.js",
         "pages/crm-opportunities.js",
@@ -10247,7 +10578,8 @@
       ],
       "ruleOccurrences": 46,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js",
+        "pages/diagnostic-stages-pg01.js",
+        "pages/diagnostic-stages-stage.js",
         "ui/renderer-duplicates.js",
         "ui/renderer-controls.js",
         "ui/renderer-primitives.js",
@@ -10258,6 +10590,9 @@
         "domain/analysis-workbench-points.js",
         "domain/analysis-workbench-coverage.js",
         "pages/results.js",
+        "pages/results-baseline.js",
+        "pages/results-workspace.js",
+        "pages/results-trace.js",
         "pages/results-analysis.js",
         "pages/price-same-base.js",
         "pages/results-official.js",
@@ -10268,9 +10603,10 @@
         "pages/tobe-inspector.js",
         "pages/tobe.js",
         "pages/tobe-review.js",
-        "pages/tobe-flow.js",
-        "pages/comparison.js",
-        "pages/session-display.js",
+        "pages/tobe-flow-inspector.js",
+        "pages/tobe-flow-optimization.js",
+        "pages/comparison-impact.js",
+        "pages/session-display-results.js",
         "domain/process.js",
         "domain/process-friction-modal.js",
         "domain/process-asis-layers.js",
@@ -10324,7 +10660,7 @@
       ],
       "ruleOccurrences": 6,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js",
+        "pages/diagnostic-stages-stage.js",
         "pages/crm-opportunities.js"
       ],
       "frozenRisk": true,
@@ -10362,7 +10698,7 @@
       "ruleOccurrences": 1,
       "runtimeConsumers": [
         "pages/results-official.js",
-        "pages/session-display.js"
+        "pages/session-display-results.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -10394,7 +10730,7 @@
         "pages/results-official.js",
         "domain/tobe-transactions.js",
         "pages/tobe-decisions.js",
-        "pages/tobe-flow.js",
+        "pages/tobe-flow-optimization.js",
         "pages/session-display.js",
         "domain/process.js",
         "domain/process-step-modal.js",
@@ -10433,7 +10769,7 @@
         "core/state-answers.js",
         "core/state-nav.js",
         "domain/economics-capture.js",
-        "pages/results.js",
+        "pages/results-trace.js",
         "pages/tobe-inspector.js",
         "pages/crm-opportunities.js",
         "pages/session-display.js",
@@ -10680,7 +11016,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg01.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -10692,7 +11028,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg01.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11222,7 +11558,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11234,7 +11570,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11268,7 +11604,7 @@
       ],
       "ruleOccurrences": 4,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11280,7 +11616,7 @@
       ],
       "ruleOccurrences": 4,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11292,7 +11628,7 @@
       ],
       "ruleOccurrences": 7,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11304,7 +11640,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11316,7 +11652,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11328,7 +11664,7 @@
       ],
       "ruleOccurrences": 11,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11340,7 +11676,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11352,7 +11688,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11364,7 +11700,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11376,7 +11712,7 @@
       ],
       "ruleOccurrences": 6,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11388,7 +11724,7 @@
       ],
       "ruleOccurrences": 4,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11400,7 +11736,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11412,7 +11748,7 @@
       ],
       "ruleOccurrences": 10,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-stage.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11424,7 +11760,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11436,7 +11772,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11448,7 +11784,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11460,7 +11796,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11472,7 +11808,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11484,7 +11820,7 @@
       ],
       "ruleOccurrences": 4,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11496,7 +11832,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11508,7 +11844,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11520,7 +11856,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11544,7 +11880,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-stage.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11556,7 +11892,7 @@
       ],
       "ruleOccurrences": 4,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11568,7 +11904,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11580,7 +11916,7 @@
       ],
       "ruleOccurrences": 9,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11592,7 +11928,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11604,7 +11940,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11616,7 +11952,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11628,7 +11964,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11640,7 +11976,7 @@
       ],
       "ruleOccurrences": 6,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11652,7 +11988,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11664,7 +12000,7 @@
       ],
       "ruleOccurrences": 5,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11676,7 +12012,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11688,7 +12024,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11700,7 +12036,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11724,7 +12060,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11736,7 +12072,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11748,7 +12084,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg09.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11760,7 +12096,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-workspace.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -11772,7 +12108,7 @@
       ],
       "ruleOccurrences": 4,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-workspace.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -11784,7 +12120,7 @@
       ],
       "ruleOccurrences": 6,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-workspace.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -11796,7 +12132,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-workspace.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -11808,7 +12144,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-workspace.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -11820,7 +12156,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-workspace.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -11832,7 +12168,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-workspace.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -11924,7 +12260,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-workspace.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12030,7 +12366,7 @@
       ],
       "ruleOccurrences": 4,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12042,7 +12378,7 @@
       ],
       "ruleOccurrences": 4,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12054,7 +12390,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-workspace.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12066,7 +12402,7 @@
       ],
       "ruleOccurrences": 4,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-workspace.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12078,7 +12414,7 @@
       ],
       "ruleOccurrences": 7,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-workspace.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12090,7 +12426,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-workspace.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12102,7 +12438,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-workspace.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12114,7 +12450,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-workspace.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12246,7 +12582,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12258,7 +12594,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12270,7 +12606,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12282,7 +12618,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12294,7 +12630,7 @@
       ],
       "ruleOccurrences": 6,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12306,7 +12642,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12318,7 +12654,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12330,7 +12666,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12342,7 +12678,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12354,7 +12690,7 @@
       ],
       "ruleOccurrences": 5,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12366,7 +12702,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12378,7 +12714,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12390,7 +12726,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12402,7 +12738,7 @@
       ],
       "ruleOccurrences": 6,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12414,7 +12750,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12426,7 +12762,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12448,7 +12784,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12460,7 +12796,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12482,7 +12818,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12494,7 +12830,7 @@
       ],
       "ruleOccurrences": 4,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12506,7 +12842,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12518,7 +12854,7 @@
       ],
       "ruleOccurrences": 4,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12530,7 +12866,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12542,7 +12878,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12554,7 +12890,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12566,7 +12902,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -12578,7 +12914,7 @@
       ],
       "ruleOccurrences": 5,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-baseline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -13078,7 +13414,7 @@
       ],
       "ruleOccurrences": 5,
       "runtimeConsumers": [
-        "pages/comparison.js"
+        "pages/comparison-view.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -13110,7 +13446,7 @@
       ],
       "ruleOccurrences": 4,
       "runtimeConsumers": [
-        "pages/comparison.js"
+        "pages/comparison-view.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -13122,7 +13458,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/comparison.js"
+        "pages/comparison-view.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -13156,7 +13492,7 @@
       ],
       "ruleOccurrences": 9,
       "runtimeConsumers": [
-        "pages/comparison.js"
+        "pages/comparison-view.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -13252,7 +13588,8 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/comparison.js"
+        "pages/comparison-view.js",
+        "pages/comparison-impact.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -13264,7 +13601,7 @@
       ],
       "ruleOccurrences": 38,
       "runtimeConsumers": [
-        "pages/comparison.js"
+        "pages/comparison-impact.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -13328,7 +13665,7 @@
       ],
       "ruleOccurrences": 4,
       "runtimeConsumers": [
-        "pages/comparison.js"
+        "pages/comparison-view.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -13340,7 +13677,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/comparison.js"
+        "pages/comparison-view.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -13352,7 +13689,7 @@
       ],
       "ruleOccurrences": 8,
       "runtimeConsumers": [
-        "pages/comparison.js"
+        "pages/comparison-view.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -13364,7 +13701,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg01.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -13376,7 +13713,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg01.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -13402,7 +13739,7 @@
       "ruleOccurrences": 7,
       "runtimeConsumers": [
         "domain/contact.js",
-        "pages/results.js",
+        "pages/results-workspace.js",
         "ui/shell.js"
       ],
       "frozenRisk": true,
@@ -13606,7 +13943,7 @@
       ],
       "ruleOccurrences": 6,
       "runtimeConsumers": [
-        "pages/results.js"
+        "pages/results-trace.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -14071,7 +14408,7 @@
         "domain/no-reask-reuse.js",
         "pages/results-official.js",
         "pages/tobe-inspector.js",
-        "pages/comparison.js"
+        "pages/comparison-impact.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -14148,11 +14485,12 @@
         "domain/risk.js",
         "domain/economics-overlap.js",
         "domain/economics-capture.js",
-        "pages/results.js",
+        "pages/results-trace.js",
         "pages/results-analysis.js",
         "pages/results-official.js",
         "pages/crm-companies.js",
         "pages/session-display.js",
+        "pages/session-display-results.js",
         "domain/process-friction-modal.js"
       ],
       "frozenRisk": true,
@@ -14185,10 +14523,11 @@
         "domain/risk.js",
         "domain/economics-overlap.js",
         "domain/economics-capture.js",
-        "pages/results.js",
+        "pages/results-trace.js",
         "pages/results-official.js",
         "pages/crm-companies.js",
         "pages/session-display.js",
+        "pages/session-display-results.js",
         "domain/process-friction-modal.js"
       ],
       "frozenRisk": true,
@@ -14646,7 +14985,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/session-display.js"
+        "pages/session-display-results.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -14676,7 +15015,7 @@
         "core/state-ui.js",
         "domain/no-reask.js",
         "domain/company.js",
-        "pages/results.js",
+        "pages/results-workspace.js",
         "ui/shell.js",
         "pages/internal-work-events.js",
         "domain/internal-ai-pilot-panels.js",
@@ -14707,7 +15046,7 @@
       "ruleOccurrences": 7,
       "runtimeConsumers": [
         "core/state-nav.js",
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-pg01.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -14719,7 +15058,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js",
+        "pages/diagnostic-stages-pg01.js",
         "ui/renderer.js",
         "domain/process-step-modal.js",
         "domain/process-graph-draw.js"
@@ -14735,7 +15074,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js",
+        "pages/diagnostic-stages-pg01.js",
         "ui/renderer.js",
         "domain/process-step-modal.js"
       ],
@@ -14760,9 +15099,10 @@
         "pages/tobe-controls.js",
         "pages/tobe-navigation.js",
         "pages/tobe-review.js",
-        "pages/comparison.js",
+        "pages/comparison-view.js",
+        "pages/comparison-impact.js",
         "domain/output-review.js",
-        "pages/session-display.js",
+        "pages/session-display-results.js",
         "domain/process-asis-review.js",
         "domain/process-consultant-pages.js",
         "ui/shell.js",
@@ -14897,7 +15237,8 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/session-display.js"
+        "pages/session-display.js",
+        "pages/session-display-results.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -14909,7 +15250,8 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/session-display.js"
+        "pages/session-display.js",
+        "pages/session-display-results.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -14946,7 +15288,8 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/session-display.js"
+        "pages/session-display.js",
+        "pages/session-display-results.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -15029,7 +15372,7 @@
       ],
       "ruleOccurrences": 21,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js"
+        "pages/diagnostic-stages-stage.js"
       ],
       "frozenRisk": true,
       "classification": "CROSS_FILE_OWNER_REVIEW"
@@ -15148,7 +15491,8 @@
       "runtimeConsumers": [
         "core/state-ui.js",
         "services/backend-client.js",
-        "pages/diagnostic-stages.js",
+        "pages/diagnostic-stages-stage.js",
+        "pages/diagnostic-stages-pg09.js",
         "ui/renderer.js",
         "ui/renderer-primitives.js",
         "domain/no-reask-render.js",
@@ -15168,6 +15512,7 @@
         "pages/tobe-assistant.js",
         "pages/tobe.js",
         "pages/tobe-review.js",
+        "pages/tobe-review-inline.js",
         "pages/crm-contacts.js",
         "pages/session-display.js",
         "services/persistence.js",
@@ -15177,7 +15522,7 @@
         "domain/internal-ai-pilot.js",
         "domain/internal-ai-pilot-panels.js",
         "domain/internal-ai-pilot-review.js",
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -15370,7 +15715,7 @@
       "runtimeConsumers": [
         "core/state-nav.js",
         "services/schema.js",
-        "pages/session-display.js"
+        "pages/session-display-results.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -15435,7 +15780,7 @@
         "pages/crm-contacts.js",
         "pages/crm-interactions.js",
         "pages/crm-opportunities.js",
-        "pages/session-display.js",
+        "pages/session-display-results.js",
         "ui/shell.js",
         "uat/visible.js"
       ],
@@ -15577,7 +15922,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/tobe-review.js"
+        "pages/tobe-review-inline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -15637,7 +15982,7 @@
       ],
       "ruleOccurrences": 22,
       "runtimeConsumers": [
-        "pages/tobe-review.js",
+        "pages/tobe-review-inline.js",
         "pages/internal-work-events.js"
       ],
       "frozenRisk": false,
@@ -15662,7 +16007,7 @@
       ],
       "ruleOccurrences": 7,
       "runtimeConsumers": [
-        "pages/tobe-review.js"
+        "pages/tobe-review-inline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -15674,7 +16019,7 @@
       ],
       "ruleOccurrences": 42,
       "runtimeConsumers": [
-        "pages/tobe-review.js"
+        "pages/tobe-review-inline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -15708,7 +16053,7 @@
       ],
       "ruleOccurrences": 22,
       "runtimeConsumers": [
-        "pages/tobe-review.js"
+        "pages/tobe-review-inline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -15750,7 +16095,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/tobe-review.js"
+        "pages/tobe-review-inline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -15762,7 +16107,7 @@
       ],
       "ruleOccurrences": 12,
       "runtimeConsumers": [
-        "pages/tobe-review.js"
+        "pages/tobe-review-inline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -15810,7 +16155,7 @@
       ],
       "ruleOccurrences": 19,
       "runtimeConsumers": [
-        "pages/tobe-review.js"
+        "pages/tobe-review-inline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -15834,7 +16179,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/tobe-review.js"
+        "pages/tobe-review-inline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -16479,7 +16824,7 @@
       ],
       "ruleOccurrences": 8,
       "runtimeConsumers": [
-        "pages/tobe-flow.js"
+        "pages/tobe-flow-inspector.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -16640,8 +16985,8 @@
         "pages/tobe-inspector.js",
         "pages/tobe-context.js",
         "pages/tobe.js",
-        "pages/comparison.js",
-        "pages/tobe-global.js"
+        "pages/comparison-view.js",
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -16714,7 +17059,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -16726,7 +17071,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -16738,7 +17083,7 @@
       ],
       "ruleOccurrences": 7,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -16750,7 +17095,7 @@
       ],
       "ruleOccurrences": 6,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -16762,7 +17107,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -16774,7 +17119,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -16786,7 +17131,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -16798,7 +17143,7 @@
       ],
       "ruleOccurrences": 5,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -16810,7 +17155,7 @@
       ],
       "ruleOccurrences": 4,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -16822,7 +17167,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -16844,7 +17189,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -16856,7 +17201,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -16880,7 +17225,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -16892,7 +17237,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -16904,7 +17249,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -16916,7 +17261,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -16928,7 +17273,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -16940,7 +17285,7 @@
       ],
       "ruleOccurrences": 4,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -16976,7 +17321,7 @@
       ],
       "ruleOccurrences": 7,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -16988,7 +17333,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17000,7 +17345,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17022,7 +17367,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17034,7 +17379,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17066,7 +17411,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17078,7 +17423,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17090,7 +17435,7 @@
       ],
       "ruleOccurrences": 18,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17102,7 +17447,7 @@
       ],
       "ruleOccurrences": 11,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17114,7 +17459,7 @@
       ],
       "ruleOccurrences": 5,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17126,7 +17471,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17138,7 +17483,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17150,7 +17495,7 @@
       ],
       "ruleOccurrences": 4,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17162,7 +17507,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17174,7 +17519,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17186,7 +17531,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17198,7 +17543,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17230,7 +17575,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17252,7 +17597,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17264,7 +17609,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17276,7 +17621,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17288,7 +17633,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17300,7 +17645,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17312,7 +17657,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17334,7 +17679,7 @@
       ],
       "ruleOccurrences": 5,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17346,7 +17691,7 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17358,7 +17703,7 @@
       ],
       "ruleOccurrences": 4,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17370,7 +17715,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/tobe-global.js"
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17516,7 +17861,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/tobe-review.js"
+        "pages/tobe-review-inline.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17617,10 +17962,12 @@
         "pages/tobe-navigation.js",
         "pages/tobe.js",
         "pages/tobe-review.js",
-        "pages/tobe-flow.js",
-        "pages/comparison.js",
+        "pages/tobe-review-inline.js",
+        "pages/tobe-flow-inspector.js",
+        "pages/comparison-view.js",
         "pages/internal-work-events.js",
-        "pages/tobe-global.js"
+        "pages/tobe-global.js",
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17858,7 +18205,7 @@
       ],
       "ruleOccurrences": 4,
       "runtimeConsumers": [
-        "pages/tobe-flow.js"
+        "pages/tobe-flow-optimization.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17870,7 +18217,7 @@
       ],
       "ruleOccurrences": 5,
       "runtimeConsumers": [
-        "pages/tobe-flow.js"
+        "pages/tobe-flow-optimization.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17882,7 +18229,7 @@
       ],
       "ruleOccurrences": 3,
       "runtimeConsumers": [
-        "pages/tobe-flow.js"
+        "pages/tobe-flow-optimization.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17894,7 +18241,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/tobe-flow.js"
+        "pages/tobe-flow-optimization.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17906,7 +18253,7 @@
       ],
       "ruleOccurrences": 4,
       "runtimeConsumers": [
-        "pages/tobe-flow.js"
+        "pages/tobe-flow-optimization.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17918,7 +18265,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/tobe-flow.js"
+        "pages/tobe-flow-optimization.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17930,7 +18277,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/tobe-flow.js"
+        "pages/tobe-flow-optimization.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17942,7 +18289,7 @@
       ],
       "ruleOccurrences": 1,
       "runtimeConsumers": [
-        "pages/tobe-flow.js"
+        "pages/tobe-flow-optimization.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -18388,7 +18735,7 @@
       ],
       "ruleOccurrences": 6,
       "runtimeConsumers": [
-        "pages/tobe-flow.js"
+        "pages/tobe-flow-inspector.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -18423,7 +18770,8 @@
       "ruleOccurrences": 6,
       "runtimeConsumers": [
         "pages/tobe-review.js",
-        "pages/tobe-global.js"
+        "pages/tobe-global.js",
+        "pages/tobe-global-overview.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -18470,6 +18818,7 @@
         "domain/tobe-transactions-open.js",
         "pages/tobe-checkpoint.js",
         "pages/tobe-review.js",
+        "pages/tobe-review-inline.js",
         "pages/tobe-global.js"
       ],
       "frozenRisk": false,
@@ -18805,13 +19154,14 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/diagnostic-stages.js",
+        "pages/diagnostic-stages-pg01.js",
         "ui/renderer-controls.js",
         "domain/risk.js",
         "domain/economics-capture.js",
         "domain/analysis-workbench-points.js",
         "domain/analysis-workbench-coverage.js",
-        "pages/results.js",
+        "pages/results-baseline.js",
+        "pages/results-trace.js",
         "pages/results-official.js",
         "domain/tobe-transactions-workbench.js",
         "pages/tobe-controls.js",
@@ -18819,8 +19169,9 @@
         "pages/tobe-decisions.js",
         "pages/tobe-inspector.js",
         "pages/tobe-review.js",
-        "pages/tobe-flow.js",
-        "pages/comparison.js",
+        "pages/tobe-flow-inspector.js",
+        "pages/tobe-flow-optimization.js",
+        "pages/comparison-impact.js",
         "domain/process.js",
         "domain/process-friction-modal.js",
         "domain/process-asis-layers.js",
@@ -20821,7 +21172,7 @@
         "consumers": [
           "pages/tobe-context.js",
           "pages/tobe.js",
-          "pages/comparison.js"
+          "pages/comparison-view.js"
         ],
         "status": "SCOPED_EXCEPTION",
         "reason": "styles.css owns typography; PG11 owns only local caption placement",
@@ -20871,7 +21222,7 @@
           "pages/crm-contacts.js",
           "pages/crm-interactions.js",
           "pages/crm-opportunities.js",
-          "pages/session-display.js"
+          "pages/session-display-results.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -20933,7 +21284,8 @@
         "consumers": [
           "core/state-nav.js",
           "core/state-study.js",
-          "pages/diagnostic-stages.js",
+          "pages/diagnostic-stages-stage.js",
+          "pages/diagnostic-stages-pg09.js",
           "ui/renderer.js",
           "ui/renderer-duplicates.js",
           "ui/renderer-controls.js",
@@ -20947,6 +21299,8 @@
           "domain/analysis-workbench-coverage.js",
           "domain/tobe-model.js",
           "pages/results.js",
+          "pages/results-workspace.js",
+          "pages/results-trace.js",
           "pages/results-official.js",
           "domain/tobe-transactions-workbench.js",
           "domain/tobe-transactions-open.js",
@@ -20958,13 +21312,15 @@
           "pages/tobe-inspector.js",
           "pages/tobe-navigation.js",
           "pages/tobe.js",
-          "pages/tobe-flow.js",
-          "pages/comparison.js",
+          "pages/tobe-flow-optimization.js",
+          "pages/comparison-view.js",
+          "pages/comparison-impact.js",
           "pages/crm-companies.js",
           "pages/crm-contacts.js",
           "pages/crm-interactions.js",
           "pages/crm-opportunities.js",
           "pages/session-display.js",
+          "pages/session-display-results.js",
           "domain/process.js",
           "domain/process-friction-modal.js",
           "domain/process-asis-overview.js",
@@ -20980,7 +21336,7 @@
           "pages/internal-work-events.js",
           "domain/internal-ai-pilot-audit.js",
           "domain/internal-ai-pilot-panels.js",
-          "pages/tobe-global.js"
+          "pages/tobe-global-overview.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -20996,13 +21352,15 @@
           "ui-system.css"
         ],
         "consumers": [
-          "pages/diagnostic-stages.js",
+          "pages/diagnostic-stages-stage.js",
+          "pages/diagnostic-stages-pg09.js",
           "ui/renderer-duplicates.js",
           "ui/renderer-primitives.js",
           "domain/risk.js",
           "domain/economics-capture.js",
           "domain/analysis-workbench-coverage.js",
           "pages/results.js",
+          "pages/results-workspace.js",
           "pages/results-official.js",
           "domain/tobe-transactions-workbench.js",
           "domain/tobe-transactions-open.js",
@@ -21013,8 +21371,9 @@
           "pages/tobe-inspector.js",
           "pages/tobe-navigation.js",
           "pages/tobe.js",
-          "pages/tobe-flow.js",
-          "pages/comparison.js",
+          "pages/tobe-flow-optimization.js",
+          "pages/comparison-view.js",
+          "pages/comparison-impact.js",
           "domain/process.js",
           "domain/process-asis-overview.js",
           "domain/process-asis-layers.js",
@@ -21024,7 +21383,7 @@
           "uat/visible.js",
           "domain/internal-ai-pilot-audit.js",
           "domain/internal-ai-pilot-panels.js",
-          "pages/tobe-global.js"
+          "pages/tobe-global-overview.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -21042,24 +21401,27 @@
         "consumers": [
           "core/state-nav.js",
           "core/state-study.js",
-          "pages/diagnostic-stages.js",
+          "pages/diagnostic-stages-stage.js",
+          "pages/diagnostic-stages-pg09.js",
           "ui/renderer-duplicates.js",
           "domain/no-reask-render.js",
           "domain/risk.js",
           "domain/economics-overlap.js",
           "domain/economics-capture.js",
           "domain/analysis-workbench-coverage.js",
-          "pages/results.js",
+          "pages/results-workspace.js",
+          "pages/results-trace.js",
           "pages/results-official.js",
           "domain/tobe-transactions-open.js",
           "pages/tobe-inspector.js",
           "pages/tobe.js",
-          "pages/comparison.js",
+          "pages/comparison-view.js",
           "pages/crm-companies.js",
           "pages/crm-contacts.js",
           "pages/crm-interactions.js",
           "pages/crm-opportunities.js",
           "pages/session-display.js",
+          "pages/session-display-results.js",
           "domain/process.js",
           "domain/process-friction-modal.js",
           "domain/process-asis-layers.js",
@@ -21070,7 +21432,7 @@
           "services/study-sync.js",
           "uat/visible.js",
           "domain/internal-ai-pilot-panels.js",
-          "pages/tobe-global.js"
+          "pages/tobe-global-overview.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -21087,7 +21449,8 @@
         ],
         "consumers": [
           "core/state-nav.js",
-          "pages/diagnostic-stages.js",
+          "pages/diagnostic-stages-stage.js",
+          "pages/diagnostic-stages-pg09.js",
           "ui/renderer.js",
           "ui/renderer-duplicates.js",
           "ui/renderer-controls.js",
@@ -21105,7 +21468,8 @@
           "pages/tobe-decision-source.js",
           "pages/tobe-inspector.js",
           "pages/tobe-navigation.js",
-          "pages/comparison.js",
+          "pages/comparison-view.js",
+          "pages/comparison-impact.js",
           "pages/crm-companies.js",
           "pages/crm-contacts.js",
           "domain/process.js",
@@ -21115,7 +21479,7 @@
           "domain/process-asis-review.js",
           "domain/process-consultant-pages.js",
           "uat/visible.js",
-          "pages/tobe-global.js"
+          "pages/tobe-global-overview.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -21134,12 +21498,13 @@
           "core/state-nav.js",
           "core/state-ui.js",
           "services/schema.js",
-          "pages/diagnostic-stages.js",
+          "pages/diagnostic-stages-stage.js",
           "ui/renderer-controls.js",
           "ui/renderer-primitives.js",
-          "pages/results.js",
+          "pages/results-trace.js",
           "pages/results-official.js",
           "pages/session-display.js",
+          "pages/session-display-results.js",
           "domain/process-asis-review.js",
           "ui/shell.js",
           "uat/visible.js",
@@ -21165,9 +21530,10 @@
           "core/state-nav.js",
           "core/state-ui.js",
           "services/schema.js",
-          "pages/results.js",
+          "pages/results-trace.js",
           "pages/results-official.js",
           "pages/session-display.js",
+          "pages/session-display-results.js",
           "domain/internal-ai-pilot-audit.js",
           "domain/internal-ai-pilot-panels.js",
           "domain/internal-ai-pilot-steps.js"
@@ -21233,6 +21599,7 @@
         ],
         "consumers": [
           "pages/diagnostic-stages.js",
+          "pages/diagnostic-stages-pg01.js",
           "ui/renderer.js",
           "ui/renderer-controls.js",
           "domain/economics.js",
@@ -21255,6 +21622,7 @@
         ],
         "consumers": [
           "pages/diagnostic-stages.js",
+          "pages/diagnostic-stages-pg01.js",
           "domain/no-reask-render.js",
           "pages/results-official.js"
         ],
@@ -21275,7 +21643,8 @@
           "core/state-answers.js",
           "core/state-ui.js",
           "core/i18n.js",
-          "pages/diagnostic-stages.js",
+          "pages/diagnostic-stages-stage.js",
+          "pages/diagnostic-stages-pg09.js",
           "ui/renderer-duplicates.js",
           "ui/renderer-bind.js",
           "domain/no-reask-derived.js",
@@ -21287,16 +21656,20 @@
           "domain/analysis-workbench-coverage.js",
           "domain/result-context.js",
           "domain/tobe-model.js",
-          "pages/results.js",
+          "pages/results-baseline.js",
+          "pages/results-workspace.js",
+          "pages/results-trace.js",
           "pages/tobe-controls.js",
           "pages/tobe-selection.js",
           "pages/tobe-canvas.js",
           "pages/tobe-context.js",
           "pages/tobe-review.js",
+          "pages/tobe-review-inline.js",
           "pages/tobe-flow.js",
           "pages/comparison.js",
           "domain/output-review.js",
           "pages/session-display.js",
+          "pages/session-display-results.js",
           "domain/process-asis-layers.js",
           "domain/process-asis-review.js",
           "pages/internal-work-events.js",
@@ -21367,7 +21740,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "pages/diagnostic-stages.js",
+          "pages/diagnostic-stages-stage.js",
           "domain/risk.js"
         ],
         "status": "FROZEN_PROTECTED",
@@ -21406,7 +21779,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "pages/diagnostic-stages.js"
+          "pages/diagnostic-stages-stage.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -21508,13 +21881,14 @@
           "domain/risk.js",
           "domain/economics-overlap.js",
           "domain/economics-capture.js",
-          "pages/results.js",
+          "pages/results-workspace.js",
           "pages/tobe-save.js",
           "pages/crm-companies.js",
           "pages/crm-contacts.js",
           "pages/crm-interactions.js",
           "pages/crm-opportunities.js",
           "pages/session-display.js",
+          "pages/session-display-results.js",
           "domain/process.js",
           "domain/process-friction-modal.js",
           "ui/shell.js",
@@ -21553,6 +21927,8 @@
         "consumers": [
           "core/state-study.js",
           "pages/diagnostic-stages.js",
+          "pages/diagnostic-stages-pg01.js",
+          "pages/diagnostic-stages-stage.js",
           "ui/renderer.js",
           "ui/renderer-primitives.js",
           "domain/no-reask.js",
@@ -21580,8 +21956,8 @@
           "pages/tobe-time-review.js",
           "pages/tobe-inspector.js",
           "pages/tobe.js",
-          "pages/tobe-review.js",
-          "pages/tobe-flow.js",
+          "pages/tobe-review-inline.js",
+          "pages/tobe-flow-inspector.js",
           "pages/comparison.js",
           "domain/process-controls.js",
           "domain/process-step-modal.js",
@@ -21611,6 +21987,8 @@
         "consumers": [
           "core/state-answers.js",
           "pages/diagnostic-stages.js",
+          "pages/diagnostic-stages-pg01.js",
+          "pages/diagnostic-stages-stage.js",
           "ui/renderer.js",
           "ui/renderer-duplicates.js",
           "ui/renderer-controls.js",
@@ -21625,7 +22003,8 @@
           "domain/analysis-workbench-values.js",
           "domain/analysis-workbench-points.js",
           "domain/analysis-workbench-coverage.js",
-          "pages/results.js",
+          "pages/results-baseline.js",
+          "pages/results-workspace.js",
           "pages/results-analysis.js",
           "pages/price-same-base.js",
           "pages/results-official.js",
@@ -21637,9 +22016,10 @@
           "pages/tobe-decision-source.js",
           "pages/tobe-inspector.js",
           "pages/tobe.js",
-          "pages/tobe-review.js",
-          "pages/tobe-flow.js",
-          "pages/comparison.js",
+          "pages/tobe-review-inline.js",
+          "pages/tobe-flow-inspector.js",
+          "pages/tobe-flow-optimization.js",
+          "pages/comparison-impact.js",
           "pages/session-display.js",
           "domain/process-controls.js",
           "domain/process-step-modal.js",
@@ -21721,6 +22101,7 @@
         "consumers": [
           "pages/tobe-canvas.js",
           "pages/session-display.js",
+          "pages/session-display-results.js",
           "domain/process.js",
           "domain/process-graph.js"
         ],
@@ -21754,7 +22135,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "pages/session-display.js",
+          "pages/session-display-results.js",
           "domain/process.js",
           "domain/process-friction-modal.js"
         ],
@@ -21773,6 +22154,7 @@
         ],
         "consumers": [
           "pages/session-display.js",
+          "pages/session-display-results.js",
           "domain/process-friction-modal.js",
           "domain/process-graph.js"
         ],
@@ -21790,7 +22172,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "pages/session-display.js",
+          "pages/session-display-results.js",
           "domain/process.js"
         ],
         "status": "FROZEN_PROTECTED",
@@ -21808,7 +22190,8 @@
         ],
         "consumers": [
           "core/state-study.js",
-          "pages/diagnostic-stages.js",
+          "pages/diagnostic-stages-pg01.js",
+          "pages/diagnostic-stages-stage.js",
           "domain/company.js",
           "domain/contact.js",
           "domain/interaction.js",
@@ -21819,7 +22202,7 @@
           "domain/tobe-transactions-open.js",
           "pages/tobe-time-review.js",
           "pages/tobe-inspector.js",
-          "pages/tobe-flow.js",
+          "pages/tobe-flow-inspector.js",
           "domain/process-controls.js",
           "domain/process-step-modal.js",
           "domain/process-friction-modal.js",
@@ -21858,6 +22241,7 @@
         "consumers": [
           "core/state-study.js",
           "pages/diagnostic-stages.js",
+          "pages/diagnostic-stages-stage.js",
           "domain/no-reask-derived.js",
           "domain/no-reask-render.js",
           "domain/company.js",
@@ -21892,7 +22276,7 @@
         ],
         "consumers": [
           "domain/analysis-workbench-coverage.js",
-          "pages/session-display.js",
+          "pages/session-display-results.js",
           "pages/projects.js",
           "ui/shell.js",
           "ui/shell-bind.js"
@@ -21911,10 +22295,11 @@
           "ui-system.css"
         ],
         "consumers": [
-          "pages/results.js",
+          "pages/results-baseline.js",
+          "pages/results-workspace.js",
           "pages/results-analysis.js",
           "pages/results-official.js",
-          "pages/session-display.js",
+          "pages/session-display-results.js",
           "domain/process-asis-layers.js",
           "ui/shell.js",
           "uat/visible.js"
@@ -21965,7 +22350,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "pages/diagnostic-stages.js",
+          "pages/diagnostic-stages-stage.js",
           "ui/renderer-duplicates.js",
           "domain/risk.js",
           "domain/economics-overlap.js",
@@ -21973,6 +22358,8 @@
           "domain/process-editor-lease.js",
           "domain/analysis-workbench-coverage.js",
           "pages/results.js",
+          "pages/results-baseline.js",
+          "pages/results-workspace.js",
           "pages/results-analysis.js",
           "pages/price-same-base.js",
           "pages/results-official.js",
@@ -22015,11 +22402,12 @@
         "consumers": [
           "core/state-nav.js",
           "core/state-ui.js",
-          "pages/diagnostic-stages.js",
+          "pages/diagnostic-stages-stage.js",
           "domain/no-reask-render.js",
           "pages/tobe-selection.js",
           "pages/tobe-inspector.js",
           "pages/tobe.js",
+          "pages/tobe-flow-inspector.js",
           "pages/crm-companies.js",
           "pages/crm-interactions.js",
           "pages/crm-opportunities.js",
@@ -22138,7 +22526,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "pages/diagnostic-stages.js",
+          "pages/diagnostic-stages-stage.js",
           "domain/no-reask-derived.js",
           "pages/tobe.js",
           "pages/crm-interactions.js",
@@ -22294,7 +22682,8 @@
           "ui-system.css"
         ],
         "consumers": [
-          "pages/diagnostic-stages.js",
+          "pages/diagnostic-stages-pg01.js",
+          "pages/diagnostic-stages-stage.js",
           "ui/renderer-duplicates.js",
           "ui/renderer-controls.js",
           "ui/renderer-primitives.js",
@@ -22305,6 +22694,9 @@
           "domain/analysis-workbench-points.js",
           "domain/analysis-workbench-coverage.js",
           "pages/results.js",
+          "pages/results-baseline.js",
+          "pages/results-workspace.js",
+          "pages/results-trace.js",
           "pages/results-analysis.js",
           "pages/price-same-base.js",
           "pages/results-official.js",
@@ -22315,9 +22707,10 @@
           "pages/tobe-inspector.js",
           "pages/tobe.js",
           "pages/tobe-review.js",
-          "pages/tobe-flow.js",
-          "pages/comparison.js",
-          "pages/session-display.js",
+          "pages/tobe-flow-inspector.js",
+          "pages/tobe-flow-optimization.js",
+          "pages/comparison-impact.js",
+          "pages/session-display-results.js",
           "domain/process.js",
           "domain/process-friction-modal.js",
           "domain/process-asis-layers.js",
@@ -22399,7 +22792,7 @@
           "pages/results-official.js",
           "domain/tobe-transactions.js",
           "pages/tobe-decisions.js",
-          "pages/tobe-flow.js",
+          "pages/tobe-flow-optimization.js",
           "pages/session-display.js",
           "domain/process.js",
           "domain/process-step-modal.js",
@@ -22459,7 +22852,7 @@
         ],
         "consumers": [
           "domain/contact.js",
-          "pages/results.js",
+          "pages/results-workspace.js",
           "ui/shell.js"
         ],
         "status": "FROZEN_PROTECTED",
@@ -22526,11 +22919,12 @@
           "domain/risk.js",
           "domain/economics-overlap.js",
           "domain/economics-capture.js",
-          "pages/results.js",
+          "pages/results-trace.js",
           "pages/results-analysis.js",
           "pages/results-official.js",
           "pages/crm-companies.js",
           "pages/session-display.js",
+          "pages/session-display-results.js",
           "domain/process-friction-modal.js"
         ],
         "status": "FROZEN_PROTECTED",
@@ -22550,10 +22944,11 @@
           "domain/risk.js",
           "domain/economics-overlap.js",
           "domain/economics-capture.js",
-          "pages/results.js",
+          "pages/results-trace.js",
           "pages/results-official.js",
           "pages/crm-companies.js",
           "pages/session-display.js",
+          "pages/session-display-results.js",
           "domain/process-friction-modal.js"
         ],
         "status": "FROZEN_PROTECTED",
@@ -22626,7 +23021,7 @@
           "core/state-ui.js",
           "domain/no-reask.js",
           "domain/company.js",
-          "pages/results.js",
+          "pages/results-workspace.js",
           "ui/shell.js",
           "pages/internal-work-events.js",
           "domain/internal-ai-pilot-panels.js",
@@ -22648,7 +23043,7 @@
         ],
         "consumers": [
           "core/state-nav.js",
-          "pages/diagnostic-stages.js"
+          "pages/diagnostic-stages-pg01.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -22664,7 +23059,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "pages/diagnostic-stages.js",
+          "pages/diagnostic-stages-pg01.js",
           "ui/renderer.js",
           "domain/process-step-modal.js"
         ],
@@ -22682,7 +23077,8 @@
           "ui-system.css"
         ],
         "consumers": [
-          "pages/session-display.js"
+          "pages/session-display.js",
+          "pages/session-display-results.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -22728,7 +23124,7 @@
           "ui-system.css"
         ],
         "consumers": [
-          "pages/diagnostic-stages.js"
+          "pages/diagnostic-stages-stage.js"
         ],
         "status": "FROZEN_PROTECTED",
         "reason": "Shared shell, CRM or diagnostic family; preserve FROZEN cascade",
@@ -22840,7 +23236,7 @@
           "pages/crm-contacts.js",
           "pages/crm-interactions.js",
           "pages/crm-opportunities.js",
-          "pages/session-display.js",
+          "pages/session-display-results.js",
           "ui/shell.js",
           "uat/visible.js"
         ],
@@ -22937,13 +23333,14 @@
           "ui-system.css"
         ],
         "consumers": [
-          "pages/diagnostic-stages.js",
+          "pages/diagnostic-stages-pg01.js",
           "ui/renderer-controls.js",
           "domain/risk.js",
           "domain/economics-capture.js",
           "domain/analysis-workbench-points.js",
           "domain/analysis-workbench-coverage.js",
-          "pages/results.js",
+          "pages/results-baseline.js",
+          "pages/results-trace.js",
           "pages/results-official.js",
           "domain/tobe-transactions-workbench.js",
           "pages/tobe-controls.js",
@@ -22951,8 +23348,9 @@
           "pages/tobe-decisions.js",
           "pages/tobe-inspector.js",
           "pages/tobe-review.js",
-          "pages/tobe-flow.js",
-          "pages/comparison.js",
+          "pages/tobe-flow-inspector.js",
+          "pages/tobe-flow-optimization.js",
+          "pages/comparison-impact.js",
           "domain/process.js",
           "domain/process-friction-modal.js",
           "domain/process-asis-layers.js",
