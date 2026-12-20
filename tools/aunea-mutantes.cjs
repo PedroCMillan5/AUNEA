@@ -21,6 +21,7 @@ const CONGELADO=/FROZEN|PAGE-HOME-010|PAGE-STUDIES-010|CRM-LIST-VIEWPORT-010|STU
 // sino que nadie rompa las reglas del repositorio) y ademas «detectan» cualquier cambio.
 const PROTEGIDAS=/^(block-id-audit|module-manifest|sello-version|catalogo-al-dia|firmas-literales|engineering|mapa-pruebas)\.test\.cjs$|frozen/;
 const arg=(k,d)=>{const i=process.argv.indexOf(k);return i>0?process.argv[i+1]:d;};
+const SOLO=arg('--pruebas',null)?arg('--pruebas',null).split(',').map(x=>x.endsWith('.cjs')?x:x+'.test.cjs'):null;
 
 // FN-940931
 function lineasCongeladas(lineas){
@@ -179,7 +180,8 @@ function trabajador(k,salida,lista){
     const f=path.join(fe,m.rel),orig=fs.readFileSync(f,'utf8'),ls=orig.split('\n');
     ls[m.linea-1]=m.nueva;
     fs.writeFileSync(f,ls.join('\n'));
-    const pruebas=seleccionDe(m),t=Date.now();
+    // --pruebas a,b: solo esos ficheros. Sirve para medir si unas pruebas nuevas detectan un lote.
+    const pruebas=SOLO?SOLO:seleccionDe(m),t=Date.now();
     // Un mutante que ni siquiera compila lo «detectaria» todo y no mide nada: se descarta.
     const r=f.endsWith('.js')&&spawnSync(process.execPath,['--check',f]).status
       ?{estado:'sintaxis',fallan:[]}:fallos(fe,pruebas,150000);
@@ -214,7 +216,7 @@ if(require.main===module){
     const n=Number(arg('--trabajadores',3));
     console.log(`${todos.length} mutantes, ${hechos.size} ya medidos, ${pendientes.length} en esta tanda, ${n} trabajadores`);
     for(let k=0;k<n;k++)spawn(process.execPath,[__filename,'--trabajador',String(k),'--de',String(n),
-      '--salida',salida,'--limite',String(pendientes.length),'--capas',capas.join(','),...(process.argv.includes('--texto')?['--texto']:[]),...(previa?[lote?'--lote':'--verificar',previa]:[])],{stdio:'inherit'});
+      '--salida',salida,'--limite',String(pendientes.length),'--capas',capas.join(','),...(process.argv.includes('--texto')?['--texto']:[]),...(previa?[lote?'--lote':'--verificar',previa]:[]),...(SOLO?['--pruebas',SOLO.join(',')]:[])],{stdio:'inherit'});
   }
 }
 module.exports={mutantes,mutantesTexto,seleccionDe,reconstruye,PROTEGIDAS};

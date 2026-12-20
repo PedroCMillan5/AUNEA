@@ -128,9 +128,12 @@ function processLayerIntegrityIssues(e,key){
     });
   }
   if(key==='risks'){
-    const risks=e.risks||[],riskBranch=typeof branchActive==='function'?branchActive('BR-RISK',e):risks.length>0;
+    // Un riesgo retirado no se enseña en la página de Riesgos, así que tampoco puede pedir datos aquí:
+    // si lo hiciera, la capa no se podría confirmar nunca (lote A2, 20/12/2026).
+    const all=e.risks||[],risks=all.filter(r=>r.status!=='SUPERSEDED'),riskBranch=typeof branchActive==='function'?branchActive('BR-RISK',e):risks.length>0;
     if(riskBranch&&!risks.length)push('El contexto activa la revisión de riesgo: registra el riesgo concreto antes de confirmar esta capa.');
-    risks.forEach((r,i)=>{
+    all.forEach((r,i)=>{
+      if(r.status==='SUPERSEDED')return;
       const like=Number(r.likelihood_1_5),impact=Number(r.impact_1_5);
       if(!r.category||!String(r.description||'').trim()||!Number.isInteger(like)||like<1||like>5||!Number.isInteger(impact)||impact<1||impact>5)
         push(`Completa categoría, descripción, probabilidad e impacto del riesgo ${i+1}.`);

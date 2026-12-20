@@ -1913,7 +1913,42 @@
       "paths": [
         "3_SYSTEM/frontend/tests/cobertura-crm.test.cjs"
       ],
-      "purpose": "Cubrir con pruebas de comportamiento las roturas que la tanda de mutantes dejó sin detectar",
+      "purpose": "Cubrir con pruebas de comportamiento las roturas del CRM que la tanda de mutantes dejó sin detectar",
+      "operations": []
+    },
+    "CMP-940227": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/cobertura-captura.test.cjs"
+      ],
+      "purpose": "Cubrir con pruebas de comportamiento las roturas de estado, controles y No-Reask sin detectar",
+      "operations": []
+    },
+    "CMP-940228": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/cobertura-proceso.test.cjs"
+      ],
+      "purpose": "Cubrir con pruebas de comportamiento las roturas del mapa AS-IS sin detectar",
+      "operations": []
+    },
+    "CMP-940229": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/cobertura-resultados.test.cjs"
+      ],
+      "purpose": "Cubrir con pruebas de comportamiento las roturas de economía y resultados sin detectar",
+      "operations": []
+    },
+    "CMP-940230": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/cobertura-sesion-proyecto.test.cjs"
+      ],
+      "purpose": "Cubrir con pruebas de comportamiento las roturas de PG12, Modo Resultados y proyecto sin detectar",
+      "operations": []
+    },
+    "CMP-940231": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/cobertura-mapa.test.cjs"
+      ],
+      "purpose": "Cubrir las roturas de captura y mapa que sobrevivieron a la primera tanda",
       "operations": []
     }
   },
