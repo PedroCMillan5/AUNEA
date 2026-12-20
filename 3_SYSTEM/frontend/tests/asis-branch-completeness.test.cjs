@@ -16,7 +16,7 @@ const vm=require('node:vm');
 const root=path.join(__dirname,'..');
 const lifecycleSrc=require('./contract-source.cjs')('domain/process-lifecycle.js');
 const processSrc=require('./contract-source.cjs')('domain/process.js');
-const seederSrc=fs.readFileSync(path.join(root,'uat/endtoend-cases.js'),'utf8');
+const seederSrc=require('./contract-source.cjs')('uat/endtoend-cases.js');
 
 const branchBlock=lifecycleSrc.match(
   /\/\/ \[AUNEA-FE-ASIS-BRANCH-TYPE-550\] START[\s\S]*?\/\/ \[AUNEA-FE-ASIS-BRANCH-TYPE-550\] END/)?.[0];

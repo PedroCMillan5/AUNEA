@@ -603,6 +603,21 @@
     },
     {
       "layer": "services",
+      "path": "services/persistence-sync.js",
+      "block_id": "AUNEA-FE-PERSISTENCE-SYNC-865"
+    },
+    {
+      "layer": "services",
+      "path": "services/persistence-recovery.js",
+      "block_id": "AUNEA-FE-PERSISTENCE-RECOVERY-866"
+    },
+    {
+      "layer": "services",
+      "path": "services/study-sync-core.js",
+      "block_id": "AUNEA-FE-STUDY-SYNC-CORE-867"
+    },
+    {
+      "layer": "services",
       "path": "services/study-sync.js",
       "block_id": "AUNEA-FE-STUDY-SYNC-608"
     },
@@ -615,6 +630,16 @@
       "layer": "uat",
       "path": "uat/endtoend-cases.js",
       "block_id": "AUNEA-UAT-ENDTOEND-110"
+    },
+    {
+      "layer": "uat",
+      "path": "uat/endtoend-cases-seed.js",
+      "block_id": "AUNEA-FE-ENDTOEND-CASES-SEED-868"
+    },
+    {
+      "layer": "uat",
+      "path": "uat/endtoend-cases-invoice.js",
+      "block_id": "AUNEA-FE-ENDTOEND-CASES-INVOICE-869"
     },
     {
       "layer": "pages",

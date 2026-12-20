@@ -9,7 +9,7 @@ function scenario(){
   companyById:id=>state.companies.find(x=>x.id===id),contactById:id=>state.contacts.find(x=>x.id===id),
   painForFriction:type=>schema.friction_pain_map.find(x=>x.Friction_Type_ID===type)?.Pain_ID||null,
   toast(){},render(){},markDirty(){},persistRecoverySnapshot(){return true},confirm(){return true}};
- vm.createContext(ctx);vm.runInContext(read('uat/endtoend-cases.js'),ctx);
+ vm.createContext(ctx);vm.runInContext(require('./contract-source.cjs')('uat/endtoend-cases.js'),ctx);
  return ctx;
 }
 test('single invoice fixture is specific, coherent and canonical',()=>{

@@ -12,7 +12,7 @@ const path=require('node:path');
 const root=path.join(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const visible=read('uat/visible.js');
-const cases=read('uat/endtoend-cases.js');
+const cases=require('./contract-source.cjs')('uat/endtoend-cases.js');
 const lifecycle=require('./contract-source.cjs')('domain/process-lifecycle.js');
 
 test('single visible UAT loads only the invoice fixture',()=>{

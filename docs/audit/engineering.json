@@ -1393,6 +1393,78 @@
       "operations": [
         "OP-M-TOBE"
       ]
+    },
+    "CMP-940161": {
+      "paths": [
+        "3_SYSTEM/frontend/services/persistence.js"
+      ],
+      "purpose": "Persistencia y recuperación del estado",
+      "operations": [
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940162": {
+      "paths": [
+        "3_SYSTEM/frontend/services/persistence-sync.js"
+      ],
+      "purpose": "Reconciliación de la copia de recuperación entre ventanas",
+      "operations": [
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940163": {
+      "paths": [
+        "3_SYSTEM/frontend/services/persistence-recovery.js"
+      ],
+      "purpose": "Copia de recuperación cifrada entre navegadores",
+      "operations": [
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940164": {
+      "paths": [
+        "3_SYSTEM/frontend/services/study-sync.js"
+      ],
+      "purpose": "Expediente cifrado y edición por una sesión",
+      "operations": [
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940165": {
+      "paths": [
+        "3_SYSTEM/frontend/services/study-sync-core.js"
+      ],
+      "purpose": "Cifrado, transporte y reconciliación del expediente cifrado",
+      "operations": [
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940166": {
+      "paths": [
+        "3_SYSTEM/frontend/uat/endtoend-cases.js"
+      ],
+      "purpose": "Carga, limpieza y auditoría de los tres expedientes sintéticos",
+      "operations": [
+        "OP-M-VALIDAR"
+      ]
+    },
+    "CMP-940167": {
+      "paths": [
+        "3_SYSTEM/frontend/uat/endtoend-cases-seed.js"
+      ],
+      "purpose": "Sembrado de los expedientes sintéticos de la UAT",
+      "operations": [
+        "OP-M-VALIDAR"
+      ]
+    },
+    "CMP-940168": {
+      "paths": [
+        "3_SYSTEM/frontend/uat/endtoend-cases-invoice.js"
+      ],
+      "purpose": "Reparación de la UAT de facturas",
+      "operations": [
+        "OP-M-VALIDAR"
+      ]
     }
   },
   "legacy": {
@@ -1517,9 +1589,7 @@
     "3_SYSTEM/frontend/pages/results-analysis.js": 300,
     "3_SYSTEM/frontend/scripts/qa-session90-b02-b03.cjs": 300,
     "3_SYSTEM/frontend/services/backend-client.js": 300,
-    "3_SYSTEM/frontend/services/persistence.js": 330,
     "3_SYSTEM/frontend/services/schema.js": 300,
-    "3_SYSTEM/frontend/services/study-sync.js": 414,
     "3_SYSTEM/frontend/styles.css": 454,
     "3_SYSTEM/frontend/tests/acciones-sin-red.test.cjs": 300,
     "3_SYSTEM/frontend/tests/admin-page.test.cjs": 300,
@@ -1650,7 +1720,6 @@
     "3_SYSTEM/frontend/tests/ui-ux-master-contract.test.cjs": 300,
     "3_SYSTEM/frontend/tests/workbench-continuity-v1.test.cjs": 300,
     "3_SYSTEM/frontend/tests/workbench-invoice-dryrun-v1.test.cjs": 300,
-    "3_SYSTEM/frontend/uat/endtoend-cases.js": 437,
     "3_SYSTEM/frontend/uat/visible.js": 300,
     "3_SYSTEM/frontend/ui-system.css": 5191,
     "3_SYSTEM/frontend/ui/process-help.js": 300,
@@ -2505,7 +2574,41 @@
     "FN-940807": "internalWorkEventsAutosave",
     "FN-940808": "internalWorkEventsFlow",
     "FN-940809": "internalWorkEventsDecisions",
-    "FN-940810": "registerInternalWorkPages"
+    "FN-940810": "registerInternalWorkPages",
+    "FN-940811": "recoveryVisibleFingerprint",
+    "FN-940812": "recoveryShared",
+    "FN-940813": "recoveryIds",
+    "FN-940814": "preserveMissingProcessSteps",
+    "FN-940815": "recoveryReconcile",
+    "FN-940816": "recoveryModalOpen",
+    "FN-940817": "reconcileRecoveryWithDisk",
+    "FN-940818": "persistRecoverySnapshot",
+    "FN-940819": "recoveryCopyPanel",
+    "FN-940820": "recoveryEndpoint",
+    "FN-940821": "createRecoveryCopy",
+    "FN-940822": "requireEmptyWorkspace",
+    "FN-940823": "loadRecoveryCopy",
+    "FN-940824": "bindRecoveryCopy",
+    "FN-940825": "normalizeRecoveredState",
+    "FN-940826": "exportStateBackup",
+    "FN-940827": "importStateBackup",
+    "FN-940828": "uat3Step",
+    "FN-940829": "uat3Friction",
+    "FN-940830": "uat3CapacityRows",
+    "FN-940831": "uat3RiskBool",
+    "FN-940832": "uat3Risk",
+    "FN-940833": "uat3Seed",
+    "FN-940834": "reconcileUat3Annotations",
+    "FN-940835": "invoiceUatSteps",
+    "FN-940836": "reconcileLoadedUat3InvoiceFlow",
+    "FN-940837": "invoiceUatReclosure",
+    "FN-940838": "confirmInvoiceUatReclosure",
+    "FN-940839": "restoreCurrentInvoiceUatSteps234",
+    "FN-940840": "uat3Cases",
+    "FN-940841": "clearUat3",
+    "FN-940842": "uat3ShowStatus",
+    "FN-940843": "loadUat3",
+    "FN-940844": "uat3Audit"
   },
   "retired": [],
   "links": [

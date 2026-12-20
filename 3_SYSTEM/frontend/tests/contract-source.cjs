@@ -3,6 +3,20 @@
 // A source oracle for isolated VM tests. Runtime and browser tests load the manifest directly.
 const fs=require('node:fs'),path=require('node:path');
 const groups={
+  "uat/endtoend-cases.js": [
+    "uat/endtoend-cases.js",
+    "uat/endtoend-cases-seed.js",
+    "uat/endtoend-cases-invoice.js"
+  ],
+  "services/study-sync.js": [
+    "services/study-sync.js",
+    "services/study-sync-core.js"
+  ],
+  "services/persistence.js": [
+    "services/persistence.js",
+    "services/persistence-sync.js",
+    "services/persistence-recovery.js"
+  ],
   "pages/internal-work-events.js": [
     "pages/internal-work-events.js",
     "pages/internal-work-events-actions.js",

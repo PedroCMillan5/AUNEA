@@ -14,7 +14,7 @@ for(const name of ['invoices','unified-requests','email-orders'])test('PG11 orig
   painForFriction:type=>schema.friction_pain_map.find(x=>x.Friction_Type_ID===type)?.Pain_ID||null,
   companyById:()=>null,contactById:()=>null,toast(){},render(){},markDirty(){},
   persistRecoverySnapshot:()=>true,confirm:()=>true};
- vm.createContext(ctx);vm.runInContext(read('uat/endtoend-cases.js'),ctx);
+ vm.createContext(ctx);vm.runInContext(require('./contract-source.cjs')('uat/endtoend-cases.js'),ctx);
  const e=ctx.uat3Seed(fixture).engagement;
  const snapshot={version:1,processSteps:structuredClone(e.processSteps)};
  const p={version:1,status:'DRAFT',sourceSnapshotVersion:1,items:e.processSteps.map((s,i)=>({
