@@ -57,7 +57,7 @@ test('contract: human review is the only gate that opens the client surface',()=
   assert.doesNotMatch(launcher,/advanceOutputReview|createOutputReview/,
     'the client launcher must not be able to approve anything itself');
   // Whoever approves also decides, explicitly, whether the price may be shown.
-  assert.match(fs.readFileSync(path.join(root,'pages/internal-work-events.js'),'utf8'),
+  assert.match(require('./contract-source.cjs')('pages/internal-work-events.js'),
     /await approveReviewedOutput\(owner,!!by\('authorizeResultsPrice'\)\?\.checked\)/);
 });
 

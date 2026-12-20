@@ -3,6 +3,14 @@
 // A source oracle for isolated VM tests. Runtime and browser tests load the manifest directly.
 const fs=require('node:fs'),path=require('node:path');
 const groups={
+  "pages/internal-work-events.js": [
+    "pages/internal-work-events.js",
+    "pages/internal-work-events-actions.js",
+    "pages/internal-work-events-inspector.js",
+    "pages/internal-work-events-autosave.js",
+    "pages/internal-work-events-flow.js",
+    "pages/internal-work-events-decisions.js"
+  ],
   "pages/tobe-review.js": [
     "pages/tobe-review.js",
     "pages/tobe-review-inline.js"

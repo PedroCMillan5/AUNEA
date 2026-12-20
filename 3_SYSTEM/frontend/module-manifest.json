@@ -618,6 +618,31 @@
     },
     {
       "layer": "pages",
+      "path": "pages/internal-work-events-actions.js",
+      "block_id": "AUNEA-FE-INTERNAL-WORK-EVENTS-ACTIONS-860"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/internal-work-events-inspector.js",
+      "block_id": "AUNEA-FE-INTERNAL-WORK-EVENTS-INSPECTOR-861"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/internal-work-events-autosave.js",
+      "block_id": "AUNEA-FE-INTERNAL-WORK-EVENTS-AUTOSAVE-862"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/internal-work-events-flow.js",
+      "block_id": "AUNEA-FE-INTERNAL-WORK-EVENTS-FLOW-863"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/internal-work-events-decisions.js",
+      "block_id": "AUNEA-FE-INTERNAL-WORK-EVENTS-DECISIONS-864"
+    },
+    {
+      "layer": "pages",
       "path": "pages/internal-work-events.js",
       "block_id": "AUNEA-FE-INTERNAL-WORK-EVENTS-381"
     },

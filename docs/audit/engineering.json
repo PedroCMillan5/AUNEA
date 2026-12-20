@@ -1339,6 +1339,60 @@
       "operations": [
         "OP-M-RECOMENDAR"
       ]
+    },
+    "CMP-940155": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/internal-work-events.js"
+      ],
+      "purpose": "Registro de los eventos del trabajo interno",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940156": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/internal-work-events-actions.js"
+      ],
+      "purpose": "Eventos de las acciones generales del TO-BE",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940157": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/internal-work-events-inspector.js"
+      ],
+      "purpose": "Eventos del inspector guiado del TO-BE",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940158": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/internal-work-events-autosave.js"
+      ],
+      "purpose": "Autoguardado del TO-BE",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940159": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/internal-work-events-flow.js"
+      ],
+      "purpose": "Eventos del lienzo del TO-BE",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940160": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/internal-work-events-decisions.js"
+      ],
+      "purpose": "Eventos de las decisiones del TO-BE",
+      "operations": [
+        "OP-M-TOBE"
+      ]
     }
   },
   "legacy": {
@@ -1459,7 +1513,6 @@
     "3_SYSTEM/frontend/pages/crm-contacts.js": 300,
     "3_SYSTEM/frontend/pages/crm-interactions.js": 300,
     "3_SYSTEM/frontend/pages/crm-opportunities.js": 300,
-    "3_SYSTEM/frontend/pages/internal-work-events.js": 1054,
     "3_SYSTEM/frontend/pages/projects.js": 300,
     "3_SYSTEM/frontend/pages/results-analysis.js": 300,
     "3_SYSTEM/frontend/scripts/qa-session90-b02-b03.cjs": 300,
@@ -2446,7 +2499,13 @@
     "FN-940801": "numeroEnLetra",
     "FN-940802": "informativeCapacityNotice",
     "FN-940803": "scenarioBody",
-    "FN-940804": "libraryHtml"
+    "FN-940804": "libraryHtml",
+    "FN-940805": "internalWorkEventsActions",
+    "FN-940806": "internalWorkEventsInspector",
+    "FN-940807": "internalWorkEventsAutosave",
+    "FN-940808": "internalWorkEventsFlow",
+    "FN-940809": "internalWorkEventsDecisions",
+    "FN-940810": "registerInternalWorkPages"
   },
   "retired": [],
   "links": [

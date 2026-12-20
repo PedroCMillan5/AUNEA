@@ -176,7 +176,7 @@ test('F3 PG10 and PG11 pages delegate global work events to their existing owner
   for(const file of views)
     assert.doesNotMatch(fs.readFileSync(path.join(root,file),'utf8'),
       /document\.addEventListener\(/,'Page view registers a global event: '+file);
-  const events=fs.readFileSync(path.join(root,'pages/internal-work-events.js'),'utf8');
+  const events=require('./contract-source.cjs')('pages/internal-work-events.js');
   assert.match(events,/pages\.tobe=tobePage/);
   assert.match(events,/pages\.revision=outputReviewPage/);
   assert.match(events,/bindDiagnosticMapPointNavigation\(\)/);

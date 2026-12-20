@@ -13,7 +13,7 @@ const path=require('node:path');
 const {JSDOM}=require('jsdom');
 
 const root=path.resolve(__dirname,'..');
-const eventsSrc=fs.readFileSync(path.join(root,'pages/internal-work-events.js'),'utf8');
+const eventsSrc=require('./contract-source.cjs')('pages/internal-work-events.js');
 const tobeSrc=require('./contract-source.cjs')('pages/tobe.js');
 const MARK=/\/\/ \[AUNEA-FE-PG11-AUTOSAVE-530\] START[\s\S]*?\/\/ \[AUNEA-FE-PG11-AUTOSAVE-530\] END/;
 const listener=eventsSrc.match(MARK)?.[0];
