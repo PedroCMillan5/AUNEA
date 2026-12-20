@@ -1908,6 +1908,13 @@
       ],
       "purpose": "Medir qué pruebas detectan cada fallo rompiendo el producto a propósito",
       "operations": []
+    },
+    "CMP-940226": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/cobertura-crm.test.cjs"
+      ],
+      "purpose": "Cubrir con pruebas de comportamiento las roturas que la tanda de mutantes dejó sin detectar",
+      "operations": []
     }
   },
   "legacy": {

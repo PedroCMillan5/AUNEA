@@ -194,9 +194,10 @@ if(require.main===module){
   const salida=path.resolve(arg('--salida',path.join(RAIZ,'docs','audit','pruebas-mutantes.jsonl')));
   // --verificar f.jsonl: repite tal cual los mutantes que alguna prueba detecto en una tanda
   // anterior, para comprobar que una suite recortada los sigue detectando.
-  const previa=arg('--verificar',null);
+  // --lote f.jsonl: repite esos mutantes aunque nadie los detectara, para medir pruebas nuevas.
+  const previa=arg('--verificar',null)||arg('--lote',null),lote=!!arg('--lote',null);
   const todos=previa?fs.readFileSync(previa,'utf8').split('\n').filter(Boolean).map(l=>JSON.parse(l))
-      .filter(m=>m.detectan.length).map(reconstruye).filter(Boolean)
+      .filter(m=>lote||m.detectan.length).map(reconstruye).filter(Boolean)
     :process.argv.includes('--texto')?mutantesTexto():mutantes();
   const hechos=new Set(fs.existsSync(salida)?fs.readFileSync(salida,'utf8').split('\n')
     .filter(Boolean).map(l=>JSON.parse(l).id):[]);
@@ -213,7 +214,7 @@ if(require.main===module){
     const n=Number(arg('--trabajadores',3));
     console.log(`${todos.length} mutantes, ${hechos.size} ya medidos, ${pendientes.length} en esta tanda, ${n} trabajadores`);
     for(let k=0;k<n;k++)spawn(process.execPath,[__filename,'--trabajador',String(k),'--de',String(n),
-      '--salida',salida,'--limite',String(pendientes.length),'--capas',capas.join(','),...(process.argv.includes('--texto')?['--texto']:[]),...(previa?['--verificar',previa]:[])],{stdio:'inherit'});
+      '--salida',salida,'--limite',String(pendientes.length),'--capas',capas.join(','),...(process.argv.includes('--texto')?['--texto']:[]),...(previa?[lote?'--lote':'--verificar',previa]:[])],{stdio:'inherit'});
   }
 }
 module.exports={mutantes,mutantesTexto,seleccionDe,reconstruye,PROTEGIDAS};
