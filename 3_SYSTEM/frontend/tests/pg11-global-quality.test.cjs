@@ -44,7 +44,7 @@ const productionAttr=require('./contract-source.cjs')('core/state.js')
 const sharedUi=productionAttr+'\n'+require('./contract-source.cjs')('ui/renderer.js')
   .match(/\/\/ \[AUNEA-FE-GLOBAL-DISCLOSURE-450\] START[\s\S]*?\/\/ \[AUNEA-FE-GLOBAL-DISCLOSURE-450\] END/)?.[0];
 if(!sharedUi)throw Error('Missing production shared disclosure renderer');
- const view=src.match(/\/\/ \[AUNEA-FE-PG11-GLOBAL-OVERVIEW-284\] START[\s\S]*?\/\/ \[AUNEA-FE-PG11-GLOBAL-OVERVIEW-284\] END/)?.[0];
+ const view=src.match(/\/\/ \[AUNEA-FE-PG11-GLOBAL-OVERVIEW-284\] START[\s\S]*?\/\/ \[AUNEA-FE-TOBE-GLOBAL-OVERVIEW-845\] END/)?.[0];
  assert.ok(view,'missing canonical PG11 view');
  const items=[
   item('Evitar volver a teclear datos en recepción.','Reutilizar datos de factura ya introducidos en ERP.','F1'),

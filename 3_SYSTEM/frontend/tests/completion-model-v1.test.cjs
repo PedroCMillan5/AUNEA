@@ -53,7 +53,7 @@ test('evidencePending surfaces frictions/economics without evidence_type without
 });
 
 test('stagePage no longer renders the fixed answered/100 denominator or a global pct as the stage headline',()=>{
-  const diagSrc=fs.readFileSync(path.join(root,'pages/diagnostic-stages.js'),'utf8');
+  const diagSrc=require('./contract-source.cjs')('pages/diagnostic-stages.js');
   assert.doesNotMatch(diagSrc,/\/100 campos/);
   assert.doesNotMatch(diagSrc,/overall\.pct/);
   assert.match(diagSrc,/engagementCompletion\(e\)/);
@@ -78,7 +78,7 @@ test('state.returnTo round-trips: leaving a stage for the process map remembers 
   assert.match(coreSrc,/function returnToStage\(\)/);
   assert.match(coreSrc,/state\.returnTo=\{page:'diagnostico',stageId:e\.stageId\}/);
   assert.match(coreSrc,/state\.returnTo=null/);
-  const diagSrc=fs.readFileSync(path.join(root,'pages/diagnostic-stages.js'),'utf8');
+  const diagSrc=require('./contract-source.cjs')('pages/diagnostic-stages.js');
   assert.match(diagSrc,/data-goto-process/);
   const shellSrc=require('./contract-source.cjs')('ui/shell.js');
   assert.match(shellSrc,/returnToStage/);

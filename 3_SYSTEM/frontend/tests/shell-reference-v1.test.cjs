@@ -16,7 +16,7 @@ const root = path.join(__dirname, '..');
 const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const stateJs = require('./contract-source.cjs')('core/state.js');
-const diagJs = fs.readFileSync(path.join(root, 'pages/diagnostic-stages.js'), 'utf8');
+const diagJs = require('./contract-source.cjs')('pages/diagnostic-stages.js');
 const noReaskJs = require('./contract-source.cjs')('domain/no-reask.js');
 const diagnosticSchema = JSON.parse(fs.readFileSync(path.join(root, 'data/diagnostic-master.min.json'), 'utf8'));
 

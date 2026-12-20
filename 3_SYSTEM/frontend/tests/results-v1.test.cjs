@@ -154,7 +154,7 @@ test('shared disclosure remains available to the legacy result VM',()=>{
 });
 
 test('F3 PG10 map navigation uses one evidence-opening owner for node clicks and source links',()=>{
-  const results=fs.readFileSync(path.join(root,'pages/results.js'),'utf8');
+  const results=require('./contract-source.cjs')('pages/results.js');
   const start=results.indexOf('function bindDiagnosticMapPointNavigation(');
   const stop=results.indexOf('// [AUNEA-FE-PG10-MAP-NAV-160] END',start);
   assert.ok(start>=0&&stop>start);

@@ -55,8 +55,8 @@ test('PG10/PG12 metrics share two existing visual variants without treating zero
  assert.equal(a.auneaUiMetric('Pasos activos',3,'2 riesgos','overview'),
   '<div class="card metric"><small>Pasos activos</small><strong>3</strong><span>2 riesgos</span></div>');
  assert.throws(()=>a.auneaUiMetric('x',0,'n','inventada'),/Unsupported metric/);
- assert.match(read('pages/results.js'),/auneaUiMetric\('Pasos activos'/);
- assert.match(read('pages/comparison.js'),/auneaUiMetric\(title,value,note,'pg12'\)/);
+ assert.match(require('./contract-source.cjs')('pages/results.js'),/auneaUiMetric\('Pasos activos'/);
+ assert.match(require('./contract-source.cjs')('pages/comparison.js'),/auneaUiMetric\(title,value,note,'pg12'\)/);
 });
 test('PG11 statuses keep page-owned meaning with one shared renderer and no inferred colors',()=>{
  const a=api();
@@ -86,7 +86,7 @@ test('filter is UI-only, reversible, accent-insensitive, with honest no-match me
  assert.equal(message.hidden,true);
  assert.deepEqual(rows.map(x=>x.textContent),original,'filter does not alter source text');
  assert.throws(()=>a.auneaUiTableSearch('../other','Buscar'),/Invalid/);
- const view=read('pages/comparison.js');
+ const view=require('./contract-source.cjs')('pages/comparison.js');
  assert.match(view,/__auneaPg12TableQuery/);
  assert.match(view,/auneaUiFilterTable\(document.getElementById\('pg12ChangesTable'\)/);
  assert.doesNotMatch(data,/saveState\(|markDirty\(|currentEng\(|projectSource\(/);
@@ -106,7 +106,7 @@ test('inspector/diagram share accessible region semantics without duplicating en
  assert.match(diagram,/<\/div>$/);
  assert.throws(()=>a.auneaUiRegionStart('unknown',{ariaLabel:'x'}),/Unsupported/);
  assert.throws(()=>a.auneaUiRegionStart('diagram',{}),/requires an accessible label/);
- const pg11=require('./contract-source.cjs')('pages/tobe.js'),pg12=read('pages/comparison.js');
+ const pg11=require('./contract-source.cjs')('pages/tobe.js'),pg12=require('./contract-source.cjs')('pages/comparison.js');
  assert.ok((pg11.match(/auneaUiRegionStart\('diagram'/g)||[]).length>=1);
  assert.ok((pg11.match(/auneaUiRegionStart\('inspector'/g)||[]).length>=1);
  assert.ok((pg12.match(/auneaUiRegionStart\('diagram'/g)||[]).length>=1);
@@ -114,7 +114,7 @@ test('inspector/diagram share accessible region semantics without duplicating en
  assert.doesNotMatch(data+/ /+regions,/processGraphData\(/);
 });
 test('FROZEN owners stay unchanged and secondary filters do not write canonical rows',()=>{
- const projects=read('pages/projects.js'),comparison=read('pages/comparison.js');
+ const projects=read('pages/projects.js'),comparison=require('./contract-source.cjs')('pages/comparison.js');
  assert.match(projects,/projectLearning\(p\)/);
  assert.match(comparison,/__auneaPg12SelectedSource/);
  assert.doesNotMatch(data,/localStorage|sessionStorage|saveState\(|markDirty\(|fetch\(/);

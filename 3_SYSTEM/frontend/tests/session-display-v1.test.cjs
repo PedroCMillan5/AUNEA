@@ -49,7 +49,7 @@ function makeCtx(engagement) {
   };
   vm.createContext(ctx);
   vm.runInContext(read('domain/session-snapshot.js'), ctx);
-  vm.runInContext(read('pages/session-display.js'), ctx);
+  vm.runInContext(require('./contract-source.cjs')('pages/session-display.js'), ctx);
   ctx.$ = expr => vm.runInContext(expr, ctx);
   return ctx;
 }
@@ -164,7 +164,7 @@ test('a failed publish reports the failure instead of looking like success', () 
 });
 
 test('the display reads only the published projection, never the engagement', () => {
-  const src = read('pages/session-display.js');
+  const src = require('./contract-source.cjs')('pages/session-display.js');
   assert.doesNotMatch(src.slice(0,src.indexOf('// C06 · Modo Resultados')), /currentEng\(\)(?!\s*\))/, 'the shared surface must not reach into the engagement directly');
   assert.match(src, /readSessionSnapshot\(\)/);
   // openSessionDisplay runs in the Console, so it may publish; that is the one permitted use.

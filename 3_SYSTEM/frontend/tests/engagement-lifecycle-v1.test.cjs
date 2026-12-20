@@ -230,7 +230,7 @@ test('C03 invalidation hides the historical snapshot from active internal work',
 });
 
 test('C03 results and calculation cannot bypass an invalidated confirmation', () => {
-  const results = read('pages/results.js');
+  const results = require('./contract-source.cjs')('pages/results.js');
   const resultsContext = read('domain/result-context.js');
   const engine = require('./contract-source.cjs')('services/engine-adapter.js');
   const lifecycle = require('./contract-source.cjs')('domain/process-lifecycle.js');

@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {load,base,local,shared}=require('./design-fixture.cjs');
 test('structured IA evidence and session layout use shared visual owner',()=>{
-  const ai=require('./contract-source.cjs')('domain/internal-ai-pilot.js'),session=load('pages/session-display.js');
+  const ai=require('./contract-source.cjs')('domain/internal-ai-pilot.js'),session=require('./contract-source.cjs')('pages/session-display.js');
   assert.match(shared,/\.aunea-ui-code-pre\{white-space:pre-wrap;overflow-wrap:anywhere;max-height:30rem;overflow:auto\}/);
   assert.match(ai,/<pre class="aunea-ui-code-pre">/);
   assert.doesNotMatch(ai,/<pre style=/);
@@ -15,7 +15,7 @@ test('structured IA evidence and session layout use shared visual owner',()=>{
 
 test('PG12 and Projects share the semantic empty-state renderer with unchanged HTML',()=>{
   const vm=require('node:vm');
-  const renderer=require('./contract-source.cjs')('ui/renderer.js'),comparison=load('pages/comparison.js'),
+  const renderer=require('./contract-source.cjs')('ui/renderer.js'),comparison=require('./contract-source.cjs')('pages/comparison.js'),
     projects=load('pages/projects.js');
   const source=renderer.match(/function auneaEmptyState\(title,description\)\{[\s\S]*?\n\}/)?.[0];
   assert.ok(source,'Component owner must exist');
@@ -28,7 +28,7 @@ test('PG12 and Projects share the semantic empty-state renderer with unchanged H
   assert.equal(build('TO-BE revisado requerido',
     'La comparación se habilita cuando el TO-BE ha pasado revisión humana.'),
     '<div class="empty"><h2>TO-BE revisado requerido</h2><p>La comparación se habilita cuando el TO-BE ha pasado revisión humana.</p></div>');
-  const results=load('pages/results.js'),official=load('pages/results-official.js');
+  const results=require('./contract-source.cjs')('pages/results.js'),official=load('pages/results-official.js');
   assert.ok(results.includes("auneaEmptyState('AS-IS confirmado requerido'"));
   assert.ok(official.includes("auneaEmptyState('Resultado oficial pendiente'"));
   assert.equal(build('AS-IS confirmado requerido','Trabajo Interno consume el snapshot de PG09.'),
@@ -57,7 +57,7 @@ test('PG11 captions inherit common typography and retain only scoped margins',()
 
 test('PG10 and recommendations reuse the semantic compact empty-message renderer',()=>{
   const vm=require('node:vm');
-  const renderer=require('./contract-source.cjs')('ui/renderer.js'),results=load('pages/results.js'),
+  const renderer=require('./contract-source.cjs')('ui/renderer.js'),results=require('./contract-source.cjs')('pages/results.js'),
     official=load('pages/results-official.js');
   const source=renderer.match(/function auneaEmptyMessage\(message\)\{[\s\S]*?\n\}/)?.[0];
   assert.ok(source,'Paragraph-only empty message must use the existing component owner');
@@ -88,7 +88,7 @@ test('PG10 sealed ledger preserves only effective typography declarations',()=>{
 
 test('DS-006/007 notice is rendered once with canonical styles across PG10/PG11',()=>{
   const vm=require('node:vm');
-  const renderer=require('./contract-source.cjs')('ui/renderer.js'),pg10=load('pages/results.js'),pg11=require('./contract-source.cjs')('pages/tobe.js');
+  const renderer=require('./contract-source.cjs')('ui/renderer.js'),pg10=require('./contract-source.cjs')('pages/results.js'),pg11=require('./contract-source.cjs')('pages/tobe.js');
   const source=renderer.match(/function auneaNoticeMessage\(tone,message\)\{[\s\S]*?\n\}/)?.[0];
   assert.ok(source,'Shared notice renderer must be available');
   const esc=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;')
@@ -157,8 +157,8 @@ test('one production disclosure component renders stage and group across PG10 an
   const legacy=sandbox.auneaWorkDisclosure('pg10-stage-nav','Etapas','<p>Content</p>');
   assert.match(legacy,/<details class="pg10-stage-nav aunea-ui-work-disclosure">/);
   for(const source of ['pages/tobe-inspector.js','pages/tobe-context.js','pages/tobe-time-review.js','pages/tobe-flow.js'])
-    assert.match(load(source),/auneaUiDisclosureStart\(/,'PG11 must consume the shared owner');
-  assert.match(load('pages/results.js'),/auneaWorkDisclosure\(/);
+    assert.match(require('./contract-source.cjs')(source),/auneaUiDisclosureStart\(/,'PG11 must consume the shared owner');
+  assert.match(require('./contract-source.cjs')('pages/results.js'),/auneaWorkDisclosure\(/);
   assert.match(base,/\[AUNEA-FE-GLOBAL-DISCLOSURE-451\] START/);
   assert.doesNotMatch(local,/\[AUNEA-FE-PG11-DISCLOSURE-UI-422\] START/);
 });

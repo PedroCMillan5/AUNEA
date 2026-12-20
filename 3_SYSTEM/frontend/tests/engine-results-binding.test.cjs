@@ -14,7 +14,7 @@ const {buildGateContext,record,fields,adapter,css,root}=require('./gate-fixture.
 const stub={confirmedSnapshot:e=>e.snapshot,esc:s=>String(s??''),schema:{fields}};
 const {context,fn,allKeys}=buildGateContext(stub);
 test('The entire snapshot-to-results boundary invalidates review, client output and stale asynchronous responses',()=>{
- const results=fs.readFileSync(path.join(root,'pages/results.js'),'utf8');
+ const results=require('./contract-source.cjs')('pages/results.js');
  const outputReview=fs.readFileSync(path.join(root,'domain/output-review.js'),'utf8');
  const resultsContext=fs.readFileSync(path.join(root,'domain/result-context.js'),'utf8');
  const diagnosis=results.slice(results.indexOf('function diagnosisEngineDecisionTraceHtml(e)'),results.indexOf('function num(x)'));

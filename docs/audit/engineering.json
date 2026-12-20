@@ -1110,6 +1110,190 @@
         "OP-M-VALIDAR",
         "OP-M-CIERRE"
       ]
+    },
+    "CMP-940130": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/comparison.js"
+      ],
+      "purpose": "Modelo de la comparación AS-IS/TO-BE: señales, contadores y mapa nativo",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940131": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/comparison-view.js"
+      ],
+      "purpose": "Página de comparación AS-IS/TO-BE",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940132": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/comparison-impact.js"
+      ],
+      "purpose": "Impacto interno y eventos de la comparación",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940133": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-global.js"
+      ],
+      "purpose": "Visión global del TO-BE: enlaces, condiciones y preguntas",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940134": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-global-overview.js"
+      ],
+      "purpose": "Panel de la visión global del TO-BE",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940135": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/session-display.js"
+      ],
+      "purpose": "Vista de la sesión para el cliente: lienzo, paneles y arranque",
+      "operations": [
+        "OP-M-ENTREGA"
+      ]
+    },
+    "CMP-940136": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/session-display-results.js"
+      ],
+      "purpose": "Modo Resultados para el cliente",
+      "operations": [
+        "OP-M-ENTREGA"
+      ]
+    },
+    "CMP-940137": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/results.js"
+      ],
+      "purpose": "Diagnóstico PG10: hallazgos, trazas y mapa de solo lectura",
+      "operations": [
+        "OP-M-VALIDAR",
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940138": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/results-baseline.js"
+      ],
+      "purpose": "Línea temporal, línea base y recomendación de PG10",
+      "operations": [
+        "OP-M-VALIDAR",
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940139": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/results-workspace.js"
+      ],
+      "purpose": "Espacio de trabajo de PG10",
+      "operations": [
+        "OP-M-VALIDAR",
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940140": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/results-trace.js"
+      ],
+      "purpose": "Traza de motores, navegación y revisión de salidas",
+      "operations": [
+        "OP-M-VALIDAR",
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940141": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/diagnostic-stages.js"
+      ],
+      "purpose": "Etapas del diagnóstico: campos, demanda y servicio",
+      "operations": [
+        "OP-M-VALIDAR"
+      ]
+    },
+    "CMP-940142": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/diagnostic-stages-pg01.js"
+      ],
+      "purpose": "Contexto y objetivos y bloqueo de avance",
+      "operations": [
+        "OP-M-VALIDAR"
+      ]
+    },
+    "CMP-940143": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/diagnostic-stages-stage.js"
+      ],
+      "purpose": "Página de etapa y selección final de DF017",
+      "operations": [
+        "OP-M-VALIDAR"
+      ]
+    },
+    "CMP-940144": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/diagnostic-stages-pg09.js"
+      ],
+      "purpose": "Cierre PG09 y resumen de validación",
+      "operations": [
+        "OP-M-VALIDAR"
+      ]
+    },
+    "CMP-940145": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-flow.js"
+      ],
+      "purpose": "Flujo futuro del TO-BE: compatibilidad con el AS-IS, pasos e integridad",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940146": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-flow-inspector.js"
+      ],
+      "purpose": "Lectura de decisiones e inspector del flujo futuro",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940147": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-flow-optimization.js"
+      ],
+      "purpose": "Comprobación de optimización y restricciones",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940148": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-review.js"
+      ],
+      "purpose": "Hechos originales del paso y diferencias de la revisión de IA",
+      "operations": [
+        "OP-M-TOBE"
+      ]
+    },
+    "CMP-940149": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-review-inline.js"
+      ],
+      "purpose": "Pistas de IA en línea y decisiones por fila",
+      "operations": [
+        "OP-M-TOBE"
+      ]
     }
   },
   "legacy": {
@@ -1226,21 +1410,14 @@
     "3_SYSTEM/frontend/domain/session-snapshot.js": 300,
     "3_SYSTEM/frontend/domain/tobe-model.js": 300,
     "3_SYSTEM/frontend/index.html": 300,
-    "3_SYSTEM/frontend/pages/comparison.js": 534,
     "3_SYSTEM/frontend/pages/crm-companies.js": 300,
     "3_SYSTEM/frontend/pages/crm-contacts.js": 300,
     "3_SYSTEM/frontend/pages/crm-interactions.js": 300,
     "3_SYSTEM/frontend/pages/crm-opportunities.js": 300,
-    "3_SYSTEM/frontend/pages/diagnostic-stages.js": 643,
     "3_SYSTEM/frontend/pages/internal-work-events.js": 1054,
     "3_SYSTEM/frontend/pages/projects.js": 300,
     "3_SYSTEM/frontend/pages/results-analysis.js": 300,
     "3_SYSTEM/frontend/pages/results-official.js": 849,
-    "3_SYSTEM/frontend/pages/results.js": 622,
-    "3_SYSTEM/frontend/pages/session-display.js": 417,
-    "3_SYSTEM/frontend/pages/tobe-flow.js": 506,
-    "3_SYSTEM/frontend/pages/tobe-global.js": 492,
-    "3_SYSTEM/frontend/pages/tobe-review.js": 450,
     "3_SYSTEM/frontend/scripts/qa-session90-b02-b03.cjs": 300,
     "3_SYSTEM/frontend/services/backend-client.js": 300,
     "3_SYSTEM/frontend/services/persistence.js": 330,
@@ -2025,7 +2202,161 @@
     "FN-940592": "closeOtherAuneaSelects",
     "FN-940593": "bindCrm",
     "FN-940603": "readableAuditMessage",
-    "FN-940604": "chooseScenario"
+    "FN-940604": "chooseScenario",
+    "FN-940605": "pg12EvidenceHtml",
+    "FN-940606": "tobeComparisonDetail",
+    "FN-940607": "tobeComparisonPage",
+    "FN-940608": "designCostSource",
+    "FN-940609": "designEconomicsInput",
+    "FN-940610": "internalProjection",
+    "FN-940611": "pg12ImpactHtml",
+    "FN-940612": "loadPg12Impact",
+    "FN-940613": "pg12DrawOverlay",
+    "FN-940614": "pg12RouteSetsEqual",
+    "FN-940615": "registerPg12Interactions",
+    "FN-940616": "pg12AfterBind",
+    "FN-940617": "comparable",
+    "FN-940618": "motivoDeDisenyo",
+    "FN-940619": "stepMetric",
+    "FN-940620": "pg12Related",
+    "FN-940621": "pg12OriginalSignals",
+    "FN-940622": "pg12OverlayModel",
+    "FN-940623": "pg12EdgeKey",
+    "FN-940624": "pg12ComparisonCounters",
+    "FN-940625": "pg12NativeMapHtml",
+    "FN-940626": "pg12CountAuditHtml",
+    "FN-940627": "pg12OverlayHtml",
+    "FN-940628": "tobeGlobalOverviewHtml",
+    "FN-940629": "tobeGlobalStored",
+    "FN-940630": "tobeGlobalSourceIdsForStep",
+    "FN-940631": "tobeGlobalLinksForStep",
+    "FN-940632": "tobeGlobalLinkedStepHtml",
+    "FN-940633": "tobeGlobalHumanConditions",
+    "FN-940634": "tobeGlobalReadableChecks",
+    "FN-940635": "tobeGlobalImplementationQuestions",
+    "FN-940636": "tobeGlobalCommonQuestions",
+    "FN-940637": "tobeGlobalSharedQuestions",
+    "FN-940638": "tobeGlobalSpecificQuestions",
+    "FN-940639": "tobeGlobalUniversalQuestions",
+    "FN-940640": "tobeGlobalGroupWarnings",
+    "FN-940641": "tobeGlobalOptionWarnings",
+    "FN-940642": "tobeGlobalReadableProposal",
+    "FN-940643": "tobeGlobalTextIsComplete",
+    "FN-940644": "approvedTobeForClient",
+    "FN-940645": "painLabelForClient",
+    "FN-940646": "clientScenarioName",
+    "FN-940647": "clientProcessImpact",
+    "FN-940648": "buildResultsProjection",
+    "FN-940649": "reviewClientContent",
+    "FN-940650": "publishResultsProjection",
+    "FN-940651": "readResultsProjection",
+    "FN-940652": "resultsMoney",
+    "FN-940653": "clientSafeTobeLabels",
+    "FN-940654": "impactoCliente",
+    "FN-940655": "resultsModePage",
+    "FN-940656": "renderResultsMode",
+    "FN-940657": "bootResultsMode",
+    "FN-940658": "openResultsMode",
+    "FN-940659": "resultsModeLauncherPage",
+    "FN-940660": "registerResultsModeLauncher",
+    "FN-940661": "bootPausedClientDisplay",
+    "FN-940662": "sessionCanvas",
+    "FN-940663": "patchSessionNode",
+    "FN-940664": "patchSessionHtml",
+    "FN-940665": "showSessionStepDetails",
+    "FN-940666": "closeSessionStepDetails",
+    "FN-940667": "sessionLayerPanels",
+    "FN-940668": "sessionClosurePanel",
+    "FN-940669": "sessionDisplayPage",
+    "FN-940670": "renderSessionDisplay",
+    "FN-940671": "removeConsoleChrome",
+    "FN-940672": "bootSessionDisplay",
+    "FN-940673": "openSessionDisplay",
+    "FN-940674": "diagnosisProcessStepTimelineHtml",
+    "FN-940675": "diagnosisProcessBaselineHtml",
+    "FN-940676": "diagnosisRecommendationHtml",
+    "FN-940677": "workbenchContinuityModel",
+    "FN-940678": "workbenchContinuityHtml",
+    "FN-940679": "pg10SynthesisHtml",
+    "FN-940680": "pg10ReviewHtml",
+    "FN-940681": "resultsPage",
+    "FN-940682": "diagnosisEngineDecisionTraceHtml",
+    "FN-940683": "num",
+    "FN-940684": "eur",
+    "FN-940685": "bindDiagnosticMapPointNavigation",
+    "FN-940686": "outputReviewPage",
+    "FN-940687": "hasConfirmedEngagementSnapshot",
+    "FN-940688": "diagnosisStepName",
+    "FN-940689": "diagnosisPainLabel",
+    "FN-940690": "diagnosisLinkedFrictions",
+    "FN-940691": "diagnosisImpactMetric",
+    "FN-940692": "diagnosisTrace",
+    "FN-940693": "diagnosisReadonlyMap",
+    "FN-940694": "diagnosisFindingsHtml",
+    "FN-940695": "stagePendingRequired",
+    "FN-940696": "focusPendingField",
+    "FN-940697": "stageAdvanceProblem",
+    "FN-940698": "blockStageAdvance",
+    "FN-940699": "bindPg01Context",
+    "FN-940700": "stageNarrative",
+    "FN-940701": "stagePurposeCard",
+    "FN-940702": "stageCoverageCard",
+    "FN-940703": "stageClientCard",
+    "FN-940704": "captureProgressHtml",
+    "FN-940705": "refreshCaptureProgress",
+    "FN-940706": "stagePage",
+    "FN-940707": "processPrompt",
+    "FN-940708": "frictionPrompt",
+    "FN-940709": "df017FinalReviewPanel",
+    "FN-940710": "undoDf017FinalSelection",
+    "FN-940711": "confirmDf017FinalSelection",
+    "FN-940712": "pg09EvidenceItems",
+    "FN-940713": "pg09HumanNextStep",
+    "FN-940714": "pg09ReadOnlyGroup",
+    "FN-940715": "pg09ProcessReadOnlyReview",
+    "FN-940716": "pg09EvidenceReview",
+    "FN-940717": "pg09CaptureContent",
+    "FN-940718": "validationSummary",
+    "FN-940719": "fieldOptions",
+    "FN-940720": "diagnosticFieldMeta",
+    "FN-940721": "habitualVolumeBlock",
+    "FN-940722": "s03ServiceTimeComparisonHtml",
+    "FN-940723": "refreshS03ServiceTimeComparison",
+    "FN-940724": "slaTargetBlock",
+    "FN-940725": "demandTargetTimeBlock",
+    "FN-940726": "peakVolumeBlock",
+    "FN-940727": "renderStageFields",
+    "FN-940728": "tobeDecisionReadoutHtml",
+    "FN-940729": "tobeFlowInspector",
+    "FN-940730": "tobeConstraintAssessments",
+    "FN-940731": "tobeOptimizationFindings",
+    "FN-940732": "tobeOptimizationPanelHtml",
+    "FN-940733": "tobeSnapshotVersionSame",
+    "FN-940734": "tobeProposalSnapshot",
+    "FN-940735": "tobeSnapshotContentSignature",
+    "FN-940736": "tobeAsisCompatibility",
+    "FN-940737": "tobeProposalSourceSteps",
+    "FN-940738": "tobeFlowOwner",
+    "FN-940739": "tobeMutableFlow",
+    "FN-940740": "tobeAddedSteps",
+    "FN-940741": "tobeFlowItemId",
+    "FN-940742": "tobeFlowItem",
+    "FN-940743": "tobeFlowItemName",
+    "FN-940744": "tobeFutureCatalogValue",
+    "FN-940745": "tobeFutureArtifacts",
+    "FN-940746": "tobeFutureStepDetails",
+    "FN-940747": "tobeFutureSteps",
+    "FN-940748": "tobeFlowIntegrity",
+    "FN-940749": "tobeFlowOptions",
+    "FN-940750": "tobeAiInlineHint",
+    "FN-940751": "tobeAiOperationalContextHtml",
+    "FN-940752": "tobeAiRowActions",
+    "FN-940753": "tobeWithAiHint",
+    "FN-940754": "tobeOriginalStepFacts",
+    "FN-940755": "tobeSnapshotIssueCards",
+    "FN-940756": "tobeAiReviewDiff",
+    "FN-940757": "tobeHumanReadableRefs",
+    "FN-940758": "tobeAiFieldCoverageHtml"
   },
   "retired": [],
   "links": [

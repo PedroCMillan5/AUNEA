@@ -52,6 +52,21 @@
       "block_id": "AUNEA-FE-DIAG-CONTROL-030"
     },
     {
+      "layer": "pages",
+      "path": "pages/diagnostic-stages-pg01.js",
+      "block_id": "AUNEA-FE-DIAGNOSTIC-STAGES-PG01-850"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/diagnostic-stages-stage.js",
+      "block_id": "AUNEA-FE-DIAGNOSTIC-STAGES-STAGE-851"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/diagnostic-stages-pg09.js",
+      "block_id": "AUNEA-FE-DIAGNOSTIC-STAGES-PG09-852"
+    },
+    {
       "layer": "ui",
       "path": "ui/renderer.js",
       "block_id": "AUNEA-FE-DIAG-RENDER-040"
@@ -228,6 +243,21 @@
     },
     {
       "layer": "pages",
+      "path": "pages/results-baseline.js",
+      "block_id": "AUNEA-FE-RESULTS-BASELINE-847"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/results-workspace.js",
+      "block_id": "AUNEA-FE-RESULTS-WORKSPACE-848"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/results-trace.js",
+      "block_id": "AUNEA-FE-RESULTS-TRACE-849"
+    },
+    {
+      "layer": "pages",
       "path": "pages/results-analysis.js",
       "block_id": "AUNEA-FE-PG10-ANALYSIS-UX-166"
     },
@@ -368,13 +398,38 @@
     },
     {
       "layer": "pages",
+      "path": "pages/tobe-review-inline.js",
+      "block_id": "AUNEA-FE-TOBE-REVIEW-INLINE-855"
+    },
+    {
+      "layer": "pages",
       "path": "pages/tobe-flow.js",
       "block_id": "AUNEA-FE-PG11-FUTURE-FLOW-228"
     },
     {
       "layer": "pages",
+      "path": "pages/tobe-flow-inspector.js",
+      "block_id": "AUNEA-FE-TOBE-FLOW-INSPECTOR-853"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/tobe-flow-optimization.js",
+      "block_id": "AUNEA-FE-TOBE-FLOW-OPTIMIZATION-854"
+    },
+    {
+      "layer": "pages",
       "path": "pages/comparison.js",
-      "block_id": "AUNEA-FE-PG12-OVERLAY-VIEW-470"
+      "block_id": "AUNEA-FE-PG12-OVERLAY-MODEL-469"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/comparison-view.js",
+      "block_id": "AUNEA-FE-COMPARISON-VIEW-842"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/comparison-impact.js",
+      "block_id": "AUNEA-FE-COMPARISON-IMPACT-843"
     },
     {
       "layer": "domain",
@@ -405,6 +460,11 @@
       "layer": "pages",
       "path": "pages/session-display.js",
       "block_id": "AUNEA-FE-PAGE-SESSION-DISPLAY-010"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/session-display-results.js",
+      "block_id": "AUNEA-FE-SESSION-DISPLAY-RESULTS-846"
     },
     {
       "layer": "domain",
@@ -590,6 +650,11 @@
       "layer": "pages",
       "path": "pages/tobe-global.js",
       "block_id": "AUNEA-FE-PG11-GLOBAL-OVERVIEW-284"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/tobe-global-overview.js",
+      "block_id": "AUNEA-FE-TOBE-GLOBAL-OVERVIEW-845"
     },
     {
       "layer": "boot",

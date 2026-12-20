@@ -10,14 +10,14 @@ module.exports=function pg11LegacySourceOracle(){
   workspace=workspace.replace(transaction,require('./contract-source.cjs')('domain/tobe-transactions.js'));
   const review='// __AUNEA_PG11_REVIEW_MODULE__';
   if(workspace.split(review).length!==2)throw Error('PG11 review boundary missing or duplicated');
-  workspace=workspace.replace(review,read('pages/tobe-review.js').trimEnd());
+  workspace=workspace.replace(review,require('./contract-source.cjs')('pages/tobe-review.js').trimEnd());
   const futureFlow='// __AUNEA_PG11_FUTURE_FLOW_MODULE__';
   if(workspace.split(futureFlow).length!==2)throw Error('PG11 future flow boundary is missing or duplicated');
-  workspace=workspace.replace(futureFlow,read('pages/tobe-flow.js').trimEnd());
+  workspace=workspace.replace(futureFlow,require('./contract-source.cjs')('pages/tobe-flow.js').trimEnd());
   const globalView='// __AUNEA_PG11_GLOBAL_VIEW_MODULE__';
   if(workspace.split(globalView).length!==2)throw Error('PG11 global view boundary is missing or duplicated');
-  workspace=workspace.replace(globalView,read('pages/tobe-global.js').trimEnd());
-  let source=read('pages/results.js');
+  workspace=workspace.replace(globalView,require('./contract-source.cjs')('pages/tobe-global.js').trimEnd());
+  let source=require('./contract-source.cjs')('pages/results.js');
   const officialMarker='// __AUNEA_RESULTS_OFFICIAL_PAGES_MODULE__';
   if(source.split(officialMarker).length!==2)throw Error('Official results boundary missing or duplicated');
   const official=read('pages/results-official.js'),

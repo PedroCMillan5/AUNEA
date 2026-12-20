@@ -4,7 +4,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'..');
-const code=fs.readFileSync(path.join(root,'pages/comparison.js'),'utf8');
+const code=require('./contract-source.cjs')('pages/comparison.js');
 const tobeModel=fs.readFileSync(path.join(root,'domain/tobe-model.js'),'utf8');
 const timing=tobeModel
   .match(/\/\/ \[AUNEA-FE-PG11-TIME-COMPARISON-600\] START[\s\S]*?\/\/ \[AUNEA-FE-PG11-TIME-COMPARISON-600\] END/)[0];

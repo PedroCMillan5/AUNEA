@@ -2,9 +2,9 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
-const results=read('pages/results.js'),model=read('domain/tobe-model.js'),
+const results=require('./contract-source.cjs')('pages/results.js'),model=read('domain/tobe-model.js'),
   transactions=require('./contract-source.cjs')('domain/tobe-transactions.js'),view=require('./contract-source.cjs')('pages/tobe.js'),
-  futureFlow=read('pages/tobe-flow.js'),review=read('pages/tobe-review.js');
+  futureFlow=require('./contract-source.cjs')('pages/tobe-flow.js'),review=require('./contract-source.cjs')('pages/tobe-review.js');
 const manifest=JSON.parse(read('module-manifest.json')),html=read('index.html');
 
 test('PG11 has one model owner, one preview/transaction owner and one page owner',()=>{

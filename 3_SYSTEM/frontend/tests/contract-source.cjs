@@ -3,6 +3,40 @@
 // A source oracle for isolated VM tests. Runtime and browser tests load the manifest directly.
 const fs=require('node:fs'),path=require('node:path');
 const groups={
+  "pages/tobe-review.js": [
+    "pages/tobe-review.js",
+    "pages/tobe-review-inline.js"
+  ],
+  "pages/tobe-flow.js": [
+    "pages/tobe-flow.js",
+    "pages/tobe-flow-inspector.js",
+    "pages/tobe-flow-optimization.js"
+  ],
+  "pages/diagnostic-stages.js": [
+    "pages/diagnostic-stages.js",
+    "pages/diagnostic-stages-pg01.js",
+    "pages/diagnostic-stages-stage.js",
+    "pages/diagnostic-stages-pg09.js"
+  ],
+  "pages/results.js": [
+    "pages/results.js",
+    "pages/results-baseline.js",
+    "pages/results-workspace.js",
+    "pages/results-trace.js"
+  ],
+  "pages/session-display.js": [
+    "pages/session-display.js",
+    "pages/session-display-results.js"
+  ],
+  "pages/tobe-global.js": [
+    "pages/tobe-global.js",
+    "pages/tobe-global-overview.js"
+  ],
+  "pages/comparison.js": [
+    "pages/comparison.js",
+    "pages/comparison-view.js",
+    "pages/comparison-impact.js"
+  ],
   "ui/shell.js": [
     "ui/shell.js",
     "ui/shell-bind.js"
@@ -115,9 +149,12 @@ const groups={
 // Comparten raiz pero no son carves de tobe.js: eran modulos propios antes del reparto, con su
 // propio bloque, y quien los necesita los carga aparte.
 const aparte=new Set(['pages/tobe-review.js','pages/tobe-flow.js','pages/tobe-global.js',
+  // Partes de los modulos propios anteriores, no de tobe.js.
+  'pages/tobe-review-inline.js','pages/tobe-flow-inspector.js','pages/tobe-flow-optimization.js','pages/tobe-global-overview.js',
   // Comparten la raiz domain/process pero eran modulos propios antes de partir process.js.
   'domain/process-suggestions.js','domain/process-supersede.js','domain/process-integrity.js',
-  'domain/process-consistency.js','domain/process-lifecycle.js','domain/process-editor-lease.js']);
+  'domain/process-consistency.js','domain/process-lifecycle.js','domain/process-editor-lease.js',
+  'pages/results-analysis.js','pages/results-official.js']);
 
 function missingFromGroups(){
   const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'..','module-manifest.json'),'utf8'));

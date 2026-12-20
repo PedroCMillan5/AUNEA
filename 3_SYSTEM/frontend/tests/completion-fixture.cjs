@@ -8,7 +8,7 @@ const noReaskCode=require('./contract-source.cjs')('domain/no-reask.js');
 const engineAdapterCode=require('./contract-source.cjs')('services/engine-adapter.js');
 const completionCode=fs.readFileSync(path.join(root,'domain/completion.js'),'utf8');
 const i18nCode=fs.readFileSync(path.join(root,'core/i18n.js'),'utf8');
-const diagFieldsCode=fs.readFileSync(path.join(root,'pages/diagnostic-stages.js'),'utf8');
+const diagFieldsCode=require('./contract-source.cjs')('pages/diagnostic-stages.js');
 
 const schema={
   flow:[

@@ -17,11 +17,11 @@ const economicsContext=require('node:vm').createContext({console});
 require('node:vm').runInContext(require('./contract-source.cjs')('domain/economics.js'),economicsContext);
 const realEconomicDriverUi=require('node:vm').runInContext('economicDriverUi',economicsContext);
 assert.equal(typeof realEconomicDriverUi,'function','PG10 test must load the real economic driver shape');
-const comparison=fs.readFileSync(path.join(root,'pages/comparison.js'),'utf8');
+const comparison=require('./contract-source.cjs')('pages/comparison.js');
 const workbench=contractSource('domain/analysis-workbench.js');
 const state=require('./contract-source.cjs')('core/state.js');
 const boot=fs.readFileSync(path.join(root,'boot.js'),'utf8');
-const display=fs.readFileSync(path.join(root,'pages/session-display.js'),'utf8');
+const display=require('./contract-source.cjs')('pages/session-display.js');
 
 module.exports={fs,path,root,results,sharedNoticeSource,resultsContext,realEconomicDriverUi,comparison,workbench,state,boot,display};
 // [AUNEA-UAT-INTERNAL-WORK-FIXTURE-777] END

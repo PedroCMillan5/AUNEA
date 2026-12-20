@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
-const stages=read('pages/diagnostic-stages.js');
+const stages=require('./contract-source.cjs')('pages/diagnostic-stages.js');
 const lifecycle=require('./contract-source.cjs')('domain/process-lifecycle.js');
 const process=require('./contract-source.cjs')('domain/process.js');
 const risk=read('domain/risk.js');

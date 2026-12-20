@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
-const page=fs.readFileSync(path.join(root,'pages/session-display.js'),'utf8');
+const page=require('./contract-source.cjs')('pages/session-display.js');
 const boot=fs.readFileSync(path.join(root,'boot.js'),'utf8');
 
 test('C06 Results Mode is a separate hash-routed client surface',()=>{

@@ -35,7 +35,7 @@ test('one opt-in CSS owner removes underline and uses a shared spacing token, no
    'Shared action owner must not be copied into page-specific CSS');
 });
 test('PG10 preserves its original source navigation target, semantics and reusable visual',()=>{
- const page=read('pages/results.js');
+ const page=require('./contract-source.cjs')('pages/results.js');
  assert.match(page,/<a class="btn btn-outline aunea-ui-action-link aunea-ui-after-content" href="#asis-source-step-/);
  assert.match(page,/attr\(String\(firstStep\)\)/,'No new navigation or data owner');
  assert.match(page,/Ver punto de análisis en esta página/);

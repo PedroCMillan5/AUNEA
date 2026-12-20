@@ -7,7 +7,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
 const root=path.join(__dirname,'..');
-const stages=fs.readFileSync(path.join(root,'pages/diagnostic-stages.js'),'utf8');
+const stages=require('./contract-source.cjs')('pages/diagnostic-stages.js');
 const renderer=require('./contract-source.cjs')('ui/renderer.js');
 const css=fs.readFileSync(path.join(root,'ui-system.css'),'utf8');
 

@@ -1,7 +1,7 @@
 // [AUNEA-UAT-WORKFLOW-READINESS-153] START — Internal PG10–PG15/read-only publication navigation
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'..');
-const source=fs.readFileSync(path.join(root,'pages/results.js'),'utf8');
+const source=require('./contract-source.cjs')('pages/results.js');
 const context={
   confirmedSnapshot:e=>e.snapshot,
   asisAnalysisResult:()=>null,

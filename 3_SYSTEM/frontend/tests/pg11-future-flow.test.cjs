@@ -32,7 +32,7 @@ function realProcessDecisionStep(){
 }
 const processDecisionStepReal=realProcessDecisionStep();
 const timeBlock=src.match(/\/\/ \[AUNEA-FE-PG11-TIME-COMPARISON-600\] START[\s\S]*?\/\/ \[AUNEA-FE-PG11-TIME-COMPARISON-600\] END/)[0];
-const block=src.match(/\/\/ \[AUNEA-FE-PG11-FUTURE-FLOW-228\] START[\s\S]*?\/\/ \[AUNEA-FE-PG11-FUTURE-FLOW-228\] END/)?.[0];
+const block=(ids=>ids.every(id=>src.includes('// ['+id+'] START'))?ids.map(id=>src.match(new RegExp('// \\['+id+'\\] START[\\s\\S]*?// \\['+id+'\\] END'))[0]).join('\n'):undefined)(['AUNEA-FE-PG11-FUTURE-FLOW-228','AUNEA-FE-TOBE-FLOW-INSPECTOR-853','AUNEA-FE-TOBE-FLOW-OPTIMIZATION-854']);
 if(!block)throw Error('Missing future-flow owner contract');
 function harness(source){
  const snapshot={version:1,processSteps:structuredClone(source)};

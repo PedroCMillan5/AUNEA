@@ -71,7 +71,7 @@ test('existing legacy section() remains byte-compatible for nine FROZEN pages',(
   assert.equal(frozen.frozen_pages.filter(p=>p.status==='FROZEN').length,9);
 });
 test('PG11 and PG12 consume the actual hierarchy primitives',()=>{
-  const compare=read('pages/comparison.js'),review=read('pages/tobe-review.js');
+  const compare=require('./contract-source.cjs')('pages/comparison.js'),review=require('./contract-source.cjs')('pages/tobe-review.js');
   assert.ok((compare.match(/auneaUiStructureStart\('section'/g)||[]).length>=3);
   assert.ok(compare.includes("auneaUiStructureStart('subsection'"));
   assert.ok(compare.includes("auneaUiStructureStart('block'"));
@@ -90,7 +90,7 @@ test('legacy-compatible adapter preserves visual section markup on non-FROZEN pa
   assert.equal(annotated.replace(' data-aunea-ui-level="section"',''),baseline);
   assert.match(annotated,/class="card card-pad section" data-aunea-ui-level="section"/);
   for(const [file,min] of [['pages/results.js',8],['pages/tobe.js',4],['pages/projects.js',2]]){
-    const consumer=read(file);
+    const consumer=require('./contract-source.cjs')(file);
     assert.ok((consumer.match(/auneaUiLegacySection\(/g)||[]).length>=min,
       file+' must use the same shared owner');
   }

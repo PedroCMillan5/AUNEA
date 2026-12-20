@@ -90,7 +90,7 @@ test('internal-work event registration is separated from views and loaded before
   const aiIndex=modules.findIndex(m=>m.path==='domain/internal-ai-pilot.js');
   assert.equal(eventsIndex+1,aiIndex,'event module must define handlers before IA decorator reads them');
   assert.ok(bootIndex>aiIndex,'both modules must load before startup');
-  const results=fs.readFileSync(path.join(root,'pages/results.js'),'utf8');
+  const results=require('./contract-source.cjs')('pages/results.js');
   const events=fs.readFileSync(path.join(root,eventsPath),'utf8');
   assert.doesNotMatch(results,/function registerInternalWorkPages\(/,
     'Views cannot also own UI event registration');
@@ -109,7 +109,7 @@ test('PG11 global overview is a single read-only module loaded before work handl
   assert.ok(order(global)>order('domain/internal-ai-pilot.js'));
   assert.ok(order(global)<order('boot.js'));
   const source=require('./contract-source.cjs')(workspace);
-  const globalSource=fs.readFileSync(path.join(root,global),'utf8');
+  const globalSource=require('./contract-source.cjs')(global);
   assert.match(source,/__AUNEA_PG11_GLOBAL_VIEW_MODULE__/);
   assert.doesNotMatch(source,/function tobeGlobalOverviewHtml\(/);
   assert.match(globalSource,/function tobeGlobalOverviewHtml\(/);
@@ -125,7 +125,7 @@ test('F3 PG10 evidence analysis and PG11 flow are declared in correct dependency
  assert.ok(idx('pages/results-analysis.js')<idx('domain/tobe-transactions.js'));
  assert.ok(idx('pages/tobe.js')<idx('pages/tobe-flow.js'));
  assert.ok(idx('pages/tobe-flow.js')<idx('pages/comparison.js'));
- const results=fs.readFileSync(path.join(root,'pages/results.js'),'utf8');
+ const results=require('./contract-source.cjs')('pages/results.js');
  const analysis=fs.readFileSync(path.join(root,'pages/results-analysis.js'),'utf8');
  assert.match(results,/__AUNEA_PG10_ANALYSIS_MODULE__/);
  assert.doesNotMatch(results,/function diagnosisEconomicsHtml\(/);
@@ -140,7 +140,7 @@ test('F3 official results pages have one manifest owner after PG10 diagnosis and
  const order=path=>modules.findIndex(x=>x.path===path);
  assert.ok(order('pages/results-analysis.js')<order('pages/results-official.js'));
  assert.ok(order('pages/results-official.js')<order('domain/tobe-transactions.js'));
- const diagnosis=fs.readFileSync(path.join(root,'pages/results.js'),'utf8');
+ const diagnosis=require('./contract-source.cjs')('pages/results.js');
  const official=contractSource('pages/results-official.js');
  assert.match(diagnosis,/__AUNEA_RESULTS_OFFICIAL_PAGES_MODULE__/);
  for(const name of ['recommendationPage','scenariosPage','quotePage','downloadQuotePdf']){

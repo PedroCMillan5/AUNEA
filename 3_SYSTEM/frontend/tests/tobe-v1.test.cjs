@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const src=require('./pg11-source.cjs')();
-const comparison=fs.readFileSync(path.join(root,'pages/comparison.js'),'utf8');
+const comparison=require('./contract-source.cjs')('pages/comparison.js');
 
 test('C04 PG11 TO-BE is a versioned DRAFT based on the confirmed snapshot',()=>{
   assert.match(src,/tobeProposals/);

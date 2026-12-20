@@ -201,7 +201,7 @@ test('PG09 closure is refused when the visible consistency review has blockers',
 });
 
 test('PG09 UI renders the same consistency review that gates confirmation',()=>{
-  const source=fs.readFileSync(path.join(root,'pages/diagnostic-stages.js'),'utf8');
+  const source=require('./contract-source.cjs')('pages/diagnostic-stages.js');
   assert.match(source,/¿Está todo preparado para cerrar\?/);
   assert.match(source,/preCloseConsistencyReview\(e,completion\)/);
   assert.match(source,/data-consistency-stage/);

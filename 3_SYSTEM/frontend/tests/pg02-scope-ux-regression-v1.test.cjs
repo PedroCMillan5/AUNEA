@@ -1,7 +1,7 @@
 // [AUNEA-UAT-PG02-SCOPE-141] START — PG02 initial capture before map + owner provenance regression
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const root=path.join(__dirname,'..'),page=fs.readFileSync(path.join(root,'pages/diagnostic-stages.js'),'utf8'),noreask=require('./contract-source.cjs')('domain/no-reask.js');
+const root=path.join(__dirname,'..'),page=require('./contract-source.cjs')('pages/diagnostic-stages.js'),noreask=require('./contract-source.cjs')('domain/no-reask.js');
 function slice(s,start,end){const a=s.indexOf(start),b=s.indexOf(end,a+start.length);assert.ok(a>=0&&b>a,'required block exists: '+start);return s.slice(a,b)}
 test('PG02 is not subordinated to future AS-IS map comparison, including when the UAT fixture preloads steps',()=>{
  assert.doesNotMatch(page,/function pg02BoundaryReviewHtml\(/,'no obsolete pre-map widget');

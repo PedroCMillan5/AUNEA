@@ -79,7 +79,7 @@ test('shared visual contract does not change business or IA execution state',()=
   assert.ok(frozen.frozen_pages.some(p=>p.status==='FROZEN'));
 });
 test('PG01 shares headings and form surfaces without local appearance overrides',()=>{
-  const pg01=load('pages/diagnostic-stages.js');
+  const pg01=require('./contract-source.cjs')('pages/diagnostic-stages.js');
   assert.match(pg01,/pg01-disclosure-head section-title/);
   assert.match(pg01,/<h2 id="pg01-session-heading">/);
   assert.match(pg01,/aria-labelledby="pg01-session-heading"/);
@@ -105,7 +105,7 @@ test('PG11 work surfaces and stages reuse the same opt-in structural primitives'
 
 
 test('internal work result layouts reuse shared opt-in structure instead of inline presentation',()=>{
-  const results=load('pages/results.js')+load('pages/results-official.js');
+  const results=require('./contract-source.cjs')('pages/results.js')+load('pages/results-official.js');
   for(const selector of ['.aunea-ui-mt-8{','.aunea-ui-mt-12{','.aunea-ui-mt-14{','.aunea-ui-block{','.aunea-ui-recap-input{','.aunea-ui-metric-status{'])
     assert.ok(shared.includes(selector),'Missing shared component: '+selector);
   for(const className of ['aunea-ui-mt-8','aunea-ui-mt-12','aunea-ui-mt-14','aunea-ui-recap-input','aunea-ui-metric-status'])
@@ -114,7 +114,7 @@ test('internal work result layouts reuse shared opt-in structure instead of inli
 });
 
 test('diagnostic work disclosures share the same structural owner',()=>{
-  const results=load('pages/results.js');
+  const results=require('./contract-source.cjs')('pages/results.js');
   const common=['pg10-stage-nav','pg10-critical-points','pg10-decision-trace'];
   const renderer=require('./contract-source.cjs')('ui/renderer.js');
   assert.match(renderer,/aunea-ui-work-disclosure/);
@@ -158,7 +158,7 @@ test('cross-screen shared primitives are defined once and consumed from CRM thro
     'pages/comparison.js','pages/projects.js','pages/session-display.js'
   ];
   for(const source of sourceFiles){
-    const contents=load(source);
+    const contents=require('./contract-source.cjs')(source);
     assert.match(contents,/class=\"(?:[^"]*\b)?(?:btn|card|notice|field|data-table|empty|status|badge)\b/,
       'Screen must consume the shared existing UI foundation: '+source);
   }
