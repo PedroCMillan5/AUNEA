@@ -1,13 +1,13 @@
 {
   "status": "STATIC_DESIGN_INVENTORY",
-  "scope": "136 runtime JS files, 2 CSS, 9 FROZEN pages; read-only and heuristic",
+  "scope": "141 runtime JS files, 2 CSS, 9 FROZEN pages; read-only and heuristic",
   "restrictions": [
     "No modify FROZEN",
     "No infer dead CSS from static absence",
     "No move backend calculations or data owners"
   ],
   "metrics": {
-    "modules": 136,
+    "modules": 141,
     "cssClasses": 1147,
     "classesCrossFile": 107,
     "repeatedSelectorContextGroups": 138,
@@ -163,6 +163,11 @@
       "pages/tobe-global.js",
       "pages/tobe-global-overview.js",
       "pages/internal-work-events.js",
+      "pages/internal-work-events-actions.js",
+      "pages/internal-work-events-inspector.js",
+      "pages/internal-work-events-autosave.js",
+      "pages/internal-work-events-flow.js",
+      "pages/internal-work-events-decisions.js",
       "domain/tobe-model.js",
       "domain/tobe-transactions.js",
       "domain/tobe-transactions-workbench.js",
@@ -466,7 +471,8 @@
             "domain/process-asis-review.js",
             "ui/shell.js",
             "uat/visible.js",
-            "pages/internal-work-events.js",
+            "pages/internal-work-events-flow.js",
+            "pages/internal-work-events-decisions.js",
             "domain/internal-ai-pilot-audit.js",
             "domain/internal-ai-pilot-panels.js",
             "domain/internal-ai-pilot-steps.js"
@@ -977,7 +983,7 @@
             "services/persistence.js",
             "services/study-sync.js",
             "uat/visible.js",
-            "pages/internal-work-events.js",
+            "pages/internal-work-events-actions.js",
             "domain/internal-ai-pilot-audit.js",
             "domain/internal-ai-pilot-panels.js",
             "pages/tobe-global-overview.js"
@@ -1149,6 +1155,8 @@
             "domain/no-reask-render.js",
             "domain/risk.js",
             "domain/process-controls.js",
+            "pages/internal-work-events-inspector.js",
+            "pages/internal-work-events-autosave.js",
             "pages/internal-work-events.js"
           ]
         },
@@ -1187,7 +1195,7 @@
             "services/persistence.js",
             "services/study-sync.js",
             "uat/visible.js",
-            "pages/internal-work-events.js",
+            "pages/internal-work-events-actions.js",
             "domain/internal-ai-pilot.js",
             "domain/internal-ai-pilot-panels.js",
             "domain/internal-ai-pilot-review.js",
@@ -1257,7 +1265,7 @@
             "pages/projects.js",
             "ui/shell.js",
             "ui/shell-bind.js",
-            "pages/internal-work-events.js",
+            "pages/internal-work-events-inspector.js",
             "domain/internal-ai-pilot.js",
             "domain/internal-ai-pilot-draft.js"
           ]
@@ -4632,10 +4640,10 @@
       ]
     },
     {
-      "path": "pages/internal-work-events.js",
+      "path": "pages/internal-work-events-actions.js",
       "layer": "pages",
-      "blockId": "AUNEA-FE-INTERNAL-WORK-EVENTS-381",
-      "lines": 1055,
+      "blockId": "AUNEA-FE-INTERNAL-WORK-EVENTS-ACTIONS-860",
+      "lines": 195,
       "family": [
         "Trabajo interno / PG11"
       ],
@@ -4643,23 +4651,98 @@
       "inlineStyleAttributes": 0,
       "referencedCssClasses": [
         "btn",
-        "card",
+        "inspector",
+        "on",
+        "status",
+        "tobe-artifact-field"
+      ]
+    },
+    {
+      "path": "pages/internal-work-events-inspector.js",
+      "layer": "pages",
+      "blockId": "AUNEA-FE-INTERNAL-WORK-EVENTS-INSPECTOR-861",
+      "lines": 155,
+      "family": [
+        "Trabajo interno / PG11"
+      ],
+      "view": true,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
         "chip",
-        "confirmed",
-        "content",
         "field",
+        "hidden",
+        "on",
+        "section",
+        "tobe-guided-tabs"
+      ]
+    },
+    {
+      "path": "pages/internal-work-events-autosave.js",
+      "layer": "pages",
+      "blockId": "AUNEA-FE-INTERNAL-WORK-EVENTS-AUTOSAVE-862",
+      "lines": 125,
+      "family": [
+        "Trabajo interno / PG11"
+      ],
+      "view": true,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "chip",
+        "content",
+        "tobe-completion",
+        "tobe-guided-tabs"
+      ]
+    },
+    {
+      "path": "pages/internal-work-events-flow.js",
+      "layer": "pages",
+      "blockId": "AUNEA-FE-INTERNAL-WORK-EVENTS-FLOW-863",
+      "lines": 243,
+      "family": [
+        "Trabajo interno / PG11"
+      ],
+      "view": true,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "card",
+        "confirmed",
+        "inspector",
+        "tobe-free-board"
+      ]
+    },
+    {
+      "path": "pages/internal-work-events-decisions.js",
+      "layer": "pages",
+      "blockId": "AUNEA-FE-INTERNAL-WORK-EVENTS-DECISIONS-864",
+      "lines": 225,
+      "family": [
+        "Trabajo interno / PG11"
+      ],
+      "view": true,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "card",
+        "inspector",
+        "on"
+      ]
+    },
+    {
+      "path": "pages/internal-work-events.js",
+      "layer": "pages",
+      "blockId": "AUNEA-FE-INTERNAL-WORK-EVENTS-381",
+      "lines": 151,
+      "family": [
+        "Trabajo interno / PG11"
+      ],
+      "view": true,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "chip",
         "hidden",
         "inspector",
         "notice",
-        "on",
-        "section",
-        "status",
         "tobe-ai-field-control",
         "tobe-artifact-compact",
-        "tobe-artifact-field",
-        "tobe-completion",
-        "tobe-free-board",
-        "tobe-guided-tabs",
         "tobe-muted",
         "tobe-selected-data-chip"
       ]
@@ -6567,7 +6650,7 @@
         "services/persistence.js",
         "services/study-sync.js",
         "uat/visible.js",
-        "pages/internal-work-events.js",
+        "pages/internal-work-events-actions.js",
         "domain/internal-ai-pilot-audit.js",
         "domain/internal-ai-pilot-panels.js",
         "pages/tobe-global-overview.js"
@@ -6862,7 +6945,8 @@
         "domain/process-asis-review.js",
         "ui/shell.js",
         "uat/visible.js",
-        "pages/internal-work-events.js",
+        "pages/internal-work-events-flow.js",
+        "pages/internal-work-events-decisions.js",
         "domain/internal-ai-pilot-audit.js",
         "domain/internal-ai-pilot-panels.js",
         "domain/internal-ai-pilot-steps.js"
@@ -6938,6 +7022,8 @@
         "domain/no-reask-render.js",
         "domain/risk.js",
         "domain/process-controls.js",
+        "pages/internal-work-events-inspector.js",
+        "pages/internal-work-events-autosave.js",
         "pages/internal-work-events.js"
       ],
       "frozenRisk": true,
@@ -7561,7 +7647,7 @@
         "pages/session-display-results.js",
         "domain/process-asis-layers.js",
         "domain/process-asis-review.js",
-        "pages/internal-work-events.js",
+        "pages/internal-work-events-flow.js",
         "domain/internal-ai-pilot.js",
         "domain/internal-ai-pilot-global-support.js",
         "domain/internal-ai-pilot-draft.js",
@@ -7687,7 +7773,7 @@
       "ruleOccurrences": 356,
       "runtimeConsumers": [
         "domain/process-finding-actions.js",
-        "pages/internal-work-events.js",
+        "pages/internal-work-events-autosave.js",
         "domain/internal-ai-pilot-global.js"
       ],
       "frozenRisk": true,
@@ -9050,7 +9136,7 @@
         "pages/projects.js",
         "ui/shell.js",
         "ui/shell-bind.js",
-        "pages/internal-work-events.js",
+        "pages/internal-work-events-inspector.js",
         "domain/internal-ai-pilot.js",
         "domain/internal-ai-pilot-draft.js"
       ],
@@ -9832,6 +9918,7 @@
         "domain/process-controls.js",
         "domain/process-finding-actions.js",
         "ui/shell.js",
+        "pages/internal-work-events-inspector.js",
         "pages/internal-work-events.js"
       ],
       "frozenRisk": true,
@@ -9991,6 +10078,9 @@
         "pages/crm-interactions.js",
         "pages/crm-opportunities.js",
         "ui/shell-bind.js",
+        "pages/internal-work-events-actions.js",
+        "pages/internal-work-events-flow.js",
+        "pages/internal-work-events-decisions.js",
         "pages/internal-work-events.js",
         "domain/internal-ai-pilot.js",
         "domain/internal-ai-pilot-panels.js"
@@ -10881,7 +10971,9 @@
         "domain/process-finding-actions.js",
         "ui/shell-bind.js",
         "services/study-sync.js",
-        "pages/internal-work-events.js",
+        "pages/internal-work-events-actions.js",
+        "pages/internal-work-events-inspector.js",
+        "pages/internal-work-events-decisions.js",
         "domain/internal-ai-pilot-audit.js",
         "domain/internal-ai-pilot-review.js",
         "pages/tobe-global.js"
@@ -15158,7 +15250,7 @@
         "domain/company.js",
         "pages/results-workspace.js",
         "ui/shell.js",
-        "pages/internal-work-events.js",
+        "pages/internal-work-events-inspector.js",
         "domain/internal-ai-pilot-panels.js",
         "domain/internal-ai-pilot-steps.js",
         "pages/tobe-global.js"
@@ -15659,7 +15751,7 @@
         "services/persistence.js",
         "services/study-sync.js",
         "uat/visible.js",
-        "pages/internal-work-events.js",
+        "pages/internal-work-events-actions.js",
         "domain/internal-ai-pilot.js",
         "domain/internal-ai-pilot-panels.js",
         "domain/internal-ai-pilot-review.js",
@@ -16502,7 +16594,7 @@
       "ruleOccurrences": 14,
       "runtimeConsumers": [
         "pages/tobe-controls.js",
-        "pages/internal-work-events.js"
+        "pages/internal-work-events-actions.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -16779,7 +16871,7 @@
       "ruleOccurrences": 8,
       "runtimeConsumers": [
         "pages/tobe.js",
-        "pages/internal-work-events.js"
+        "pages/internal-work-events-autosave.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17189,7 +17281,7 @@
       "ruleOccurrences": 8,
       "runtimeConsumers": [
         "pages/tobe-canvas.js",
-        "pages/internal-work-events.js"
+        "pages/internal-work-events-flow.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -17930,7 +18022,8 @@
       "ruleOccurrences": 9,
       "runtimeConsumers": [
         "pages/tobe-navigation.js",
-        "pages/internal-work-events.js"
+        "pages/internal-work-events-inspector.js",
+        "pages/internal-work-events-autosave.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -21481,7 +21574,7 @@
           "services/persistence.js",
           "services/study-sync.js",
           "uat/visible.js",
-          "pages/internal-work-events.js",
+          "pages/internal-work-events-actions.js",
           "domain/internal-ai-pilot-audit.js",
           "domain/internal-ai-pilot-panels.js",
           "pages/tobe-global-overview.js"
@@ -21664,7 +21757,8 @@
           "domain/process-asis-review.js",
           "ui/shell.js",
           "uat/visible.js",
-          "pages/internal-work-events.js",
+          "pages/internal-work-events-flow.js",
+          "pages/internal-work-events-decisions.js",
           "domain/internal-ai-pilot-audit.js",
           "domain/internal-ai-pilot-panels.js",
           "domain/internal-ai-pilot-steps.js"
@@ -21829,7 +21923,7 @@
           "pages/session-display-results.js",
           "domain/process-asis-layers.js",
           "domain/process-asis-review.js",
-          "pages/internal-work-events.js",
+          "pages/internal-work-events-flow.js",
           "domain/internal-ai-pilot.js",
           "domain/internal-ai-pilot-global-support.js",
           "domain/internal-ai-pilot-draft.js",
@@ -21866,7 +21960,7 @@
         ],
         "consumers": [
           "domain/process-finding-actions.js",
-          "pages/internal-work-events.js",
+          "pages/internal-work-events-autosave.js",
           "domain/internal-ai-pilot-global.js"
         ],
         "status": "FROZEN_PROTECTED",
@@ -22125,7 +22219,7 @@
           "pages/projects.js",
           "ui/shell.js",
           "ui/shell-bind.js",
-          "pages/internal-work-events.js",
+          "pages/internal-work-events-inspector.js",
           "domain/internal-ai-pilot.js",
           "domain/internal-ai-pilot-draft.js"
         ],
@@ -22578,6 +22672,9 @@
           "pages/crm-interactions.js",
           "pages/crm-opportunities.js",
           "ui/shell-bind.js",
+          "pages/internal-work-events-actions.js",
+          "pages/internal-work-events-flow.js",
+          "pages/internal-work-events-decisions.js",
           "pages/internal-work-events.js",
           "domain/internal-ai-pilot.js",
           "domain/internal-ai-pilot-panels.js"
@@ -22971,7 +23068,9 @@
           "domain/process-finding-actions.js",
           "ui/shell-bind.js",
           "services/study-sync.js",
-          "pages/internal-work-events.js",
+          "pages/internal-work-events-actions.js",
+          "pages/internal-work-events-inspector.js",
+          "pages/internal-work-events-decisions.js",
           "domain/internal-ai-pilot-audit.js",
           "domain/internal-ai-pilot-review.js",
           "pages/tobe-global.js"
@@ -23192,7 +23291,7 @@
           "domain/company.js",
           "pages/results-workspace.js",
           "ui/shell.js",
-          "pages/internal-work-events.js",
+          "pages/internal-work-events-inspector.js",
           "domain/internal-ai-pilot-panels.js",
           "domain/internal-ai-pilot-steps.js",
           "pages/tobe-global.js"
