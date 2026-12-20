@@ -1294,6 +1294,51 @@
       "operations": [
         "OP-M-TOBE"
       ]
+    },
+    "CMP-940150": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/results-official.js"
+      ],
+      "purpose": "Páginas oficiales de recomendación y escenarios: etiquetas, avisos y cuerpo",
+      "operations": [
+        "OP-M-RECOMENDAR"
+      ]
+    },
+    "CMP-940151": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/results-official-implementation.js"
+      ],
+      "purpose": "Coste de implantación y su formulario",
+      "operations": [
+        "OP-M-RECOMENDAR"
+      ]
+    },
+    "CMP-940152": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/results-official-options.js"
+      ],
+      "purpose": "Comparar las opciones gobernadas de solución",
+      "operations": [
+        "OP-M-RECOMENDAR"
+      ]
+    },
+    "CMP-940153": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/results-official-decision.js"
+      ],
+      "purpose": "Decidir sobre el escenario guardado",
+      "operations": [
+        "OP-M-RECOMENDAR"
+      ]
+    },
+    "CMP-940154": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/results-official-quote.js"
+      ],
+      "purpose": "Crear escenarios y cotizar",
+      "operations": [
+        "OP-M-RECOMENDAR"
+      ]
     }
   },
   "legacy": {
@@ -1417,7 +1462,6 @@
     "3_SYSTEM/frontend/pages/internal-work-events.js": 1054,
     "3_SYSTEM/frontend/pages/projects.js": 300,
     "3_SYSTEM/frontend/pages/results-analysis.js": 300,
-    "3_SYSTEM/frontend/pages/results-official.js": 849,
     "3_SYSTEM/frontend/scripts/qa-session90-b02-b03.cjs": 300,
     "3_SYSTEM/frontend/services/backend-client.js": 300,
     "3_SYSTEM/frontend/services/persistence.js": 330,
@@ -2356,7 +2400,53 @@
     "FN-940755": "tobeSnapshotIssueCards",
     "FN-940756": "tobeAiReviewDiff",
     "FN-940757": "tobeHumanReadableRefs",
-    "FN-940758": "tobeAiFieldCoverageHtml"
+    "FN-940758": "tobeAiFieldCoverageHtml",
+    "FN-940759": "currentImplementation",
+    "FN-940760": "tarifaHoraVigente",
+    "FN-940761": "jornadaComercialVigente",
+    "FN-940762": "ayudaHoras",
+    "FN-940763": "equivalenciaJornadas",
+    "FN-940764": "recargoIa",
+    "FN-940765": "esfuerzoEnHoras",
+    "FN-940766": "costBreakdown",
+    "FN-940767": "implementationEditor",
+    "FN-940768": "costNextAction",
+    "FN-940769": "implementationScenario",
+    "FN-940770": "bindImplementationCost",
+    "FN-940771": "requestScenario",
+    "FN-940772": "solutionOptionResult",
+    "FN-940773": "compareSolutionOptions",
+    "FN-940774": "quoteScenarioName",
+    "FN-940775": "solutionOptionColumn",
+    "FN-940776": "scenarioIsCurrent",
+    "FN-940777": "scenarioMissingEffort",
+    "FN-940778": "scenarioMissingEffortLabel",
+    "FN-940779": "scenarioTitle",
+    "FN-940780": "scenarioCoverage",
+    "FN-940781": "scenarioChanges",
+    "FN-940782": "scenarioBasis",
+    "FN-940783": "scenarioDecision",
+    "FN-940784": "faltanHorasNota",
+    "FN-940785": "storeAlternative",
+    "FN-940786": "bindScenarioDecision",
+    "FN-940787": "createScenario",
+    "FN-940788": "downloadQuotePdf",
+    "FN-940789": "quotePage",
+    "FN-940790": "businessLabel",
+    "FN-940791": "actionLabel",
+    "FN-940792": "funcLevelLabel",
+    "FN-940793": "aiLevelLabel",
+    "FN-940794": "codedField",
+    "FN-940795": "recommendationPage",
+    "FN-940796": "buildRecap",
+    "FN-940797": "noOfficial",
+    "FN-940798": "scenariosPage",
+    "FN-940799": "quoteBlockReasons",
+    "FN-940800": "conCentimos",
+    "FN-940801": "numeroEnLetra",
+    "FN-940802": "informativeCapacityNotice",
+    "FN-940803": "scenarioBody",
+    "FN-940804": "libraryHtml"
   },
   "retired": [],
   "links": [

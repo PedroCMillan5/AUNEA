@@ -105,7 +105,7 @@ test('PG11 work surfaces and stages reuse the same opt-in structural primitives'
 
 
 test('internal work result layouts reuse shared opt-in structure instead of inline presentation',()=>{
-  const results=require('./contract-source.cjs')('pages/results.js')+load('pages/results-official.js');
+  const results=require('./contract-source.cjs')('pages/results.js')+require('./contract-source.cjs')('pages/results-official.js');
   for(const selector of ['.aunea-ui-mt-8{','.aunea-ui-mt-12{','.aunea-ui-mt-14{','.aunea-ui-block{','.aunea-ui-recap-input{','.aunea-ui-metric-status{'])
     assert.ok(shared.includes(selector),'Missing shared component: '+selector);
   for(const className of ['aunea-ui-mt-8','aunea-ui-mt-12','aunea-ui-mt-14','aunea-ui-recap-input','aunea-ui-metric-status'])

@@ -272,6 +272,26 @@
       "block_id": "AUNEA-FE-RESULTS-OFFICIAL-PAGES-410"
     },
     {
+      "layer": "pages",
+      "path": "pages/results-official-implementation.js",
+      "block_id": "AUNEA-FE-RESULTS-OFFICIAL-IMPLEMENTATION-856"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/results-official-options.js",
+      "block_id": "AUNEA-FE-RESULTS-OFFICIAL-OPTIONS-857"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/results-official-decision.js",
+      "block_id": "AUNEA-FE-RESULTS-OFFICIAL-DECISION-858"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/results-official-quote.js",
+      "block_id": "AUNEA-FE-RESULTS-OFFICIAL-QUOTE-859"
+    },
+    {
       "layer": "domain",
       "path": "domain/tobe-transactions.js",
       "block_id": "AUNEA-FE-PG11-TRANSACTION-332"

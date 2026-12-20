@@ -28,7 +28,10 @@ module.exports=function pg11LegacySourceOracle(){
   // 2026-12-19: el bloque 720 se separo a pages/price-same-base.js porque results-official.js ya
   // pasaba de su limite. El oraculo tiene que seguir reconstruyendo la misma superficie, asi que
   // se le anade el cuerpo del hermano: en el navegador los dos scripts son globales igual.
-  source=source.replace(officialMarker+'\n',originalBody+'\n'+read('pages/price-same-base.js'));
+  // 2026-12-20: results-official.js se partio en componentes; el oraculo anade tambien sus partes.
+  const officialParts=require('./contract-source.cjs').groups['pages/results-official.js']
+    .filter(p=>p!=='pages/results-official.js'&&p!=='pages/price-same-base.js').map(read).join('\n');
+  source=source.replace(officialMarker+'\n',originalBody+'\n'+read('pages/price-same-base.js')+'\n'+officialParts);
   const analysis='// __AUNEA_PG10_ANALYSIS_MODULE__';
   if(source.split(analysis).length!==2)throw Error('PG10 analysis boundary missing or duplicated');
   source=source.replace(analysis,read('pages/results-analysis.js').trimEnd());

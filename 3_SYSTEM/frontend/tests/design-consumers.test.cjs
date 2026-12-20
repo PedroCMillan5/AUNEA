@@ -28,7 +28,7 @@ test('PG12 and Projects share the semantic empty-state renderer with unchanged H
   assert.equal(build('TO-BE revisado requerido',
     'La comparación se habilita cuando el TO-BE ha pasado revisión humana.'),
     '<div class="empty"><h2>TO-BE revisado requerido</h2><p>La comparación se habilita cuando el TO-BE ha pasado revisión humana.</p></div>');
-  const results=require('./contract-source.cjs')('pages/results.js'),official=load('pages/results-official.js');
+  const results=require('./contract-source.cjs')('pages/results.js'),official=require('./contract-source.cjs')('pages/results-official.js');
   assert.ok(results.includes("auneaEmptyState('AS-IS confirmado requerido'"));
   assert.ok(official.includes("auneaEmptyState('Resultado oficial pendiente'"));
   assert.equal(build('AS-IS confirmado requerido','Trabajo Interno consume el snapshot de PG09.'),
@@ -58,7 +58,7 @@ test('PG11 captions inherit common typography and retain only scoped margins',()
 test('PG10 and recommendations reuse the semantic compact empty-message renderer',()=>{
   const vm=require('node:vm');
   const renderer=require('./contract-source.cjs')('ui/renderer.js'),results=require('./contract-source.cjs')('pages/results.js'),
-    official=load('pages/results-official.js');
+    official=require('./contract-source.cjs')('pages/results-official.js');
   const source=renderer.match(/function auneaEmptyMessage\(message\)\{[\s\S]*?\n\}/)?.[0];
   assert.ok(source,'Paragraph-only empty message must use the existing component owner');
   const esc=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;')

@@ -83,7 +83,7 @@ test('F3 review facts/AI/human field presentation has only one owner',()=>{
 });
 
 test('F3 separates official result pages from PG10 without another event owner',()=>{
- const official=read('pages/results-official.js');
+ const official=require('./contract-source.cjs')('pages/results-official.js');
  assert.match(results,/__AUNEA_RESULTS_OFFICIAL_PAGES_MODULE__/);
  assert.match(official,/\[AUNEA-FE-RESULTS-OFFICIAL-PAGES-410\] START/);
  for(const name of ['recommendationPage','scenariosPage','createScenario','downloadQuotePdf','quotePage']){

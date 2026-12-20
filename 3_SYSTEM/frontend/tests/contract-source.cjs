@@ -134,7 +134,11 @@ const groups={
   ],
   "pages/results-official.js": [
     "pages/price-same-base.js",
-    "pages/results-official.js"
+    "pages/results-official.js",
+    "pages/results-official-implementation.js",
+    "pages/results-official-options.js",
+    "pages/results-official-decision.js",
+    "pages/results-official-quote.js"
   ],
   "services/engine-adapter.js": [
     "services/engine-gate-contract.js",
@@ -163,9 +167,12 @@ function missingFromGroups(){
   for(const [clave,files] of Object.entries(groups)){
     const raiz=clave.replace(/\.js$/,'');
     const dentro=new Set(files);
-    for(const p of paths)
-      if((p===clave||p.startsWith(raiz+'-'))&&!dentro.has(p)&&!aparte.has(p))
+    for(const p of paths){
+      // Un modulo que ya pertenece a otro grupo (results-official-* frente a results.js) no esta perdido.
+      const deOtro=Object.entries(groups).some(([k,lista])=>k!==clave&&lista.includes(p));
+      if((p===clave||p.startsWith(raiz+'-'))&&!dentro.has(p)&&!aparte.has(p)&&!deOtro)
         faltan.push(clave+' no incluye '+p);
+    }
   }
   return faltan;
 }
