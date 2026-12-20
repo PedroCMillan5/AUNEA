@@ -6,5 +6,5 @@
 // SIDE_EFFECTS: ninguno.
 // CHANGE_RISK: LOW.
 // NOTE: tests/sello-version.test.cjs recalcula la huella; si este fichero no está al día, falla.
-const AUNEA_BUILD={digest:'5fbbed7a',files:112,date:'2026-12-19'};
+const AUNEA_BUILD={digest:'96a5dd44',files:121,date:'2026-12-19'};
 // [AUNEA-FE-BUILD-STAMP-680] END

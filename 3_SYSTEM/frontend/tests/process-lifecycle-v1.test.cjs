@@ -94,8 +94,8 @@ test('changing a real upstream session answer after PG09 reopens the shared AS-I
     layerConfirmations:{map:true,frictions:true,risks:true,impact:true},confirmedAsIs:true};
   const ctx=makeCtx(e);
   const historical=ctx.sealConfirmedSnapshot(e,'primera confirmación');
-  const source=fs.readFileSync(path.join(root,'core/state.js'),'utf8');
-  const match=source.match(/function setAnswer\(fid,value\)\{[\s\S]*?\n\}(?=\nfunction normalizeArray)/);
+  const source=require('./contract-source.cjs')('core/state.js');
+  const match=source.match(/function setAnswer\(fid,value\)\{[\s\S]*?\n\}(?=\n(?:\/\/ FN-\d{6}\n)?function normalizeArray)/);
   assert.ok(match,'test must exercise the real shared setter, not a mock');
   let invalidated=0;
   ctx.invalidateDerivedState=()=>{invalidated++};
@@ -120,8 +120,8 @@ test('an unchanged answer leaves existing layer confirmation untouched, while ch
   const e={answers:{DF021:100,DF022:'MONTH',DF093:''},processSteps:[],frictions:[],risks:[],economicInputs:[],
     layerConfirmations:{map:true,frictions:true,risks:false,impact:false},confirmedAsIs:false};
   const ctx=makeCtx(e);
-  const source=fs.readFileSync(path.join(root,'core/state.js'),'utf8');
-  const match=source.match(/function setAnswer\(fid,value\)\{[\s\S]*?\n\}(?=\nfunction normalizeArray)/);
+  const source=require('./contract-source.cjs')('core/state.js');
+  const match=source.match(/function setAnswer\(fid,value\)\{[\s\S]*?\n\}(?=\n(?:\/\/ FN-\d{6}\n)?function normalizeArray)/);
   assert.ok(match);
   let invalidated=0;ctx.invalidateDerivedState=()=>{invalidated++};ctx.refreshCaptureProgress=()=>{};
   vm.runInContext(match[0],ctx);

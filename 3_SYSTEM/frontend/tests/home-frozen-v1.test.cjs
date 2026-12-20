@@ -19,7 +19,7 @@ function block(text,start,end){
 }
 
 test('FINALIZED Inicio page block is byte-for-byte frozen',()=>{
-  const src=read('ui/shell.js');
+  const src=require('./contract-source.cjs')('ui/shell.js');
   const id='AUNEA-FE-'+'PAGE-HOME-010';
   assert.equal(
     block(src,'// ['+id+'] START','// ['+id+'] END'),

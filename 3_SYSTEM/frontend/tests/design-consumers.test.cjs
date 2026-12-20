@@ -15,7 +15,7 @@ test('structured IA evidence and session layout use shared visual owner',()=>{
 
 test('PG12 and Projects share the semantic empty-state renderer with unchanged HTML',()=>{
   const vm=require('node:vm');
-  const renderer=load('ui/renderer.js'),comparison=load('pages/comparison.js'),
+  const renderer=require('./contract-source.cjs')('ui/renderer.js'),comparison=load('pages/comparison.js'),
     projects=load('pages/projects.js');
   const source=renderer.match(/function auneaEmptyState\(title,description\)\{[\s\S]*?\n\}/)?.[0];
   assert.ok(source,'Component owner must exist');
@@ -57,7 +57,7 @@ test('PG11 captions inherit common typography and retain only scoped margins',()
 
 test('PG10 and recommendations reuse the semantic compact empty-message renderer',()=>{
   const vm=require('node:vm');
-  const renderer=load('ui/renderer.js'),results=load('pages/results.js'),
+  const renderer=require('./contract-source.cjs')('ui/renderer.js'),results=load('pages/results.js'),
     official=load('pages/results-official.js');
   const source=renderer.match(/function auneaEmptyMessage\(message\)\{[\s\S]*?\n\}/)?.[0];
   assert.ok(source,'Paragraph-only empty message must use the existing component owner');
@@ -88,7 +88,7 @@ test('PG10 sealed ledger preserves only effective typography declarations',()=>{
 
 test('DS-006/007 notice is rendered once with canonical styles across PG10/PG11',()=>{
   const vm=require('node:vm');
-  const renderer=load('ui/renderer.js'),pg10=load('pages/results.js'),pg11=require('./contract-source.cjs')('pages/tobe.js');
+  const renderer=require('./contract-source.cjs')('ui/renderer.js'),pg10=load('pages/results.js'),pg11=require('./contract-source.cjs')('pages/tobe.js');
   const source=renderer.match(/function auneaNoticeMessage\(tone,message\)\{[\s\S]*?\n\}/)?.[0];
   assert.ok(source,'Shared notice renderer must be available');
   const esc=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;')
@@ -134,7 +134,7 @@ test('UAT controls reuse shared action spacing and avoid literal inline presenta
 
 
 test('one production disclosure component renders stage and group across PG10 and PG11',()=>{
-  const vm=require('node:vm'),renderer=load('ui/renderer.js');
+  const vm=require('node:vm'),renderer=require('./contract-source.cjs')('ui/renderer.js');
   const shared=renderer.match(/\/\/ \[AUNEA-FE-GLOBAL-DISCLOSURE-450\] START[\s\S]*?\/\/ \[AUNEA-FE-GLOBAL-DISCLOSURE-450\] END/)?.[0];
   assert.ok(shared,'Common renderer owner must exist');
   const escapeHtml=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');

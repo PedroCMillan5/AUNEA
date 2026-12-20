@@ -4,7 +4,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const src=require('./pg11-source.cjs')();
-const uiRenderer=fs.readFileSync(path.resolve(__dirname,'../ui/renderer.js'),'utf8');
+const uiRenderer=require('./contract-source.cjs')('ui/renderer.js');
 const buttonOwner=uiRenderer.match(/\/\/ \[AUNEA-FE-UI-CHOICES-L2-478\] START[\s\S]*?\/\/ \[AUNEA-FE-UI-CHOICES-L2-478\] END/)?.[0];
 assert.ok(buttonOwner,'PG11 field action tests require the shared live L2 renderer');
 const diff=src.match(/\/\/ \[AUNEA-FE-PG11-AI-REVIEW-DIFF-260\] START[\s\S]*?\/\/ \[AUNEA-FE-PG11-AI-REVIEW-DIFF-260\] END/)?.[0];

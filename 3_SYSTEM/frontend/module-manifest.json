@@ -13,6 +13,26 @@
     },
     {
       "layer": "core",
+      "path": "core/state-answers.js",
+      "block_id": "AUNEA-FE-STATE-ANSWERS-833"
+    },
+    {
+      "layer": "core",
+      "path": "core/state-nav.js",
+      "block_id": "AUNEA-FE-STATE-NAV-834"
+    },
+    {
+      "layer": "core",
+      "path": "core/state-ui.js",
+      "block_id": "AUNEA-FE-STATE-UI-835"
+    },
+    {
+      "layer": "core",
+      "path": "core/state-study.js",
+      "block_id": "AUNEA-FE-STATE-STUDY-836"
+    },
+    {
+      "layer": "core",
       "path": "core/i18n.js",
       "block_id": "AUNEA-FE-I18N-LABELS-010"
     },
@@ -35,6 +55,26 @@
       "layer": "ui",
       "path": "ui/renderer.js",
       "block_id": "AUNEA-FE-DIAG-RENDER-040"
+    },
+    {
+      "layer": "ui",
+      "path": "ui/renderer-duplicates.js",
+      "block_id": "AUNEA-FE-RENDERER-DUPLICATES-837"
+    },
+    {
+      "layer": "ui",
+      "path": "ui/renderer-controls.js",
+      "block_id": "AUNEA-FE-RENDERER-CONTROLS-838"
+    },
+    {
+      "layer": "ui",
+      "path": "ui/renderer-bind.js",
+      "block_id": "AUNEA-FE-RENDERER-BIND-839"
+    },
+    {
+      "layer": "ui",
+      "path": "ui/renderer-primitives.js",
+      "block_id": "AUNEA-FE-RENDERER-PRIMITIVES-840"
     },
     {
       "layer": "domain",
@@ -470,6 +510,11 @@
       "layer": "ui",
       "path": "ui/shell.js",
       "block_id": "AUNEA-FE-SHELL-NAV-010"
+    },
+    {
+      "layer": "ui",
+      "path": "ui/shell-bind.js",
+      "block_id": "AUNEA-FE-SHELL-BIND-841"
     },
     {
       "layer": "services",

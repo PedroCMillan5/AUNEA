@@ -174,7 +174,7 @@ test('the display reads only the published projection, never the engagement', ()
 test('the projection is republished on navigation, not only on data change', () => {
   // Moving between stages changes what the client should see but does not mark the engagement dirty,
   // so autosave alone would leave the shared window frozen on the stage it was opened at.
-  const stateJs = read('core/state.js');
+  const stateJs = require('./contract-source.cjs')('core/state.js');
   assert.match(stateJs, /function render\(\)\{[\s\S]*publishSessionSnapshot\(currentEng\(\)\)/,
     'render must republish the projection');
 });

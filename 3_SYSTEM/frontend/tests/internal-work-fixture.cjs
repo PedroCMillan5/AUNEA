@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const results=require('./pg11-source.cjs')();
-const sharedNoticeSource=fs.readFileSync(path.join(root,'ui/renderer.js'),'utf8')
+const sharedNoticeSource=require('./contract-source.cjs')('ui/renderer.js')
   .match(/function auneaNoticeMessage\(tone,message\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(sharedNoticeSource,'PG10 test must load real common notice renderer');
 const resultsContext=fs.readFileSync(path.join(root,'domain/result-context.js'),'utf8');
@@ -19,7 +19,7 @@ const realEconomicDriverUi=require('node:vm').runInContext('economicDriverUi',ec
 assert.equal(typeof realEconomicDriverUi,'function','PG10 test must load the real economic driver shape');
 const comparison=fs.readFileSync(path.join(root,'pages/comparison.js'),'utf8');
 const workbench=contractSource('domain/analysis-workbench.js');
-const state=fs.readFileSync(path.join(root,'core/state.js'),'utf8');
+const state=require('./contract-source.cjs')('core/state.js');
 const boot=fs.readFileSync(path.join(root,'boot.js'),'utf8');
 const display=fs.readFileSync(path.join(root,'pages/session-display.js'),'utf8');
 

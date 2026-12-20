@@ -8,7 +8,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
-const renderer=read('ui/renderer.js'),core=read('core/state.js');
+const renderer=require('./contract-source.cjs')('ui/renderer.js'),core=require('./contract-source.cjs')('core/state.js');
 const block=(src,id)=>src.match(new RegExp('// \\['+id+'\\] START[\\s\\S]*?// \\['+id+'\\] END'))?.[0];
 const data=block(renderer,'AUNEA-FE-UI-DATA-L3-481');
 const regions=block(core,'AUNEA-FE-UI-REGION-L3-482');

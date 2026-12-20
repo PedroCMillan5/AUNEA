@@ -12,7 +12,7 @@ const context={
 };
 vm.createContext(context);
 vm.runInContext(fs.readFileSync(path.join(root,'domain/result-context.js'),'utf8'),context);
-const noticeSource=fs.readFileSync(path.join(root,'ui/renderer.js'),'utf8')
+const noticeSource=require('./contract-source.cjs')('ui/renderer.js')
   .match(/function auneaNoticeMessage\(tone,message\)\{[\s\S]*?\n\}/)?.[0];
 assert.ok(noticeSource,'Continuity oracle must load production notice helper');
 vm.runInContext(noticeSource,context);

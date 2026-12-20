@@ -42,7 +42,7 @@ module.exports=function pg11LegacySourceOracle(){
   }
   // Legacy VM tests load the assembled PG11 source without loading the full UI
   // renderer. Include the production shared disclosure helper, not a test stub.
-  const renderer=read('ui/renderer.js');
+  const renderer=require('./contract-source.cjs')('ui/renderer.js');
   const sharedStart=renderer.indexOf('// [AUNEA-FE-GLOBAL-DISCLOSURE-450] START');
   const sharedEnd=renderer.indexOf('// [AUNEA-FE-GLOBAL-DISCLOSURE-450] END',sharedStart);
   if(sharedStart<0||sharedEnd<sharedStart)throw Error('Production disclosure block is missing');
@@ -57,7 +57,7 @@ module.exports=function pg11LegacySourceOracle(){
   }
   // Keep legacy VM regression contexts aligned with the actual preloaded core/state.js.
   // PG11 03.1 now uses the production semantic hierarchy (L1); no test-only renderer.
-  const core=read('core/state.js');
+  const core=require('./contract-source.cjs')('core/state.js');
   const semanticStart=core.indexOf('// [AUNEA-FE-UI-SEMANTIC-475] START');
   const semanticClose='// [AUNEA-FE-UI-SEMANTIC-475] END';
   const semanticEnd=core.indexOf(semanticClose,semanticStart);

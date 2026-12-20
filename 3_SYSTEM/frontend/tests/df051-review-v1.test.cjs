@@ -1,6 +1,6 @@
 // [AUNEA-UAT-DF051-102] START — Candidate → draft → confirmed controls, without a second owner.
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const source=fs.readFileSync(path.join(__dirname,'..','ui','renderer.js'),'utf8');
+const source=require('./contract-source.cjs')('ui/renderer.js');
 const start=source.indexOf('function duplicateEntryRawRows('),end=source.indexOf('// DF054 (Integration_Gaps)',start);
 assert.ok(start>=0&&end>start,'DF051 owner functions must be available');
 const code=source.slice(start,end);

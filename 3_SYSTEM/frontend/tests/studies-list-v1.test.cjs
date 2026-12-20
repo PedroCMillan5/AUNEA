@@ -11,7 +11,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root=path.join(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
-const shell=read('ui/shell.js');
+const shell=require('./contract-source.cjs')('ui/shell.js');
 const css=read('ui-system.css');
 
 test('Estudios paginates only after ten records with numbered navigation',()=>{

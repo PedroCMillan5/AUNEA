@@ -5,9 +5,9 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const src=require('./pg11-source.cjs')();
-const productionAttr=fs.readFileSync(path.join(__dirname,'../core/state.js'),'utf8')
+const productionAttr=require('./contract-source.cjs')('core/state.js')
   .split('\n').find(line=>line.startsWith('function attr(v)'));
-const rendererSource=fs.readFileSync(path.join(__dirname,'../ui/renderer.js'),'utf8');
+const rendererSource=require('./contract-source.cjs')('ui/renderer.js');
 const productionBlock=id=>rendererSource.match(new RegExp('// \\['+id+'\\] START[\\s\\S]*?// \\['+id+'\\] END'))?.[0];
 const sharedUi=productionAttr+'\n'+productionBlock('AUNEA-FE-GLOBAL-DISCLOSURE-450')+
   '\n'+productionBlock('AUNEA-FE-UI-DATA-L3-481');

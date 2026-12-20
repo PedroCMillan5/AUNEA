@@ -15,7 +15,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const stateJs = fs.readFileSync(path.join(root, 'core/state.js'), 'utf8');
+const stateJs = require('./contract-source.cjs')('core/state.js');
 const diagJs = fs.readFileSync(path.join(root, 'pages/diagnostic-stages.js'), 'utf8');
 const noReaskJs = require('./contract-source.cjs')('domain/no-reask.js');
 const diagnosticSchema = JSON.parse(fs.readFileSync(path.join(root, 'data/diagnostic-master.min.json'), 'utf8'));
@@ -193,7 +193,7 @@ test('C01 closes PG01 interaction detail: compound phone, canonical fold title a
   assert.match(diagJs, /f\.Stage_ID===sid&&questionVisible\(f,e\)/, 'validate all visible answers on the current stage');
   assert.match(diagJs, /canonicalFieldValidationIssue\(f,effectiveValue\(f,e\),e\)/, 'optional entered answers remain subject to canonical validity');
   assert.doesNotMatch(diagJs, /closest\('details\.pg01-disclosure'\)/,'the block is no longer collapsible');
-  const shellJs = fs.readFileSync(path.join(root, 'ui/shell.js'), 'utf8');
+  const shellJs = require('./contract-source.cjs')('ui/shell.js');
   assert.match(shellJs, /blockStageAdvance\(e\)\)return;if\(i<schema\.flow\.length-1\)/, 'Continuar must consult the gate before advancing');
 });
 // [AUNEA-UAT-SHELL-REFERENCE-010] END

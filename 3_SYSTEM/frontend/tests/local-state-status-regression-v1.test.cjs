@@ -1,7 +1,7 @@
 // [AUNEA-UAT-LOCAL-SAVE-142] START — Local persistence truthfulness regression
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const src=fs.readFileSync(path.join(__dirname,'../core/state.js'),'utf8');
+const src=require('./contract-source.cjs')('core/state.js');
 function portion(a,b){const x=src.indexOf(a),y=src.indexOf(b,x+a.length);assert.ok(x>=0&&y>x,'expected code segment '+a);return src.slice(x,y)}
 function create(){
  const storage={},toasts=[],state={dirty:false,engagements:[],audit:[]},env={

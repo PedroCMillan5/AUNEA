@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
 const root=path.join(__dirname,'..');
-const code=fs.readFileSync(path.join(root,'ui/renderer.js'),'utf8');
+const code=require('./contract-source.cjs')('ui/renderer.js');
 const e={companyId:'c1',answers:{},answerDetails:{},processSteps:[{id:'s1',status:'ACTIVE',step_name:'Inicio'}],frictions:[{id:'f1',status:'ACTIVE',friction_type:'P01'}]};
 const ctx={console,schema:{option_sets:{OS_X:{options:[{value:'A',label:'Alpha'},{value:'B',label:'Beta'}]},OS_WORKAROUND:{options:[{value:'CHASE',label:'Seguimiento manual'},{value:'NO_WORKAROUND',label:'No existe'}]},OS_SENSITIVE_DATA:{options:[{value:'PERSONAL',label:'Datos personales'},{value:'NONE',label:'Ninguno'}]},OS_REVERSIBILITY:{options:[{value:'EASY',label:'Fácilmente reversible'},{value:'PARTIAL',label:'Parcialmente reversible'},{value:'HARD',label:'Difícil de revertir'}]}}},state:{companies:[{id:'c1',name:'ACME'}],contacts:[{id:'p1',companyId:'c1',name:'Ana',role:'Ops',status:'Activo'},{id:'p2',companyId:'c1',name:'Beto',role:'IT',status:'Inactivo'}]},currentEng:()=>e,normalizeArray:v=>Array.isArray(v)?v:(v==null||v===''?[]:[v]),esc:v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),attr:v=>String(v??'').replaceAll('"','&quot;'),labelFrom:(s,v)=>v,bindForms:()=>{},setAnswer:(fid,v)=>{e.answers[fid]=v},now:()=>'',markDirty:()=>{},toast:()=>{},render:()=>{},formatDateEs:v=>{const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?`${m[3]}/${m[2]}/${m[1]}`:String(v||'—')},document:{querySelectorAll:()=>[],querySelector:()=>null}};
 vm.createContext(ctx);vm.runInContext(code,ctx);
@@ -27,14 +27,14 @@ test('all canonical single-select controls share searchable AUNEA Select instead
 });
 
 test('AUNEA Select search respects contextual options until Mostrar más expands them',()=>{
-  const source=fs.readFileSync(path.join(root,'ui/renderer.js'),'utf8');
+  const source=require('./contract-source.cjs')('ui/renderer.js');
   assert.match(source,/hasAttribute\('data-context-catalog-extra'\)/);
   assert.match(source,/dataset\.contextExpanded!=='1'/);
   assert.match(source,/contextHidden\?'none'/);
 });
 
 test('AUNEA Select search is enabled by default and keeps one shared filtering contract',()=>{
-  const source=fs.readFileSync(path.join(root,'ui/renderer.js'),'utf8');
+  const source=require('./contract-source.cjs')('ui/renderer.js');
   assert.match(source,/searchable=true/);
   assert.match(source,/data-aunea-select-search/);
   assert.match(source,/data-aunea-select-option/);
@@ -179,7 +179,7 @@ test('S03 seasonality detail appears only for material seasonality choices',()=>
 
 
 test('S08 yellow context box renders real prior and current selections, never a decorative label',()=>{
-  const renderer=fs.readFileSync(path.join(root,'ui/renderer.js'),'utf8');
+  const renderer=require('./contract-source.cjs')('ui/renderer.js');
   const noReask=require('./contract-source.cjs')('domain/no-reask.js');
   assert.match(noReask,/S08_DUPLICATION_WHY/);
   assert.match(noReask,/Aunque en Contexto ya identificamos restricciones generales/);
@@ -206,7 +206,7 @@ test('S08 yellow context box renders real prior and current selections, never a 
 });
 
 test('S08 keeps one simple pattern after DF086: options plus yellow context, without auxiliary subcontrols',()=>{
-  const source=fs.readFileSync(path.join(root,'ui/renderer.js'),'utf8');
+  const source=require('./contract-source.cjs')('ui/renderer.js');
   assert.match(source,/\['DF087','DF088','DF089','DF090','DF091'\]\.includes\(fid\)/);
   assert.doesNotMatch(source,/function s08ReferenceControl/);
   assert.doesNotMatch(source,/function s08PreferenceControl/);

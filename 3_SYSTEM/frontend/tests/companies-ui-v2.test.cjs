@@ -59,7 +59,7 @@ test('Empresas table never creates horizontal scroll',()=>{
 });
 
 test('Empresas toggles a root viewport lock so the browser document cannot scroll',()=>{
-  const stateJs=fs.readFileSync(path.join(__dirname,'..','core','state.js'),'utf8');
+  const stateJs=require('./contract-source.cjs')('core/state.js');
   assert.match(stateJs,/document\.documentElement\.classList\.toggle\('page-companies',companiesViewport\)/);
   assert.match(stateJs,/document\.body\.classList\.toggle\('page-companies',companiesViewport\)/);
   assert.match(css,/html\.page-companies,body\.page-companies\{[^}]*overflow:hidden!important/);

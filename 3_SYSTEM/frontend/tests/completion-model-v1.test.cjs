@@ -73,14 +73,14 @@ test('UAT-VIS-023/024: volume fields are one habitual interaction and peak volum
 });
 
 test('state.returnTo round-trips: leaving a stage for the process map remembers it, and returning restores stageId and clears returnTo',()=>{
-  const coreSrc=fs.readFileSync(path.join(root,'core/state.js'),'utf8');
+  const coreSrc=require('./contract-source.cjs')('core/state.js');
   assert.match(coreSrc,/function goToProcessFromStage\(\)/);
   assert.match(coreSrc,/function returnToStage\(\)/);
   assert.match(coreSrc,/state\.returnTo=\{page:'diagnostico',stageId:e\.stageId\}/);
   assert.match(coreSrc,/state\.returnTo=null/);
   const diagSrc=fs.readFileSync(path.join(root,'pages/diagnostic-stages.js'),'utf8');
   assert.match(diagSrc,/data-goto-process/);
-  const shellSrc=fs.readFileSync(path.join(root,'ui/shell.js'),'utf8');
+  const shellSrc=require('./contract-source.cjs')('ui/shell.js');
   assert.match(shellSrc,/returnToStage/);
 });
 

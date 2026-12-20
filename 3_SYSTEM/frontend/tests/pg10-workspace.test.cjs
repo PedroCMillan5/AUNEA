@@ -106,7 +106,7 @@ test('PG10 synthesis reads the backend projection without inventing rankings, ca
 test('PG10 review distinguishes preliminary PG11 from official design and never double-approves',()=>{
   const a=results.indexOf('function pg10ReviewHtml('),b=results.indexOf('\nfunction resultsPage(',a);
   assert.ok(a>=0&&b>a);
-  const renderer=fs.readFileSync(path.join(root,'ui/renderer.js'),'utf8');
+  const renderer=require('./contract-source.cjs')('ui/renderer.js');
   const sharedDisclosure=renderer.match(/\/\/ \[AUNEA-FE-GLOBAL-DISCLOSURE-450\] START[\s\S]*?\/\/ \[AUNEA-FE-GLOBAL-DISCLOSURE-450\] END/)?.[0];
   assert.ok(sharedDisclosure,'Actual shared disclosure builder is available');
   const fn=new Function('esc','attr','diagnosisEngineDecisionTraceHtml',
@@ -175,9 +175,9 @@ test('PG11 preliminary view states its purpose, remains read-only and routes bac
   assert.doesNotMatch(preliminary,/id="createTobeDraft"|advanceTobeStatus\(/);
 });
 test('PG10 AS-IS source navigation returns to exactly the prior review position without mutating Engagement',()=>{
-  const stateJs=fs.readFileSync(path.join(root,'core/state.js'),'utf8');
+  const stateJs=require('./contract-source.cjs')('core/state.js');
   const processJs=require('./contract-source.cjs')('domain/process.js');
-  const shellJs=fs.readFileSync(path.join(root,'ui/shell.js'),'utf8');
+  const shellJs=require('./contract-source.cjs')('ui/shell.js');
   const start=stateJs.indexOf('let __pg10SourceOrigin=null;'),end=stateJs.indexOf('// ['+'AUNEA-FE-PG10-SOURCE-RETURN-178] END',start);
   assert.ok(start>=0&&end>start);
   assert.match(processJs,/id="returnFromAsisToPg10"/);
@@ -210,7 +210,7 @@ test('PG10 AS-IS source navigation returns to exactly the prior review position 
   assert.equal(JSON.stringify(e),snapshots,'source lookup never edits confirmed input');
 });
 test('PG10 requirements stay informational and the primary decision action keeps the existing review handler',()=>{
-  const shellJs=fs.readFileSync(path.join(root,'ui/shell.js'),'utf8');
+  const shellJs=require('./contract-source.cjs')('ui/shell.js');
   assert.match(shellJs,/reviewEngineGates.*openEngineGateReview/);
   const source=results.slice(results.indexOf('function pg10ReviewHtml('),results.indexOf('\nfunction resultsPage('));
   assert.match(source,/Ver condiciones para generar la recomendación/);

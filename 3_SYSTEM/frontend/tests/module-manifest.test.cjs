@@ -177,7 +177,7 @@ test('F5 audit: no duplicate same-file function declarations can silently shadow
 // La regla no es «antes del shell» a secas: las rutas escritas como metodo, pasos(){...}, se
 // resuelven al llamarlas, y por eso hay modulos de pages despues del shell que funcionan.
 test('toda funcion referenciada por valor en el mapa pages se carga antes de ui/shell.js', () => {
-  const shell = fs.readFileSync(path.join(root, 'ui/shell.js'), 'utf8');
+  const shell = require('./contract-source.cjs')('ui/shell.js');
   const abre = shell.indexOf('const pages={');
   assert.notEqual(abre, -1, 'ui/shell.js ya no declara el mapa pages: revisar esta guarda');
   const cierra = shell.indexOf('\n};', abre);

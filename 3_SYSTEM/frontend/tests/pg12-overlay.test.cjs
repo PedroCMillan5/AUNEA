@@ -14,11 +14,11 @@ const primerFalta=tobeModel
   .match(/\/\/ \[AUNEA-FE-GATE-FIRST-MISSING-738\] START[\s\S]*?\/\/ \[AUNEA-FE-GATE-FIRST-MISSING-738\] END/)[0];
 const process=require('./contract-source.cjs')('domain/process.js');
 // Load the real shared semantic owner in the isolated PG12 runtime harness.
-const semanticCore=fs.readFileSync(path.join(root,'core/state.js'),'utf8');
+const semanticCore=require('./contract-source.cjs')('core/state.js');
 const semanticBlock=semanticCore.match(/\/\/ \[AUNEA-FE-UI-SEMANTIC-475\] START[\s\S]*?\/\/ \[AUNEA-FE-UI-SEMANTIC-475\] END/)?.[0];
 const regionBlock=semanticCore.match(/\/\/ \[AUNEA-FE-UI-REGION-L3-482\] START[\s\S]*?\/\/ \[AUNEA-FE-UI-REGION-L3-482\] END/)?.[0];
 assert.ok(semanticBlock,'PG12 requires the canonical semantic structure owner');
-const uiRenderer=fs.readFileSync(path.join(root,'ui/renderer.js'),'utf8');
+const uiRenderer=require('./contract-source.cjs')('ui/renderer.js');
 const sharedBlock=id=>uiRenderer.match(new RegExp('// \\['+id+'\\] START[\\s\\S]*?// \\['+id+'\\] END'))?.[0];
 const modeBlock=sharedBlock('AUNEA-FE-UI-CHOICES-L2-478');
 const disclosureBlock=sharedBlock('AUNEA-FE-GLOBAL-DISCLOSURE-450');

@@ -116,7 +116,7 @@ test('internal work result layouts reuse shared opt-in structure instead of inli
 test('diagnostic work disclosures share the same structural owner',()=>{
   const results=load('pages/results.js');
   const common=['pg10-stage-nav','pg10-critical-points','pg10-decision-trace'];
-  const renderer=load('ui/renderer.js');
+  const renderer=require('./contract-source.cjs')('ui/renderer.js');
   assert.match(renderer,/aunea-ui-work-disclosure/);
   assert.match(shared,/\.aunea-ui-work-disclosure\{margin-top:16px;padding:13px 16px;/);
   assert.match(shared,/\.aunea-ui-work-disclosure>summary\{font-size:13px;/);
@@ -134,7 +134,7 @@ test('diagnostic work disclosures share the same structural owner',()=>{
 
 test('work disclosure builder preserves semantic markup and escapes its label',()=>{
   const vm=require('node:vm');
-  const renderer=load('ui/renderer.js');
+  const renderer=require('./contract-source.cjs')('ui/renderer.js');
   const shared=renderer.match(/\/\/ \[AUNEA-FE-GLOBAL-DISCLOSURE-450\] START[\s\S]*?\/\/ \[AUNEA-FE-GLOBAL-DISCLOSURE-450\] END/)?.[0];
   assert.ok(shared,'Shared disclosure builder missing');
   const escapeHtml=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -146,7 +146,7 @@ test('work disclosure builder preserves semantic markup and escapes its label',(
 });
 
 test('cross-screen shared primitives are defined once and consumed from CRM through PG12+',()=>{
-  const core=load('core/state.js'),renderer=load('ui/renderer.js');
+  const core=require('./contract-source.cjs')('core/state.js'),renderer=require('./contract-source.cjs')('ui/renderer.js');
   for(const fn of ['pageTop','section','statusBadge','openModal'])
     assert.match(core,new RegExp('function '+fn+'\\('),'Missing common owner: '+fn);
   for(const selector of ['.card{','.btn{','.data-table{','.field{','.notice{','.status{','.page-head{'])

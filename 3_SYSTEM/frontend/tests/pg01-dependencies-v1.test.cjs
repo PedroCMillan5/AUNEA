@@ -95,7 +95,7 @@ test('No invented DF003 when missing; sector aliases only exact supported sectio
   assert.equal(f.run("canonicalValueFromLabel('REF_INDUSTRY_CNAE25','CNAE25-O')"),'CNAE25-O');
 });
 test('real Continue handler blocks four DF008 values, then four answered optional DF009 values, and permits valid/blank',()=>{
-  const f=fixture(),warnings=[],button={},shell=read('ui/shell.js');
+  const f=fixture(),warnings=[],button={},shell=require('./contract-source.cjs')('ui/shell.js');
   f.schema.flow.push({Stage_ID:'S02'});
   f.ctx.by=id=>id==='nextStage'?button:null;
   f.ctx.currentEng=()=>f.engagement;
@@ -128,7 +128,7 @@ test('empty DF008 blocks as required, while blank DF009 alone is never required'
   assert.match(warnings[0],/Falta un campo obligatorio/);
 });
 test('real sidebar route blocks forward with imported invalid DF008 or DF009 and allows backward',()=>{
-  const f=fixture(),stateCode=read('core/state.js'),warnings=[];
+  const f=fixture(),stateCode=require('./contract-source.cjs')('core/state.js'),warnings=[];
   const a=stateCode.indexOf('function firstForwardSessionBlocker(');
   const b=stateCode.indexOf('function renderNav(){',a);
   assert.ok(a>=0&&b>a,'the rail must use the pure forward validation helper');
@@ -163,7 +163,7 @@ test('real sidebar route blocks forward with imported invalid DF008 or DF009 and
   assert.equal(f.engagement.stageId,'S01','backward navigation remains permitted');
 });
 test('sidebar cannot jump past an invalid intermediate stage despite imported later data',()=>{
-  const f=fixture(),stateCode=read('core/state.js');
+  const f=fixture(),stateCode=require('./contract-source.cjs')('core/state.js');
   const a=stateCode.indexOf('function firstForwardSessionBlocker('),b=stateCode.indexOf('function renderNav(){',a);
   f.schema.flow.push({Stage_ID:'S02'},{Stage_ID:'S03'});
   f.schema.fields.push({Field_ID:'TEST_S02',Stage_ID:'S02',Ask_Mode:'ASK',Requiredness:'REQUIRED_90M',Control_UI:'TEXT_SHORT',Pregunta_o_etiqueta_ES:'Required S02 test field'});
@@ -177,7 +177,7 @@ test('sidebar cannot jump past an invalid intermediate stage despite imported la
   assert.equal(f.run("firstForwardSessionBlocker(state.engagements[0],'S01')"),null);
 });
 test('session rail disables previously prefilled later stages until PG01 errors are fixed',()=>{
-  const f=fixture(),stateCode=read('core/state.js');
+  const f=fixture(),stateCode=require('./contract-source.cjs')('core/state.js');
   const a=stateCode.indexOf('function firstForwardSessionBlocker(');
   const b=stateCode.indexOf('// [AUNEA-FE-PROC-VIEWPORT-052]',a);
   assert.ok(a>=0&&b>a,'navigation rendering must be present');

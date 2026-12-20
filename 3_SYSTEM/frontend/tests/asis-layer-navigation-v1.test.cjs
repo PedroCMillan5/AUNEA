@@ -35,7 +35,7 @@ test('risk evidence is shown in its canonical field rather than in a duplicate m
 });
 
 test('risk approvals preselect only mapped approval or decision steps when not overridden',()=>{
- const renderer=fs.readFileSync(path.join(__dirname,'..','ui','renderer.js'),'utf8');
+ const renderer=require('./contract-source.cjs')('ui/renderer.js');
  assert.match(renderer,/const stored=answerDetails\(e\)\.DF075__steps\?\?e\.answers\?\.DF075__steps/);
  assert.match(renderer,/const linked=stored!==undefined\?stored:/);
  assert.match(renderer,/x\.step_type==='ST05'\|\|normalizeArray\(x\.decision_criteria\)\.length>0/);

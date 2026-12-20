@@ -101,14 +101,14 @@ test('no surface writes an Engagement status outside the lifecycle', () => {
   // Creating the Project is a decision, and the decision is what closes the engagement.
   assert.match(read('domain/project.js'), /advanceEngagementTo\(e,'Cerrado','decisión de implementación'\)/);
   // The first capture of the session is what starts Sesión 1 — not a page being open.
-  assert.match(read('core/state.js'), /advanceEngagementTo\(e,'Sesión 1','primera captura de la sesión'\)/);
+  assert.match(require('./contract-source.cjs')('core/state.js'), /advanceEngagementTo\(e,'Sesión 1','primera captura de la sesión'\)/);
   // Estudios drives the lifecycle by hand and can only ever offer the next governed state.
-  assert.match(read('ui/shell.js'), /const canWork=studyWorkAvailable\(e\),canAdvance=studyCanAdvanceToInternal\(e\)/);
-  assert.match(read('core/state.js'), /setEngagementStatus\(e,nextEngagementStatus\(e\)/);
+  assert.match(require('./contract-source.cjs')('ui/shell.js'), /const canWork=studyWorkAvailable\(e\),canAdvance=studyCanAdvanceToInternal\(e\)/);
+  assert.match(require('./contract-source.cjs')('core/state.js'), /setEngagementStatus\(e,nextEngagementStatus\(e\)/);
 });
 
 test('migration runs on boot so stored engagements reach the contract', () => {
-  assert.match(read('core/state.js'), /migrateEngagementsToLifecycle\(state\.engagements\)/);
+  assert.match(require('./contract-source.cjs')('core/state.js'), /migrateEngagementsToLifecycle\(state\.engagements\)/);
 });
 // --- C03: the confirmed snapshot PG09 seals -----------------------------------------------------
 
@@ -234,7 +234,7 @@ test('C03 results and calculation cannot bypass an invalidated confirmation', ()
   const resultsContext = read('domain/result-context.js');
   const engine = require('./contract-source.cjs')('services/engine-adapter.js');
   const lifecycle = require('./contract-source.cjs')('domain/process-lifecycle.js');
-  const state = read('core/state.js');
+  const state = require('./contract-source.cjs')('core/state.js');
   assert.match(results, /if\(!hasConfirmedEngagementSnapshot\(e\)\) return pageTop\(/);
   assert.match(resultsContext, /e\?\.lastEngineSnapshotVersion===snap\.version&&\(typeof engineGateOutputFresh/);
   assert.match(resultsContext,/engineGateOutputFresh\(e\)/);

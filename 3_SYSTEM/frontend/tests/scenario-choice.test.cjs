@@ -13,8 +13,8 @@ const fs=require('node:fs');
 const path=require('node:path');
 
 const root=path.resolve(__dirname,'..');
-const stateSrc=fs.readFileSync(path.join(root,'core/state.js'),'utf8');
-const shellSrc=fs.readFileSync(path.join(root,'ui/shell.js'),'utf8');
+const stateSrc=require('./contract-source.cjs')('core/state.js');
+const shellSrc=require('./contract-source.cjs')('ui/shell.js');
 const workbenchSrc=contractSource('domain/analysis-workbench.js');
 
 function invalidationHarness(){

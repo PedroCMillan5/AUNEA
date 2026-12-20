@@ -995,6 +995,121 @@
       "operations": [
         "OP-M-ECONOMIA"
       ]
+    },
+    "CMP-940118": {
+      "paths": [
+        "3_SYSTEM/frontend/core/state.js"
+      ],
+      "purpose": "Estado de la aplicación: constantes, carga, guardado y estado de los campos",
+      "operations": [
+        "OP-M-VALIDAR",
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940119": {
+      "paths": [
+        "3_SYSTEM/frontend/core/state-answers.js"
+      ],
+      "purpose": "Guardar respuestas e invalidar lo derivado",
+      "operations": [
+        "OP-M-VALIDAR",
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940120": {
+      "paths": [
+        "3_SYSTEM/frontend/core/state-nav.js"
+      ],
+      "purpose": "Navegación, render y cambio de página",
+      "operations": [
+        "OP-M-VALIDAR",
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940121": {
+      "paths": [
+        "3_SYSTEM/frontend/core/state-ui.js"
+      ],
+      "purpose": "Primitivas de interfaz y enlace de formularios",
+      "operations": [
+        "OP-M-VALIDAR",
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940122": {
+      "paths": [
+        "3_SYSTEM/frontend/core/state-study.js"
+      ],
+      "purpose": "Alta de estudios y proyectos, y diálogos",
+      "operations": [
+        "OP-M-VALIDAR",
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940123": {
+      "paths": [
+        "3_SYSTEM/frontend/ui/renderer.js"
+      ],
+      "purpose": "Controles canónicos del diagnóstico: selectores, múltiples y compuestos",
+      "operations": [
+        "OP-M-VALIDAR"
+      ]
+    },
+    "CMP-940124": {
+      "paths": [
+        "3_SYSTEM/frontend/ui/renderer-duplicates.js"
+      ],
+      "purpose": "Entradas duplicadas, traspasos y fechas",
+      "operations": [
+        "OP-M-VALIDAR"
+      ]
+    },
+    "CMP-940125": {
+      "paths": [
+        "3_SYSTEM/frontend/ui/renderer-controls.js"
+      ],
+      "purpose": "Pintar cada control con su contexto",
+      "operations": [
+        "OP-M-VALIDAR"
+      ]
+    },
+    "CMP-940126": {
+      "paths": [
+        "3_SYSTEM/frontend/ui/renderer-bind.js"
+      ],
+      "purpose": "Enlazar los controles canónicos",
+      "operations": [
+        "OP-M-VALIDAR"
+      ]
+    },
+    "CMP-940127": {
+      "paths": [
+        "3_SYSTEM/frontend/ui/renderer-primitives.js"
+      ],
+      "purpose": "Primitivas de interfaz compartidas",
+      "operations": [
+        "OP-M-VALIDAR"
+      ]
+    },
+    "CMP-940128": {
+      "paths": [
+        "3_SYSTEM/frontend/ui/shell.js"
+      ],
+      "purpose": "Armazón de la aplicación: estudios, inicio y mapa de páginas",
+      "operations": [
+        "OP-M-VALIDAR",
+        "OP-M-CIERRE"
+      ]
+    },
+    "CMP-940129": {
+      "paths": [
+        "3_SYSTEM/frontend/ui/shell-bind.js"
+      ],
+      "purpose": "Paneles de sistema y enlace de acciones",
+      "operations": [
+        "OP-M-VALIDAR",
+        "OP-M-CIERRE"
+      ]
     }
   },
   "legacy": {
@@ -1094,7 +1209,6 @@
     "3_SYSTEM/backend/tests/test_uat.py": 300,
     "3_SYSTEM/frontend/boot.js": 300,
     "3_SYSTEM/frontend/core/i18n.js": 300,
-    "3_SYSTEM/frontend/core/state.js": 825,
     "3_SYSTEM/frontend/core/version.js": 300,
     "3_SYSTEM/frontend/data/process-suggestion-rules.js": 300,
     "3_SYSTEM/frontend/domain/company.js": 300,
@@ -1266,8 +1380,6 @@
     "3_SYSTEM/frontend/uat/visible.js": 300,
     "3_SYSTEM/frontend/ui-system.css": 5191,
     "3_SYSTEM/frontend/ui/process-help.js": 300,
-    "3_SYSTEM/frontend/ui/renderer.js": 932,
-    "3_SYSTEM/frontend/ui/shell.js": 347,
     "tools/aunea-cobertura-precarga.cjs": 300,
     "tools/aunea-cobertura.cjs": 300,
     "tools/aunea-design-system-audit.cjs": 300,
@@ -1757,7 +1869,163 @@
     "FN-940436": "economicAutoFilledDrivers",
     "FN-940437": "economicAutoFilledDriversText",
     "FN-940438": "economicDriverUi",
-    "FN-940439": "informativeLaborCapacity"
+    "FN-940439": "informativeLaborCapacity",
+    "FN-940440": "fmtDate",
+    "FN-940441": "formatDateEs",
+    "FN-940442": "currentEng",
+    "FN-940443": "companyById",
+    "FN-940444": "contactById",
+    "FN-940445": "labelFrom",
+    "FN-940446": "invalidateDerivedState",
+    "FN-940447": "refreshPendingFieldVisual",
+    "FN-940448": "setAnswer",
+    "FN-940449": "normalizeArray",
+    "FN-940450": "stageList",
+    "FN-940451": "contextualNav",
+    "FN-940452": "currentStageIndex",
+    "FN-940453": "visibleSessionStageIndex",
+    "FN-940454": "stageWindow",
+    "FN-940455": "updateHeader",
+    "FN-940456": "renderRailHead",
+    "FN-940457": "firstForwardSessionBlocker",
+    "FN-940458": "renderNav",
+    "FN-940459": "render",
+    "FN-940460": "dedupeProcessLayerConfirmations",
+    "FN-940461": "watchProcessLayerConfirmations",
+    "FN-940462": "setPage",
+    "FN-940463": "openPg10Sources",
+    "FN-940464": "canReturnToPg10FromAsis",
+    "FN-940465": "returnFromAsisToPg10",
+    "FN-940466": "goToProcessFromStage",
+    "FN-940467": "returnToStage",
+    "FN-940468": "pageTop",
+    "FN-940469": "workspace",
+    "FN-940470": "insCard",
+    "FN-940471": "kvRows",
+    "FN-940472": "actionBar",
+    "FN-940473": "prefillChip",
+    "FN-940474": "section",
+    "FN-940475": "auneaUiStructureStart",
+    "FN-940476": "auneaUiStructureEnd",
+    "FN-940477": "auneaUiDatum",
+    "FN-940478": "auneaUiLegacySection",
+    "FN-940479": "auneaUiRegionStart",
+    "FN-940480": "auneaUiRegionEnd",
+    "FN-940481": "statusClass",
+    "FN-940482": "statusBadge",
+    "FN-940483": "toast",
+    "FN-940484": "bindCommon",
+    "FN-940485": "bindDemandTargetCycle",
+    "FN-940486": "bindForms",
+    "FN-940487": "createStudyFromContact",
+    "FN-940488": "studyModalSelect",
+    "FN-940489": "studyContactOptions",
+    "FN-940490": "bindNewStudyNestedSelectors",
+    "FN-940491": "newStudy",
+    "FN-940492": "createProjectFromEngagement",
+    "FN-940493": "openModal",
+    "FN-940494": "closeModal",
+    "FN-940495": "auneaUiCloseModal",
+    "FN-940496": "auneaUiOpenModal",
+    "FN-940497": "isClientDisplay",
+    "FN-940498": "isProcessEditorWindow",
+    "FN-940499": "blankState",
+    "FN-940500": "loadState",
+    "FN-940501": "migrateLoadedState",
+    "FN-940502": "saveState",
+    "FN-940503": "markDirty",
+    "FN-940504": "audit",
+    "FN-940505": "id",
+    "FN-940506": "now",
+    "FN-940507": "esc",
+    "FN-940508": "attr",
+    "FN-940509": "fieldSavedPresentation",
+    "FN-940510": "fieldStatusDrawing",
+    "FN-940511": "fieldStatusIcon",
+    "FN-940512": "refreshFieldSaveIcons",
+    "FN-940513": "requiredMark",
+    "FN-940514": "duplicateEntryRawRows",
+    "FN-940515": "duplicateEntryComplete",
+    "FN-940516": "duplicateEntryRows",
+    "FN-940517": "duplicateEntryDraftRows",
+    "FN-940518": "saveDuplicateEntryDraftRows",
+    "FN-940519": "migrateDuplicateEntryDrafts",
+    "FN-940520": "duplicateEntryCandidates",
+    "FN-940521": "duplicateEntryIncompleteSignals",
+    "FN-940522": "duplicateEntrySuggestedDraft",
+    "FN-940523": "duplicateEntryControl",
+    "FN-940524": "stepSystemHandoffCandidates",
+    "FN-940525": "stepSystemPairSelector",
+    "FN-940526": "frictionPriority",
+    "FN-940527": "structuredRedirect",
+    "FN-940528": "currentSelectedConsultantName",
+    "FN-940529": "spanishDateControl",
+    "FN-940530": "parseSpanishDate",
+    "FN-940531": "nextStepWithOwnerDate",
+    "FN-940532": "nextStepActionText",
+    "FN-940533": "syncNextStep",
+    "FN-940534": "permissionWithScope",
+    "FN-940535": "s08Recommendation",
+    "FN-940536": "s08RelevantContextValues",
+    "FN-940537": "s08PriorContext",
+    "FN-940538": "renderControl",
+    "FN-940539": "bindCanonicalRenderer",
+    "FN-940540": "auneaUiDisclosureOpen",
+    "FN-940541": "auneaUiDisclosureStart",
+    "FN-940542": "auneaUiDisclosureEnd",
+    "FN-940543": "auneaWorkDisclosure",
+    "FN-940544": "auneaUiModeButton",
+    "FN-940545": "auneaUiNamedSelect",
+    "FN-940546": "auneaUiFeedbackMessage",
+    "FN-940547": "auneaUiFieldDecisionButton",
+    "FN-940548": "auneaUiTableRow",
+    "FN-940549": "auneaUiDataTable",
+    "FN-940550": "auneaUiMetric",
+    "FN-940551": "auneaUiStatusLabel",
+    "FN-940552": "auneaUiTableSearch",
+    "FN-940553": "auneaUiFilterTable",
+    "FN-940554": "auneaEmptyState",
+    "FN-940555": "auneaEmptyMessage",
+    "FN-940556": "auneaNoticeMessage",
+    "FN-940557": "answerDetails",
+    "FN-940558": "getAnswerDetail",
+    "FN-940559": "setAnswerDetail",
+    "FN-940560": "optionLabel",
+    "FN-940561": "selectedValues",
+    "FN-940562": "isOtherAllowed",
+    "FN-940563": "dataListId",
+    "FN-940564": "detailInput",
+    "FN-940565": "auneaSelectControl",
+    "FN-940566": "canonicalSelect",
+    "FN-940567": "selectWithConditionalDetail",
+    "FN-940568": "searchableSelect",
+    "FN-940569": "exclusiveValueFor",
+    "FN-940570": "hasCanonicalOtherOption",
+    "FN-940571": "multiChoices",
+    "FN-940572": "prioritySelectionOrder",
+    "FN-940573": "multiChoicesWithPriority",
+    "FN-940574": "segmented",
+    "FN-940575": "numberParts",
+    "FN-940576": "numberCompound",
+    "FN-940577": "referenceableContacts",
+    "FN-940578": "referenceContactLabel",
+    "FN-940579": "stepOptions",
+    "FN-940580": "stepMulti",
+    "FN-940581": "stepSingle",
+    "FN-940582": "linkedStepSingle",
+    "FN-940583": "linkedStepMulti",
+    "FN-940584": "stepPair",
+    "FN-940585": "systemGateRegistryHtml",
+    "FN-940586": "systemGateRunsHtml",
+    "FN-940587": "systemGateAcceptanceHtml",
+    "FN-940588": "systemGatesSection",
+    "FN-940589": "serverAcceptanceSection",
+    "FN-940590": "bindRailContextActions",
+    "FN-940591": "postBind",
+    "FN-940592": "closeOtherAuneaSelects",
+    "FN-940593": "bindCrm",
+    "FN-940603": "readableAuditMessage",
+    "FN-940604": "chooseScenario"
   },
   "retired": [],
   "links": [

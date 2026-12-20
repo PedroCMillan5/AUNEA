@@ -9,7 +9,7 @@ const {fs,path,root,results,comparison,workbench,state,display}=require('./inter
 const contractDoc=fs.readFileSync(path.join(root,'../../docs/TRABAJO_INTERNO_CONTRATO_PAGINAS.md'),'utf8');
 const officialPages=contractSource('pages/results-official.js');
 const projectsPage=fs.readFileSync(path.join(root,'pages/projects.js'),'utf8');
-const shell=fs.readFileSync(path.join(root,'ui/shell.js'),'utf8');
+const shell=require('./contract-source.cjs')('ui/shell.js');
 
 // The slice of a page function, so an assertion about one page cannot be satisfied by another.
 function pageBody(source,fn){

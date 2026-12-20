@@ -9,7 +9,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
-const renderer=read('ui/renderer.js'),core=read('core/state.js');
+const renderer=require('./contract-source.cjs')('ui/renderer.js'),core=require('./contract-source.cjs')('core/state.js');
 const block=(src,id)=>src.match(new RegExp('// \\['+id+'\\] START[\\s\\S]*?// \\['+id+'\\] END'))?.[0];
 const escapeHtml=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const selectSource=renderer.match(/function auneaSelectControl\([\s\S]*?(?=\nfunction canonicalSelect)/)?.[0];

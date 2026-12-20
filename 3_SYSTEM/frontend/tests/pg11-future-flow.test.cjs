@@ -53,7 +53,7 @@ function harness(source){
      'Se asiste con IA','Requiere decisión humana','Se incorpora control']
  };
  vm.createContext(sandbox);
- const renderer=fs.readFileSync(path.join(__dirname,'../ui/renderer.js'),'utf8');
+ const renderer=require('./contract-source.cjs')('ui/renderer.js');
  const shared=renderer.match(/\/\/ \[AUNEA-FE-GLOBAL-DISCLOSURE-450\] START[\s\S]*?\/\/ \[AUNEA-FE-GLOBAL-DISCLOSURE-450\] END/)?.[0];
  assert.ok(shared,'Shared disclosure owner must exist');
  vm.runInContext(shared+'\n'+timeBlock+'\n'+block,sandbox);

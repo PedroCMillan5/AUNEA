@@ -3,8 +3,8 @@ const root=path.join(__dirname,'..');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const css=fs.readFileSync(path.join(root,'ui-system.css'),'utf8');
 const project=fs.readFileSync(path.join(root,'domain/project.js'),'utf8');
-const state=fs.readFileSync(path.join(root,'core/state.js'),'utf8');
-const shell=fs.readFileSync(path.join(root,'ui/shell.js'),'utf8');
+const state=require('./contract-source.cjs')('core/state.js');
+const shell=require('./contract-source.cjs')('ui/shell.js');
 
 test('shared shell uses the official logo and Pedro Carrasco consultant identity',()=>{
   assert.match(html,/assets\/brand\/Logo\.png/);

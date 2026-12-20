@@ -66,7 +66,7 @@ test('every UI family has a design-system mapping, single owner and states',()=>
 });
 
 test('global component ownership reuses current implementations, not parallel renderers',()=>{
-  const core=read('core/state.js'),renderer=read('ui/renderer.js');
+  const core=require('./contract-source.cjs')('core/state.js'),renderer=require('./contract-source.cjs')('ui/renderer.js');
   for(const fn of ['pageTop','section','workspace','insCard','kvRows','actionBar','openModal','statusBadge'])
     assert.ok(core.includes('function '+fn+'('),'Missing shared core owner '+fn);
   for(const fn of ['auneaUiDisclosureStart','auneaUiDisclosureEnd','auneaUiDisclosureOpen',

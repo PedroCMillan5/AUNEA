@@ -10,7 +10,7 @@ const process=require('./contract-source.cjs')('domain/process.js');
 const risk=read('domain/risk.js');
 const economics=require('./contract-source.cjs')('domain/economics.js');
 const noReask=require('./contract-source.cjs')('domain/no-reask.js');
-const renderer=read('ui/renderer.js');
+const renderer=require('./contract-source.cjs')('ui/renderer.js');
 const completion=read('domain/completion.js');
 const engine=require('./contract-source.cjs')('services/engine-adapter.js');
 
@@ -145,7 +145,7 @@ test('derived-and-confirm fields are not complete until the current derivation i
 });
 
 test('linked canonical step references use answerDetails rather than synthetic top-level answers',()=>{
-  const state=read('core/state.js');
+  const state=require('./contract-source.cjs')('core/state.js');
   assert.match(state,/match\(\/\^\(DF\\d\{3\}\)__\(step\|steps\)\$\//);
   assert.match(state,/details\[fid\]=value/);
   assert.match(noReask,/El paso vinculado ya no está activo/);
@@ -198,7 +198,7 @@ test('S04 complementary signals reuse step/friction owners without persisting in
 test('S04 complementary fields have explicit human acceptance and derived documents are visible',()=>{
  const process=require('./contract-source.cjs')('domain/process.js');
  const noreask=require('./contract-source.cjs')('domain/no-reask.js');
- const renderer=fs.readFileSync(path.join(root,'ui/renderer.js'),'utf8');
+ const renderer=require('./contract-source.cjs')('ui/renderer.js');
  assert.match(process,/data-confirm-as-is-suggestion="DF048"/);
  assert.match(process,/data-confirm-as-is-suggestion="DF055"/);
  assert.match(process,/setAnswer\(fid,next\)/);

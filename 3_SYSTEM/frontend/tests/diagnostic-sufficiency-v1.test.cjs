@@ -77,7 +77,7 @@ test('every field has an explicit downstream invalidation plan',()=>{
 });
 
 test('state records the source Field_ID and exact stale plan before clearing official snapshot',()=>{
- const stateJs=fs.readFileSync(path.join(root,'core','state.js'),'utf8');
+ const stateJs=require('./contract-source.cjs')('core/state.js');
  assert.ok(stateJs.includes('e.staleDerivedState={sourceFieldId:sourceFieldId||null,reason,affected,markedAt:now()}'));
  assert.ok(stateJs.includes('invalidateDerivedState(e,\`respuesta \${fid} actualizada\`,fid)'));
  assert.ok(stateJs.includes('invalidateDerivedState(e,\`detalle \${fid} actualizado\`,parentFid)'));

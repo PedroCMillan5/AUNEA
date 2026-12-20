@@ -130,7 +130,7 @@ test('Gate edits invalidate only diagnostic outputs generated with an earlier de
  assert.equal(fn.engineGateOutputFresh(e),false);
  const resultsContext=fs.readFileSync(path.join(root,'domain/result-context.js'),'utf8');
  const review=fs.readFileSync(path.join(root,'domain/output-review.js'),'utf8');
- const shell=fs.readFileSync(path.join(root,'ui/shell.js'),'utf8');
+ const shell=require('./contract-source.cjs')('ui/shell.js');
  assert.match(resultsContext,/engineGateOutputFresh\(e\)/);
  assert.match(review,/currentDiagnosticOutput\(e\)/);
  assert.match(shell,/reviewEngineGates.*openEngineGateReview/);

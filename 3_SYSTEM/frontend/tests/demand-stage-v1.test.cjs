@@ -1,7 +1,7 @@
 // [AUNEA-UAT-DEMAND-STAGE-020] START — S03 Demanda, volumen y servicio · REVIEW
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
-const stages=read('pages/diagnostic-stages.js'),renderer=read('ui/renderer.js'),css=read('ui-system.css');
+const stages=read('pages/diagnostic-stages.js'),renderer=require('./contract-source.cjs')('ui/renderer.js'),css=read('ui-system.css');
 test('DF021 uses the established numeric hook while DF022 owns its period and DF021 persists scalar',()=>{const b=stages.slice(stages.indexOf('function habitualVolumeBlock'),stages.indexOf('function peakVolumeBlock'));assert.match(b,/data-number-value="\$\{f21\.Field_ID\}"/);assert.match(b,/data-answer="\$\{f22\.Field_ID\}"/);assert.doesNotMatch(b,/data-number-unit="\$\{f21\.Field_ID\}"/);assert.match(renderer,/if\(fid==='DF021'\)\{setAnswer\(fid,value\);return\}/)});
 test('numeric capture never persists NaN or an empty unit-only ghost answer',()=>{assert.match(renderer,/const safeNumericValue=el=>/);assert.match(renderer,/Number\.isFinite\(native\)/);assert.match(renderer,/Number\.isFinite\(fallback\)\?fallback:null/);assert.match(renderer,/if\(value===''&&!mode\)\{setAnswer\(fid,''\);return\}/)});
 test('S03 compound controls and dropdown overlays are page-scoped and visible',()=>{assert.match(stages,/diagnostic-stage-\$\{String\(stage\.Stage_ID\)\.toLowerCase\(\)\}/);assert.match(css,/\.content:has\(\.diagnostic-stage-s03\) \.field:has\(\.aunea-select\[open\]\)\{position:relative;z-index:120\}/);assert.match(css,/\.content:has\(\.diagnostic-stage-s03\) \.aunea-select-menu\{z-index:140;max-height:240px\}/);assert.match(css,/\.content:has\(\.diagnostic-stage-s03\) \.volume-sentence\{display:grid;grid-template-columns:/)});
@@ -38,7 +38,7 @@ test('PG03 explains SLA vs actual elapsed time and does not certify per-case com
   assert.match(stages,/<b>Tiempo real end-to-end:<\/b>/);
   assert.match(stages,/no demuestra el cumplimiento de todos los casos/);
   assert.match(stages,/data-s03-service-time-compare/);
-  const state=read('core/state.js');
+  const state=require('./contract-source.cjs')('core/state.js');
   assert.match(state,/fid==='DF025'\|\|fid==='DF026'/);
   assert.match(state,/refreshS03ServiceTimeComparison\(e\)/);
 });
