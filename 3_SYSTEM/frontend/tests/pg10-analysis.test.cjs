@@ -2,16 +2,6 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {results}=require('./internal-work-fixture.cjs');
 // [AUNEA-UAT-PG10-ANALYSIS-UX-166] START — Readability, risk source, economy and traceability.
-test('PG10 shows unique problem facts once, with shared risks and economics in traceability',()=>{
-  const source=results.slice(results.indexOf('function diagnosisFindingsHtml('),results.indexOf('function diagnosisProcessBaselineHtml('));
-  const primary=source.slice(source.indexOf('<div class="diagnosis-trace-grid">'),source.indexOf('<details class="diagnosis-source-review">'));
-  assert.doesNotMatch(primary,/Riesgos en los mismos pasos|Impacto relacionado|No consta una prioridad confirmada/);
-  assert.match(source,/Riesgos en esos pasos/);
-  assert.match(source,/Impactos relacionados por pasos compartidos/);
-  assert.match(source,/relación contextual, no causal/);
-  assert.match(source,/distinctCauses/);
-  assert.doesNotMatch(source,/class="code internal-only"/);
-});
 test('PG10 compact economics preserves original source entries and does not present zero as a cash saving',()=>{
   const start=results.indexOf('function diagnosisEconomicsHtml(');
   const end=results.indexOf('function diagnosisRisksHtml(',start);

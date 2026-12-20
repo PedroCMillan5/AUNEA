@@ -11,37 +11,6 @@ const opts={REF_COUNTRY_ISO3166:[{value:'ES',label:'España'}],REF_DOMAIN:[{valu
 const ctx={console,schema:{fields:[{Field_ID:'DF001',Requiredness:'REQUIRED_90M',Ask_Mode:'PREFILL_CONFIRM',Reask_Policy:'CONFIRM_ONLY_IF_CHANGED',Branch_Rule_ID:'BR-BASE',Option_Set_ID:null,Write_Target:'RT_COMPANY.Company_Name',Pregunta_o_etiqueta_ES:'Nombre de la empresa'},{Field_ID:'DF050',Pregunta_o_etiqueta_ES:'Canales de comunicación utilizados',Objetivo_concreto:'',Requiredness:'CONDITIONAL_90M',Ask_Mode:'DERIVE_AND_CONFIRM',Reask_Policy:'DERIVE_THEN_CONFIRM',Branch_Rule_ID:'BR-TOOLS',Reuse_From:'RT_PROCESS_STEP.Communication_Channels',Option_Set_ID:'OS_COMM_CHANNEL',Validation:'0..N.',Ejemplo_ES:'Email; Teams'},{Field_ID:'DF094',Requiredness:'CONDITIONAL_90M',Ask_Mode:'SYSTEM_GENERATED',Branch_Rule_ID:'BR-CLOSE'}]},currentEng:()=>eng,companyById:()=>company,fieldOptions:id=>opts[id]||[],labelFrom:(id,v)=>(opts[id]||[]).find(o=>String(o.value)===String(v))?.label||v,normalizeArray:v=>Array.isArray(v)?v:(v==null||v===''?[]:[v]),setAnswer:(fid,v)=>{eng.answers[fid]=v},setPage:()=>{},now:()=>new Date(0).toISOString(),markDirty:()=>{},audit:()=>{},answerDetails:e=>{e.answerDetails=e.answerDetails||{};return e.answerDetails},bindForms:()=>{},renderControl:(f,val)=>'<CONTROL value="'+(Array.isArray(val)?val.join(','):(val==null?'':val))+'">',render:()=>{},openModal:()=>{},id:p=>p,closeModal:()=>{},toast:()=>{},state:{companies:[company]},document:{querySelectorAll:()=>[],getElementById:()=>({})},esc:v=>String(v??''),attr:v=>String(v??''),requiredMark:()=>'<span class="required-mark" title="Campo obligatorio">*</span>'};
 ctx.fieldStatusIcon=(kind,source)=>'<span class="field-status-icon field-status-'+(kind==='reused'?'reused':'saved')+'" data-tooltip="'+(kind==='reused'?'Autocompletado desde '+source:'Valor guardado en el estudio')+'"></span>';
 vm.createContext(ctx);vm.runInContext(code,ctx);
-test('NR03 derives channels from process steps',()=>{assert.deepEqual(Array.from(ctx.reusedValue('DF050',eng)),['CH1','CH2']);});
-test('legacy country label is canonicalized to ISO option value',()=>{assert.equal(ctx.reusedValue('DF005',eng),'ES');});
-test('tool branch activates from two tools',()=>{assert.equal(ctx.branchActive('BR-TOOLS',eng),true);});
-test('wait branch activates from step wait',()=>{assert.equal(ctx.branchActive('BR-WAIT',eng),true);});
-
-test('S03 backlog and rework probes remain discoverable without making their conditional branches active',()=>{
-  const e={answers:{},answerDetails:{},processSteps:[],frictions:[],risks:[],economicInputs:[],confirmedAsIs:false};
-  const fields=[
-    {Field_ID:'DF027',Stage_ID:'S03',Write_Target:'RT_PROCESS.Backlog',Ask_Mode:'CONDITIONAL_ASK',Requiredness:'CONDITIONAL_90M',Branch_Rule_ID:'BR-VISIBILITY'},
-    {Field_ID:'DF028',Stage_ID:'S03',Write_Target:'RT_PROCESS.Failure_Rate',Ask_Mode:'CONDITIONAL_ASK',Requiredness:'CONDITIONAL_90M',Branch_Rule_ID:'BR-FAIL'}
-  ];
-  assert.equal(ctx.branchActive('BR-VISIBILITY',e),false);
-  assert.equal(ctx.branchActive('BR-FAIL',e),false);
-  fields.forEach(field=>{
-    assert.equal(ctx.questionVisible(field,e),true,field.Field_ID+' must remain available as a discovery probe');
-    assert.equal(ctx.canonicalFieldRequiredNow(field,e),false,field.Field_ID+' stays conditional and non-blocking');
-  });
-  const cycle={Field_ID:'DF026',Stage_ID:'S03',Write_Target:'RT_PROCESS.Baseline_Cycle_Time',Ask_Mode:'CONDITIONAL_ASK',Requiredness:'CONDITIONAL_90M',Branch_Rule_ID:'BR-WAIT'};
-  assert.equal(ctx.questionVisible(cycle,e),false,'DF026 must remain derivation-first until wait/cycle evidence exists');
-});
-
-test('BR-RISK discovery probes stay available before a risk exists without making the branch active',()=>{
-  const e={answers:{},answerDetails:{},processSteps:[],frictions:[],risks:[],economicInputs:[],confirmedAsIs:false};
-  const probes=[
-    {Field_ID:'DF073',Stage_ID:'S06',Write_Target:'RT_PROCESS.Sensitive_Data',Ask_Mode:'CONDITIONAL_ASK',Requiredness:'CONDITIONAL_90M',Branch_Rule_ID:'BR-RISK'},
-    {Field_ID:'DF090',Stage_ID:'S08',Write_Target:'RT_PROCESS.Security_Constraints',Ask_Mode:'CONDITIONAL_ASK',Requiredness:'CONDITIONAL_90M',Branch_Rule_ID:'BR-RISK'}
-  ];
-  assert.equal(ctx.branchActive('BR-RISK',e),false);
-  probes.forEach(f=>assert.equal(ctx.questionVisible(f,e),true,f.Field_ID+' must remain available as a discovery probe'));
-  probes.forEach(f=>assert.equal(ctx.canonicalFieldRequiredNow(f,e),false,f.Field_ID+' remains conditional, never blocking readiness'));
-});
 
 test('BR-RISK ignores negative screening answers and activates only on material risk signals',()=>{
   const base=()=>({answers:{},answerDetails:{},processSteps:[],frictions:[],risks:[],economicInputs:[]});
@@ -78,14 +47,6 @@ test('DF074 is derived from completed RiskInput reversibility and never owned by
   assert.equal(ctx.reuseSourceInfo(f).label,'riesgos registrados');
 });
 
-test('DF074 derivation stays unknown until every registered risk has reversibility completed',()=>{
-  const e={answers:{},answerDetails:{},processSteps:[],frictions:[],economicInputs:[],risks:[
-    {description:'Completo',reversibility:'HARD'},
-    {description:'Pendiente',reversibility:''}
-  ]};
-  assert.equal(ctx.reusedValue('DF074',e),undefined);
-});
-
 test('an existing CRM value is prefilled into the real control, never a blank question',()=>{
   const f={Field_ID:'DF001',Pregunta_o_etiqueta_ES:'Empresa',Objetivo_concreto:'',Requiredness:'REQUIRED_90M',Ask_Mode:'PREFILL_CONFIRM',Reask_Policy:'CONFIRM_ONLY_IF_CHANGED',Branch_Rule_ID:'BR-BASE',Reuse_From:'RT_COMPANY.Company_Name',Write_Target:'RT_COMPANY.Company_Name',Option_Set_ID:null,Validation:'',Ejemplo_ES:''};
   const html=ctx.renderQuestion(f,eng);
@@ -96,7 +57,6 @@ test('an existing CRM value is prefilled into the real control, never a blank qu
   assert.match(html,/data-tooltip="Autocompletado desde/,'the hover text reveals the source');
   assert.doesNotMatch(html,/reuse-context/,'a Company-owned value is edited in place and written through, not shown as a panel');
 });
-test('required gaps use effective reused values and AS-IS gates',()=>{const gaps=Array.from(ctx.canonicalMissingRequired(eng));assert.ok(!gaps.includes('DF001'));assert.ok(gaps.includes('Confirmación AS-IS'));});
 
 test('human provenance is unobtrusive while technical Reuse_From/Reask_Policy is explicitly internal-only',()=>{
   const f={Field_ID:'DF001',Pregunta_o_etiqueta_ES:'Empresa',Objetivo_concreto:'',Requiredness:'REQUIRED_90M',Ask_Mode:'PREFILL_CONFIRM',Reask_Policy:'CONFIRM_ONLY_IF_CHANGED',Branch_Rule_ID:'BR-BASE',Reuse_From:'RT_COMPANY.Company_Name',Write_Target:'RT_COMPANY.Company_Name',Option_Set_ID:null,Validation:'',Ejemplo_ES:''};
@@ -107,15 +67,6 @@ test('human provenance is unobtrusive while technical Reuse_From/Reask_Policy is
   assert.match(html,/class="internal-only technical-provenance"/);
   assert.match(html,/Reuse_From:<\/b> RT_COMPANY\.Company_Name/);
   assert.match(html,/Reask_Policy:<\/b> CONFIRM_ONLY_IF_CHANGED/);
-});
-
-test('write-through exists once, driven by the schema, with no hardcoded field list',()=>{
-  const src=require('./contract-source.cjs')('domain/no-reask.js');
-  // A hardcoded setAnswer wrapper used to own this for DF001/DF002/DF005. Two mechanisms writing the
-  // same record is the divergence DEC-050 exists to prevent, so the mapping comes from Write_Target.
-  assert.doesNotMatch(src,/if\(fid==='DF002'&&c\)c\.sector=value/,'the hardcoded company write-through must stay retired');
-  assert.doesNotMatch(src,/setAnswer=function\(fid,value\)/,'setAnswer must not be wrapped for write-through');
-  assert.match(src,/COMPANY_WRITE_THROUGH\[String\(f\.Write_Target/,'the owner is read from the canonical write target');
 });
 
 test('correcting a reused Company value writes through to the Company, never a parallel copy',()=>{
@@ -130,18 +81,6 @@ test('correcting a reused Company value writes through to the Company, never a p
   // A field with no unambiguous Company owner gets no write-through — it navigates instead.
   assert.equal(ctx.writeThroughTarget({Field_ID:'DF007',Reuse_From:'RT_CONTACT + stakeholders',Write_Target:'RT_CONTACT.Decision_Role'}),null);
 });
-
-test('a manual answer with descriptive Reuse_From stays editable when no actual reused value exists',()=>{
-  const f={Field_ID:'DF054',Pregunta_o_etiqueta_ES:'Integraciones manuales',Objetivo_concreto:'',Requiredness:'CONDITIONAL_90M',Ask_Mode:'PREFILL_CONFIRM',Reask_Policy:'CONFIRM_ONLY_IF_CHANGED',Branch_Rule_ID:'BR-BASE',Reuse_From:'Herramientas por paso + handoffs + copy/rekey',Option_Set_ID:null,Validation:'',Ejemplo_ES:''};
-  eng.answers.DF054='Salesforce -> Excel';
-  const html=ctx.renderQuestion(f,eng);
-  assert.match(html,/CONTROL value="Salesforce -> Excel"/);
-  assert.doesNotMatch(html,/Tomado de:/);
-  assert.doesNotMatch(html,/data-edit-context="DF054"/);
-  delete eng.answers.DF054;
-});
-
-
 
 test('DF016 manual process owner stays as the normal selector and never exposes an internal Contact id',()=>{
   const f={Field_ID:'DF016',Pregunta_o_etiqueta_ES:'Responsable end-to-end del proceso',Objetivo_concreto:'Establecer accountability.',Requiredness:'CONDITIONAL_90M',Ask_Mode:'CONDITIONAL_ASK',Reask_Policy:'NO_REASK',Branch_Rule_ID:'BR-BASE',Reuse_From:'RT_CONTACT / roles ya seleccionados',Option_Set_ID:null,Validation:'Un owner principal.',Ejemplo_ES:'Directora de Operaciones'};
@@ -164,44 +103,6 @@ test('PG02 manual answers never collapse into a meaningless derived-confirmation
   assert.doesNotMatch(html,/data-confirm-derived="DF014"/);
   assert.doesNotMatch(html,/reuse-context/);
   delete eng.answers.DF014;
-});
-
-test('DERIVE_AND_CONFIRM requires an explicit confirmation and invalidates it automatically when the derived source changes',()=>{
-  const f=ctx.schema.fields.find(x=>x.Field_ID==='DF050');
-  let html=ctx.renderQuestion(f,eng);
-  assert.match(html,/data-confirm-derived="DF050"/);
-  ctx.confirmDerivedValue('DF050');
-  html=ctx.renderQuestion(f,eng);
-  assert.match(html,/Derivación confirmada/);
-  assert.doesNotMatch(html,/data-confirm-derived="DF050"/);
-  eng.processSteps[0].communication_channels.push('CH3');
-  html=ctx.renderQuestion(f,eng);
-  assert.match(html,/data-confirm-derived="DF050"/,'a source change must make the previous confirmation stale');
-  eng.processSteps[0].communication_channels.pop();
-});
-
-test('UAT contextual help for DF010/DF014/DF015/DF016 is grounded and clarifies purpose without changing semantics',()=>{
-  const fields=[
-    {Field_ID:'DF010',Pregunta_o_etiqueta_ES:'Restricciones',Objetivo_concreto:'Registrar restricciones una sola vez.',Requiredness:'CONDITIONAL_90M',Ask_Mode:'CONDITIONAL_ASK',Reask_Policy:'REUSE_AND_DRILL_ONLY',Branch_Rule_ID:'BR-BASE',Option_Set_ID:null,Validation:'0..N',Ejemplo_ES:'Seguridad; plazo'},
-    {Field_ID:'DF014',Pregunta_o_etiqueta_ES:'Límite inicial',Objetivo_concreto:'Evitar incluir actividades previas.',Requiredness:'CONDITIONAL_90M',Ask_Mode:'CONDITIONAL_ASK',Reask_Policy:'ASK_ONLY_IF_BRANCH',Branch_Rule_ID:'BR-BASE',Option_Set_ID:null,Validation:'Coherente con trigger y primer paso',Ejemplo_ES:'Empieza tras aprobación'},
-    {Field_ID:'DF015',Pregunta_o_etiqueta_ES:'Límite final',Objetivo_concreto:'Evitar incluir actividades posteriores.',Requiredness:'CONDITIONAL_90M',Ask_Mode:'CONDITIONAL_ASK',Reask_Policy:'ASK_ONLY_IF_BRANCH',Branch_Rule_ID:'BR-BASE',Option_Set_ID:null,Validation:'Coherente con outcome y último paso',Ejemplo_ES:'Termina al informar al cliente'},
-    {Field_ID:'DF016',Pregunta_o_etiqueta_ES:'Responsable end-to-end',Objetivo_concreto:'Establecer accountability.',Requiredness:'CONDITIONAL_90M',Ask_Mode:'CONDITIONAL_ASK',Reask_Policy:'NO_REASK',Branch_Rule_ID:'BR-BASE',Option_Set_ID:null,Validation:'Un owner principal',Ejemplo_ES:'Directora de Operaciones'}
-  ];
-  for(const f of fields){const html=ctx.renderQuestion(f,eng);assert.match(html,/clarification-note/)}
-  assert.match(ctx.renderQuestion(fields[0],eng),/presupuesto, seguridad, plataforma o herramientas/);
-  assert.match(ctx.renderQuestion(fields[1],eng),/evento que inicia el proceso/);
-  assert.match(ctx.renderQuestion(fields[2],eng),/resultado final esperado/);
-  assert.match(ctx.renderQuestion(fields[3],eng),/Puede coincidir o no con el interlocutor principal/);
-});
-
-test('DF020/DF029 render a UI-only disambiguation hint (route vs treatment) without touching Field_ID/Option_Set_ID/Write_Target',()=>{
-  const df020={Field_ID:'DF020',Pregunta_o_etiqueta_ES:'¿Qué variantes materiales cambian el recorrido del proceso?',Objetivo_concreto:'',Requiredness:'CONDITIONAL_90M',Ask_Mode:'CONDITIONAL_ASK',Reask_Policy:'NO_REASK',Branch_Rule_ID:'BR-BASE',Reuse_From:null,Option_Set_ID:'OS_VARIANT_DIMENSION',Validation:'',Ejemplo_ES:''};
-  const df029={Field_ID:'DF029',Pregunta_o_etiqueta_ES:'Clases de servicio o prioridad que cambian el tratamiento',Objetivo_concreto:'',Requiredness:'OPTIONAL_90M',Ask_Mode:'CONDITIONAL_ASK',Reask_Policy:'NO_REASK',Branch_Rule_ID:'BR-BASE',Reuse_From:null,Option_Set_ID:'OS_PRIORITY_CLASS',Validation:'',Ejemplo_ES:''};
-  const html020=ctx.renderQuestion(df020,eng),html029=ctx.renderQuestion(df029,eng);
-  assert.match(html020,/RUTA del proceso/);
-  assert.match(html029,/TRATAMIENTO operativo/);
-  assert.ok(html020.indexOf('RUTA del proceso')<html020.indexOf('<CONTROL'),'DF020 clarification must sit directly under the question, before its control');
-  assert.ok(html029.indexOf('TRATAMIENTO operativo')<html029.indexOf('<CONTROL'),'DF029 clarification must sit directly under the question, before its control');
 });
 
 test('DF052 clarifies it is a single process-level version-control question, never per-document (UAT-VIS-042 stays BLOQUEADO — no per-artifact cardinality exists in the canonical model)',()=>{
@@ -315,100 +216,5 @@ test('DF098 real interaction (jsdom, real runtime): action+owner+date consolidat
   }finally{await new Promise(resolve=>server.close(resolve))}
 });
 
-test('readiness accepts a boundary-only AS-IS map and does not invent an intermediate-step requirement',()=>{
-  const s14={Field_ID:'DF014',Requiredness:'CONDITIONAL_90M',Ask_Mode:'CONDITIONAL_ASK',Reask_Policy:'NO_REASK',Branch_Rule_ID:'BR-BASE'};
-  const s15={Field_ID:'DF015',Requiredness:'CONDITIONAL_90M',Ask_Mode:'CONDITIONAL_ASK',Reask_Policy:'NO_REASK',Branch_Rule_ID:'BR-BASE'};
-  const oldFields=ctx.schema.fields;
-  ctx.schema.fields=[...oldFields.filter(x=>!['DF014','DF015'].includes(x.Field_ID)),s14,s15];
-  eng.processSteps=[];eng.answers.DF014='Inicio';eng.answers.DF015='Fin';
-  assert.ok(!Array.from(ctx.canonicalMissingRequired(eng)).includes('Mapa AS-IS'));
-  delete eng.answers.DF014;delete eng.answers.DF015;eng.processSteps=[{id:'s1',status:'ACTIVE',step_name:'Alta',actor:'A1',tool:'T1',active_time:10,rework_time:2,occurrences_per_case:1,communication_channels:['CH1'],inputs:['AR1'],outputs:['AR2']},{id:'s2',status:'ACTIVE',step_name:'Aprobación',step_type:'ST05',actor:'A2',tool:'T2',wait_time:60,decision_criteria:['DC1'],communication_channels:['CH2']}];
-  ctx.schema.fields=oldFields;
-});
-
-test('S08 renders required outcomes and future constraints before any AS-IS steps',()=>{
-  const empty={...eng,answers:{},processSteps:[],frictions:[],risks:[],economicInputs:[],confirmedAsIs:false};
-  const fields=[
-    ['DF086','BR-FUTURE','ASK','REQUIRED_90M'],
-    ['DF087','BR-FUTURE','CONDITIONAL_ASK','CONDITIONAL_90M'],
-    ['DF088','BR-AI','CONDITIONAL_ASK','CONDITIONAL_90M'],
-    ['DF089','BR-FUTURE','CONDITIONAL_ASK','CONDITIONAL_90M'],
-    ['DF090','BR-RISK','CONDITIONAL_ASK','CONDITIONAL_90M'],
-    ['DF091','BR-FUTURE','CONDITIONAL_ASK','CONDITIONAL_90M'],
-    ['DF092','BR-FUTURE','OPTIONAL_ASK','OPTIONAL_90M']
-  ].map(([Field_ID,Branch_Rule_ID,Ask_Mode,Requiredness])=>({Field_ID,Stage_ID:'S08',Branch_Rule_ID,Ask_Mode,Requiredness}));
-  assert.deepEqual(Array.from(fields.filter(f=>ctx.questionVisible(f,empty)),f=>f.Field_ID),
-    ['DF086','DF087','DF089','DF090','DF091','DF092'],
-    'DF090 stays available as the security/risk discovery probe even before BR-RISK is active');
-  assert.equal(ctx.branchActive('BR-FUTURE',empty),false,'generic branch remains unchanged');
-  assert.equal(ctx.questionVisible({...fields[0],Stage_ID:'S04'},empty),false,'no change to other stages');
-  const old=ctx.schema.fields;ctx.schema.fields=fields;
-  try{assert.ok(Array.from(ctx.canonicalMissingRequired(empty)).includes('DF086'));}
-  finally{ctx.schema.fields=old}
-});
-
-test('DF078/DF079 reuse only the current backend per-case projection',()=>{
-  // Exact request fingerprints prevent the caller from reusing an outdated economic baseline.
-  const e={...eng,answers:{DF021:100,DF022:'MONTH'},processSteps:[{
-    id:'S1',status:'ACTIVE',active_time:10,rework_time:5,error_rate:{mode:'percent',value:10}
-  }],frictions:[],economicInputs:[]};
-  ctx.economicTimeRequest=record=>({
-    volume:record.answers.DF021,period:record.answers.DF022,steps:record.processSteps,frictions:record.frictions
-  });
-  e._sessionTimeProjection={
-    requestKey:JSON.stringify(ctx.economicTimeRequest(e)),
-    output:{active_minutes_per_case:10,rework_minutes_per_case:0.5}
-  };
-  assert.equal(ctx.reusedValue('DF078',e).value,10);
-  assert.equal(ctx.reusedValue('DF079',e).value,0.5);
-  e.processSteps[0].error_rate.value=30;
-  assert.equal(ctx.reusedValue('DF078',e),undefined);
-  assert.equal(ctx.reusedValue('DF079',e),undefined);
-});
-
-
-
-test('S04 discovery closes DF052/DF053/DF055 activation gaps without making them required',()=>{
-  const e={companyId:'c1',answers:{},answerDetails:{},processSteps:[
-    {id:'s1',status:'ACTIVE',inputs:['PDF'],outputs:['DOC'],manual_actions:['SEARCH'],actor:'A1'},
-    {id:'s2',status:'ACTIVE',inputs:['EMAIL'],outputs:['RECORD'],manual_actions:['REKEY'],actor:'A2'}
-  ],frictions:[],risks:[],economicInputs:[],confirmedAsIs:false};
-  const df052={Field_ID:'DF052',Stage_ID:'S04',Write_Target:'RT_FINDING',Ask_Mode:'CONDITIONAL_ASK',Requiredness:'CONDITIONAL_90M',Branch_Rule_ID:'BR-PAIN'};
-  const df055={Field_ID:'DF055',Stage_ID:'S04',Write_Target:'RT_FINDING',Ask_Mode:'CONDITIONAL_ASK',Requiredness:'CONDITIONAL_90M',Branch_Rule_ID:'BR-DATA'};
-  assert.equal(ctx.questionVisible(df052,e),true,'multiple documentary artifacts make the version-control probe relevant before a friction exists');
-  assert.equal(ctx.questionVisible(df055,e),true,'data-quality discovery remains available before a P13/P03 friction exists');
-  assert.equal(ctx.canonicalFieldRequiredNow(df055,e),false,'the discovery probe remains non-blocking');
-  assert.equal(ctx.branchActive('BR-VISIBILITY',e),true,'manual SEARCH in ProcessStep activates visibility');
-  assert.deepEqual(Array.from(ctx.reusedValue('DF053',e)),['s1'],'DF053 reuses the SEARCH step instead of asking from scratch');
-  assert.equal(ctx.branchActive('BR-DATA',e),true,'REKEY/COPY evidence can open the data-quality branch before a friction exists');
-});
-
 // [AUNEA-UAT-NOREASK-010] END
 
-test('single-owner hides every structured builder field from generic stage forms based on Write_Target',()=>{
-  const e={answers:{},processSteps:[],frictions:[],risks:[],economicInputs:[]};
-  const fields=[
-    {Field_ID:'A',Stage_ID:'S04',Write_Target:'RT_PROCESS_STEP.Step_Name',Ask_Mode:'FREE_TEXT',Branch_Rule_ID:'BR-BASE'},
-    {Field_ID:'B',Stage_ID:'S05',Write_Target:'RT_PAIN.Cause',Ask_Mode:'FREE_TEXT',Branch_Rule_ID:'BR-BASE'},
-    {Field_ID:'C',Stage_ID:'S06',Write_Target:'RT_RISK.Description',Ask_Mode:'CONDITIONAL_ASK',Branch_Rule_ID:'BR-BASE'},
-    {Field_ID:'D',Stage_ID:'S07',Write_Target:'RT_ECONOMIC_INPUT',Ask_Mode:'CONDITIONAL_ASK',Branch_Rule_ID:'BR-BASE'},
-    {Field_ID:'E',Stage_ID:'S06',Write_Target:'RT_PROCESS.Sensitive_Data',Ask_Mode:'CONDITIONAL_ASK',Branch_Rule_ID:'BR-BASE'}
-  ];
-  assert.equal(ctx.structuredCaptureOwner(fields[0]),'PROCESS_STEP');
-  assert.equal(ctx.structuredCaptureOwner(fields[1]),'FRICTION');
-  assert.equal(ctx.structuredCaptureOwner(fields[2]),'RISK');
-  assert.equal(ctx.structuredCaptureOwner(fields[3]),'ECONOMIC');
-  assert.equal(ctx.structuredCaptureOwner(fields[4]),null);
-  fields.slice(0,4).forEach(f=>assert.equal(ctx.questionVisible(f,e),false));
-  assert.equal(ctx.questionVisible(fields[4],e),true);
-});
-
-
-test('DF051 repeatable findings reject incomplete, same-step and stale-step relations',()=>{
-  const e={answers:{},answerDetails:{},processSteps:[{id:'a',status:'ACTIVE'},{id:'b',status:'ACTIVE'}],frictions:[],risks:[],economicInputs:[]};
-  const field={Field_ID:'DF051',Control_UI:'STEP_PAIR_LIST_SELECTOR'};
-  assert.match(ctx.canonicalFieldValidationIssue(field,[{data:'Factura',from:'a',to:''}],e),/información afectada.*origen.*destino/i);
-  assert.match(ctx.canonicalFieldValidationIssue(field,[{data:'Factura',from:'a',to:'a'}],e),/pasos distintos/i);
-  assert.match(ctx.canonicalFieldValidationIssue(field,[{data:'Factura',from:'a',to:'z'}],e),/ya no está activo/i);
-  assert.equal(ctx.canonicalFieldValidationIssue(field,[{data:'Factura',from:'a',to:'b'}],e),'');
-});

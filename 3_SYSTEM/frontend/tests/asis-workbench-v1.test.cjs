@@ -40,17 +40,6 @@ const fixture=()=>({
   risks:[{id:'R1',step_ids:['S1'],description:'Error por reentrada',controls_present:false}],
   economicInputs:[{id:'E1',step_ids:['S1'],driver_id:'ED01',evidence_type:'CLIENT_DECLARED'}]
  }});
-test('all 100 canonical fields are audited, not just a subset of questions',()=>{
-  const e=fixture();
-  const groups=fn.asisFieldInventory(e.snapshot);
-  const all=groups.flatMap(x=>x.items);
-  assert.equal(canonical.fields.length,100);
-  assert.equal(all.length,100);
-  assert.equal(new Set(all.map(x=>x.id)).size,100);
-  assert.ok(all.some(x=>x.id==='DF025'&&x.filled));
-  assert.ok(all.some(x=>x.id==='DF100'&&!x.filled));
-  assert.match(fn.asisCoverageHtml(e,null),/100 campos canónicos examinados/);
-});
 test('source critical points preserve traceability and never project fabricated savings',()=>{
   const e=fixture();
   const p=fn.asisPointRecords(e.snapshot);
@@ -64,39 +53,6 @@ test('source critical points preserve traceability and never project fabricated 
   assert.match(view,/Espera registrada: 0 min/);
   assert.match(view,/Los vínculos no son nuevas fricciones ni implican causa, beneficios o soluciones/);
   assert.match(fn.asisDirectionCardsHtml(e),/Tiempo futuro, ahorro y precio pendientes/);
-});
-test('three options are global, not duplicated inside per-step source cards',()=>{
-  const e=fixture(),before=JSON.stringify(e),html=fn.asisPointCardsHtml(e.snapshot);
-  assert.doesNotMatch(html,/data-asis-direction=|asis-point-alternatives-grid/);
-  const global=fn.asisDirectionCardsHtml(e);
-  assert.equal((global.match(/class="asis-direction-card"/g)||[]).length,3);
-  assert.match(global,/Optimización sin IA/);
-  assert.match(global,/Optimización asistida por IA/);
-  assert.match(global,/Rediseño y tecnología existente/);
-  assert.match(html,/Registrar factura/);
-  assert.match(html,/Copia manual/);
-  assert.match(global,/Tiempo futuro, ahorro y precio pendientes/);
-  assert.equal((global.match(/disabled title="Primero calcula el diagnóstico oficial"/g)||[]).length,3);
-  assert.equal(JSON.stringify(e),before);
-  const extra=JSON.parse(JSON.stringify(e));
-  extra.snapshot.processSteps.push({id:'S2',step_name:'Aprobar factura',active_time:2,status:'ACTIVE'});
-  extra.snapshot.frictions.push({id:'F2',status:'ACTIVE',affected_steps:['S2'],client_label:'Espera para aprobar'});
-  const html2=fn.asisPointCardsHtml(extra.snapshot);
-  assert.equal((html2.match(/class="asis-opportunity-point"/g)||[]).length,2);
-  assert.doesNotMatch(html2,/data-asis-direction=/);
-  extra.snapshot.frictions[1].client_label='<script>alert(1)</script>';
-  const escaped=fn.asisPointCardsHtml(extra.snapshot);
-  assert.ok(!escaped.includes('<script>'));
-  assert.ok(escaped.includes('&lt;script>'));
-});
-test('no refactor of the confirmed AS-IS or official recommendation gate',()=>{
-  assert.match(html,/domain\/analysis-workbench\.js/);
-  assert.match(results,/asisPointCardsHtml\(record\)/);
-  assert.match(results,/asisCoverageHtml\(e,official\?/);
-  assert.match(results,/asisBaselineHtml\(e\)/);
-  assert.match(source,/runAsisAnalysis\(e\)/);
-  assert.match(adapter,/if\(unresolvedEngineGates\(e\)\.length\)\{openEngineGateReview\(\);return\}/);
-  assert.doesNotMatch(source,/setAnswer\(|sealConfirmedSnapshot\(|e\.diagnosticOutput\s*=/);
 });
 test('analysis is snapshot-bound and cannot mutate the source engagement',async()=>{
   const e=fixture(),original=JSON.stringify(e);

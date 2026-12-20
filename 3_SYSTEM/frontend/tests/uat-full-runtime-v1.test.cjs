@@ -154,32 +154,6 @@ test('PG09 blocks cross-layer source conflicts and stale time projections',async
  dom.window.close();
 });
 
-test('PG09 rolls back confirmation, snapshot and lifecycle when durable persistence conflicts',async()=>{
- const {w,dom,run}=buildRuntime();
- run("state.activePage='uat';render()");
- await w.document.getElementById('loadSingleUat').onclick();
- // Human-confirm roles before injecting the deliberately conflicting remote edit.
- run("state.activePage='diagnostico';currentEng().stageId='S09';render()");
- const confirmRoles=w.document.querySelector('[data-confirm-df017-final]');
- assert.ok(confirmRoles,'final role confirmation must exist for the conflict UAT');
- confirmRoles.click();
- assert.equal(run('processParticipantsFinalConfirmation(currentEng())'),true);
- const baseline=JSON.parse(w.localStorage.getItem('aunea_internal_v1'));
- const remote=JSON.parse(JSON.stringify(baseline));
- const re=remote.engagements.find(e=>e.id.startsWith('UAT3-CASE-'));
- re.contextSummary='Cambio remoto concurrente';
- w.localStorage.setItem('aunea_internal_v1',JSON.stringify(remote));
- run("currentEng().contextSummary='Cambio local concurrente'; state.dirty=true; state.activePage='diagnostico'; currentEng().stageId='S09'; render()");
- const close=w.document.getElementById('confirmClosingAsIs');
- assert.ok(close,'PG09 close action must exist: '+JSON.stringify(run('({layers:processLayerConfirmations(currentEng()),issues:preCloseConsistencyReview(currentEng()).blockers.map(x=>({code:x.code,message:x.message,stage:x.stage})),df017:currentEng().answers.DF017})')));
- close.onclick();
- assert.equal(run('currentEng().confirmedAsIs'),false,'failed persistence must leave AS-IS open');
- assert.equal(run('hasConfirmedSnapshot(currentEng())'),false,'failed persistence must not expose a handoff snapshot');
- assert.equal(run("engagementStatus(currentEng())"),'Sesión 1','failed persistence must not advance lifecycle');
- assert.equal(run("(currentEng().confirmedSnapshots||[]).some(s=>s.finalClosure===true)"),false,'failed persistence must not retain a final snapshot only in memory');
- dom.window.close();
-});
-
 test('single UAT risk payload is complete and never throws reversibility startup errors',()=>{
  const {run,dom}=buildRuntime();
  const fixture=JSON.parse(read('uat/cases/invoices.json'));

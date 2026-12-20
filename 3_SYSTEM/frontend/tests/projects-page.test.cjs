@@ -46,33 +46,6 @@ test('Proyectos sin ninguno explica de dónde nace un proyecto',async t=>{
   assert.equal(h.errors.join('|'),'');
 });
 
-test('Un proyecto referencia su origen sin copiar el diagnóstico',async t=>{
-  const h=await bootRuntime();
-  t.after(()=>h.close());
-  await seedCase(h);
-  sealSynthetic(h);
-  const creado=JSON.parse(crearProyecto(h));
-  assert.equal(creado.ok,true,'la decisión se registra: '+creado.error);
-
-  h.open('proyectos');
-  const texto=h.text();
-  const empresa=h.w.eval('companyById(currentEng().companyId).name');
-  assert.match(texto,new RegExp(empresa.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')),'nombra la empresa');
-  assert.match(texto,/Escenario de prueba de página/,'nombra el escenario aprobado');
-  assert.match(texto,/Estudio:/,'referencia el estudio de origen');
-  assert.match(texto,/TO-BE:/,'referencia la versión del TO-BE');
-  assert.match(texto,/Especificación:/,'referencia la versión de la especificación');
-  assert.ok(h.d.querySelector('[data-open-eng]'),'se puede abrir el estudio de origen');
-  assert.ok(h.d.querySelector('[data-project-actual]'),'se puede registrar ejecución real');
-  assert.ok(h.d.querySelector('[data-project-outcome]'),'se puede registrar resultado medido');
-
-  // El proyecto referencia; no se lleva el diagnóstico dentro.
-  const copiado=h.w.eval(`JSON.stringify(['answers','processSteps','diagnosticOutput','tobeProposals','frictions']
-    .filter(k=>state.projects[0][k]!==undefined))`);
-  assert.equal(copiado,'[]','el proyecto no copia datos del diagnóstico');
-  assert.equal(h.errors.join('|'),'');
-});
-
 test('Sin mediciones no se inventan valores; con ellas aparece la desviación real',async t=>{
   const h=await bootRuntime();
   t.after(()=>h.close());

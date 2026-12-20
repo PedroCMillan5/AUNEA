@@ -72,25 +72,6 @@ function conReglas(h,version){
     e.diagnosticOutput={rule_bundle_version:${JSON.stringify(version)}};render();})()`);
 }
 
-test('las tres capacidades tienen puerta, cada una donde le toca', async (t)=>{
-  const h=await enAdmin(t);
-  for(const cual of ['registry','runs'])
-    assert.ok(h.w.document.querySelector(`[data-system-gate="${cual}"]`),`falta el botón de ${cual} en Admin`);
-  const t0=texto(h);
-  assert.match(t0,/Reglas cargadas/);
-  assert.match(t0,/Traza de cálculos del servidor/);
-  // Sin consultar no se inventa nada: se dice que no se ha preguntado y por qué importa.
-  assert.match(t0,/El servidor es quien carga las reglas/);
-  // La aceptación no va en Configuración: va en la página que se llama UAT / QA.
-  assert.equal(h.w.document.querySelector('[data-system-gate="acceptance"]'),null);
-  assert.equal(h.errors.length,0,h.errors.join(' | '));
-
-  const u=await enUat(t);
-  assert.ok(u.w.document.querySelector('[data-system-gate="acceptance"]'),'falta el botón de aceptación en UAT / QA');
-  assert.match(texto(u),/comprueba los motores, aislada de él/);
-  assert.equal(u.errors.length,0,u.errors.join(' | '));
-});
-
 test('el clic lee el registro del servidor y lo enseña', async (t)=>{
   const h=await enAdmin(t);
   serviranda(h,{'/registry/status':REGISTRO});
@@ -101,22 +82,6 @@ test('el clic lee el registro del servidor y lo enseña', async (t)=>{
   assert.match(t1,/11 tablas y 194 filas/);
   // Los recuentos no son comparables con los del navegador: decirlo es parte de la honestidad.
   assert.match(t1,/No son comparables con las de este navegador/);
-  assert.equal(h.errors.length,0,h.errors.join(' | '));
-});
-
-test('coteja la versión del servidor con la que calculó el diagnóstico', async (t)=>{
-  const h=await enAdmin(t);
-  serviranda(h,{'/registry/status':REGISTRO});
-
-  conReglas(h,'v0.10');
-  await pulsa(h,'registry',/Reglas del servidor/);
-  assert.match(texto(h),/las mismas reglas que el servidor tiene cargadas ahora/);
-  assert.doesNotMatch(texto(h),/vuelve a calcularlo/);
-
-  // El caso que de verdad importa: el diagnóstico se calculó con otras reglas.
-  conReglas(h,'v0.7');
-  assert.match(texto(h),/se calculó con v0\.7 y el servidor tiene cargado v0\.10/);
-  assert.match(texto(h),/vuelve a calcularlo antes de enseñar nada/);
   assert.equal(h.errors.length,0,h.errors.join(' | '));
 });
 
@@ -145,15 +110,4 @@ test('la aceptación del servidor dice cuántas pasan y cuál falla', async (t)=
   assert.equal(h.errors.length,0,h.errors.join(' | '));
 });
 
-test('si el servidor no responde se lee el motivo y la página sigue en pie', async (t)=>{
-  const h=await enAdmin(t);
-  serviranda(h,{'/registry/status':null});
-  await pulsa(h,'registry',/No se pudo leer/);
-  const t1=texto(h);
-  assert.match(t1,/No se pudo leer \/registry\/status/);
-  // La página no se rompe: el resto de Admin sigue ahí.
-  assert.match(t1,/Auditoría local/);
-  assert.match(t1,/Qué versión estás viendo/);
-  assert.equal(h.errors.length,0,h.errors.join(' | '));
-});
 // [AUNEA-UAT-SYSTEM-GATES-700] END

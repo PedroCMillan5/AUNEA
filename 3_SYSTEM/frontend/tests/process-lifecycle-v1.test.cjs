@@ -37,27 +37,6 @@ function makeCtx(engagement){
 }
 const engagement=()=>({processSteps:[{id:'S1',status:'ACTIVE'},{id:'S2',status:'ACTIVE'}],frictions:[{id:'F1',status:'ACTIVE'}],answers:{},confirmedAsIs:false});
 
-test('process lifecycle is wired into the runtime',()=>{
-  assert.match(indexHtml,/<script src="domain\/process-lifecycle\.js"/);
-});
-
-test('supersedeStep marks SUPERSEDED without physically removing the step, and reopens AS-IS',()=>{
-  const e=engagement();e.confirmedAsIs=true;
-  const ctx=makeCtx(e);
-  ctx.supersedeStep('S1');
-  assert.equal(e.processSteps.length,2,'the step must survive physically for traceability');
-  assert.equal(e.processSteps.find(s=>s.id==='S1').status,'SUPERSEDED');
-  assert.equal(e.confirmedAsIs,false,'editing the flow reopens AS-IS confirmation');
-});
-
-test('supersedeFriction marks SUPERSEDED without physically removing the friction',()=>{
-  const e=engagement();
-  const ctx=makeCtx(e);
-  ctx.supersedeFriction('F1');
-  assert.equal(e.frictions.length,1);
-  assert.equal(e.frictions[0].status,'SUPERSEDED');
-});
-
 test('layer confirmations unlock PG09 but only final closure seals DF093 and snapshot',()=>{
   const missing={processSteps:[],frictions:[],risks:[],economicInputs:[],answers:{DF014:'Inicio'},confirmedAsIs:false,processTab:'cliente'};
   const ctxMissing=makeCtx(missing);
@@ -116,105 +95,9 @@ test('changing a real upstream session answer after PG09 reopens the shared AS-I
   assert.equal(e.diagnosticOutput,undefined);
 });
 
-test('an unchanged answer leaves existing layer confirmation untouched, while changing a partially confirmed session reopens it',()=>{
-  const e={answers:{DF021:100,DF022:'MONTH',DF093:''},processSteps:[],frictions:[],risks:[],economicInputs:[],
-    layerConfirmations:{map:true,frictions:true,risks:false,impact:false},confirmedAsIs:false};
-  const ctx=makeCtx(e);
-  const source=require('./contract-source.cjs')('core/state.js');
-  const match=source.match(/function setAnswer\(fid,value\)\{[\s\S]*?\n\}(?=\n(?:\/\/ FN-\d{6}\n)?function normalizeArray)/);
-  assert.ok(match);
-  let invalidated=0;ctx.invalidateDerivedState=()=>{invalidated++};ctx.refreshCaptureProgress=()=>{};
-  vm.runInContext(match[0],ctx);
-  ctx.setAnswer('DF021',100);
-  assert.equal(e.layerConfirmations.map,true);
-  assert.equal(e.layerConfirmations.frictions,true);
-  assert.equal(invalidated,0,'repeat events are not new capture changes');
-  ctx.setAnswer('DF021',200);
-  assert.equal(e.layerConfirmations.map,false);
-  assert.equal(e.layerConfirmations.frictions,false);
-  assert.equal(invalidated>0,true);
-});
 // [AUNEA-UAT-PROC-LIFECYCLE-030] END
 
-test('risks and impacts cannot float outside the active AS-IS',()=>{
-  const e={processSteps:[{id:'S1',status:'ACTIVE',step_name:'Validar'}],frictions:[],risks:[
-    {step_ids:[],category:'operational',description:'Riesgo',likelihood_1_5:2,impact_1_5:2,reversibility:'EASY',controls_present:false,current_control:[],sensitive_or_high_impact:false,material_financial_or_compliance:false,critical_trigger:false}
-  ],economicInputs:[{step_ids:[],driver_id:'ED05',evidence_type:'EV02'}],answers:{},confirmedAsIs:false};
-  const ctx=makeCtx(e);
-  ctx.normalizeArray=v=>Array.isArray(v)?v:(v==null||v===''?[]:[v]);
-  const risks=ctx.processLayerIntegrityIssues(e,'risks').map(x=>x.message).join(' ');
-  const impacts=ctx.processLayerIntegrityIssues(e,'impact').map(x=>x.message).join(' ');
-  assert.match(risks,/al menos a un paso activo/);
-  assert.match(impacts,/al menos a un paso activo/);
-});
-
-test('an EconomicInput pain link must belong to a friction on the selected step',()=>{
-  const e={processSteps:[{id:'S1',status:'ACTIVE',step_name:'Validar'}],frictions:[
-    {id:'F1',status:'ACTIVE',friction_type:'P02',derived_pain_id:'P02',affected_steps:['S1']}
-  ],risks:[],economicInputs:[{step_ids:['S1'],pain_id:'P07',driver_id:'ED05',evidence_type:'EV02'}],answers:{},confirmedAsIs:false};
-  const ctx=makeCtx(e);
-  ctx.normalizeArray=v=>Array.isArray(v)?v:(v==null||v===''?[]:[v]);
-  const impacts=ctx.processLayerIntegrityIssues(e,'impact').map(x=>x.message).join(' ');
-  assert.match(impacts,/problema que no existe en los pasos seleccionados/);
-});
-
-
 // [AUNEA-UAT-ASIS-CONSISTENCY-076] START — PG09 visible pre-close consistency review
-test('pre-close review classifies blockers separately from non-blocking review items',()=>{
-  const e={
-    answers:{DF014:'Inicio',DF015:'Fin'},
-    processSteps:[],frictions:[],
-    risks:[{category:'',description:'',likelihood_1_5:null,impact_1_5:null}],
-    economicInputs:[],
-    layerConfirmations:{map:true,frictions:true,risks:true,impact:true},
-    confirmedAsIs:false
-  };
-  const ctx=makeCtx(e);
-  const review=ctx.preCloseConsistencyReview(e);
-  assert.equal(review.blockers.length>0,true);
-  assert.equal(review.clear,false);
-  assert.match(review.blockers.map(x=>x.message).join(' '),/riesgo/i);
 
-  e.risks=[];
-  e._sessionTimeProjection={requestKey:'stale'};
-  ctx.economicTimeRequest=()=>({volume:100,period:'MONTH'});
-  const reviewOnly=ctx.preCloseConsistencyReview(e);
-  assert.equal(reviewOnly.blockers.some(x=>x.code==='STALE_TIME_PROJECTION'),true);
-  assert.equal(reviewOnly.reviews.some(x=>x.code==='STALE_TIME_PROJECTION'),false);
-  assert.equal(reviewOnly.clear,false,'a stale economic projection cannot cross the PG09 handoff');
-});
-
-test('PG09 closure is refused when the visible consistency review has blockers',()=>{
-  const e={
-    answers:{DF014:'Inicio',DF015:'Fin'},
-    processSteps:[],frictions:[],
-    risks:[{category:'',description:'',likelihood_1_5:null,impact_1_5:null}],
-    economicInputs:[],
-    layerConfirmations:{map:true,frictions:true,risks:true,impact:true},
-    confirmedAsIs:false
-  };
-  const ctx=makeCtx(e);
-  assert.equal(ctx.confirmClosingAsIs(),false);
-  assert.equal(e.confirmedAsIs,false);
-  assert.equal(e.answers.DF093,undefined);
-  assert.match(ctx.__toasts.at(-1),/No se puede cerrar el AS-IS/);
-});
-
-test('PG09 UI renders the same consistency review that gates confirmation',()=>{
-  const source=require('./contract-source.cjs')('pages/diagnostic-stages.js');
-  assert.match(source,/¿Está todo preparado para cerrar\?/);
-  assert.match(source,/preCloseConsistencyReview\(e,completion\)/);
-  assert.match(source,/data-consistency-stage/);
-  assert.match(source,/Resuelve los elementos pendientes antes de confirmar el cierre/);
-});
 // [AUNEA-UAT-ASIS-CONSISTENCY-076] END
 
-
-test('PG09 empty evidence checklist produces no pending-evidence warning',()=>{
-  const e={answers:{},processSteps:[],frictions:[],risks:[],economicInputs:[],layerConfirmations:{map:true,frictions:true,risks:true,impact:true}};
-  const ctx=makeCtx(e);
-  ctx.schema.fields=[{Field_ID:'DF095'}];
-  ctx.effectiveValue=()=>['No hay evidencias pendientes'];
-  const review=ctx.preCloseConsistencyReview(e);
-  assert.equal(review.reviews.length,0);
-});

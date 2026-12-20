@@ -49,57 +49,6 @@ test('Todas las rutas registradas pintan y ninguna lanza un error de JavaScript'
   assert.deepEqual(sinTitulo,[],'estas rutas no se identifican ni explican su cierre');
 });
 
-test('Una superficie cerrada lo está por una puerta gobernada, no por estar rota',async t=>{
-  const h=await bootRuntime();
-  t.after(()=>h.close());
-  await seedCase(h);
-  sealSynthetic(h);
-
-  // Sin TO-BE aprobado el tramo de resultados está cerrado. El texto se compara con el del
-  // dominio, no con una cadena escrita en la prueba.
-  for(const ruta of ['comparacion','revision','implementacion','modoresultados','recomendacion','quote']){
-    h.open(ruta);
-    assert.equal(explicaSuCierre(h),'',ruta+' cerrada: '+explicaSuCierre(h));
-    assert.equal(h.errors.join('|'),'','error de JavaScript en '+ruta);
-  }
-
-  // Y el cierre no puede falsear el estado: ninguna de esas visitas toca el snapshot sellado.
-  const sellado=h.w.eval('JSON.stringify(confirmedSnapshot(currentEng()))');
-  for(const ruta of ['comparacion','revision','implementacion'])h.open(ruta);
-  assert.equal(h.w.eval('JSON.stringify(confirmedSnapshot(currentEng()))'),sellado,
-    'visitar una superficie cerrada no modifica el AS-IS confirmado');
-});
-
-test('Las nueve etapas del diagnóstico se pintan con su nombre gobernado',async t=>{
-  const h=await bootRuntime();
-  t.after(()=>h.close());
-  await seedCase(h);
-
-  const etapas=JSON.parse(h.w.eval('JSON.stringify(schema.flow.map(s=>[s.Stage_ID,s.Stage_ES]))'));
-  assert.equal(etapas.length,9,'el Diagnostic Master vigente declara nueve etapas');
-
-  // DEC-065: S04–S07 son un único grupo AS-IS y se presentan con el título de su propia
-  // superficie (Mapa AS-IS, Fricciones, Riesgos, Impacto), no con el nombre canónico de etapa.
-  // La exclusión se toma del rail, no se escribe aquí.
-  const grupoAsIs=JSON.parse(h.w.eval(`JSON.stringify((function(){
-    const src=String(renderNav);const m=src.match(/\\['S0\\d'(?:,'S0\\d')*\\]/);
-    return m?JSON.parse(m[0].replace(/'/g,'"')):[];})())`));
-  assert.deepEqual(grupoAsIs,['S04','S05','S06','S07'],
-    'el grupo AS-IS compartido es el que el rail excluye');
-
-  for(const [id,nombre] of etapas){
-    h.w.eval(`(()=>{currentEng().stageId=${JSON.stringify(id)};state.activePage='diagnostico';render();})()`);
-    const texto=h.text();
-    assert.ok(texto.trim().length>80,'la etapa '+id+' pinta su contenido');
-    const titulo=h.d.querySelector('#content h1,#content h2');
-    assert.ok(titulo&&titulo.textContent.trim().length>2,'la etapa '+id+' tiene encabezado');
-    if(!grupoAsIs.includes(id))
-      assert.ok(texto.includes(nombre)||h.d.body.textContent.includes(nombre),
-        'la etapa '+id+' se presenta con su nombre canónico «'+nombre+'»');
-    assert.equal(h.errors.join('|'),'','error de JavaScript en la etapa '+id);
-  }
-});
-
 test('Las tres ventanas por hash arrancan en la superficie que les toca',async()=>{
   // #session y #results son superficies cliente: sin Console interna. #process-editor es el
   // editor del AS-IS para usar delante del cliente, y sí conserva el shell en modo CLIENT_EDITOR.

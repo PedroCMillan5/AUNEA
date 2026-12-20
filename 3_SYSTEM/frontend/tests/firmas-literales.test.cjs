@@ -28,23 +28,12 @@ const FORMAS=[
 // convierte la asercion en una de comportamiento y se baja el numero. Nunca se sube.
 const CUPO={
   'backend-discovery-v1.test.cjs':1,
-  'companies-ui-v2.test.cjs':1,
-  'completion-model-v1.test.cjs':2,
-  'crm-list-viewport-v1.test.cjs':2,
-  'crm-v1.test.cjs':1,
   'dropdown-contract-v1.test.cjs':2,
-  'internal-work-p0.test.cjs':1, // El segundo contrato se trasladó a pg10-baseline.
-  'pg10-baseline.test.cjs':1,
   'module-manifest.test.cjs':6,
   'pain-candidates-v1.test.cjs':1,
-  'pg11-global-overview.test.cjs':1,
-  'pg11-module-boundaries.test.cjs':2,
-  'pg12-overlay.test.cjs':1,
-  'process-layer-v2.test.cjs':1,
-  'process-v1.test.cjs':2,
-  'risk-capture-v1.test.cjs':3,
-  'session-display-v1.test.cjs':2,
-  'shell-reference-v1.test.cjs':1,
+  'process-v1.test.cjs':1,
+  'risk-capture-v1.test.cjs':1,
+  'session-display-v1.test.cjs':1,
   'uat-study-phase2-v1.test.cjs':1,
 };
 

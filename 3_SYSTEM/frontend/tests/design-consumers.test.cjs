@@ -1,17 +1,6 @@
 // [AUNEA-UAT-DESIGN-CONSUMERS-789] START — Verificar consumidores de tipografía y controles comunes
 const test=require('node:test'),assert=require('node:assert/strict');
 const {load,base,local,shared}=require('./design-fixture.cjs');
-test('structured IA evidence and session layout use shared visual owner',()=>{
-  const ai=require('./contract-source.cjs')('domain/internal-ai-pilot.js'),session=require('./contract-source.cjs')('pages/session-display.js');
-  assert.match(shared,/\.aunea-ui-code-pre\{white-space:pre-wrap;overflow-wrap:anywhere;max-height:30rem;overflow:auto\}/);
-  assert.match(ai,/<pre class="aunea-ui-code-pre">/);
-  assert.doesNotMatch(ai,/<pre style=/);
-  assert.match(session,/class="grid g3 aunea-ui-mt-12"/);
-  assert.doesNotMatch(session,/class="grid g3" style="margin-top:12px"/);
-  // Graph geometry is dynamic data-driven positioning; it must not be replaced with a fixed utility class.
-  assert.match(session,/--graph-cols:/);
-});
-
 
 test('PG12 and Projects share the semantic empty-state renderer with unchanged HTML',()=>{
   const vm=require('node:vm');
@@ -45,16 +34,6 @@ test('PG12 and Projects share the semantic empty-state renderer with unchanged H
     '<div class="empty"><h2>&lt;riesgo&gt;</h2><p>Datos &amp; estados</p></div>');
 });
 
-
-test('PG11 captions inherit common typography and retain only scoped margins',()=>{
-  const pg11=require('./contract-source.cjs')('pages/tobe.js');
-  assert.match(pg11,/tobe-context-head[\s\S]*?aunea-ui-section-caption/);
-  assert.match(pg11,/tobe-review-workbench aunea-ui-work-surface[\s\S]*?tobe-review-section-head[\s\S]*?aunea-ui-section-caption/);
-  assert.match(base,/\.aunea-ui-section-caption\{[\s\S]*?font-size:var\(--font-small\);/);
-  assert.match(local,/\.tobe-context-head \.aunea-ui-section-caption\{margin:0\}/);
-  assert.match(local,/\.tobe-review-section-head p\{margin:0\}/);
-});
-
 test('PG10 and recommendations reuse the semantic compact empty-message renderer',()=>{
   const vm=require('node:vm');
   const renderer=require('./contract-source.cjs')('ui/renderer.js'),results=require('./contract-source.cjs')('pages/results.js'),
@@ -72,19 +51,6 @@ test('PG10 and recommendations reuse the semantic compact empty-message renderer
   assert.match(results,/auneaEmptyMessage\('El backend no ha devuelto hallazgos para este snapshot\.'\)/);
   assert.doesNotMatch(results,/<div class="empty"><p>Sin fricciones priorizadas\.<\/p><\/div>/);
 });
-
-
-test('PG10 sealed ledger preserves only effective typography declarations',()=>{
-  const pg10=require('./contract-source.cjs')('domain/analysis-workbench.js');
-  for(const cls of ['asis-confirmed-data-heading','asis-data-group','asis-data-pairs'])
-    assert.ok(pg10.includes(cls),'PG10 snapshot consumer missing: '+cls);
-  assert.doesNotMatch(local,/\.asis-confirmed-data-heading>b\{font-size:15px\}/);
-  assert.doesNotMatch(local,/\.asis-data-group h4\{font-size:13px/);
-  assert.doesNotMatch(local,/\.asis-data-group li\{font-size:12px/);
-  assert.match(local,/\.asis-data-group h4\{font-size:14px\}/);
-  assert.match(local,/\.asis-data-group li\{font-size:13px;line-height:1.55\}/);
-});
-
 
 test('DS-006/007 notice is rendered once with canonical styles across PG10/PG11',()=>{
   const vm=require('node:vm');
@@ -104,7 +70,6 @@ test('DS-006/007 notice is rendered once with canonical styles across PG10/PG11'
   assert.match(base,/\.notice\{/,'DS-006 appearance remains in shared base stylesheet');
 });
 
-
 test('nine FROZEN pages have immutable Chromium desktop/mobile hashes, not auto-approved images',()=>{
   const manifest=JSON.parse(load('FROZEN_PAGES.json'));
   const evidence=JSON.parse(load('tests/frozen/frozen-visual-reference-sha256.json'));
@@ -122,44 +87,4 @@ test('nine FROZEN pages have immutable Chromium desktop/mobile hashes, not auto-
   assert.match(smoke,/frozen-visual-reference-sha256\.json/);
 });
 
-
-test('UAT controls reuse shared action spacing and avoid literal inline presentation',()=>{
-  const uat=load('uat/visible.js');
-  assert.match(shared,/\.aunea-ui-mt-16\{margin-top:16px\}/);
-  assert.match(shared,/\.aunea-ui-flex-actions\{display:flex;gap:8px;flex-wrap:wrap\}/);
-  assert.match(uat,/class="row aunea-ui-flex-actions"/);
-  assert.match(uat,/class="grid g4 aunea-ui-mt-12"/);
-  assert.doesNotMatch(uat,/style="/,'UAT visual presentation must use shared styles');
-});
-
-
-test('one production disclosure component renders stage and group across PG10 and PG11',()=>{
-  const vm=require('node:vm'),renderer=require('./contract-source.cjs')('ui/renderer.js');
-  const shared=renderer.match(/\/\/ \[AUNEA-FE-GLOBAL-DISCLOSURE-450\] START[\s\S]*?\/\/ \[AUNEA-FE-GLOBAL-DISCLOSURE-450\] END/)?.[0];
-  assert.ok(shared,'Common renderer owner must exist');
-  const escapeHtml=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  const sandbox={attr:escapeHtml,esc:escapeHtml};
-  vm.createContext(sandbox);vm.runInContext(shared,sandbox);
-  const stage=sandbox.auneaUiDisclosureStart({id:'auneaStage',sourceId:'S1',
-    variant:'stage',title:'Título & datos',open:true,status:'Solo lectura'});
-  const group=sandbox.auneaUiDisclosureStart({id:'auneaGroup',sourceId:'S1',
-    variant:'group',number:'03',title:'Recursos',description:'Datos de ejecución'});
-  assert.match(stage,/<details class="aunea-ui-disclosure aunea-ui-disclosure--stage"/);
-  assert.match(stage,/data-source-step-id="S1" open/);
-  assert.match(stage,/Título &amp; datos/);
-  assert.match(group,/aunea-ui-disclosure--group/);
-  assert.match(group,/class="aunea-ui-disclosure__number">03/);
-  assert.match(group,/Recursos/);
-  assert.equal(sandbox.auneaUiDisclosureEnd(),'</details>');
-  const inline=sandbox.auneaUiDisclosureStart({variant:'inline',id:'criteria',title:'Consultar criterios'});
-  assert.match(inline,/aunea-ui-disclosure--inline/);
-  assert.match(inline,/Consultar criterios/);
-  const legacy=sandbox.auneaWorkDisclosure('pg10-stage-nav','Etapas','<p>Content</p>');
-  assert.match(legacy,/<details class="pg10-stage-nav aunea-ui-work-disclosure">/);
-  for(const source of ['pages/tobe-inspector.js','pages/tobe-context.js','pages/tobe-time-review.js','pages/tobe-flow.js'])
-    assert.match(require('./contract-source.cjs')(source),/auneaUiDisclosureStart\(/,'PG11 must consume the shared owner');
-  assert.match(require('./contract-source.cjs')('pages/results.js'),/auneaWorkDisclosure\(/);
-  assert.match(base,/\[AUNEA-FE-GLOBAL-DISCLOSURE-451\] START/);
-  assert.doesNotMatch(local,/\[AUNEA-FE-PG11-DISCLOSURE-UI-422\] START/);
-});
 // [AUNEA-UAT-DESIGN-CONSUMERS-789] END

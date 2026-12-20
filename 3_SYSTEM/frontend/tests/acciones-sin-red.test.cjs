@@ -75,18 +75,4 @@ test('añadir un riesgo abre el formulario gobernado y no guarda a medias',async
   assert.equal(h.errors.join('|'),'','sin errores de JavaScript');
 });
 
-test('añadir un paso de decision abre su formulario sin tocar el mapa',async t=>{
-  const h=await bootRuntime();
-  t.after(()=>h.close());
-  await seedCase(h);
-  const antes=h.w.eval('activeSteps(currentEng()).length');
-
-  h.w.eval("currentEng().stageId='S04';state.activePage='diagnostico';render()");
-  h.w.eval('addDecisionStep()');
-  assert.ok(h.d.querySelector('#modalSave'),'el formulario del paso de decision se abre');
-  assert.equal(h.w.eval('activeSteps(currentEng()).length'),antes,
-    'abrir el formulario no añade nada al mapa todavia');
-  assert.equal(h.errors.join('|'),'','sin errores de JavaScript');
-});
-
 // [AUNEA-FE-ACCIONES-SIN-RED-610] END

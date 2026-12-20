@@ -41,18 +41,6 @@ test('REQUIRED_LEGEND_HTML spells out what the mark means — the mark is never 
   assert.match(ctx.REQUIRED_LEGEND_HTML,/required-mark/);
 });
 
-test('openModal() injects the required-field legend once, only when the form body actually contains a required mark',()=>{
-  const ctx=makeCtx();
-  ctx.openModal('Con obligatorios',`<div class="field full"><label>Nombre ${ctx.requiredMark()}</label><input id="x"></div>`,()=>{});
-  const htmlWith=ctx.__domFields.modalRoot.innerHTML;
-  assert.match(htmlWith,/required-legend/);
-  assert.equal((htmlWith.match(/required-legend/g)||[]).length,1,'the legend must appear exactly once, not once per field');
-
-  ctx.openModal('Sin obligatorios','<div class="field full"><label>Notas</label><textarea id="y"></textarea></div>',()=>{});
-  const htmlWithout=ctx.__domFields.modalRoot.innerHTML;
-  assert.doesNotMatch(htmlWithout,/required-legend/,'a form with no required fields must not show an irrelevant legend');
-});
-
 test('no file in the runtime references the retired .required-dot class',()=>{
   const jsFiles=fs.readdirSync(root).filter(f=>f.endsWith('.js'));
   jsFiles.forEach(f=>{

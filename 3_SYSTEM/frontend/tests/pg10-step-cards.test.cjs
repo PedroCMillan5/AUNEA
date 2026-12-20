@@ -47,73 +47,7 @@ function levantePg10Fixture(){
     economicInputs:[{step_ids:['P1','P2','P4'],driver_id:'ED14'},{step_ids:['P3'],driver_id:'ED14'},{step_ids:['P4'],driver_id:'ED12'}]
   };
 }
-test('PG10 renders one compact step card per active source step without repeating three alternatives inside each',()=>{
-  const render=pg10CompactRenderers(),html=render.asisPointCardsHtml(levantePg10Fixture());
-  assert.equal(html.split('class="asis-opportunity-point"').length-1,4);
-  assert.equal(html.split('class="asis-point-review"').length-1,4);
-  assert.doesNotMatch(html,/asis-point-alternatives-grid|asis-point-alternative"/);
-  assert.match(html,/Reintroducción manual/);
-  assert.match(html,/Falta de visibilidad/);
-  assert.match(html,/Incluido: no sumar otra vez/);
-  assert.match(html,/Adicional: sumar solo una vez al conciliar/);
-  assert.match(html,/no implica causa, importe recuperable ni ahorro/);
-  assert.match(html,/id="asis-source-step-P4"/);
-});
-test('PG10 has exactly three global paths grounded in AS-IS and preserves governed scenario actions',()=>{
-  const render=pg10CompactRenderers(),record=levantePg10Fixture();
-  const pending=render.asisDirectionCardsHtml(record);
-  assert.equal(pending.split('class="asis-direction-card"').length-1,3);
-  assert.match(pending,/Acciones manuales registradas en:/);
-  assert.match(pending,/Documentos o mensajes registrados como entrada en:/);
-  assert.match(pending,/Decisiones, excepciones o aprobaciones registradas en:/);
-  assert.match(pending,/Disponible tras calcular el diagnóstico oficial/);
-  assert.equal(pending.split('disabled title="Primero calcula el diagnóstico oficial"').length-1,3);
-  render.enableOfficial();
-  const official=render.asisDirectionCardsHtml(record);
-  assert.equal(official.split('data-draft-conditional-scenario=').length-1,3);
-  assert.doesNotMatch(official,/disabled title="Primero calcula el diagnóstico oficial"/);
-  assert.match(official,/Tiempo futuro, ahorro y precio pendientes/);
-});
-test('PG10 compact hierarchy stays Spanish, responsive and does not duplicate the diagram or stages',()=>{
-  const css=require('./contract-source.cjs')('ui-system.css');
-  assert.match(css,/\.asis-opportunity-point:target/);
-  assert.match(css,/\.asis-point-review-grid/);
-  assert.match(css,/\.asis-direction-source/);
-  assert.match(css,/@media\(max-width:760px\)/);
-  assert.match(results,/5\. Conclusiones y prioridades/);
-  assert.match(results,/4\. Diagnóstico calculado/);
-  assert.doesNotMatch(results,/<span>Recommendation<\/span>/);
-  const start=results.indexOf('function resultsPage(');
-  const end=results.indexOf('\nfunction ',start+10);
-  const page=results.slice(start,end);
-  assert.equal(page.split("auneaUiLegacySection('2. Estado actual y mapa AS-IS'").length-1,1);
-  assert.equal(page.split("auneaUiLegacySection('5. Conclusiones y prioridades'").length-1,1);
-  assert.equal(page.split("auneaUiLegacySection('6. Revisión y continuación'").length-1,1);
-  assert.doesNotMatch(page,/section\('Alternativas de intervención a contrastar'/);
-});
 // [AUNEA-UAT-PG10-COMPACT-158] END
-
-
-// [AUNEA-UAT-PG10-REFERENCE-159] START — Reference-card typography regression.
-test('PG10 reference cards always separate the value and its supporting explanation',()=>{
-  const css=require('./contract-source.cjs')('ui-system.css');
-  const pageStart=results.indexOf('const reference=');
-  const pageEnd=results.indexOf('const map=diagnosisReadonlyMap(e,record)',pageStart);
-  const section=results.slice(pageStart,pageEnd);
-  assert.ok(pageStart>=0&&pageEnd>pageStart);
-  assert.equal(section.split('class="notice diagnosis-reference-card"').length-1,3);
-  assert.equal(section.split('class="diagnosis-reference-value"').length-1,3);
-  assert.equal(section.split('class="diagnosis-reference-note"').length-1,3);
-  assert.match(section,/asisSourceBoundary\(record,'DF026'\)/);
-  assert.match(section,/asisSourceBoundary\(record,'DF025'\)/);
-  assert.match(section,/record\.answers\?\.DF086/);
-  assert.match(css,/\.diagnosis-reference-card \.diagnosis-reference-note\{/);
-  assert.match(css,/display:block;margin:auto 0 0;padding-top:11px/);
-  assert.match(css,/\.diagnosis-reference-grid \.diagnosis-reference-card\{/);
-  assert.doesNotMatch(section,/<small>No equivale|<small>Sin tiempo futuro/);
-});
-// [AUNEA-UAT-PG10-REFERENCE-159] END
-
 
 // [AUNEA-UAT-PG10-MAP-NAV-160] START — Clicking a graph node reveals its owned PG10 analysis.
 test('PG10 map nodes open their matching read-only analysis cards and are keyboard accessible',()=>{
@@ -161,14 +95,6 @@ test('PG10 map nodes open their matching read-only analysis cards and are keyboa
   assert.match(results,/bindDiagnosticMapPointNavigation\(\);/);
   const css=require('./contract-source.cjs')('ui-system.css');
   assert.match(css,/\.diagnosis-map-selectable:focus-visible/);
-});
-test('PG10 map click handler does not alter confirmed process records or call an editor',()=>{
-  const start=results.indexOf('function bindDiagnosticMapPointNavigation(');
-  const end=results.indexOf('\nfunction ',start+10);
-  const fn=results.slice(start,end);
-  assert.doesNotMatch(fn,/markDirty|save|mutation|data-edit-step|render\(/);
-  assert.match(fn,/\.asis-point-review/);
-  assert.match(fn,/scrollIntoView/);
 });
 // [AUNEA-UAT-PG10-MAP-NAV-160] END
 // [AUNEA-UAT-PG10-STEP-CARDS-782] END

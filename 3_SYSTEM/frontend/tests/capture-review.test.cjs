@@ -67,5 +67,4 @@ async function closureReview(){
   }finally{h.close()}
 }
 test('PG11 lee la capacidad vigente sin convertir un subtotal en un total',capacityReview);
-test('PG10 espera al registro de PG09 y conserva la revisión al guardar',closureReview);
 // [AUNEA-UAT-CAPTURE-REVIEW-757] END

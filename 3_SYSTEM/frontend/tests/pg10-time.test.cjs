@@ -2,66 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {fs,path,root,results}=require('./internal-work-fixture.cjs');
 // [AUNEA-UAT-PG10-TIME-169] START — Temporal walkthrough is source-linked and doesn't recompute annual metrics.
-test('PG10 displays the step-linked timeline using backend-owned annual contributions',()=>{
-  const from=results.indexOf('function diagnosisProcessStepTimelineHtml(');
-  const end=results.indexOf('// ['+'AUNEA-FE-PG10-STEP-TIMELINE-169] END',from);
-  assert.ok(from>=0&&end>from);
-  const fn=new Function('num','esc','attr',results.slice(from,end)+'\nreturn diagnosisProcessStepTimelineHtml;')(
-    x=>Number(x).toLocaleString('es-ES',{maximumFractionDigits:2}),
-    x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),
-    x=>String(x).replaceAll('"','&quot;'));
-  const record={
-    processSteps:[
-      {id:'P1',step_name:'Recibir factura',active_time:3,wait_time:0,rework_time:0,applies_to:{mode:'ALL'}},
-      {id:'P2',step_name:'Aprobar factura',active_time:6,wait_time:240,rework_time:0,
-        applies_to:{mode:'PERCENT',value:25}},
-      {id:'P3',step_name:'Registrar en ERP',active_time:10,wait_time:0,rework_time:5},
-      {id:'OLD',step_name:'Retirado',status:'SUPERSEDED',active_time:500}
-    ],
-    frictions:[{id:'F2',client_label:'Falta de visibilidad',time_attribution:{step_id:'P3'}}]
-  };
-  const projection={
-    step_breakdown:[
-      {step_id:'P1',annual_active_hours:72,annual_wait_exposure_hours:0,annual_rework_hours:0},
-      {step_id:'P2',annual_active_hours:36,annual_wait_exposure_hours:1440,annual_rework_hours:0,
-        applies_to:{mode:'PERCENT',value:25}},
-      {step_id:'P3',annual_active_hours:240,annual_wait_exposure_hours:0,annual_rework_hours:24}
-    ],
-    additional_friction_breakdown:[{friction_id:'F2',owner_step_id:'P3',minutes_per_event:10,annual_additional_hours:72}]
-  };
-  const html=fn(projection,record);
-  assert.equal((html.match(/class="pg10-time-step"/g)||[]).length,3);
-  assert.match(html,/Recibir factura/);
-  assert.match(html,/Aprobar factura/);
-  assert.match(html,/25 % de los casos/);
-  assert.match(html,/240 min/);
-  assert.match(html,/(?:1[.]?440) h\/año/);
-  assert.match(html,/Falta de visibilidad/);
-  assert.match(html,/72 h\/año/);
-  assert.match(html,/href="#asis-source-step-P2"/);
-  assert.match(html,/no una escala cronológica/);
-  assert.match(html,/El recorrido indica orden y bifurcaciones/);
-  assert.doesNotMatch(html,/Retirado|href="#asis-source-step-OLD"/);
-  const old=fn({},record);
-  assert.match(old,/Desglose anual por paso no disponible/);
-  assert.doesNotMatch(old,/NaN|undefined h\/año/);
-});
-test('PG10 temporal UI is linked to source cards and annualization stays server-owned',()=>{
-  const a=results.indexOf('function diagnosisProcessStepTimelineHtml(');
-  const b=results.indexOf('// ['+'AUNEA-FE-PG10-STEP-TIMELINE-169] END',a);
-  const source=results.slice(a,b);
-  assert.match(source,/annual_active_hours/);
-  assert.match(source,/additional_friction_breakdown/);
-  assert.doesNotMatch(source,/annual_cases\s*\*|annual_active_hours\s*=|annual_wait_exposure_hours\s*=/);
-  assert.match(results,/diagnosisProcessStepTimelineHtml\(p,record\)/);
-  assert.match(results,/\.pg10-time-source\[href/);
-  const css=require('./contract-source.cjs')('ui-system.css');
-  assert.match(css,/\.pg10-time-route\{/);
-  assert.match(css,/\.pg10-time-step:not\(:last-child\):after/);
-  assert.match(css,/@media\(max-width:650px\)/);
-});
 // [AUNEA-UAT-PG10-TIME-169] END
-
 
 // [AUNEA-UAT-PG10-TEMPORAL-ROUTES-170] START — Canonical routing, frequency and compact totals.
 test('PG10 temporal route renders the real yes/no decision and rejoin without inventing route percentages',()=>{
@@ -142,56 +83,6 @@ test('PG10 shows four primary annual metrics while preserving the four secondary
 });
 // [AUNEA-UAT-PG10-TEMPORAL-ROUTES-170] END
 
-
 // [AUNEA-UAT-PG10-TEMPORAL-EXPLANATIONS-171] START — Coherence, source overlap, trace and risk.
-test('PG10 renders numeric consistency without claiming elapsed reconciliation',()=>{
-  const from=results.indexOf('function diagnosisProcessBaselineHtml(');
-  const to=results.indexOf('// ['+'AUNEA-FE-PG10-ANALYSIS-UX-166] START',from);
-  const source=results.slice(from,to);
-  const build=new Function('num','esc','asisSourceBoundary','diagnosisProcessStepTimelineHtml',
-    source+'\nreturn diagnosisProcessBaselineHtml;')(
-      n=>Number(n).toLocaleString('es-ES',{maximumFractionDigits:2}),String,
-      ()=> '250 min',()=>'<p>Ruta temporal</p>');
-  const base={annual_cases:1440,annual_active_hours:403.2,
-    annual_total_active_hours:475.2,annual_wait_exposure_hours:5529.6,
-    annual_rework_hours:9.6,annual_friction_additional_hours:72,status:'CALCULATED',gaps:[],
-    numeric_comparison:{status:'WITHIN_REVIEW_THRESHOLD',declared_minutes:250,
-      component_minutes:250.6,difference_minutes:0.6,difference_percent:0.24,
-      review_threshold_percent:25,elapsed_reconciled:false}};
-  const record={frictions:[{id:'F1',client_label:'Reintroducción manual',
-      active_time_loss:{value:5},time_attribution:{mode:'INCLUDED',step_id:'P4'}}],
-    processSteps:[{id:'P4',step_name:'Registrar en ERP',rework_time:5}]};
-  const html=build(base,record);
-  assert.match(html,/Comparación numérica orientativa · tiempo de ciclo no conciliado/);
-  assert.match(html,/250,6 min/);
-  assert.match(html,/0,6 min/);
-  assert.match(html,/0,24 %/);
-  assert.match(html,/la proximidad de cifras no acredita el tiempo end-to-end/);
-  assert.match(html,/Comprobación de posibles actividades coincidentes/);
-  assert.match(html,/No se suma dos veces la fricción incluida/);
-  assert.doesNotMatch(html,/Tiempo transcurrido confirmado|Ahorro demostrado/);
-  const incomplete=build({...base,numeric_comparison:{status:'UNAVAILABLE'}},record);
-  assert.match(incomplete,/Comparación numérica no disponible/);
-});
-test('PG10 shows source factors without asserting root cause; hides technical evidence by default',()=>{
-  const fn=results.slice(results.indexOf('function diagnosisFindingsHtml('),
-    results.indexOf('// ['+'AUNEA-FE-PG10-STEP-TIMELINE-169] START'));
-  assert.match(fn,/Factores declarados \(no demuestran causa raíz\)/);
-  assert.match(fn,/No se ha acreditado una causa distinta/);
-  assert.match(fn,/pg10-technical-trace/);
-  assert.match(fn,/evidenceTypeBackend\(f.evidence_type\)/);
-  assert.doesNotMatch(fn,/f.id\|\|'Sin identificador'/);
-});
-test('PG10 explains monetary limits and risk triggers with existing source attributes',()=>{
-  const econ=results.slice(results.indexOf('function diagnosisEconomicsHtml('),
-    results.indexOf('function diagnosisRisksHtml('));
-  assert.match(econ,/tarifas registradas/);
-  const risk=results.slice(results.indexOf('function diagnosisRisksHtml('),
-    results.indexOf('// ['+'AUNEA-FE-PG10-ANALYSIS-UX-166] END'));
-  assert.match(risk,/r\.critical_trigger===true/);
-  assert.match(risk,/r\.sensitive_or_high_impact===true/);
-  assert.match(risk,/No constan controles que permitan justificar una reducción/);
-  assert.match(risk,/Factores registrados para la valoración/);
-});
 // [AUNEA-UAT-PG10-TEMPORAL-EXPLANATIONS-171] END
 // [AUNEA-UAT-PG10-TIME-785] END

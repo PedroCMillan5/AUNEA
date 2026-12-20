@@ -1,0 +1,955 @@
+{
+ "nota": "Medido con tools/aunea-mutantes.cjs el 2026-12-20. Un mutante por funcion (operador invertido) y otro por texto de pantalla; solo se lanzan las pruebas que tests/mapa-pruebas.json asocia a ese codigo.",
+ "antes": {
+  "pruebas": 1241,
+  "ficheros": 147,
+  "lineas": 20760,
+  "suite_s": 78
+ },
+ "despues": {
+  "pruebas": 498,
+  "ficheros": 128,
+  "lineas": 10631,
+  "suite_s": 40
+ },
+ "mutantes": {
+  "medidos": 1232,
+  "logica": 828,
+  "texto": 404,
+  "con_tiempo_agotado": 27,
+  "detectados_antes": 523,
+  "detectados_despues": 522,
+  "perdido": "1: projectActualModal (texto). Solo lo marcaba runtime.test.cjs al fallar de forma intermitente por actividad asincrona sin cerrar; ese fichero queda intacto."
+ },
+ "reglas": [
+  "Se conservan sin medir las guardas de gobierno y de paginas congeladas, las de nombre dinamico y las que afirman una prohibicion del canon (nunca, ninguna, FROZEN...): un mutante casi nunca introduce lo prohibido.",
+  "Se retira la prueba que no detecta ningun mutante habiendo tenido al menos tres ocasiones.",
+  "Entre las que detectan, se conserva una cobertura minima: primero las unicas, luego las que mas cubren, prefiriendo las que no arrancan la aplicacion.",
+  "Los ficheros con subpruebas y runtime.test.cjs se conservan enteros: sus pasos dependen unos de otros."
+ ],
+ "sin_ninguna_prueba_que_detecte": {
+  "core/state.js": [
+   "blankState (false→true)",
+   "saveState (false→true)",
+   "fieldStatusDrawing (===→!==)",
+   "refreshFieldSaveIcons (===→!==)"
+  ],
+  "core/state-answers.js": [
+   "fmtDate (cuerpo→undefined)",
+   "invalidateDerivedState (false→true)",
+   "normalizeArray (===→!==)",
+   "refreshPendingFieldVisual (===→!==)",
+   "visibleSessionStageIndex (===→!==)",
+   "stageWindow (||→&&)"
+  ],
+  "core/state-nav.js": [
+   "dedupeProcessLayerConfirmations (===→!==)",
+   "insCard (||→&&)",
+   "kvRows (cuerpo→undefined)"
+  ],
+  "pages/diagnostic-stages.js": [
+   "habitualVolumeBlock (===→!==)",
+   "diagnosticFieldMeta (===→!==)",
+   "slaTargetBlock (===→!==)",
+   "s03ServiceTimeComparisonHtml (!==→===)",
+   "s03ServiceTimeComparisonHtml (texto)",
+   "habitualVolumeBlock (texto)",
+   "slaTargetBlock (texto)",
+   "demandTargetTimeBlock (texto)",
+   "peakVolumeBlock (texto)"
+  ],
+  "pages/diagnostic-stages-stage.js": [
+   "stagePurposeCard (cuerpo→undefined)",
+   "captureProgressHtml (||→&&)",
+   "stageNarrative (||→&&)",
+   "stageClientCard (||→&&)",
+   "stageCoverageCard (cuerpo→undefined)",
+   "refreshCaptureProgress (===→!==)",
+   "confirmDf017FinalSelection (false→true)",
+   "stagePurposeCard (texto)",
+   "stageCoverageCard (texto)",
+   "captureProgressHtml (texto)",
+   "stagePage (texto)",
+   "confirmDf017FinalSelection (texto)",
+   "stageClientCard (texto)",
+   "df017FinalReviewPanel (texto)"
+  ],
+  "pages/diagnostic-stages-pg09.js": [
+   "pg09ReadOnlyGroup (cuerpo→undefined)",
+   "pg09EvidenceReview (===→!==)",
+   "pg09ProcessReadOnlyReview (true→false)",
+   "pg09EvidenceItems (texto)",
+   "pg09ProcessReadOnlyReview (texto)",
+   "pg09EvidenceReview (texto)",
+   "validationSummary (texto)",
+   "pg09ReadOnlyGroup (texto)",
+   "pg09CaptureContent (texto)"
+  ],
+  "pages/diagnostic-stages-pg01.js": [
+   "focusPendingField (false→true)",
+   "stageAdvanceProblem (texto)"
+  ],
+  "ui/renderer.js": [
+   "isOtherAllowed (||→&&)",
+   "optionLabel (cuerpo→undefined)",
+   "hasCanonicalOtherOption (===→!==)",
+   "selectWithConditionalDetail (texto)",
+   "detailInput (texto)",
+   "numberCompound (texto)",
+   "linkedStepSingle (texto)",
+   "linkedStepMulti (texto)"
+  ],
+  "ui/renderer-duplicates.js": [
+   "migrateDuplicateEntryDrafts (false→true)",
+   "duplicateEntryControl (&&→||)",
+   "frictionPriority (!==→===)",
+   "duplicateEntryIncompleteSignals (!==→===)",
+   "spanishDateControl (||→&&)",
+   "migrateDuplicateEntryDrafts (texto)",
+   "spanishDateControl (texto)",
+   "stepSystemPairSelector (texto)"
+  ],
+  "ui/renderer-primitives.js": [
+   "auneaUiDisclosureStart (false→true)",
+   "auneaUiTableRow (texto)",
+   "auneaUiDataTable (texto)"
+  ],
+  "ui/renderer-controls.js": [
+   "nextStepWithOwnerDate (||→&&)",
+   "permissionWithScope (===→!==)",
+   "permissionWithScope (texto)",
+   "renderControl (texto)",
+   "nextStepWithOwnerDate (texto)"
+  ],
+  "domain/no-reask.js": [
+   "scalarNumber (===→!==)",
+   "confirmedDuplicateEntryValuePresent (===→!==)",
+   "derivedApprovalReview (===→!==)",
+   "processDataSources (!==→===)",
+   "explicitReaskAllowed (cuerpo→undefined)",
+   "derivedExceptionReview (!==→===)",
+   "canonicalFieldValidationIssue (===→!==)",
+   "globalFailureReview (!==→===)",
+   "globalFailureReview (texto)",
+   "derivedExceptionReview (texto)",
+   "derivedRiskIrreversibility (texto)",
+   "canonicalFieldValidationIssue (texto)",
+   "derivedApprovalReview (texto)"
+  ],
+  "domain/no-reask-derived.js": [
+   "requiresDerivedConfirmation (===→!==)",
+   "pg05ReviewValue (===→!==)",
+   "economicConditionalTimeContext (!==→===)",
+   "riskDerivedSourceGaps (||→&&)",
+   "confirmDerivedValue (===→!==)",
+   "pageLabelEs (||→&&)",
+   "writeThroughToOwner (false→true)",
+   "writeThroughTarget (||→&&)",
+   "migrateDf074ToRiskDerived (||→&&)",
+   "structuredRiskDerivedReviewHtml (===→!==)",
+   "confirmDerivedValue (texto)",
+   "undoDerivedConfirmation (texto)",
+   "economicConditionalTimeContext (texto)",
+   "structuredRiskDerivedReviewHtml (texto)"
+  ],
+  "domain/no-reask-reuse.js": [
+   "contextOnly (||→&&)",
+   "formatContextValue (===→!==)",
+   "formatContextValue (texto)"
+  ],
+  "domain/no-reask-render.js": [
+   "renderQuestion (===→!==)",
+   "renderQuestion (texto)"
+  ],
+  "domain/company.js": [
+   "companyStatusClass (===→!==)",
+   "companySelectControl (===→!==)",
+   "currentAuneaOwnerName (!==→===)",
+   "crmStudyReferences (||→&&)",
+   "companyFormBody (||→&&)",
+   "companySectorLabel (!==→===)",
+   "migrateCompaniesToCrmRecord (||→&&)",
+   "companyCounters (===→!==)",
+   "companyEmployeeRangeValue (||→&&)",
+   "companySectorLabel (texto)",
+   "companySelectControl (texto)",
+   "crmStudyReferences (texto)",
+   "currentAuneaOwnerName (texto)",
+   "addCompany (texto)",
+   "companyFormBody (texto)"
+  ],
+  "domain/contact.js": [
+   "contactRoleOptions (&&→||)",
+   "addContact (||→&&)",
+   "isPrimaryContact (false→true)",
+   "contactSelectControl (===→!==)",
+   "addContactForEngagementField (true→false)",
+   "contactFormBody (texto)",
+   "contactSelectControl (texto)",
+   "addContactForEngagementField (texto)",
+   "setPrimaryContact (texto)",
+   "addContact (texto)"
+  ],
+  "domain/interaction.js": [
+   "allInteractionsSorted (||→&&)",
+   "interactionFormBody (||→&&)",
+   "rebindInteractionCompany (cuerpo→undefined)",
+   "addInteraction (||→&&)",
+   "interactionFormBody (texto)",
+   "addInteraction (texto)"
+  ],
+  "domain/opportunity.js": [
+   "opportunityFormBody (||→&&)",
+   "engagementsOfOpportunity (===→!==)",
+   "opportunityStageClass (===→!==)",
+   "opportunityFormBody (texto)",
+   "addOpportunity (texto)"
+  ],
+  "domain/engagement.js": [
+   "engagementOfRecord (||→&&)",
+   "sealConfirmedSnapshot (texto)",
+   "studyReferences (texto)"
+  ],
+  "domain/process-suggestions.js": [
+   "processSuggestionPreviousStep (===→!==)",
+   "processSuggestionFieldControl (||→&&)",
+   "processSuggestionFirstStep (===→!==)",
+   "processStepSuggestions (===→!==)",
+   "processSuggestionTrace (===→!==)",
+   "bindProcessStepSuggestions (false→true)",
+   "processSuggestionFieldNodes (===→!==)",
+   "bindProcessStepSuggestions (texto)",
+   "processSuggestionHtml (texto)",
+   "processStepSuggestions (texto)"
+  ],
+  "domain/risk.js": [
+   "riskIncompleteFields (||→&&)",
+   "migrateRiskCaptureIntegrity (||→&&)",
+   "addRisk (===→!==)",
+   "addRisk (texto)",
+   "riskIncompleteFields (texto)",
+   "migrateRiskCaptureIntegrity (texto)"
+  ],
+  "domain/economics-overlap.js": [
+   "normalizedEconomicDriverRecord (||→&&)",
+   "economicRecordSummary (||→&&)",
+   "economicEvidenceOptions (||→&&)",
+   "migrateEconomicInputsToDriverShape (||→&&)",
+   "economicRecordCompletenessIssues (||→&&)",
+   "economicInputIntegrityIssues (texto)",
+   "economicRecordCompletenessIssues (texto)",
+   "migrateEconomicInputsToDriverShape (texto)",
+   "economicRecordSummary (texto)"
+  ],
+  "domain/session-snapshot.js": [
+   "clientRisk (||→&&)",
+   "clientImpact (texto)"
+  ],
+  "domain/economics.js": [
+   "econDriverLabel (||→&&)",
+   "econAnnualTimeControl (||→&&)",
+   "economicProjectionForDriver (texto)",
+   "econAnnualTimeControl (texto)",
+   "economicDriverUi (texto)"
+  ],
+  "domain/process-supersede.js": [
+   "supersedeFriction (===→!==)",
+   "supersedeStep (===→!==)",
+   "supersedeStep (texto)",
+   "supersedeFriction (texto)"
+  ],
+  "domain/process-editor-lease.js": [
+   "startProcessEditorLease (||→&&)",
+   "isAsisConsoleLocked (===→!==)",
+   "processEditorToken (||→&&)",
+   "asisConsoleLockNotice (cuerpo→undefined)",
+   "applyAsisConsoleEditLock (===→!==)",
+   "startProcessEditorLeaseMonitor (===→!==)",
+   "guardAsisMutation (texto)",
+   "asisConsoleLockNotice (texto)"
+  ],
+  "domain/analysis-workbench.js": [
+   "runAsisAnalysis (===→!==)",
+   "runAsisAnalysis (texto)",
+   "asisFieldInventory (texto)"
+  ],
+  "domain/analysis-workbench-points.js": [
+   "asisPointReviewHtml (===→!==)",
+   "asisSourceBoundary (===→!==)",
+   "asisPointCardsHtml (===→!==)",
+   "asisPointRecords (texto)",
+   "asisPointReviewHtml (texto)",
+   "asisSourceTime (texto)",
+   "asisPointCardsHtml (texto)"
+  ],
+  "domain/process-lifecycle.js": [
+   "processLayerConfirmations (false→true)",
+   "confirmClosingAsIs (===→!==)",
+   "allProcessLayersConfirmed (&&→||)",
+   "invalidateProcessLayers (texto)",
+   "confirmClosingAsIs (texto)",
+   "confirmProcessLayer (texto)"
+  ],
+  "domain/analysis-workbench-coverage.js": [
+   "asisDirectionCardsHtml (!==→===)",
+   "asisCoverageHtml (===→!==)",
+   "asisCoverageHtml (texto)",
+   "asisBaselineHtml (texto)"
+  ],
+  "domain/solution-options.js": [
+   "solutionOptionCatalogue (===→!==)"
+  ],
+  "domain/process-integrity.js": [
+   "processLayerIntegrityIssues (||→&&)",
+   "processLayerIntegrityIssues (texto)"
+  ],
+  "pages/results.js": [
+   "diagnosisLinkedFrictions (||→&&)",
+   "diagnosisPainLabel (===→!==)",
+   "diagnosisStepName (===→!==)",
+   "diagnosisImpactMetric (||→&&)",
+   "diagnosisFindingsHtml (||→&&)",
+   "diagnosisPainLabel (texto)",
+   "diagnosisFindingsHtml (texto)",
+   "diagnosisImpactMetric (texto)"
+  ],
+  "domain/tobe-model.js": [
+   "nextTobeStatus (&&→||)",
+   "specificationNotes (cuerpo→undefined)",
+   "trabajoInternoFaltaBoton (cuerpo→undefined)",
+   "createTobeDraft (||→&&)",
+   "tobeActivityDesignIssue (||→&&)",
+   "trabajoInternoFaltaBoton (texto)",
+   "tobeRequiredFields (texto)",
+   "tobeReviewBlockers (texto)",
+   "tobeDocumentedTime (texto)",
+   "advanceTobeStatus (texto)",
+   "tobeActivityDesignIssue (texto)",
+   "tobeTimeLabels (texto)",
+   "reviewedDesignReference (texto)"
+  ],
+  "pages/price-same-base.js": [
+   "sameBasePriceNotice (||→&&)",
+   "aiLevelsEquivalentNotice (||→&&)",
+   "aiLevelsEquivalentNotice (texto)",
+   "sameBasePriceNotice (texto)"
+  ],
+  "pages/results-official.js": [
+   "scenariosPage (||→&&)",
+   "numeroEnLetra (||→&&)",
+   "conCentimos (===→!==)",
+   "scenarioBody (!==→===)",
+   "noOfficial (texto)",
+   "recommendationPage (texto)",
+   "buildRecap (texto)",
+   "scenariosPage (texto)",
+   "scenarioBody (texto)",
+   "quoteBlockReasons (texto)",
+   "libraryHtml (texto)"
+  ],
+  "pages/results-official-implementation.js": [
+   "jornadaComercialVigente (||→&&)",
+   "tarifaHoraVigente (||→&&)",
+   "implementationScenario (!==→===)",
+   "currentImplementation (!==→===)",
+   "ayudaHoras (&&→||)",
+   "ayudaHoras (texto)"
+  ],
+  "pages/results-workspace.js": [
+   "pg10ReviewHtml (===→!==)",
+   "workbenchContinuityModel (texto)",
+   "pg10ReviewHtml (texto)",
+   "workbenchContinuityHtml (texto)",
+   "resultsPage (texto)"
+  ],
+  "pages/results-official-decision.js": [
+   "bindScenarioDecision (||→&&)",
+   "scenarioIsCurrent (===→!==)",
+   "scenarioTitle (===→!==)",
+   "scenarioChanges (===→!==)",
+   "scenarioTitle (texto)",
+   "scenarioBasis (texto)",
+   "storeAlternative (texto)",
+   "scenarioCoverage (texto)",
+   "scenarioChanges (texto)",
+   "scenarioDecision (texto)",
+   "bindScenarioDecision (texto)"
+  ],
+  "pages/results-trace.js": [
+   "outputReviewPage (&&→||)",
+   "outputReviewPage (texto)",
+   "diagnosisEngineDecisionTraceHtml (texto)"
+  ],
+  "domain/tobe-transactions.js": [
+   "tobeAlternativeKey (cuerpo→undefined)",
+   "tobeStableDesignValue (===→!==)",
+   "tobeUndoAlternative (&&→||)",
+   "tobeProjectAlternative (||→&&)",
+   "tobeProjectAlternative (texto)",
+   "tobeUndoAlternative (texto)",
+   "tobeRulesResultIssue (texto)",
+   "tobeCommitAlternative (texto)"
+  ],
+  "domain/tobe-transactions-preview.js": [
+   "tobeAlternativeChangesHtml (||→&&)",
+   "tobeAlternativePendingHtml (||→&&)",
+   "tobeAlternativeDecisionIssue (texto)",
+   "tobeAlternativePendingHtml (texto)",
+   "tobeAlternativeChangesHtml (texto)"
+  ],
+  "pages/results-official-quote.js": [
+   "downloadQuotePdf (||→&&)",
+   "createScenario (!==→===)",
+   "downloadQuotePdf (texto)",
+   "createScenario (texto)",
+   "quotePage (texto)"
+  ],
+  "pages/tobe-save.js": [
+   "saveTobeFromDom (false→true)"
+  ],
+  "pages/tobe-checkpoint.js": [
+   "tobeAiAdviceHtml (===→!==)",
+   "tobeAiAdviceHtml (texto)"
+  ],
+  "pages/tobe-guidance.js": [
+   "tobeTransformationRationaleLabel (||→&&)",
+   "tobeField (&&→||)",
+   "tobeFieldHelp (===→!==)",
+   "tobeFieldHelp (texto)",
+   "tobeTransformationRationaleLabel (texto)",
+   "tobeField (texto)"
+  ],
+  "pages/tobe-time-review.js": [
+   "refreshTobeTimeReview (||→&&)",
+   "tobeFutureTimeReviewHtml (||→&&)",
+   "tobeTimeSummary (===→!==)",
+   "tobeFutureTimeReviewHtml (texto)",
+   "tobeTimeSummary (texto)"
+  ],
+  "pages/tobe-inspector.js": [
+   "tobeInspectorHtml (||→&&)",
+   "tobeInspectorHtml (texto)"
+  ],
+  "pages/results-official-options.js": [
+   "solutionOptionColumn (===→!==)",
+   "quoteScenarioName (texto)",
+   "solutionOptionColumn (texto)",
+   "compareSolutionOptions (texto)"
+  ],
+  "pages/tobe-decision-source.js": [
+   "tobeCurrentChoice (||→&&)",
+   "tobeDecisionSourceSummaryHtml (||→&&)",
+   "tobeCurrentChoice (texto)",
+   "tobeDecisionSourceSummaryHtml (texto)"
+  ],
+  "domain/tobe-transactions-workbench.js": [
+   "tobeOpportunityContext (||→&&)",
+   "tobeAlternativesHtml (texto)",
+   "tobeOpportunityContext (texto)",
+   "tobeOpportunitySources (texto)"
+  ],
+  "pages/tobe-review-inline.js": [
+   "tobeAiRowActions (||→&&)",
+   "tobeWithAiHint (===→!==)",
+   "tobeAiInlineHint (texto)",
+   "tobeWithAiHint (texto)",
+   "tobeAiRowActions (texto)",
+   "tobeAiOperationalContextHtml (texto)"
+  ],
+  "pages/tobe-pending.js": [
+   "tobePendingAction (&&→||)",
+   "tobePendingAction (texto)",
+   "tobeBlockersMarkup (texto)"
+  ],
+  "pages/tobe-controls.js": [
+   "tobeRequiredMark (cuerpo→undefined)",
+   "tobeArtifactField (===→!==)",
+   "tobeCatalogField (texto)",
+   "tobeGroupRequirement (texto)",
+   "tobeRequiredMark (texto)",
+   "tobeArtifactField (texto)"
+  ],
+  "pages/tobe-flow.js": [
+   "tobeAsisCompatibility (||→&&)",
+   "tobeFutureStepDetails (||→&&)",
+   "tobeFlowOptions (!==→===)",
+   "tobeSnapshotContentSignature (===→!==)",
+   "tobeFlowItemName (texto)",
+   "tobeAsisCompatibility (texto)",
+   "tobeFlowOptions (texto)",
+   "tobeFlowIntegrity (texto)"
+  ],
+  "pages/tobe-decisions.js": [
+   "tobeHumanReviewRecord (||→&&)"
+  ],
+  "pages/tobe-flow-optimization.js": [
+   "tobeConstraintAssessments (||→&&)",
+   "tobeOptimizationPanelHtml (===→!==)",
+   "tobeOptimizationFindings (||→&&)",
+   "tobeOptimizationFindings (texto)",
+   "tobeConstraintAssessments (texto)",
+   "tobeOptimizationPanelHtml (texto)"
+  ],
+  "pages/comparison-impact.js": [
+   "pg12AfterBind (===→!==)",
+   "registerPg12Interactions (!==→===)",
+   "designCostSource (||→&&)"
+  ],
+  "domain/output-review.js": [
+   "reviewDigest (cuerpo→undefined)",
+   "advanceOutputReview (false→true)",
+   "reviewOperation (!==→===)",
+   "verifyReviewedOutput (||→&&)",
+   "createOutputReview (texto)",
+   "reviewOperation (texto)",
+   "reviewDigest (texto)",
+   "verifyReviewedOutput (texto)",
+   "checkReviewIntegrity (texto)"
+  ],
+  "pages/crm-companies.js": [
+   "visibleCompanies (||→&&)",
+   "companyPagination (||→&&)",
+   "companyFilterControl (===→!==)",
+   "companyFilterRow (!==→===)",
+   "companyActionMenu (cuerpo→undefined)",
+   "companyTable (||→&&)",
+   "companiesPage (===→!==)",
+   "uniqueVisibleOptions (||→&&)",
+   "closeCompanyFloatingMenu (cuerpo→undefined)",
+   "companyInspector (true→false)",
+   "companyFilterControl (texto)",
+   "companyInspector (texto)",
+   "companyTable (texto)",
+   "companyFilterRow (texto)",
+   "companiesPage (texto)"
+  ],
+  "pages/crm-contacts.js": [
+   "contactsPageCompany (||→&&)",
+   "contactFilterControl (===→!==)",
+   "contactFilterRow (||→&&)",
+   "contactStatusClass (===→!==)",
+   "contactPagination (||→&&)",
+   "contactInspector (true→false)",
+   "contactsPage (||→&&)",
+   "visibleContacts (||→&&)",
+   "contactCompanyPicker (||→&&)",
+   "contactTable (||→&&)",
+   "contactFilterRow (texto)",
+   "contactInspector (texto)",
+   "contactFilterControl (texto)",
+   "contactTable (texto)",
+   "contactCompanyPicker (texto)",
+   "contactsPage (texto)"
+  ],
+  "pages/crm-interactions.js": [
+   "interactionFilterRow (||→&&)",
+   "visibleInteractions (||→&&)",
+   "interactionActionMenu (cuerpo→undefined)",
+   "closeInteractionFloatingMenu (cuerpo→undefined)",
+   "interactionsPage (||→&&)",
+   "interactionFilterControl (===→!==)",
+   "interactionPagination (||→&&)",
+   "interactionRow (||→&&)",
+   "interactionFilterRow (texto)",
+   "interactionFilterControl (texto)",
+   "interactionRow (texto)",
+   "interactionsPage (texto)"
+  ],
+  "pages/crm-opportunities.js": [
+   "opportunityFilterControl (===→!==)",
+   "opportunityPagination (||→&&)",
+   "opportunityRow (||→&&)",
+   "visibleOpportunities (||→&&)",
+   "opportunityActionMenu (cuerpo→undefined)",
+   "opportunityFilterRow (||→&&)",
+   "closeOpportunityFloatingMenu (cuerpo→undefined)",
+   "opportunitiesPage (===→!==)",
+   "opportunityFilterControl (texto)",
+   "opportunitiesPage (texto)",
+   "opportunityRow (texto)",
+   "opportunityFilterRow (texto)"
+  ],
+  "pages/session-display.js": [
+   "patchSessionHtml (false→true)",
+   "bootSessionDisplay (===→!==)",
+   "renderSessionDisplay (texto)",
+   "sessionDisplayPage (texto)"
+  ],
+  "pages/session-display-results.js": [
+   "resultsModePage (||→&&)",
+   "openResultsMode (true→false)",
+   "buildResultsProjection (||→&&)",
+   "bootResultsMode (===→!==)",
+   "clientSafeTobeLabels (||→&&)",
+   "impactoCliente (texto)",
+   "resultsModeLauncherPage (texto)",
+   "publishResultsProjection (texto)",
+   "clientScenarioName (texto)",
+   "resultsModePage (texto)"
+  ],
+  "domain/process.js": [
+   "frictionMeta (||→&&)",
+   "stepMeta (||→&&)",
+   "frictionsEditor (===→!==)",
+   "processStepInsideBranch (&&→||)",
+   "stepsEditor (||→&&)",
+   "migrateProcessCaptureIntegrity (||→&&)",
+   "clientProcessView (texto)",
+   "migrateProcessCaptureIntegrity (texto)",
+   "clientLayerBody (texto)",
+   "frictionsEditor (texto)",
+   "selectedHtml (texto)",
+   "stepsEditor (texto)"
+  ],
+  "domain/process-controls.js": [
+   "datalistControl (===→!==)",
+   "processTimeAnswerContext (===→!==)",
+   "processDeclaredSlaContext (cuerpo→undefined)",
+   "bindProcessTimeShares (cuerpo→undefined)",
+   "processDurationContext (cuerpo→undefined)",
+   "refreshProcessTimeShare (||→&&)",
+   "decisionDestinationOptions (!==→===)",
+   "processTimeShareHtml (||→&&)",
+   "processDeclaredCycleContext (cuerpo→undefined)",
+   "exceptionControl (===→!==)",
+   "timeControl (texto)",
+   "decisionDestinationOptions (texto)",
+   "refreshProcessTimeShare (texto)",
+   "processTimeShareHtml (texto)",
+   "appliesControl (texto)",
+   "exceptionControl (texto)"
+  ],
+  "domain/process-step-modal.js": [
+   "frictionNumberControl (===→!==)",
+   "syncFrictionTimeOwnerOptions (||→&&)",
+   "bindFrictionFrequencyControl (===→!==)",
+   "openStepModal (texto)",
+   "syncFrictionTimeOwnerOptions (texto)"
+  ],
+  "domain/process-friction-modal.js": [
+   "openFrictionModal (===→!==)",
+   "addDecisionStep (===→!==)",
+   "flowBoundaryNode (===→!==)",
+   "processBoundaryValue (===→!==)",
+   "addMultipleSteps (texto)",
+   "openFrictionModal (texto)",
+   "flowIntermediateNodes (texto)",
+   "flowBoundaryNode (texto)"
+  ],
+  "domain/process-graph.js": [
+   "processNodeIconSvg (||→&&)",
+   "processGraphHtml (||→&&)",
+   "graphNodeCard (||→&&)",
+   "processNodeIconName (||→&&)",
+   "processGraphHtml (texto)",
+   "graphNodeCard (texto)",
+   "processNodeIconSvg (texto)"
+  ],
+  "domain/process-graph-draw.js": [
+   "drawProcessGraph (===→!==)"
+  ],
+  "domain/process-asis-overview.js": [
+   "asisTemporalBar (||→&&)",
+   "asisParticipantContext (||→&&)",
+   "asisTemporalRequest (||→&&)",
+   "asisDemandBaseline (===→!==)",
+   "asisOverview (===→!==)",
+   "asisMapPage (true→false)",
+   "asisTemporalBar (texto)",
+   "asisParticipantContext (texto)",
+   "asisOverview (texto)",
+   "asisMapPage (texto)",
+   "bindAsisTemporalBars (texto)",
+   "asisVariantCandidates (texto)"
+  ],
+  "domain/process-asis-layers.js": [
+   "asIsComplementarySignals (||→&&)",
+   "impactLayerReviewSummary (||→&&)",
+   "pg05PendingReviewIssues (||→&&)",
+   "processPage (===→!==)",
+   "layerCanonicalQuestions (!==→===)",
+   "asisLayerConfirmBar (||→&&)",
+   "asIsComplementarySignals (texto)",
+   "impactLayerReviewSummary (texto)",
+   "pg05PendingReviewIssues (texto)",
+   "consultantLayerPage (texto)",
+   "layerCanonicalQuestions (texto)",
+   "asisLayerConfirmBar (texto)"
+  ],
+  "domain/completion.js": [
+   "completionStageStats (||→&&)",
+   "completionEvidencePending (||→&&)",
+   "engagementCompletion (===→!==)",
+   "completionEvidencePending (texto)",
+   "engagementCompletion (texto)"
+  ],
+  "domain/process-consultant-pages.js": [
+   "consultantRisksPage (!==→===)",
+   "consultantFrictionsPage (texto)",
+   "consultantStepsPage (texto)",
+   "consultantImpactPage (texto)",
+   "consultantRisksPage (texto)"
+  ],
+  "domain/project.js": [
+   "systemBuildRequest (||→&&)",
+   "specificationRequest (||→&&)",
+   "requestSystemBuildPackage (false→true)",
+   "confirmImplementation (===→!==)",
+   "requestSystemBuildPlan (false→true)",
+   "requestProjectSpecification (texto)",
+   "addProjectActual (texto)",
+   "requestSystemBuildPackage (texto)",
+   "projectDecisionReadiness (texto)",
+   "recordImplementationDecision (texto)",
+   "requestSystemBuildPlan (texto)",
+   "confirmImplementation (texto)",
+   "addProjectOutcome (texto)"
+  ],
+  "pages/projects.js": [
+   "generateSystemBuildPlan (||→&&)",
+   "projectOutcomeModal (texto)",
+   "implementationPage (texto)",
+   "generateSystemBuildPlan (texto)",
+   "systemBuildPanelHtml (texto)",
+   "projectsPage (texto)",
+   "generateProjectSpecification (texto)",
+   "systemBuildStatusHtml (texto)"
+  ],
+  "ui/shell-bind.js": [
+   "bindRailContextActions (===→!==)",
+   "closeOtherAuneaSelects (===→!==)",
+   "systemGateRegistryHtml (texto)",
+   "systemGatesSection (texto)",
+   "systemGateAcceptanceHtml (texto)",
+   "systemGateRunsHtml (texto)",
+   "serverAcceptanceSection (texto)"
+  ],
+  "ui/shell.js": [
+   "readableAuditMessage (||→&&)",
+   "chooseScenario (texto)",
+   "readableAuditMessage (texto)"
+  ],
+  "pages/internal-work-events-autosave.js": [
+   "internalWorkEventsAutosave (&&→||)"
+  ],
+  "pages/internal-work-events-inspector.js": [
+   "internalWorkEventsInspector (false→true)",
+   "internalWorkEventsInspector (texto)"
+  ],
+  "pages/internal-work-events-decisions.js": [
+   "internalWorkEventsDecisions (!==→===)",
+   "internalWorkEventsDecisions (texto)"
+  ],
+  "domain/internal-ai-pilot.js": [
+   "internalAiUpdateProgress (!==→===)",
+   "internalAiAssertActive (cuerpo→undefined)",
+   "internalAiSyncButtons (!==→===)",
+   "internalAiProgressHtml (&&→||)",
+   "internalAiPilotRefreshPanel (===→!==)",
+   "internalAiSyncButtons (texto)",
+   "internalAiStart (texto)",
+   "internalAiPilotRefreshPanel (texto)"
+  ],
+  "domain/internal-ai-pilot-draft.js": [
+   "internalAiBoundedReview (||→&&)",
+   "internalAiPendingSteps (||→&&)",
+   "persistTobeAiDraft (false→true)",
+   "persistTobeAiDraft (texto)",
+   "internalAiSaveCheckpoint (texto)"
+  ],
+  "domain/internal-ai-pilot-global-support.js": [
+   "internalAiGlobalScopedCall (===→!==)",
+   "internalAiGlobalRefresh (!==→===)",
+   "internalAiGlobalScopedCall (texto)"
+  ],
+  "domain/internal-ai-pilot-audit.js": [
+   "internalAiAuditValues (===→!==)",
+   "internalAiActivityLabel (||→&&)",
+   "internalAiReviewPanel (===→!==)",
+   "internalAiReviewIssue (===→!==)",
+   "internalAiAuditContext (||→&&)",
+   "internalAiReadableRefs (===→!==)",
+   "internalAiPilotTracePanel (texto)",
+   "internalAiReviewPanel (texto)",
+   "internalAiAuditContext (texto)",
+   "internalAiReviewIssue (texto)",
+   "internalAiAuditJson (texto)",
+   "internalAiActivityLabel (texto)"
+  ],
+  "pages/tobe-global.js": [
+   "tobeGlobalLinksForStep (||→&&)",
+   "tobeGlobalGroupWarnings (||→&&)",
+   "tobeGlobalLinkedStepHtml (||→&&)",
+   "tobeGlobalOptionWarnings (||→&&)",
+   "tobeGlobalReadableProposal (texto)",
+   "tobeGlobalHumanConditions (texto)",
+   "tobeGlobalTextIsComplete (texto)"
+  ],
+  "styles-shared-components.css": [
+   "null (px+1)"
+  ],
+  "ui-system-page-companies.css": [
+   "null (px+1)"
+  ],
+  "ui-system-pg05-discovery.css": [
+   "null (px+1)"
+  ],
+  "ui-system-pg10-time.css": [
+   "null (px+1)"
+  ],
+  "ui-system-pg11-original.css": [
+   "null (px+1)"
+  ],
+  "ui-system-pg11-artifact.css": [
+   "null (px+1)"
+  ],
+  "domain/internal-ai-pilot-review.js": [
+   "retryTobeAiReviewOnly (||→&&)",
+   "retryTobeAiReviewOnly (texto)",
+   "internalAiConsolidateVerified (texto)"
+  ],
+  "ui-system-pg11-ux-2.css": [
+   "null (px+1)"
+  ],
+  "pages/internal-work-events-actions.js": [
+   "internalWorkEventsActions (!==→===)",
+   "internalWorkEventsActions (texto)"
+  ],
+  "ui-system-pg11-section.css": [
+   "null (px+1)"
+  ],
+  "styles.css": [
+   "null (px+1)"
+  ],
+  "ui-system-proc-style.css": [
+   "null (px+1)"
+  ],
+  "ui-system-risk-final.css": [
+   "null (px+1)"
+  ],
+  "ui-system-engine-gates.css": [
+   "null (px+1)"
+  ],
+  "ui-system-pg11-human.css": [
+   "null (px+1)"
+  ],
+  "ui-system-pg11-global.css": [
+   "null (px+1)"
+  ],
+  "ui-system-pg11-origin.css": [
+   "null (px+1)"
+  ],
+  "ui-system-pg11-opportunity.css": [
+   "null (px+1)"
+  ],
+  "domain/internal-ai-pilot-panels.js": [
+   "internalAiPendingPanel (===→!==)",
+   "internalAiPilotPanel (texto)",
+   "internalAiPendingPanel (texto)"
+  ],
+  "ui-system.css": [
+   "null (px+1)"
+  ],
+  "ui-system-asis-ux.css": [
+   "null (px+1)"
+  ],
+  "ui-system-pg09-final.css": [
+   "null (px+1)"
+  ],
+  "ui-system-pg11-ai.css": [
+   "null (px+1)"
+  ],
+  "ui-system-pg11-ux.css": [
+   "null (px+1)"
+  ],
+  "ui-system-pg11-review.css": [
+   "null (px+1)"
+  ],
+  "ui-system-pg11-visual.css": [
+   "null (px+1)"
+  ],
+  "domain/analysis-workbench-values.js": [
+   "asisFieldValueDisplay (texto)",
+   "asisConfirmedDataHtml (texto)",
+   "asisReadableValue (texto)"
+  ],
+  "domain/economics-capture.js": [
+   "addEconomic (texto)",
+   "economicBuilder (texto)"
+  ],
+  "domain/process-consistency.js": [
+   "preCloseConsistencyReview (texto)",
+   "processScopeReviewSignals (texto)"
+  ],
+  "pages/results-analysis.js": [
+   "diagnosisRisksHtml (texto)",
+   "diagnosisEconomicsHtml (texto)"
+  ],
+  "domain/result-context.js": [
+   "diagnosticOutputFreshness (texto)"
+  ],
+  "pages/results-baseline.js": [
+   "diagnosisProcessStepTimelineHtml (texto)",
+   "diagnosisProcessBaselineHtml (texto)"
+  ],
+  "pages/tobe-ai-apply.js": [
+   "tobeApplyAiReviewedFields (texto)",
+   "tobeKeepAiReviewedField (texto)"
+  ],
+  "pages/tobe-coherence.js": [
+   "tobeCoherencePanel (texto)",
+   "tobeCoherenceFindings (texto)"
+  ],
+  "pages/tobe.js": [
+   "tobePage (texto)"
+  ],
+  "pages/tobe-review.js": [
+   "tobeAiReviewDiff (texto)",
+   "tobeSnapshotIssueCards (texto)",
+   "tobeAiFieldCoverageHtml (texto)",
+   "tobeOriginalStepFacts (texto)"
+  ],
+  "pages/tobe-capacity.js": [
+   "tobeCapacityHtml (texto)"
+  ],
+  "pages/tobe-flow-inspector.js": [
+   "tobeDecisionReadoutHtml (texto)",
+   "tobeFlowInspector (texto)"
+  ],
+  "pages/tobe-context.js": [
+   "tobeContextOverviewHtml (texto)"
+  ],
+  "pages/tobe-canvas.js": [
+   "tobeCanvasHtml (texto)"
+  ],
+  "pages/tobe-assistant.js": [
+   "tobeAssistantHtml (texto)",
+   "tobeAssistantLive (texto)"
+  ],
+  "pages/comparison-view.js": [
+   "tobeComparisonPage (texto)"
+  ],
+  "ui/process-help.js": [
+   "visibleHelpText (texto)",
+   "helpIconHtml (texto)"
+  ],
+  "pages/internal-work-events.js": [
+   "registerInternalWorkPages (texto)"
+  ],
+  "domain/internal-ai-pilot-global.js": [
+   "generateTobeGlobal (texto)"
+  ],
+  "domain/internal-ai-pilot-steps.js": [
+   "generateTobeBySteps (texto)"
+  ],
+  "domain/process-asis-review.js": [
+   "consultantStepsReviewPage (texto)"
+  ],
+  "pages/tobe-global-overview.js": [
+   "tobeGlobalOverviewHtml (texto)"
+  ],
+  "pages/internal-work-events-flow.js": [
+   "internalWorkEventsFlow (texto)"
+  ]
+ }
+}

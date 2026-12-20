@@ -43,15 +43,6 @@ test('first invoice step gets governed reuse, derived and inferred suggestions w
   assert.equal(out.applies_to[0].value.mode,'ALL');
 });
 
-test('previous outputs are proposed as next inputs rather than copied automatically',()=>{
-  const e={answers:{DF017:[]},processSteps:[{id:'S1',status:'ACTIVE',outputs:['PDF','RECORD']}]};
-  const s={inputs:[]};
-  const out=ctx.processStepSuggestions(e,s,{});
-  assert.deepEqual(Array.from(out.inputs[0].values),['PDF','RECORD']);
-  assert.deepEqual(s.inputs,[]);
-  assert.equal(out.inputs[0].ruleId,'PSR-003');
-});
-
 test('suggestion UI states provenance and exposes Apply only for actionable proposals',()=>{
   const html=ctx.processSuggestionHtml('manual_actions',[{ruleId:'PSR-007',type:'INFERRED',values:['DOWNLOAD'],setId:'OS_MANUAL_ACTION',text:'Patrón gobernado.',apply:true}]);
   assert.match(html,/Inferido/);
@@ -63,39 +54,7 @@ test('suggestion UI states provenance and exposes Apply only for actionable prop
   assert.doesNotMatch(warning,/>Aplicar</);
 });
 
-test('accepted provenance is stored separately from confirmed field values',()=>{
-  const s={manual_actions:[]};
-  const sug={ruleId:'PSR-007',type:'INFERRED',values:['DOWNLOAD'],targetField:'manual_actions'};
-  ctx.processSuggestionTrace(s,sug,true);
-  assert.deepEqual(s.manual_actions,[]);
-  assert.equal(s._suggestion_trace[0].rule_id,'PSR-007');
-  assert.equal(s._suggestion_trace[0].accepted,true);
-});
-
 // QA trigger after Block_ID index alignment
-
-
-test('time fields receive context from global process data without invented numeric recommendations',()=>{
-  const e={answers:{DF021:160,DF022:'MONTH',DF025:'48 h',DF026:'3 días',DF028:8},processSteps:[]};
-  const s={active_time:8,wait_time:90,rework_time:10,error_rate:{value:8,mode:'percent'},inputs:[],outputs:[],manual_actions:[],communication_channels:[],evidence:[]};
-  const out=ctx.processStepSuggestions(e,s,{});
-  assert.equal(out.active_time[0].ruleId,'PSR-015');
-  assert.equal(out.wait_time[0].ruleId,'PSR-016');
-  assert.equal(out.rework_time[0].ruleId,'PSR-017');
-  assert.equal(out.error_rate[0].ruleId,'PSR-017');
-  assert.equal(out.active_time[0].apply,false);
-  assert.match(out.active_time[0].text,/no propone minutos/i);
-});
-
-test('actionable suggestion UI exposes one reversible action and a visible state placeholder',()=>{
-  const html=ctx.processSuggestionHtml('evidence',[{ruleId:'PSR-014',type:'INFERRED',values:['EV07'],setId:'OS_EVIDENCE_TYPE',text:'Patrón.',apply:true}]);
-  assert.equal((html.match(/>Aplicar</g)||[]).length,1);
-  assert.doesNotMatch(html,/>Deshacer</);
-  assert.match(html,/data-step-suggestion-action="apply"/);
-  assert.match(html,/data-step-suggestion-status/);
-  assert.match(engine,/toggle\.textContent='Deshacer'/);
-  assert.match(engine,/toggle\.textContent='Aplicar'/);
-});
 
 test('single-select reuse stays informational and leaves selection to the dropdown',()=>{
   const html=ctx.processSuggestionHtml('tool',[{ruleId:'PSR-002',type:'REUSE',values:['EMAIL','ERP'],setId:'OS_TOOL_CATEGORY',text:'Herramientas ya usadas.',apply:false}]);
@@ -104,9 +63,3 @@ test('single-select reuse stays informational and leaves selection to the dropdo
   assert.doesNotMatch(html,/data-step-suggestion-choice/);
 });
 
-test('actionable multiselect suggestions use one visible Apply action and exact replacement semantics',()=>{
-  const html=ctx.processSuggestionHtml('inputs',[{ruleId:'PSR-003',type:'DERIVED',values:['PDF'],setId:'OS_ARTIFACT_TYPE',text:'Output anterior.',apply:true}]);
-  assert.equal((html.match(/>Aplicar</g)||[]).length,1);
-  assert.equal((html.match(/>Deshacer</g)||[]).length,0);
-  assert.match(engine,/field==='inputs'\)changed=processSuggestionSetMulti\('step_inputs',suggestion\.values,\{replace:true\}\)/);
-});

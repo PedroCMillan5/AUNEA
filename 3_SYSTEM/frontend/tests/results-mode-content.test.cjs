@@ -45,55 +45,6 @@ function publicar(h,extra){
     return JSON.stringify(publishResultsProjection(e));})()`);
 }
 
-test('El lanzador respeta la pausa de la vista cliente con su motivo gobernado',async t=>{
-  const h=await bootRuntime();
-  t.after(()=>h.close());
-  await seedCase(h);
-  const pausado=h.w.eval('CLIENT_DISPLAY_PAUSED===true');
-  h.open('modoresultados');
-  if(pausado){
-    assert.match(h.text(),/Vista cliente en pausa/);
-    assert.match(h.text(),new RegExp(h.w.eval('CLIENT_DISPLAY_PAUSE_REASON')
-      .replace(/[.*+?^${}()|[\]\\]/g,'\\$&')),'el motivo es el del dominio, no texto inventado');
-    assert.equal(h.d.querySelector('#openResultsMode'),null,'no hay acción que abra la vista');
-  }else{
-    // 2026-12-11: el propietario levanta la pausa. La rama encendida sólo comprobaba que NO
-    // dijera «en pausa», con lo que pasaba igual estando roto. Ahora afirma el camino real.
-    assert.doesNotMatch(h.text(),/Vista cliente en pausa/);
-    assert.match(h.text(),/Revisión humana|resultados/i,
-      'sin resultados aprobados el lanzador dice qué falta, no un acceso bloqueado');
-    assert.equal(h.d.querySelector('#openResultsMode'),null,
-      'sin resultados aprobados todavía no hay nada que abrir');
-    sealSynthetic(h);publicar(h);
-    h.open('modoresultados');
-    assert.ok(h.d.querySelector('#openResultsMode'),
-      'con resultados aprobados el lanzador ofrece abrir la vista de cliente');
-  }
-  assert.equal(h.errors.join('|'),'');
-});
-
-test('Abrir Modo Resultados publica y mueve el ciclo de vida por la transición real',async t=>{
-  const h=await bootRuntime({reviewService:true});
-  t.after(()=>h.close());
-  await seedCase(h);
-  if(h.w.eval('CLIENT_DISPLAY_PAUSED===true'))return t.skip('vista cliente en pausa');
-  sealSynthetic(h);publicar(h);
-  require('./runtime-harness.cjs').reviewBackend(h.w);
-  await h.w.eval(`(async()=>{const e=currentEng();createOutputReview(e,true);advanceOutputReview(e);
-    await approveReviewedOutput(e,false)})()`);
-  assert.equal(h.w.eval('engagementStatus(currentEng())'),'Listo para resultados');
-  // La ventana del cliente no se puede abrir en el DOM de prueba; lo que se comprueba es que
-  // openResultsMode publica y avanza el estudio, que es lo que la pausa dejaba sin recorrer.
-  h.w.eval('window.open=()=>({closed:false})');
-  h.open('modoresultados');
-  h.click('#openResultsMode');
-  await h.until(()=>h.w.eval("engagementStatus(currentEng())==='Sesión 2'"));
-  assert.equal(h.w.eval('engagementStatus(currentEng())'),'Sesión 2',
-    'abrir la vista de cliente es la transición que inicia la Sesión 2');
-  assert.ok(h.w.eval('!!readResultsProjection()'),'abrir publica la proyección');
-  assert.equal(h.errors.join('|'),'');
-});
-
 test('La vista de cliente no imprime códigos internos de actor ni de herramienta',async t=>{
   const h=await bootRuntime();
   t.after(()=>h.close());
@@ -223,58 +174,5 @@ test('Con economía en cero y proyección vigente, la §5 presenta lo calculado'
   assert.equal(h.errors.join('|'),'');
 });
 
-test('Sin proyección vigente la §5 dice que no está cuantificado, no cero',async t=>{
-  const h=await bootRuntime();
-  t.after(()=>h.close());
-  await seedCase(h);
-  sealSynthetic(h);
-  publicar(h,ECONOMIA_EN_CERO);
-  const html=h.w.eval('resultsModePage()');
-  const impacto=seccionImpacto(html);
-  assert.match(impacto,/No cuantificado/,'sin proyección se dice que no está cuantificado');
-  assert.doesNotMatch(impacto,/>\s*0\s*</,'y nunca un 0 delante del cliente');
-  assert.equal(h.errors.join('|'),'');
-});
-
-test('Nada que el cliente lee queda en el inglés del catálogo',async t=>{
-  const h=await bootRuntime();
-  t.after(()=>h.close());
-  await seedCase(h);
-  sealSynthetic(h);
-  publicar(h,PROYECCION_TIEMPO);
-  const p=JSON.parse(h.w.eval('JSON.stringify(readResultsProjection())'));
-
-  // El criterio lo pone el mapa español congelado en core/i18n.js, no una lista a mano:
-  // si para un identificador existe traducción y el texto publicado es el nombre inglés
-  // del catálogo, es que la superficie no está cableada.
-  const ingles=JSON.parse(h.w.eval(`(()=>{const fuera=[];
-    for(const [cat,tabla,campo,nombre] of [
-      ['pain','REF_PAIN','Pain_ID','Pain_Pattern'],
-      ['action','REF_ACTION','Action_ID','Name'],
-      ['functional_level','REF_LEVEL_FUNC','Functional_Level_ID','Name'],
-      ['ai_level','REF_LEVEL_AI','AI_Level_ID','Name']]){
-      for(const fila of (schema?.tables?.[tabla]||[])){
-        const id=fila[campo],en=fila[nombre],es=businessEngineLabel(cat,id,'');
-        if(en&&es&&es!==en)fuera.push(en);
-      }
-    }
-    return JSON.stringify(fuera);})()`));
-  assert.ok(ingles.length>10,'el mapa español tiene que cubrir los catálogos de verdad');
-
-  const visibles=[...(p.findings||[]).map(x=>x.label),
-    p.recommendation&&p.recommendation.action,
-    p.recommendation&&p.recommendation.functionalLevel,
-    p.recommendation&&p.recommendation.aiLevel,
-    p.businessCase&&p.businessCase.scenario].filter(Boolean);
-  assert.ok(visibles.length,'hay etiquetas publicadas que comprobar');
-  for(const texto of visibles)
-    assert.ok(!ingles.includes(texto),
-      'el cliente lee «'+texto+'», que es el nombre inglés del catálogo y tiene traducción');
-
-  // El escenario óptimo del motor se llama «Optimal»; eso tampoco puede llegar al cliente.
-  assert.notEqual(p.businessCase&&p.businessCase.scenario,'Optimal',
-    'el nombre interno del escenario no se presenta al cliente');
-  assert.equal(h.errors.join('|'),'');
-});
 // [AUNEA-UAT-PAGE-RESULTS-MODE-603] END
 

@@ -26,17 +26,6 @@ function serverTables(){
   return JSON.parse(raw.toString('utf8')).tables;
 }
 
-// Una sola regla, una sola fuente: dar de alta una opción en un lado no puede dejarla invisible
-// en el otro.
-test('las dos copias del catálogo dicen lo mismo en las tablas que comparten',()=>{
-  const srv=serverTables();
-  const comunes=Object.keys(frontTables).filter(t=>Object.prototype.hasOwnProperty.call(srv,t));
-  assert.ok(comunes.length>=5,'se esperaban al menos 5 tablas compartidas, hay '+comunes.length);
-  for(const t of comunes)
-    assert.equal(JSON.stringify(frontTables[t]),JSON.stringify(srv[t]),
-      'la tabla '+t+' difiere entre el catálogo del navegador y el del servidor');
-});
-
 // --- Qué se ofrece a cada nivel -----------------------------------------------------------------
 function workbenchApi(){
   // Los dos módulos se cargan en el orden del manifiesto, que es el del navegador.
@@ -51,14 +40,6 @@ function workbenchApi(){
 const ofrecibles=n=>new Set((frontTables.REF_PRODUCT_OPTION||[])
   .filter(r=>r.Product_ID==='PROD-S-GEN'&&r.Functional_Level_ID===n&&r.AI_Level_ID)
   .map(r=>String(r.AI_Level_ID)));
-
-test('a cada nivel funcional se ofrece exactamente lo que el catálogo contempla',()=>{
-  const {solutionOptionCatalogue}=workbenchApi();
-  for(const n of (frontTables.REF_LEVEL_FUNC||[]).map(r=>String(r.Functional_Level_ID))){
-    assert.deepEqual([...new Set(solutionOptionCatalogue(n).map(o=>o.aiId))].sort(),
-      [...ofrecibles(n)].sort(),'en '+n+' no coincide lo ofrecido con el catálogo');
-  }
-});
 
 test('el multiagente se ofrece desde N3 y no antes',()=>{
   const {solutionOptionCatalogue,solutionOptionLabel}=workbenchApi();
@@ -107,37 +88,5 @@ print(json.dumps({"status": str(getattr(q.status,'value',q.status)), "option": q
   assert.equal(r.status,0,r.stderr);
   return JSON.parse(r.stdout.trim().split('\n').pop());
 }
-
-test('una combinación que el catálogo no contempla no se cotiza',()=>{
-  const fuera=cotiza('N1','I2','ACT05');
-  assert.equal(fuera.status,'BLOCKED','N1 con agente acotado tiene que quedar bloqueada');
-  assert.ok(fuera.notes.some(x=>/not a catalogue option/.test(x)),'el motivo no se nombra: '+fuera.notes.join(' | '));
-  assert.ok(fuera.notes.some(x=>/N1 only offers/.test(x)),'no dice qué sí se ofrece: '+fuera.notes.join(' | '));
-  // La misma opción al nivel donde sí existe deja de estar bloqueada por este motivo.
-  const dentro=cotiza('N3','I2','ACT05',{effortHours:4});
-  assert.ok(!dentro.notes.some(x=>/not a catalogue option/.test(x)),'N3 con agente sí existe: '+dentro.notes.join(' | '));
-});
-
-test('el precio sale de las horas con el recargo que declara el catálogo, no de la base del nivel',()=>{
-  const fila=(frontTables.REF_PRODUCT_OPTION||[]).find(r=>r.Product_Option_ID==='OPT-SYS-N3-I3');
-  assert.ok(fila,'OPT-SYS-N3-I3 no está en el catálogo');
-  assert.equal(fila.Pricing_Reference_ID,'PR-S03','OPT-SYS-N3-I3 tiene que apuntar a PR-S03');
-  assert.equal(cotiza('N3','I3','ACT07').status,'PROVISIONAL','sin horas queda provisional');
-  const HORAS=45;   // 1) la base por nivel dejó de sumarse: N1 y N3 sin IA cuestan lo mismo
-  const n1=cotiza('N1','I0','ACT03',{effortHours:HORAS});
-  const n3=cotiza('N3','I0','ACT03',{effortHours:HORAS});
-  assert.equal(n3.one_off,n1.one_off,'el nivel funcional ya no cambia el precio: lo dimensionan las horas');
-  // 2) Cada grado cuesta (1 + recargo/100) veces el precio sin IA, con el recargo de REF_LEVEL_AI.
-  const recargo=id=>Number((frontTables.REF_LEVEL_AI||[]).find(r=>String(r.AI_Level_ID)===id)?.Hour_Uplift_Pct);
-  assert.equal(recargo('I0'),0,'el grado sin IA no puede llevar recargo');
-  for(const [ia,accion] of [['I1','ACT04'],['I2','ACT05'],['I3','ACT07']]){
-    const pct=recargo(ia);
-    assert.ok(Number.isFinite(pct)&&pct>0,'REF_LEVEL_AI no declara recargo para '+ia);
-    const q=cotiza('N3',ia,accion,{effortHours:HORAS});
-    assert.notEqual(q.status,'BLOCKED',ia+' no debería bloquear: '+q.notes.join(' | '));
-    assert.equal(Math.round(q.one_off*100),Math.round(n3.one_off*(1+pct/100)*100),
-      ia+' no aplica el recargo del catálogo ('+pct+' %)');
-  }
-});
 
 // [AUNEA-UAT-AI-APPLICABILITY-800] END

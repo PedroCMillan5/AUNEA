@@ -16,19 +16,6 @@ function fixture(){
   return {e,c};
 }
 
-test('all consumers read exactly the current backend diagnostic output',()=>{
-  const {e,c}=fixture(),before=JSON.stringify(e),out=e.diagnosticOutput;
-  assert.equal(c.currentDiagnosticOutput(e),out);
-  assert.equal(c.diagnosticOutputFreshness(e).status,'CURRENT');
-  assert.equal(JSON.stringify(e),before,'result projection is read-only');
-  out.rule_bundle_version='v0.8';
-  out.economic_result={annual_active_hours:0};
-  assert.equal(c.currentDiagnosticOutput(e),null);
-  assert.equal(c.diagnosticOutputFreshness(e).status,'OBSOLETE');
-  out.economic_result.contract_version=2;
-  assert.equal(c.currentDiagnosticOutput(e),out);
-});
-
 test('absent or stale sources never expose the previous official result',()=>{
   const {e,c}=fixture();
   e.confirmedSnapshots=[];

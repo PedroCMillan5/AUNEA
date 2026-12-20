@@ -23,7 +23,6 @@ const base={answers:{DF011:'Recepción y registro de facturas',DF014:'Factura PD
   layerConfirmations:{map:true,frictions:true,risks:true,impact:true},answerDetails:{}};
 const copy=x=>JSON.parse(JSON.stringify(x));
 const codes=e=>Array.from(ctx.processScopeReviewSignals(e),x=>x.code);
-test('coherent invoice process does not produce a false mismatch warning',()=>assert.deepEqual(codes(base),[]));
 test('incompatible declared process triggers explicit review',()=>{
   const e=copy(base);e.answers.DF011='Gestión de solicitudes de cambio de clientes';
   e.answers.DF014='Recepción de una solicitud de cambio de cliente activo';
@@ -37,33 +36,5 @@ test('review marker is invalidated after a source step change',()=>{
   assert.equal(ctx.scopeReviewAcknowledged(e),true);
   e.processSteps[0].step_name='Actividad modificada';
   assert.equal(ctx.scopeReviewAcknowledged(e),false);
-});
-test('warning is a review prompt, not an automatic diagnosis of mismatch',()=>{
-  const e={answers:{DF011:'Planificación de visitas técnicas',DF014:'Aviso de mantenimiento recibido',DF015:'Orden asignada y cliente informado'},
-    processSteps:[{id:'a',step_name:'Recibir aviso de servicio'},{id:'b',step_name:'Completar dirección y alcance del trabajo'},{id:'c',step_name:'Clasificar urgencia y ruta'}]};
-  assert.equal(codes(e).includes('SCOPE_MAP_TOPIC_NOT_VISIBLE'),false);
-});
-test('declining explicit scope review prevents map confirmation',()=>{
-  const e=copy(base);e.answers.DF011='Gestión de solicitudes de cambio de clientes';
-  e.layerConfirmations={map:false,frictions:false,risks:false,impact:false};
-  const local={...ctx,state:{dirty:false,audit:[]},currentEng:()=>e,guardAsisMutation:()=>false,
-    processLayerKey:()=> 'map',processLayerIntegrityIssues:()=>[],activeSteps:eng=>eng.processSteps,
-    allProcessLayersConfirmed:()=>false,markDirty:()=>{},toast:()=>{},audit:()=>{},render:()=>{},
-    now:()=> '2026-10-18T10:00:00Z',confirm:()=>false,persistRecoverySnapshot:()=>true};
-  vm.createContext(local);vm.runInContext(slice('function confirmProcessLayer(tab){','function confirmAsIs(){'),local);
-  assert.equal(local.confirmProcessLayer('cliente'),false);
-  assert.equal(e.layerConfirmations.map,false);
-});
-test('failed durable save rolls back the explicit scope acknowledgement',()=>{
-  const e=copy(base);e.answers.DF011='Gestión de solicitudes de cambio de clientes';
-  e.layerConfirmations={map:false,frictions:false,risks:false,impact:false};
-  const state={dirty:false,audit:[]};
-  const local={...ctx,state,currentEng:()=>e,guardAsisMutation:()=>false,
-    processLayerKey:()=> 'map',processLayerIntegrityIssues:()=>[],activeSteps:eng=>eng.processSteps,
-    allProcessLayersConfirmed:()=>false,markDirty:()=>{state.dirty=true},toast:()=>{},audit:()=>{},render:()=>{},
-    now:()=> '2026-10-18T10:00:00Z',confirm:()=>true,persistRecoverySnapshot:()=>false};
-  vm.createContext(local);vm.runInContext(slice('function confirmProcessLayer(tab){','function confirmAsIs(){'),local);
-  assert.equal(local.confirmProcessLayer('cliente'),false);
-  assert.equal(e.answerDetails.DF011__scope_map_review,undefined);
 });
 // [AUNEA-UAT-ASIS-SCOPE-133] END

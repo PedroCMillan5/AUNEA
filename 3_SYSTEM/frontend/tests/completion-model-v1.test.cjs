@@ -30,60 +30,6 @@ test('a stage with no directly visible canonical fields falls back to confirmedA
   assert.ok(c.stagesReviewed>=1,'S03 has zero fields so it must follow e.confirmedAsIs');
 });
 
-test('readyToCalculate mirrors runDiagnosis gating exactly: only missing===[] and engineGates.unresolved===[] flip it true',()=>{
-  const ctx=makeCtx();const e=makeEngagement();ctx.__eng=e;
-  e.answers.DF900='ACME';e.answers.DF010='Reducir tiempos de espera';
-  e.processSteps=[{id:'s1',status:'ACTIVE'}];e.confirmedAsIs=true;
-  confirmTechnicalReview(e);
-  const c=ctx.engagementCompletion(e);
-  assert.equal(c.missing.length,0);
-  assert.equal(c.engineGates.unresolved.length,0);
-  assert.equal(c.readyToCalculate,true);
-  assert.equal(c.requiredApplicable,c.requiredComplete);
-});
-
-test('evidencePending surfaces frictions/economics without evidence_type without asserting a "reviewed"/"confirmed" state that does not exist in the model',()=>{
-  const ctx=makeCtx();const e=makeEngagement();ctx.__eng=e;
-  e.frictions=[{id:'f1',status:'ACTIVE',friction_type:'P07',evidence_type:''}];
-  e.economicInputs=[{driver_id:'D1',evidence_type:''}];
-  const c=ctx.engagementCompletion(e);
-  assert.equal(c.evidencePending.length,2);
-  assert.ok(c.evidencePending.some(x=>x.type==='FRICTION'&&x.id==='f1'));
-  assert.ok(c.evidencePending.some(x=>x.type==='ECONOMIC'&&x.id==='D1'));
-});
-
-test('stagePage no longer renders the fixed answered/100 denominator or a global pct as the stage headline',()=>{
-  const diagSrc=require('./contract-source.cjs')('pages/diagnostic-stages.js');
-  assert.doesNotMatch(diagSrc,/\/100 campos/);
-  assert.doesNotMatch(diagSrc,/overall\.pct/);
-  assert.match(diagSrc,/engagementCompletion\(e\)/);
-  // Progress moved from an in-page headline to the stage inspector, but it is still derived from the
-  // composite completion model rather than a field count.
-  assert.match(diagSrc,/Progreso de la captura/);
-  assert.match(diagSrc,/readyToCalculate/);
-  assert.doesNotMatch(diagSrc,/stage-nav/,'the nine steps live in the rail; a second stage list in the page is the same navigation twice');
-});
-
-test('UAT-VIS-023/024: volume fields are one habitual interaction and peak volume explicitly captures cases per period without changing Field_IDs',()=>{
-  assert.match(diagFieldsCode,/data-number-value="\$\{f21\.Field_ID\}"/);
-  assert.match(diagFieldsCode,/data-answer="\$\{f22\.Field_ID\}"/);
-  assert.match(diagFieldsCode,/casos por/);
-  assert.match(diagFieldsCode,/data-number-period="\$\{f\.Field_ID\}"/);
-  assert.match(diagFieldsCode,/if\(f\.Field_ID==='DF022'&&fields\.some\(x=>x\.Field_ID==='DF021'\)\)continue/);
-});
-
-test('state.returnTo round-trips: leaving a stage for the process map remembers it, and returning restores stageId and clears returnTo',()=>{
-  const coreSrc=require('./contract-source.cjs')('core/state.js');
-  assert.match(coreSrc,/function goToProcessFromStage\(\)/);
-  assert.match(coreSrc,/function returnToStage\(\)/);
-  assert.match(coreSrc,/state\.returnTo=\{page:'diagnostico',stageId:e\.stageId\}/);
-  assert.match(coreSrc,/state\.returnTo=null/);
-  const diagSrc=require('./contract-source.cjs')('pages/diagnostic-stages.js');
-  assert.match(diagSrc,/data-goto-process/);
-  const shellSrc=require('./contract-source.cjs')('ui/shell.js');
-  assert.match(shellSrc,/returnToStage/);
-});
-
 test('validationSummary (last-stage closing screen) uses only factual language — "con evidencia/controles registrados", never "revisada"/"confirmado" except the real e.confirmedAsIs state',()=>{
   const ctx=makeCtx();
   const e={confirmedAsIs:false,processSteps:[{id:'s1',status:'ACTIVE'}],frictions:[{id:'f1',status:'ACTIVE',evidence_type:'EV02'},{id:'f2',status:'ACTIVE',evidence_type:''}],risks:[{controls_present:true},{controls_present:false}],economicInputs:[{driver_id:'D1',evidence_type:'MEASURED'}],answers:{}};
@@ -143,7 +89,6 @@ test('PG01–PG09 never calculate or recalculate recommendation',()=>{
   assert.doesNotMatch(html,/id="runDiag"|RECALCULAR/,'existing output never introduces engines into Session 1');
 });
 
-
 test('S09 closure shows objective first readings but never labels them diagnosis or recommendation',()=>{
   const ctx=makeCtx();
   const e={answers:{DF096:[]},processSteps:[{id:'s1',status:'ACTIVE',step_name:'Paso'}],frictions:[],risks:[],economicInputs:[],confirmedAsIs:false,confirmedSnapshots:[]};
@@ -164,26 +109,4 @@ test('CONDITIONAL_90M never blocks merely because visible, and DERIVE_AND_CONFIR
   assert.equal(ctx.canonicalFieldRequiredNow(derived,e),false);
 });
 
-
-test('PG09 sealed closure offers internal work instead of a second seal action',()=>{
-  const ctx=makeCtx();
-  ctx.confirmedSnapshot=()=>({version:3,sealedAt:'2026-10-07T12:00:00Z'});
-  ctx.formatDateEs=()=> '07/10/2026';
-  const e={confirmedAsIs:true,processSteps:[],frictions:[],risks:[],economicInputs:[],answers:{}};
-  const html=ctx.validationSummary(e,{missing:[],blockers:[]});
-  assert.match(html,/data-page="resultados">Continuar a Trabajo interno/);
-  assert.doesNotMatch(html,/id="confirmClosingAsIs"/);
-  assert.match(html,/Diagnóstico confirmado y versión guardada/);
-  assert.doesNotMatch(html,/Economics/);
-});
-
-
-test('PG09 pending map exposes both review and the existing layer confirmation action',()=>{
- const ctx=makeCtx();ctx.preCloseConsistencyReview=()=>({items:[{code:'LAYER_MAP',severity:'BLOCKER',message:'Falta confirmar mapa',stage:'S04'}],blockers:[{}],reviews:[]});
- const html=ctx.validationSummary({answers:{},processSteps:[{id:'s1',status:'ACTIVE',step_name:'Recibir'}],frictions:[],risks:[],economicInputs:[],layerConfirmations:{map:false,frictions:false,risks:false,impact:false}},{missing:[],blockers:[]});
- assert.match(html,/data-page="pasos">Consultar en Pasos/,'the canonical map remains accessible from PG09');
- assert.match(html,/Resuelve los elementos pendientes antes de confirmar el cierre/);
- assert.doesNotMatch(html,/id="confirmClosingAsIs"/,'an unconfirmed map cannot seal a snapshot');
- assert.doesNotMatch(html,/data-pg09-confirm-layer="map"/,'PG09 must not duplicate the confirmation control owned by Pasos');
-});
 // [AUNEA-UAT-COMPLETION-010] END

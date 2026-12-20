@@ -5,23 +5,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const {path,root,load,base,local,html,pg11,shared}=require('./design-fixture.cjs');
-test('the application loads ONE base CSS before the layout/skin CSS',()=>{
-  assert.match(html,/<link rel="stylesheet" href="styles\.css">/);
-  assert.match(html,/<link rel="stylesheet" href="ui-system\.css">/);
-  assert.ok(html.indexOf('href="styles.css"')<html.indexOf('href="ui-system.css"'));
-  assert.equal((html.match(/href="styles\.css"/g)||[]).length,1);
-  assert.equal((html.match(/href="ui-system\.css"/g)||[]).length,1);
-});
-
-test('canonical tokens and button variants live in the shared stylesheet only',()=>{
-  assert.equal((base.match(/:root\s*\{/g)||[]).length,1);
-  assert.doesNotMatch(local,/:root\s*\{/);
-  for(const token of ['--system','--system-soft','--font-body','--font-small','--font-caption','--space-2'])
-    assert.match(base,new RegExp(token+':'));
-  for(const selector of ['.btn{','.btn-primary{','.btn-outline{','.btn-small{'])
-    assert.ok(base.includes(selector),'Missing canonical '+selector);
-  assert.doesNotMatch(local,/(^|})\s*\.btn\s*\{/m,'Page CSS must not redefine the base button');
-});
 
 test('new reusable primitives are opt-in and scoped; FROZEN baseline receives no implicit changes',()=>{
   assert.ok(shared,'Missing shared design component block');
@@ -35,135 +18,6 @@ test('new reusable primitives are opt-in and scoped; FROZEN baseline receives no
   assert.match(shared,/font-family:Inter/);
 });
 
-test('PG11 uses common heading primitives and has four numbered main sections',()=>{
-  assert.match(pg11,/class="aunea-ui-section-title"/);
-  assert.match(pg11,/01 · INFORMACIÓN GENERAL/);
-  assert.match(pg11,/02 · ANÁLISIS IA GLOBAL DEL PROCESO/);
-  assert.match(pg11,/03 · DISEÑO TO-BE/);
-  assert.match(pg11,/<h2 class="aunea-ui-section-title">Revisión por actividad<\/h2>/);
-  assert.match(pg11,/04 · Validación global/);
-  assert.doesNotMatch(pg11,/05 · Validación global/);
-  assert.match(pg11,/Auditoría IA · Detalle técnico \(opcional\)/);
-  assert.doesNotMatch(pg11,/04 · Auditoría de propuestas IA por actividad/);
-});
-
-test('PG11 section 03 reuses section 01/02 surface and canonical typography tokens',()=>{
-  assert.match(local,/\.tobe-context,\.tobe-global-analysis,\.tobe-review-section-head\{/);
-  const sourceLabelStyle=local.match(/\.tobe-original-facts dt\{[^}]*\}/)?.[0]||'';
-  assert.match(sourceLabelStyle,/font-family:Inter/);
-  assert.match(sourceLabelStyle,/font-size:var\(--font-caption\)/);
-  assert.match(local,/\.tobe-original-facts dd\{[^}]*font-size:var\(--font-small\)/);
-  assert.match(local,/\.tobe-advice-pairs dd\{font-size:var\(--font-small\)/);
-  assert.match(local,/\.tobe-inspector #tobeStepOrigin>\.tobe-subdetails>summary,/);
-  assert.match(local,/\.tobe-inspector #tobeStepAdvice>\.tobe-subdetails>summary\{/);
-  assert.match(local,/\.tobe-workspace\[data-tobe-mode="guided"\] \.tobe-ai-field-control :is\(input,textarea,select\)\{[^}]*font-size:var\(--font-small\)/);
-  assert.doesNotMatch(local,/\.tobe-workspace\[data-tobe-mode="guided"\] \.tobe-guided-nav \.btn\{[^}]*font-size:/);
-});
-
-test('PG11 consultant action buttons use the shared compact-button group',()=>{
-  assert.match(pg11,/class="tobe-ai-row-actions aunea-ui-button-row"/);
-  assert.match(pg11,/class="btn btn-outline btn-small/);
-  assert.match(shared,/\.aunea-ui-button-row>\.btn\{[^}]*text-align:center;[^}]*white-space:nowrap;/);
-  assert.doesNotMatch(local,/\.tobe-ai-row-actions(?:>\.btn| \.btn)\{[^}]*font-size:/);
-  assert.doesNotMatch(local,/\.tobe-ai-row-actions(?:>\.btn| \.btn)\{[^}]*padding:/);
-  assert.doesNotMatch(pg11,/class="btn btn-outline btn-small" style="margin:0 12px 10px 0"/);
-});
-
-test('shared visual contract does not change business or IA execution state',()=>{
-  assert.match(pg11,/data-tobe-ai-use-field/);
-  assert.match(pg11,/data-tobe-ai-keep-field/);
-  assert.match(pg11,/data-tobe-ai-edit-field/);
-  assert.match(pg11,/id="checkTobeReadiness"/);
-  assert.match(pg11,/id="tobeAiMount"/);
-  const frozen=JSON.parse(load('FROZEN_PAGES.json'));
-  assert.ok(frozen.frozen_pages.some(p=>p.status==='FROZEN'));
-});
-test('PG01 shares headings and form surfaces without local appearance overrides',()=>{
-  const pg01=require('./contract-source.cjs')('pages/diagnostic-stages.js');
-  assert.match(pg01,/pg01-disclosure-head section-title/);
-  assert.match(pg01,/<h2 id="pg01-session-heading">/);
-  assert.match(pg01,/aria-labelledby="pg01-session-heading"/);
-  assert.match(pg01,/pg01-disclosure-open aunea-ui-form-section/);
-  assert.equal((local.match(/\.pg01-disclosure-open\s*\{/g)||[]).length,1);
-  for(const rule of local.matchAll(/\.pg01-[^{]+\{([^}]+)\}/g))
-    assert.doesNotMatch(rule[1],/font(?:-size|-family|-weight)?\s*:|background\s*:|border(?:-radius)?\s*:|color\s*:/);
-  assert.doesNotMatch(pg01,/class="btn[^"\n]*" style=/);
-});
-test('PG11 work surfaces and stages reuse the same opt-in structural primitives',()=>{
-  assert.match(shared,/\.aunea-ui-work-surface\{[^}]*display:grid;[^}]*padding:20px 22px;/);
-  assert.match(shared,/\.aunea-ui-work-stage\{[^}]*display:grid;gap:12px;min-width:0/);
-  for(const name of ['tobe-context','tobe-global-analysis','tobe-review-workbench'])
-    assert.ok(pg11.includes(name+' aunea-ui-work-surface'),'Missing shared work surface: '+name);
-  for(const name of ['tobe-origin','tobe-advice','tobe-edit'])
-    assert.ok(new RegExp('class="'+name+'[^"\\n]*aunea-ui-work-stage').test(pg11),'Missing shared stage: '+name);
-  assert.doesNotMatch(local,/\.tobe-origin,\.tobe-edit,\.tobe-advice\{display:grid;gap:12px\}/);
-  assert.doesNotMatch(local,/\.tobe-context,\.tobe-global-analysis,\.tobe-review-section-head\{[^}]*padding:20px 22px/);
-  // Both structures inherit min-width from their existing shared work primitives.
-  assert.doesNotMatch(local,/\.tobe-origin,\.tobe-edit,\.tobe-advice\{min-width:0\}/);
-  assert.doesNotMatch(local,/\.tobe-context,\.tobe-global-analysis,\.tobe-review-section-head\{min-width:0\}/);
-});
-
-
-test('internal work result layouts reuse shared opt-in structure instead of inline presentation',()=>{
-  const results=require('./contract-source.cjs')('pages/results.js')+require('./contract-source.cjs')('pages/results-official.js');
-  for(const selector of ['.aunea-ui-mt-8{','.aunea-ui-mt-12{','.aunea-ui-mt-14{','.aunea-ui-block{','.aunea-ui-recap-input{','.aunea-ui-metric-status{'])
-    assert.ok(shared.includes(selector),'Missing shared component: '+selector);
-  for(const className of ['aunea-ui-mt-8','aunea-ui-mt-12','aunea-ui-mt-14','aunea-ui-recap-input','aunea-ui-metric-status'])
-    assert.ok(results.includes(className),'Results page must use '+className);
-  assert.doesNotMatch(results,/style="/,'Results must not reintroduce inline styles');
-});
-
-test('diagnostic work disclosures share the same structural owner',()=>{
-  const results=require('./contract-source.cjs')('pages/results.js');
-  const common=['pg10-stage-nav','pg10-critical-points','pg10-decision-trace'];
-  const renderer=require('./contract-source.cjs')('ui/renderer.js');
-  assert.match(renderer,/aunea-ui-work-disclosure/);
-  assert.match(shared,/\.aunea-ui-work-disclosure\{margin-top:16px;padding:13px 16px;/);
-  assert.match(shared,/\.aunea-ui-work-disclosure>summary\{font-size:13px;/);
-  assert.match(shared,/\.aunea-ui-work-disclosure\[open\]>summary\{/);
-  for(const kind of common){
-    assert.ok(results.includes("auneaWorkDisclosure('"+kind+"'"),
-      'The '+kind+' disclosure must reuse the shared component renderer');
-    for(const suffix of ['{',',','>summary','[open]'])
-      assert.ok(!local.includes('.'+kind+suffix),
-        'Visual geometry for '+kind+' must not be duplicated in page CSS');
-  }
-  assert.match(local,/\.pg10-critical-points \.asis-opportunity-list\{margin-top:14px\}/,
-    'Section-specific content positioning remains owned by PG10');
-});
-
-test('work disclosure builder preserves semantic markup and escapes its label',()=>{
-  const vm=require('node:vm');
-  const renderer=require('./contract-source.cjs')('ui/renderer.js');
-  const shared=renderer.match(/\/\/ \[AUNEA-FE-GLOBAL-DISCLOSURE-450\] START[\s\S]*?\/\/ \[AUNEA-FE-GLOBAL-DISCLOSURE-450\] END/)?.[0];
-  assert.ok(shared,'Shared disclosure builder missing');
-  const escapeHtml=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  const build=vm.runInNewContext(shared+'\nauneaWorkDisclosure',{attr:escapeHtml,esc:escapeHtml});
-  assert.equal(build('pg10-stage-nav','Etapas','<p>Contenido</p>'),
-    '<details class="pg10-stage-nav aunea-ui-work-disclosure"><summary>Etapas</summary><p>Contenido</p></details>');
-  assert.equal(build('pg10-stage-nav','<revisión>',''),
-    '<details class="pg10-stage-nav aunea-ui-work-disclosure"><summary>&lt;revisión&gt;</summary></details>');
-});
-
-test('cross-screen shared primitives are defined once and consumed from CRM through PG12+',()=>{
-  const core=require('./contract-source.cjs')('core/state.js'),renderer=require('./contract-source.cjs')('ui/renderer.js');
-  for(const fn of ['pageTop','section','statusBadge','openModal'])
-    assert.match(core,new RegExp('function '+fn+'\\('),'Missing common owner: '+fn);
-  for(const selector of ['.card{','.btn{','.data-table{','.field{','.notice{','.status{','.page-head{'])
-    assert.ok(base.includes(selector),'Base visual owner missing: '+selector);
-  const sourceFiles=[
-    'pages/crm-companies.js','pages/crm-contacts.js','pages/crm-interactions.js',
-    'pages/crm-opportunities.js','ui/shell.js','pages/diagnostic-stages.js',
-    'pages/results.js','pages/tobe.js','pages/tobe-global.js',
-    'pages/comparison.js','pages/projects.js','pages/session-display.js'
-  ];
-  for(const source of sourceFiles){
-    const contents=require('./contract-source.cjs')(source);
-    assert.match(contents,/class=\"(?:[^"]*\b)?(?:btn|card|notice|field|data-table|empty|status|badge)\b/,
-      'Screen must consume the shared existing UI foundation: '+source);
-  }
-});
-
 test('all approved screens remain under nine explicit frozen-page gates',()=>{
   const frozen=JSON.parse(load('FROZEN_PAGES.json'));
   assert.equal(frozen.frozen_pages.length,9);
@@ -172,24 +26,6 @@ test('all approved screens remain under nine explicit frozen-page gates',()=>{
     'estudios','contexto-objetivos','alcance-proceso','estado-objetivo-restricciones'])
     assert.ok(names.includes(name),'Missing frozen page: '+name);
 });
-
-test('design inventory covers every manifest source and all documented DS categories',()=>{
-  const manifest=JSON.parse(load('module-manifest.json')).modules;
-  const script=load('../../tools/aunea-design-system-audit.cjs');
-  const catalog=require(path.resolve(root,'../../tools/aunea-ui-component-map.cjs'));
-  assert.match(script,/manifest\.map|for\(const m of manifest\)/);
-  assert.match(script,/aunea-ui-component-map\.cjs/);
-  assert.equal(Object.keys(catalog).length,20);
-  for(let i=1;i<=20;i++){
-    const id='DS-'+String(i).padStart(3,'0');
-    assert.ok(catalog[id],'Missing governed design category '+id);
-    assert.ok(Array.isArray(catalog[id].selector),'Missing CSS candidate list '+id);
-  }
-  const scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);
-  assert.deepEqual(manifest.map(m=>m.path),scripts,'Cover every script in actual load order');
-  assert.ok(manifest.some(m=>m.path==='services/study-sync.js'&&m.block_id==='AUNEA-FE-STUDY-SYNC-608'));
-});
-
 
 test('all active runtime modules obey the F1 shared-style anti-regression baseline',()=>{
   const cp=require('node:child_process');
@@ -232,6 +68,5 @@ test('all active runtime modules obey the F1 shared-style anti-regression baseli
     'pages/tobe.js','pages/comparison.js','pages/projects.js'])
     assert.ok(inventory.modules.some(m=>m.path.startsWith(prefix)),'Missing page family '+prefix);
 });
-
 
 // [AUNEA-UAT-DESIGN-COMMON-312] END

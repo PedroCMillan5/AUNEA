@@ -90,18 +90,4 @@ test('DF080/DF081 (S07, Ask_Mode CONDITIONAL_ASK, Control_UI DERIVED_OR_CONDITIO
   assert.doesNotMatch(html,/control-error/);
 });
 
-test('an incomplete case (one required field missing in one stage) correctly names that exact stage as not-reviewed, and every other applicable stage still shows reviewed',()=>{
-  const ctx=makeRealCtx();const e=fullyWorkedEngagement();ctx.__eng=e;
-  delete e.answers.DF013; // S02 required field left blank
-  const c=ctx.engagementCompletion(e);
-  assert.equal(c.stagesReviewed,c.stagesTotal-1,`sólo S02 debía quedar pendiente; pendientes: ${JSON.stringify(c.missing)}`);
-  const s02=realSchema.flow.find(s=>s.Stage_ID==='S02');
-  assert.equal(ctx.completionStageReviewed(s02,e),false);
-  assert.ok(c.missing.some(m=>m.id==='DF013'&&m.stage==='S02'));
-  ['S01','S03','S04','S05','S06','S07','S08','S09'].forEach(sid=>{
-    const s=realSchema.flow.find(x=>x.Stage_ID===sid);
-    assert.equal(ctx.completionStageReviewed(s,e),true,`${sid} debía seguir revisada`);
-  });
-  assert.equal(c.readyToCalculate,false);
-});
 // [AUNEA-UAT-COMPLETION-REAL-SCHEMA-791] END

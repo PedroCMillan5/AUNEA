@@ -25,22 +25,6 @@ test('styled navigational links opt in to one shared action contract across non-
   }
   assert.ok(total>=1,'PG10 diagnostic source link must be audited');
 });
-test('one opt-in CSS owner removes underline and uses a shared spacing token, not page-specific margins',()=>{
- const css=require('./contract-source.cjs')('styles.css'),local=require('./contract-source.cjs')('ui-system.css');
- assert.match(css,/\[AUNEA-FE-UI-ACTION-LINK-489\] START/);
- assert.match(css,/a\.aunea-ui-action-link\.btn\{text-decoration:none\}/);
- assert.match(css,/\.aunea-ui-after-content\{margin-block-start:var\(--space-3\)\}/);
- assert.match(css,/--space-3:12px/);
- assert.doesNotMatch(local,/AUNEA-FE-UI-ACTION-LINK-489/,
-   'Shared action owner must not be copied into page-specific CSS');
-});
-test('PG10 preserves its original source navigation target, semantics and reusable visual',()=>{
- const page=require('./contract-source.cjs')('pages/results.js');
- assert.match(page,/<a class="btn btn-outline aunea-ui-action-link aunea-ui-after-content" href="#asis-source-step-/);
- assert.match(page,/attr\(String\(firstStep\)\)/,'No new navigation or data owner');
- assert.match(page,/Ver punto de análisis en esta página/);
- assert.match(page,/document\.querySelectorAll\('\.asis-point-review a\[href\^="#asis-source-step-"\]/);
-});
 test('FROZEN source pages remain independent from the opt-in action link contract',()=>{
  for(const filename of ['crm-companies.js','crm-contacts.js','crm-interactions.js',
  'crm-opportunities.js','session-display.js','diagnostic-stages.js']){

@@ -56,17 +56,6 @@ function fixture(){
  vm.runInContext(uiModes+'\n'+diffBlock+'\n'+inlineBlock,context);
  return {e,p,proposal,context,setDecision:v=>{decision=v}};
 }
-test('IA suggestions are visible for a single field decision in 03.3',()=>{
- const f=fixture(),draft=f.context.tobeAiReviewDiff(f.e,f.p,'P1'),
-  html=f.context.tobeAiInlineHint(f.e,f.p,f.p.items[0],'outputs');
- assert.equal(draft.issue,'','there is no separate whole-suggestion vote');
- assert.ok(draft.allFields.some(x=>x.key==='outputs'));
- assert.match(html,/IA propone:/);
- assert.match(html,/Registro estructurado/);
- assert.match(html,/Fuentes y condiciones del campo/);
- assert.match(html,/Fricción identificada/);
- assert.doesNotMatch(html,/data-tobe-ai-use-field/);
-});
 test('PG11 fields without an IA candidate never repeat a full evidence card',()=>{
  const f=fixture();f.proposal.items[0].controls_risk='';
  const empty=f.context.tobeAiInlineHint(f.e,f.p,f.p.items[0],'controlsRisk');
@@ -90,60 +79,6 @@ test('PG11 gives truthful field coverage without inferring reasons for empty can
   '<div class="field"><textarea data-tobe-field="controlsRisk"></textarea></div>');
  assert.match(original,/is-without-proposal/);
  assert.equal((original.match(/data-tobe-field="controlsRisk"/g)||[]).length,1);
-});
-test('PG11 shows Apply, Keep and Edit only for existing IA candidates',()=>{
- const f=fixture();f.setDecision('MODIFY');
- let html=f.context.tobeAiRowActions(f.e,f.p,f.p.items[0],'outputs');
- assert.match(html,/data-tobe-ai-use-field="outputs"/);
- assert.match(html,/data-tobe-ai-keep-field="outputs"/);
- assert.match(html,/data-tobe-ai-edit-field="outputs"/);
- f.proposal.items[0].outputs='';
- html=f.context.tobeAiRowActions(f.e,f.p,f.p.items[0],'outputs');
- assert.doesNotMatch(html,/data-tobe-ai-use-field="outputs"/);
- assert.equal(html,'','no candidate means direct editing, not another action strip');
-});
-test('PG11 shows a specific reviewer defect rather than blaming missing client data',()=>{
- const f=fixture();
- f.proposal.items[0].automation_ai='';
- f.proposal.review.issues=[{
-   step_id:'P1',category:'BLOCKING',
-   evidence:'transformation / automation_ai',
-   issue:'«Se automatiza» exige describir Automatización e IA.'}];
- const hint=f.context.tobeAiInlineHint(f.e,f.p,f.p.items[0],'automationAi');
- assert.match(hint,/Por qué no se puede aplicar/);
- assert.match(hint,/exige describir Automatización e IA/);
- assert.doesNotMatch(hint,/en 03\.2 se menciona automatización/);
- const overview=f.context.tobeAiFieldCoverageHtml(f.e,f.p,f.p.items[0]);
- assert.match(overview,/la IA debe corregir/);
- assert.match(overview,/sin sugerencia/);
- const unaffected=f.context.tobeAiInlineHint(f.e,f.p,f.p.items[0],'inputs');
- assert.doesNotMatch(unaffected,/Por qué no se puede aplicar/);
-});
-test('PG11 flags narrative automation without inventing a structured field suggestion',()=>{
- const f=fixture();f.proposal.items[0].automation_ai='';
- const html=f.context.tobeAiInlineHint(f.e,f.p,f.p.items[0],'automationAi');
- assert.match(html,/sin candidato estructurado para este campo/);
- assert.match(html,/en 03\.2 se menciona automatización/);
- assert.doesNotMatch(html,/data-tobe-ai-use-field/);
- assert.doesNotMatch(html,/<details/);
- const unrelated=f.context.tobeAiInlineHint(f.e,f.p,f.p.items[0],'inputs');
- assert.doesNotMatch(unrelated,/no ha generado un valor estructurado/);
- f.context.internalAiPilotNarrative=()=>({reason:'Sin cambio justificado',action:'Se mantiene la supervisión humana'});
- assert.doesNotMatch(f.context.tobeAiInlineHint(f.e,f.p,f.p.items[0],'automationAi'),
-   /en 03\.2 se menciona automatización/);
-});
-test('a different consultant transformation is not itself an IA coherence defect',()=>{
- const f=fixture();f.setDecision('MODIFY');
- const proposal=f.proposal.items[0];
- proposal.rationale='Acción propuesta: mantener la recepción humana. Resultado esperado: continuidad. Justificación: mantener controles.';
- proposal.automation_ai='';
- f.context.internalAiPilotNarrative=()=>({action:'Mantener la recepción humana',reason:'El AS-IS confirma recepción'});
- const diff=f.context.tobeAiReviewDiff(f.e,f.p,'P1');
- assert.equal(diff.issue,'');
- assert.equal(diff.skipped.some(x=>x.key==='transformation'),false);
- assert.equal(diff.allFields.find(x=>x.key==='transformation').value,'Se mantiene');
- assert.equal(f.p.items[0].transformation,'Se modifica',
-  'a proposal never overwrites the consultant without an explicit apply action');
 });
 test('MODIFY authorizes only safe options, never contradictory transformation',()=>{
  const f=fixture();f.setDecision('MODIFY');
@@ -172,109 +107,7 @@ test('legacy whole-proposal discard is kept as read-only history and never locks
  assert.match(merged,/id="original"/);
  assert.equal((merged.match(/class="field"/g)||[]).length,1);
 });
-test('review navigation derives active step, neighbors and current UI-only mode',()=>{
- const steps=['P1','P2','P3','P4'].map(id=>({sourceStepId:id,sourceStepName:'Actividad '+id}));
- let index=0;
- // Las pestañas dicen ahora si la actividad está configurada, así que la navegación depende de
- // tobeActivityDesignIssue. Aquí se declara pendiente todo: lo que esta prueba vigila es la
- // derivación de activa, vecinas y modo, no el estado de configuración, que tiene su propia
- // prueba en tobe-assistant contra la función real.
- const context={String,__auneaTobeMode:'guided',
-  tobeAddedSteps:()=>[],tobeSelectedItem:()=>steps[index],
-  tobeActivityDesignIssue:()=>'pendiente',
-  // El estado de la pestaña se deriva en un solo sitio (AUNEA-FE-PG11-ASSISTANT-595) para que
-  // el refresco en vivo y el repintado no puedan discrepar; el sandbox lo refleja igual.
-  tobeAssistantActivityState:item=>'pendiente',
-  tobeFlowItemId:x=>x.sourceStepId,tobeFlowItemName:x=>x.sourceStepName,
-  esc:x=>String(x),attr:x=>String(x)};
- vm.createContext(context);vm.runInContext(uiModes+'\n'+navBlock,context);
- let html=context.tobeGuidedNavHtml({}, {items:steps});
- assert.match(html,/Actividad 1 de 4/);
- assert.match(html,/P2/);
- assert.doesNotMatch(html,/Actividad anterior/);
- index=2;context.__auneaTobeMode='map';
- vm.runInContext(navBlock,context);
- html=context.tobeGuidedNavHtml({}, {items:steps});
- assert.match(html,/Actividad 3 de 4/);
- assert.match(html,/P3/);
- assert.match(html,/aria-pressed="true">Mapa TO-BE/);
- assert.match(html,/data-tobe-select="P4"/);
-});
-test('PG11 uses one canonical form and two views on one versioned TO-BE',()=>{
- assert.match(src,/withAi\('outputs',tobeArtifactField/);
- assert.match(src,/withAi\('tool',tobeCatalogField/);
- assert.match(src,/withAi\('futureActor',tobeCatalogField/);
- assert.match(src,/withAi\('transformation',statusField\)/);
- assert.match(src,/data-tobe-mode=".*__auneaTobeMode/);
- assert.match(src,/navigation.outerHTML=tobeGuidedNavHtml/);
- assert.match(src,/tobeOpenAlternative\(e,\{id:'AI:'/);
- assert.match(src,/tobeCommitAlternative\(e,preview\)/);
- assert.doesNotMatch(src,/function tobeAiStepApplicability/);
-});
-test('guided footer delegates to original Save and Check rather than duplicating business handlers',()=>{
- assert.match(src,/data-tobe-guided-save="1"/);
- assert.match(src,/data-tobe-guided-check="1"/);
- assert.match(src,/document\.getElementById\(save\?'saveTobe':'checkTobeReadiness'\)/);
- const code=slice('// [AUNEA-FE-PG11-GUIDED-ACTIONS-264] START',
-  '// [AUNEA-FE-PG11-GUIDED-ACTIONS-264] END');
- const listeners=[],called=[];
- const actions={saveTobe:{click:()=>called.push('save')},
-  checkTobeReadiness:{click:()=>called.push('check')}};
- const sandbox={state:{activePage:'tobe'},
-  document:{addEventListener:(name,fn)=>listeners.push({name,fn}),
-   getElementById:id=>actions[id],querySelector:()=>null,querySelectorAll:()=>[]},
-  toast:()=>{},__auneaTobeMode:'guided',drawProcessGraph:()=>{},
-  requestAnimationFrame:()=>{}};
- vm.createContext(sandbox);vm.runInContext(code,sandbox);
- const handler=listeners.find(x=>x.name==='click'&&
-  x.fn.toString().includes('data-tobe-guided-save'))?.fn;
- assert.ok(handler,'Guided footer delegate not registered');
- const trigger=kind=>handler({target:{closest:selector=>
-  selector==='[data-tobe-guided-'+kind+']'?{}:null},preventDefault:()=>{}});
- trigger('save');trigger('check');
- assert.deepEqual(called,['save','check']);
-});
 
-test('PG11 exposes source and individual IA before configuring the future step',()=>{
- const start=src.indexOf('function tobeInspectorHtml(e,p){');
- const end=src.indexOf('function createNextTobeVersion',start);
- assert.ok(start>=0&&end>start);
- const page=src.slice(start,end);
- assert.match(page,/03\.1 · Entender el AS-IS/);
- assert.match(page,/03\.2 · Revisar oportunidades de mejora/);
- assert.match(page,/data-tobe-generate-selected/);
- assert.match(page,/tobeAiAdviceHtml\(e,item,false\)/);
- assert.doesNotMatch(page,/tobeHumanReviewHtml\(e,item,false\)/);
- assert.match(page,/tobeDecisionSourceSummaryHtml\(e,p,item\)/);
- assert.match(page,/tobe-legacy-review/);
- assert.ok(page.indexOf("'</nav>'+supportingInformation+")<
-   page.indexOf("'<section class=\"tobe-edit tobe-design-workspace aunea-ui-work-stage\" id=\"tobeStepDesign\""));
- assert.equal((page.match(/data-tobe-generate-selected/g)||[]).length,1);
- assert.doesNotMatch(page,/tobe-review-support/);
-});
-test('PG11 displays confirmed AS-IS values beside the sole editable TO-BE field',()=>{
- const f=fixture();
- f.context.tobeProposalSourceSteps=()=>[{id:'P1',actor:'ADMIN',tool:'ERP',inputs:['PDF'],outputs:['PDF']}];
- const html=f.context.tobeWithAiHint(f.e,f.p,f.p.items[0],'outputs',
-   '<div class="field"><input data-tobe-field="outputs"></div>');
- assert.match(html,/Origen AS-IS:/);
- assert.match(html,/PDF/);
- assert.equal((html.match(/data-tobe-field="outputs"/g)||[]).length,1);
-});
-test('PG11 03.3 keeps all nine fields inside four operational design sections',()=>{
- const start=src.indexOf('function tobeInspectorHtml(e,p){');
- const end=src.indexOf('function createNextTobeVersion',start);
- const content=src.slice(start,end);
- for(const label of ['Transformación y propósito','Funcionamiento futuro',
-   'Recursos y datos de ejecución','tobeFutureTimeReviewHtml(item,sourceStep,editable)'])
-   assert.ok(content.includes(label),label);
- for(const key of ['transformation','problemResolved','automationAi','humanSupervision',
-   'controlsRisk','futureActor','tool','inputs','outputs'])
-   assert.ok(content.includes("withAi('"+key+"'"),'canonical editor for '+key);
- assert.match(content,/tobeDesignEvidence/);
- assert.match(content,/tobe-design-fields/);
- assert.doesNotMatch(content,/tobe-ai-inline-empty/);
-});
 test('PG11 03.1 uses the common read-only layout and preserves declared AS-IS values',()=>{
  const sourceStart=src.indexOf('function tobeOriginalStepFacts(e,item){');
  const sourceEnd=src.indexOf('function tobeSnapshotIssueCards(e,item){',sourceStart);
@@ -311,70 +144,6 @@ test('PG11 03.1 uses the common read-only layout and preserves declared AS-IS va
  assert.ok(stylesheet.includes('#tobeStepOrigin .tobe-source-list{'));
  assert.match(src,/tobe-origin-header-status/);
 });
-test('PG11 03.1 shows confirmed F2 frequency and DEC-068 time attribution without inventing savings',()=>{
- const start=src.indexOf('function tobeSnapshotIssueCards(e,item){');
- const end=src.indexOf('// [AUNEA-FE-PG11-ORIGINAL-FACTS-243] END',start);
- assert.ok(start>=0&&end>start);
- const source=src.slice(start,end).trim();
- const snapshot={
-  frictions:[{
-   id:'UAT-LIT-F2',status:'ACTIVE',affected_steps:['P1'],
-   client_label:'Falta de visibilidad del estado',
-   observable_signal:'F2: 30% de casos, 10min de seguimiento por caso afectado, incremental.',
-   frequency:{value:30,mode:'percent',period:''},
-   active_time_loss:{value:10,unit:'min',mode:'VALUE'},
-   time_attribution:{mode:'ADDITIONAL',step_id:'P1'}
-  }],
-  risks:[{id:'UAT-LIT-R1',status:'ACTIVE',step_ids:['P1'],
-   description:'Pérdida de trazabilidad de una factura entre el correo de entrada y el registro ERP.'}]
- };
- const sandbox={latestTobe:()=>({}),tobeProposalSnapshot:()=>snapshot,
-  esc:String,labelFrom:()=>''};
- vm.createContext(sandbox);vm.runInContext(source,sandbox);
- const html=sandbox.tobeSnapshotIssueCards({},{sourceStepId:'P1'});
- assert.match(html,/Falta de visibilidad del estado/);
- assert.match(html,/30 % de los casos/);
- assert.match(html,/10 min por caso afectado/);
- assert.match(html,/Adicional al tiempo del paso/);
- assert.match(html,/requiere validar frecuencia y evidencia/);
- assert.match(html,/Referencia \(UAT-LIT-F2\)/);
- assert.match(html,/Referencia \(UAT-LIT-R1\)/);
- assert.match(html,/Pérdida de trazabilidad/);
- assert.doesNotMatch(html,/\>F2: 30%/,'do not show repeated free-text friction ID as lead');
- snapshot.processSteps=[
-  {id:'P1',step_name:'Recibir factura del proveedor',status:'ACTIVE'},
-  {id:'P4',step_name:'Registrar en ERP y archivar',status:'ACTIVE'}
- ];
- snapshot.frictions[0].time_attribution.step_id='P4';
- const other=sandbox.tobeSnapshotIssueCards({},{sourceStepId:'P1'});
- assert.match(other,/Registrar en ERP y archivar \(P4\)/,'other-step time owner must be named');
- assert.match(other,/No sumar aquí/);
- snapshot.frictions[0].time_attribution.step_id='P-REMOVED';
- const unresolved=sandbox.tobeSnapshotIssueCards({},{sourceStepId:'P1'});
- assert.match(unresolved,/No se puede identificar una actividad responsable vigente/);
- assert.doesNotMatch(unresolved,/Se atribuye a otra actividad; no sumar aquí/);
- snapshot.frictions[0].time_attribution.step_id='';
- const noOwner=sandbox.tobeSnapshotIssueCards({},{sourceStepId:'P1'});
- assert.match(noOwner,/sin identificador/);
- snapshot.frictions[0].time_attribution.step_id='P1';
- assert.match(sandbox.tobeSnapshotIssueCards({},{sourceStepId:'P1'}),/Responsable: esta actividad/);
- snapshot.frictions[0].time_attribution.mode='INCLUDED';
- const included=sandbox.tobeSnapshotIssueCards({},{sourceStepId:'P1'});
- assert.match(included,/Ya incluido en el tiempo del paso/);
- assert.doesNotMatch(included,/Su incorporación al total/);
- snapshot.frictions[0].frequency={value:null,mode:'UNKNOWN'};
- snapshot.frictions[0].active_time_loss={value:0,mode:'UNKNOWN'};
- const missing=sandbox.tobeSnapshotIssueCards({},{sourceStepId:'P1'});
- assert.doesNotMatch(missing,/Frecuencia declarada|Trabajo activo asociado|Atribución temporal/);
- assert.match(missing,/Señal registrada/,'original signal remains readable, not reinterpreted');
-});
-test('PG11 03.2 warns that a structured output already exists instead of assuming a new register',()=>{
- const section=src.slice(src.indexOf("const supportingInformation="),src.indexOf("return '<header class=\"tobe-inspector-head\""));
- assert.match(section,/sourceStep\.outputs\.some\(value=>String\(value\)==='RECORD'\)/);
- assert.match(section,/ya se ha declarado una salida de tipo registro estructurado/);
- assert.match(section,/Antes de proponer otro registro/);
- assert.match(section,/verifica qué se guarda y cómo se genera actualmente/);
-});
 test('PG11 step evidence never presents superseded risks as current',()=>{
  const fn=src.match(/function tobeSnapshotIssueCards\(e,item\)\{[\s\S]*?\n\}/)?.[0];
  assert.ok(fn,'The current step evidence projection must exist');
@@ -392,53 +161,6 @@ test('PG11 step evidence never presents superseded risks as current',()=>{
  assert.match(html,/Fricción vigente/);
  assert.match(html,/Riesgo vigente/);
  assert.doesNotMatch(html,/Fricción archivada|Riesgo descartado/);
-});
-test('PG11 identifies individual coherence separately from section 02 global analysis',()=>{
- const pilot=require('./contract-source.cjs')('domain/internal-ai-pilot.js');
- assert.match(pilot,/actividades analizadas por IA/);
- assert.match(pilot,/Propuestas IA analizadas y guardadas\. La cobertura no acredita viabilidad ni aprobación del consultor/);
- assert.match(src,/Sólo consulta hasta completar las actividades y comprobar coherencia/);
- assert.match(src,/La revisión detecta un bloqueo en esta actividad/);
- assert.match(src,/data-tobe-ai-apply-unavailable/);
- assert.match(src,/data-tobe-ai-keep-field/);
- assert.match(src,/data-tobe-ai-edit-field/);
-});
-test('PG11 section 03 uses the shared semantic title hierarchy rather than an eyebrow as title',()=>{
- assert.match(src,/tobe-review-workbench aunea-ui-work-surface[\s\S]*?<header class="tobe-review-section-head">[\s\S]*?03 · DISEÑO TO-BE/);;
- assert.ok(src.includes('<h2 class="aunea-ui-section-title">Revisión por actividad</h2>'));
- assert.match(src,/<p class="aunea-ui-section-caption">Revisa el origen/);
- assert.doesNotMatch(src,/tobe-eyebrow">03 · REVISIÓN POR ACTIVIDAD Y DISEÑO TO-BE/);
-});
-test('PG11 checkpoint points to missing activity without discarding validated source results',()=>{
- assert.match(src,/remainingStepIds=fromCheckpoint/);
- assert.match(src,/!pending\.items\.has\(String\(x\.sourceStepId\)\)/);
- assert.match(src,/data-tobe-generate-all-remaining>Analizar actividades pendientes/);
- assert.match(src,/Consolidación entre actividades pendiente/);
- assert.match(src,/\(canApply\?\s*action\('Aplicar IA'/);
- assert.match(src,/data-tobe-ai-keep-field/);
- assert.match(src,/data-tobe-ai-edit-field/);
-});
-test('PG11 pending-step button launches generation and reports progress immediately',async()=>{
- const block=slice('// [AUNEA-FE-PG11-REMAINING-CTA-295] START',
-   '// [AUNEA-FE-PG11-REMAINING-CTA-295] END');
- let listener,launches=0,prevented=false,stopped=false;
- const progress={textContent:''};
- const button={disabled:false,textContent:'Analizar actividades pendientes',isConnected:true};
- const sandbox={
-   document:{addEventListener:(name,fn,capture)=>{assert.equal(name,'click');assert.equal(capture,true);listener=fn;},
-     getElementById:id=>id==='tobeStepAiProgress'?progress:null},
-   state:{activePage:'tobe'},currentEng:()=>({id:'case'}),latestTobe:()=>({status:'DRAFT'}),
-   tobeEditable:()=>true,toast:()=>{throw Error('Unexpected toast');},
-   generateTobeAiPilot:async()=>{launches++;},console
- };
- vm.createContext(sandbox);vm.runInContext(block,sandbox);
- listener({target:{closest:selector=>selector==='[data-tobe-generate-all-remaining]'?button:null},
-   preventDefault:()=>{prevented=true;},stopImmediatePropagation:()=>{stopped=true;}});
- assert.equal(launches,1);assert.equal(prevented,true);assert.equal(stopped,true);
- assert.match(progress.textContent,/Iniciando análisis de las actividades pendientes/);
- await new Promise(resolve=>setImmediate(resolve));
- assert.equal(button.disabled,false);
- assert.equal(button.textContent,'Analizar actividades pendientes');
 });
 test('PG11 distinguishes completed step coverage from incomplete global source review',()=>{
  const fnStart=src.indexOf('function tobeGlobalLinkedStepHtml('),
@@ -510,30 +232,6 @@ test('PG11 rejects stale backend alternatives even when the frontend layout is c
  assert.match(src,/if\(incompatible\)throw Error\(incompatible\)/);
  assert.match(src,/\(staleIssue\?\[\]:data\?\.candidates\|\|\[\]\)\.forEach/,
    'stale recommendations must not remain visible after an incompatible response');
-});
-test('PG11 links opportunities by confirmed finding across different business domains',()=>{
- const fn=src.match(/function tobeOpportunitySources\(e,p,item\)\{[\s\S]*?\n\}/)?.[0];
- assert.ok(fn,'A single source-linked opportunity projection must exist');
- const snapshot={frictions:[
-   {id:'HR-F1',affected_steps:['H1'],client_label:'Falta documentación de incorporación'},
-   {id:'HR-F2',affected_steps:['H2'],client_label:'Otra actividad'},
-   {id:'HR-OLD',status:'SUPERSEDED',affected_steps:['H1'],client_label:'Fricción obsoleta'}
-  ],risks:[
-   {risk_id:'HR-R1',step_ids:['H1'],description:'Permisos de acceso incorrectos'},
-   {risk_id:'HR-R2',step_ids:['H2'],description:'Riesgo de otra actividad'}
-  ]};
- const context={tobeProposalSnapshot:()=>snapshot};
- vm.createContext(context);vm.runInContext(fn,context);
- assert.deepEqual(JSON.parse(JSON.stringify(context.tobeOpportunitySources({}, {}, {sourceStepId:'H1'}))),[
-   {id:'HR-F1',kind:'Fricción',label:'Falta documentación de incorporación'},
-   {id:'HR-R1',kind:'Riesgo',label:'Permisos de acceso incorrectos'}
- ]);
- assert.deepEqual(JSON.parse(JSON.stringify(context.tobeOpportunitySources({}, {}, {sourceStepId:'H1',isAddition:true}))),[]);
- snapshot.frictions=[];snapshot.risks=[];
- assert.deepEqual(JSON.parse(JSON.stringify(context.tobeOpportunitySources({}, {}, {sourceStepId:'H1'}))),[],
-  'a step with no recorded finding must not invent an opportunity');
- assert.doesNotMatch(fn,/factura|proveedor|logística|compra|reclutamiento/i,
-  'finding grouping must not branch on a specific industry');
 });
 test('PG11 displays global IA once, by direct finding or transversal provenance',()=>{
  const start=src.indexOf('function tobeOpportunitySources(e,p,item){');

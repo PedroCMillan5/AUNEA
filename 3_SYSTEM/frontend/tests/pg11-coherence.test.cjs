@@ -34,27 +34,4 @@ test('automation and AI assistance require operational definition and human supe
  h.p.items[0].humanSupervision='Supervisor revisa todas las excepciones';
  assert.equal(h.issues().filter(x=>x.severity==='BLOCKING').length,0);
 });
-test('a claimed unchanged step cannot secretly introduce automation',()=>{
- const h=harness({transformation:'Se mantiene',automationAi:'Automatizar el registro'});
- assert.match(h.issues()[0].message,/contradice/);
-});
-test('controls and human decisions require their own named safeguards',()=>{
- const h=harness({transformation:'Se incorpora control'});
- assert.match(h.issues()[0].message,/control que se incorpora/);
- h.p.items[0].controlsRisk='Registro de acceso y revisión de errores';
- h.p.items[0].transformation='Requiere decisión humana';
- assert.match(h.issues()[0].message,/humana/);
-});
-test('future time with a rationale is still labeled as an assumption, not measurement',()=>{
- const h=harness({futureTime:'20 min',futureTimeAssumption:'Hipótesis sujeta a validación'});
- assert.equal(h.issues()[0].severity,'WARNING');
- assert.match(h.issues()[0].message,/supuesto/);
-});
-test('new steps may not be classified as unchanged or deleted',()=>{
- const h=harness({});
- h.p.flow={addedSteps:[{id:'ADD-1',isAddition:true,stepName:'Nuevo control',
-   transformation:'Se mantiene',futureActor:'Analista',automationAi:'',
-   humanSupervision:'',controlsRisk:'',futureTime:''}]};
- assert.match(h.issues().find(x=>x.stepId==='ADD-1').message,/actividad nueva/);
-});
 // [AUNEA-UAT-PG11-COHERENCE-241] END

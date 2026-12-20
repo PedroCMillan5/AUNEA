@@ -55,42 +55,6 @@ function panel(diagnostico,entradas=ENTRADAS){
 
 const SOLO_ECONOMIA={economic_result:{status:'PARTIAL',missing_input_ids:['IN-E-02','IN-E-04']}};
 
-test('una entrada respondida que el motor no puede usar se nombra y no cuenta como cubierta',()=>{
-  const html=panel(SOLO_ECONOMIA);
-  assert.match(html,/Cubiertas que un motor no puede usar: 2/);
-  // Las dos respondidas salen del recuento de cubiertas; queda la que es GAP de verdad.
-  assert.match(html,/Cubiertas: 0/);
-  assert.match(html,/Gaps: 1/,'el gap real del contrato se sigue contando aparte');
-  // Se lee la pregunta que hay detras, no el codigo de la entrada.
-  assert.match(html,/Tiempo activo típico/);
-  assert.match(html,/Espera típica/);
-  assert.match(html,/Econom[ií]a no puede usarla/);
-  assert.doesNotMatch(html,/IN-E-02/,'al consultor se le nombra la pregunta, no el identificador');
-  assert.doesNotMatch(html,/El contrato no registra gaps/);
-});
-
-test('el desplegable cuenta las dos clases de incidencia, no solo una',()=>{
-  const html=panel(SOLO_ECONOMIA);
-  assert.match(html,/Ver fuentes no cubiertas y condiciones \(3\)/,
-    'una pendiente del contrato mas dos respondidas que el motor no puede usar');
-});
-
-test('riesgo y recomendacion salen como un aviso por motor',()=>{
-  const html=panel({...SOLO_ECONOMIA,
-    risk_result:{status:'INPUT_GAP'},
-    recommendation:{missing_information:['IN-R-04 pendiente según cobertura canónica']}});
-  assert.match(html,/Riesgo: no puede evaluar el riesgo/);
-  assert.match(html,/Recomendación: IN-R-04 pendiente/);
-});
-
-test('sin diagnostico calculado el panel es el de siempre',()=>{
-  const html=panel(null);
-  assert.match(html,/Cubiertas: 2/,'sin veredicto de motor no se resta nada');
-  assert.doesNotMatch(html,/Cubiertas que un motor no puede usar/);
-  assert.doesNotMatch(html,/no puede usarla/);
-  assert.doesNotMatch(html,/siguen pidiendo entradas/);
-});
-
 test('cuando ningun motor declara pendientes, el mensaje de completo no cambia',()=>{
   const html=panel({economic_result:{status:'COMPLETE',missing_input_ids:[]}},
     [ENTRADAS[0],ENTRADAS[1]]);

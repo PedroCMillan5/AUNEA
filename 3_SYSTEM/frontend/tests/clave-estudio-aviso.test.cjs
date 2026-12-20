@@ -25,15 +25,6 @@ async function enConfiguracion(t){
   return h;
 }
 
-test('el panel avisa de que sin el fichero de clave la copia del servidor no se recupera',async t=>{
-  const h=await enConfiguracion(t);
-  const t1=texto(h);
-  // Lo que antes no estaba en ninguna parte: la consecuencia de perder el fichero.
-  assert.match(t1,/pierdes el fichero de clave, la copia del servidor no se recupera/i);
-  assert.match(t1,/\.auneastudy/);
-  assert.equal(h.errors.length,0,h.errors.join(' | '));
-});
-
 test('dice por qué: el servidor guarda cifrado y nunca recibe la clave',async t=>{
   const t1=texto(await enConfiguracion(t));
   assert.match(t1,/servidor solo guarda el estudio cifrado/i);
@@ -42,19 +33,4 @@ test('dice por qué: el servidor guarda cifrado y nunca recibe la clave',async t
   assert.match(t1,/nadie puede descifrar lo que hay subido/i);
 });
 
-test('señala el respaldo JSON como la única red que sí recupera',async t=>{
-  const t1=texto(await enConfiguracion(t));
-  assert.match(t1,/respaldo JSON/i);
-  // El JSON lleva los datos en claro y NINGUNA clave (remember() 150): por eso rehace
-  // el estudio pero no descifra lo subido. Prometer lo segundo sería mentir.
-  assert.match(t1,/en claro, sin clave/i);
-});
-
-test('no promete recuperar la copia subida sin la clave',async t=>{
-  const t1=texto(await enConfiguracion(t));
-  const frases=t1.match(/[^.]*recuperar[^.]*\./gi)||[];
-  for(const f of frases)
-    assert.doesNotMatch(f,/servidor (la|lo) recupera|soporte|podemos recuperar|recuperamos/i,
-      'una frase ofrece recuperar lo subido sin la clave: '+f.trim());
-});
 // [AUNEA-UAT-SYNC-KEY-WARNING-730] END

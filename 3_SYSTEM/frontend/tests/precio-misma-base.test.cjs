@@ -57,39 +57,6 @@ async function enEscenarios(t,opts){
 
 const RECOMENDACION={action_id:'ACT03',functional_level_id:'N3',ai_level_id:'I0'};
 
-test('la nota explica que el precio sale de las horas y del recargo por grado de IA', async (t)=>{
-  const h=await enEscenarios(t,{opciones:TRES,recomendacion:RECOMENDACION});
-  assert.equal(nota(h),1,'una sola nota, no una por tarjeta');
-  const b=bloque(h);
-  assert.match(b,/horas de construcción/,'no dice que el precio sale de las horas');
-  assert.match(b,/recargo/,'no nombra el recargo por grado de IA');
-  // Lo que más confunde: el recargo no se aplica sólo a unas «horas de IA».
-  assert.match(b,/todas<?\/?b?>? ?las horas|todas las horas/,
-    'no dice que el recargo se aplica a todas las horas: '+b);
-  // Y la premisa vieja no puede sobrevivir en pantalla: ya no hay base por nivel funcional.
-  assert.doesNotMatch(b,/comparten nivel funcional|fija la base|no multiplica la base/,
-    'la nota sigue explicando el modelo anterior: '+b);
-  assert.equal(h.errors.join('|'),'');
-});
-
-test('los porcentajes salen del catálogo, no están escritos en la página', async (t)=>{
-  const h=await enEscenarios(t,{opciones:TRES,recomendacion:RECOMENDACION});
-  const delCatalogo=h.w.eval(`(schema.tables.REF_LEVEL_AI||[])
-    .filter(r=>Number(r.Hour_Uplift_Pct)>0).map(r=>Number(r.Hour_Uplift_Pct))`);
-  assert.ok(delCatalogo.length>=2,'el catálogo tiene que declarar al menos dos recargos');
-  for(const pct of delCatalogo)
-    assert.match(bloque(h),new RegExp('\\+'+pct+' %'),'falta el recargo del catálogo: +'+pct+' %');
-  // Cambiar el catálogo tiene que cambiar la pantalla: si no, el número está cableado.
-  h.w.eval(`(()=>{for(const r of schema.tables.REF_LEVEL_AI)
-    if(Number(r.Hour_Uplift_Pct)>0)r.Hour_Uplift_Pct=7;
-    render();})()`);
-  const b=bloque(h);
-  assert.match(b,/\+7 %/,'el recargo está cableado en la página: '+b);
-  for(const pct of delCatalogo)
-    assert.doesNotMatch(b,new RegExp('\\+'+pct+' %'),'sigue escribiendo el recargo viejo: '+b);
-  assert.equal(h.errors.join('|'),'');
-});
-
 test('no se escribe ninguna tarifa: esa cifra la publica el backend', async (t)=>{
   // CFG-P02 vive en el registro del servidor y sólo llega con el desglose de implantación. Sin
   // desglose calculado la nota tiene que remitir a él, no inventar un importe por hora.
@@ -97,28 +64,6 @@ test('no se escribe ninguna tarifa: esa cifra la publica el backend', async (t)=
   const b=bloque(h);
   assert.doesNotMatch(b,/\d+(?:[.,]\d+)?\s*€/,'la nota afirma una tarifa que no recibe: '+b);
   assert.match(b,/desglose/,'no remite al desglose, que es donde sí está la tarifa: '+b);
-  assert.equal(h.errors.join('|'),'');
-});
-
-test('un empate sólo se explica cuando es real, y por las horas y el recargo', async (t)=>{
-  const h=await enEscenarios(t,{opciones:TRES,recomendacion:RECOMENDACION});
-  assert.match(bloque(h),/mismas horas y el mismo recargo/,
-    'con tres opciones al mismo importe hay que decir por qué coinciden');
-  assert.equal(h.errors.join('|'),'');
-});
-
-test('si los precios difieren no se explica un empate que no existe', async (t)=>{
-  const distintas=[TRES[0],{...TRES[1],quote:{...TRES[1].quote,one_off_eur:5400}},TRES[2]];
-  const h=await enEscenarios(t,{opciones:distintas,recomendacion:RECOMENDACION});
-  assert.equal(nota(h),1,'la composición se sigue explicando aunque no haya empate');
-  assert.doesNotMatch(bloque(h),/mismas horas y el mismo recargo/,
-    'afirma un empate que no existe');
-  assert.equal(h.errors.join('|'),'');
-});
-
-test('sin opciones calculadas no aparece nada', async (t)=>{
-  const h=await enEscenarios(t,{opciones:[],recomendacion:RECOMENDACION});
-  assert.equal(nota(h),0);
   assert.equal(h.errors.join('|'),'');
 });
 

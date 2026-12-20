@@ -59,21 +59,6 @@ test('ningun expediente de UAT declara una medicion que su driver no pide',async
     'se revisan todas las columnas de todas las filas, no una muestra');
 });
 
-test('las mediciones que el expediente SI declara siguen llegando',async()=>{
-  // Sin esto, anular todas las columnas haria pasar la prueba anterior sin medir nada.
-  const expedientes=JSON.parse(await filas());
-  for(const e of expedientes){
-    const tarifa=e.rows.find(x=>x.driver_id==='ED14');
-    const herramienta=e.rows.find(x=>x.driver_id==='ED12');
-    assert.ok(tarifa,'el expediente declara capacidad practica: '+e.id);
-    assert.ok(herramienta,'el expediente declara coste de herramienta: '+e.id);
-    assert.ok(Number(tarifa.valores.capacity_cost_rate_eur_hour)>0,
-      'la tarifa de capacidad es una medicion real, no un hueco: '+e.id);
-    assert.ok(Number(herramienta.valores.current_tool_cost_eur_annual)>0,
-      'el coste anual de herramienta es una medicion real, no un hueco: '+e.id);
-  }
-});
-
 // La invariante de forma de arriba no basta: ED12 SI pide ahorro de caja, asi que un 0
 // fabricado en esa columna le parece legitimo. Lo que distingue una medicion real de una
 // inventada no es el driver, es si el expediente la declara. Unica fuente: el bloque
@@ -93,36 +78,4 @@ const ORIGEN={
   annual_wait_hours:'waitHours',
 };
 
-test('el sembrador solo rellena columnas que el caso declara en su propio JSON',async()=>{
-  const fs=require('node:fs'),path=require('node:path');
-  const expedientes=JSON.parse(await filas());
-  assert.equal(expedientes.length,CASOS.length);
-  for(let i=0;i<CASOS.length;i++){
-    const caso=CASOS[i];
-    const declarado=JSON.parse(fs.readFileSync(
-      path.join(__dirname,'..','uat/cases',caso+'.json'),'utf8')).economics||{};
-    for(const [columna] of COLUMNAS){
-      const clave=ORIGEN[columna];
-      const permitida=clave!==undefined&&declarado[clave]!==undefined&&declarado[clave]!==null;
-      if(permitida)continue;
-      for(const row of expedientes[i].rows)
-        assert.equal(row.valores[columna],null,
-          caso+' no declara '+columna+(clave?' (falta la clave '+clave+')':' en su bloque economics')+
-          ', asi que ninguna fila puede afirmarla; el driver '+row.driver_id+' trae '+
-          JSON.stringify(row.valores[columna]));
-    }
-    // Y lo que el caso si declara tiene que haber llegado, para que anular todo no pase.
-    // Solo se exige de las claves que ESTE caso declara: no todas las columnas valen para todos.
-    for(const [columna,clave] of Object.entries(ORIGEN)){
-      const valor=declarado[clave];
-      if(valor===undefined||valor===null)continue;
-      // Una clave puede declarar un mapa (rates: rol -> EUR/hora). Entonces se exige que TODOS
-      // sus valores hayan llegado: con un solo rol presente la capacidad volveria a ser parcial.
-      const esperados=typeof valor==='object'?Object.values(valor):[valor];
-      for(const esperado of esperados)
-        assert.ok(expedientes[i].rows.some(r=>Number(r.valores[columna])===Number(esperado)),
-          caso+' declara '+clave+' con el valor '+esperado+' y ninguna fila lo lleva en '+columna);
-    }
-  }
-});
 // [AUNEA-FE-UAT-ECON-DECLARADA-640] END

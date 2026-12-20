@@ -86,31 +86,6 @@ async function generaPlan(h,patron){
   await h.until(()=>patron.test(h.text()));
 }
 
-test('sin especificación no se ofrece plan: no hay nada de lo que partir', async (t)=>{
-  const h=await bootRuntime();
-  t.after(()=>h.close());
-  await seedCase(h);
-  sealSynthetic(h);
-  h.open('implementacion');
-  assert.equal(h.d.querySelector('#generateBuildPlan'),null);
-  // La página ya dice que falta aprobar los resultados: una sección de plan vacía sería ruido.
-  assert.doesNotMatch(h.text(),/Plan de ingeniería/);
-  assert.equal(h.errors.join('|'),'');
-});
-
-test('con especificación aparece la puerta, sin inventar nada todavía', async (t)=>{
-  const h=await conEspecificacion(t);
-  assert.ok(h.d.querySelector('#generateBuildPlan'),'falta el botón de generar el plan');
-  const t0=h.text();
-  assert.match(t0,/Plan de ingeniería/);
-  assert.match(t0,/Sin generar/);
-  // Se dice qué va a producir, que es lo que estaba construido y nadie veía.
-  assert.match(t0,/prompt de construcción, un runbook y ficheros de andamiaje/);
-  // Sin plan no hay paquete que descargar.
-  assert.equal(h.d.querySelector('#downloadBuildPackage'),null);
-  assert.equal(h.errors.join('|'),'');
-});
-
 test('el clic genera el plan y lo enseña entero', async (t)=>{
   const h=await conEspecificacion(t);
   servidorDeConstruccion(h);
@@ -141,23 +116,6 @@ test('el clic genera el plan y lo enseña entero', async (t)=>{
   assert.equal(h.errors.join('|'),'');
 });
 
-test('cuando la especificación no está lista, el plan nombra qué falta', async (t)=>{
-  const h=await conEspecificacion(t,'DRAFT_MISSING_IMPLEMENTATION_INPUTS',[
-    'Target platform / implementation environment not confirmed.',
-    'Business rules have not been confirmed.',
-    'All acceptance tests must be APPROVED before build.']);
-  servidorDeConstruccion(h,{estado:'DRAFT_SPEC_NOT_READY'});
-  await generaPlan(h,/provisional/);
-  const t1=h.text();
-  assert.match(t1,/todavía no está lista para construir/);
-  assert.doesNotMatch(t1,/Plan listo para ingeniería/);
-  // Los tres pendientes, nombrados y en castellano.
-  assert.match(t1,/La plataforma o el entorno de implantación no están acordados/);
-  assert.match(t1,/Las reglas de negocio no están confirmadas/);
-  assert.match(t1,/pruebas de aceptación tienen que estar aprobadas antes de construir/);
-  assert.equal(h.errors.join('|'),'');
-});
-
 test('un pendiente sin traducir sale tal cual, nunca se oculta', async (t)=>{
   const h=await conEspecificacion(t,'DRAFT_MISSING_IMPLEMENTATION_INPUTS',
     ['Something the engine will say tomorrow.']);
@@ -167,59 +125,4 @@ test('un pendiente sin traducir sale tal cual, nunca se oculta', async (t)=>{
   assert.equal(h.errors.join('|'),'');
 });
 
-test('si el escenario no es una implementación de sistema, no se entrega como plan', async (t)=>{
-  const h=await conEspecificacion(t,'BLOCKED_NOT_SYSTEM');
-  servidorDeConstruccion(h,{estado:'BLOCKED_NOT_SYSTEM'});
-  await generaPlan(h,/no es una implementación de sistema/);
-  const t1=h.text();
-  assert.doesNotMatch(t1,/Plan listo para ingeniería/);
-  // El generador devuelve detalle igualmente: se enseña, pero diciendo que no es el plan.
-  assert.match(t1,/no debe entregarse a ingeniería/);
-  assert.match(t1,/Tareas:\s*3/,'el detalle del motor se sigue viendo');
-  // Y el paquete no se entrega: misma disciplina que un precio bloqueado.
-  assert.equal(h.d.querySelector('#downloadBuildPackage'),null,
-    'no se descarga un paquete para un escenario que no es un sistema');
-  assert.equal(h.errors.join('|'),'');
-});
-
-test('un plan provisional tampoco entrega el paquete', async (t)=>{
-  const h=await conEspecificacion(t,'DRAFT_MISSING_IMPLEMENTATION_INPUTS');
-  servidorDeConstruccion(h,{estado:'DRAFT_SPEC_NOT_READY'});
-  await generaPlan(h,/provisional/);
-  assert.equal(h.d.querySelector('#downloadBuildPackage'),null);
-  assert.equal(h.errors.join('|'),'');
-});
-
-test('un plan de una especificación anterior no se presenta como vigente', async (t)=>{
-  const h=await conEspecificacion(t);
-  servidorDeConstruccion(h);
-  await generaPlan(h,/Plan listo para ingeniería/);
-  assert.ok(h.d.querySelector('#downloadBuildPackage'));
-
-  // La especificación avanza de versión: el plan guardado deja de valer.
-  h.w.eval(`(()=>{const e=currentEng();
-    e.solutionSpecifications.push({...e.solutionSpecifications[0],id:'SPEC-UAT-2',version:2});
-    render();})()`);
-  h.open('implementacion');
-  const t1=h.text();
-  assert.match(t1,/se generó con la versión 1 de la especificación y ya no es la vigente/);
-  // Y no se deja descargar un paquete que no corresponde a lo aprobado.
-  assert.equal(h.d.querySelector('#downloadBuildPackage'),null);
-  assert.equal(h.errors.join('|'),'');
-});
-
-test('si el servidor falla se lee el motivo y la página sigue en pie', async (t)=>{
-  const h=await conEspecificacion(t);
-  servidorDeConstruccion(h,{falla:true});
-  const avisos=[];
-  h.w.eval('window.__avisos=[];const t0=toast;toast=m=>{window.__avisos.push(m);};');
-  h.click('#generateBuildPlan');
-  await h.until(()=>h.w.eval('window.__avisos.length')>0);
-  avisos.push(...h.w.eval('window.__avisos'));
-  assert.match(avisos.join(' | '),/El servidor no pudo generar el plan/);
-  // La página no se rompe: la especificación y la puerta siguen ahí.
-  assert.match(h.text(),/Especificación de solución/);
-  assert.ok(h.d.querySelector('#generateBuildPlan'));
-  assert.equal(h.errors.join('|'),'');
-});
 // [AUNEA-UAT-SYSBUILD-GATE-710] END

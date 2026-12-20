@@ -37,26 +37,6 @@ function makeCtx() {
   return ctx;
 }
 
-test('the lifecycle is exactly the six governed states, in order', () => {
-  const ctx = makeCtx();
-  // Arrays cross the vm realm boundary, so compare by value rather than by reference identity.
-  assert.equal(ctx.$('ENGAGEMENT_LIFECYCLE.join("|")'),
-    'Preparación|Sesión 1|Trabajo interno|Listo para resultados|Sesión 2|Cerrado');
-  assert.ok(Object.isFrozen(ctx.$('ENGAGEMENT_LIFECYCLE')));
-});
-
-test('a transition is only ever one step forward', () => {
-  const ctx = makeCtx();
-  const e = { id: 'E1', title: 'Estudio', status: 'Preparación' };
-  assert.equal(ctx.setEngagementStatus(e, 'Trabajo interno'), false, 'no skipping states');
-  assert.equal(e.status, 'Preparación');
-  assert.equal(ctx.setEngagementStatus(e, 'Sesión 1'), true);
-  assert.equal(e.status, 'Sesión 1');
-  assert.equal(ctx.setEngagementStatus(e, 'Preparación'), false, 'no ungoverned way back');
-  assert.equal(ctx.setEngagementStatus(e, 'Ganado'), false, 'no state outside the contract');
-  assert.equal(e.status, 'Sesión 1');
-});
-
 test('Cerrado is terminal and every step is recorded', () => {
   const ctx = makeCtx();
   const e = { id: 'E1', title: 'Estudio', status: 'Preparación' };
@@ -107,9 +87,6 @@ test('no surface writes an Engagement status outside the lifecycle', () => {
   assert.match(require('./contract-source.cjs')('core/state.js'), /setEngagementStatus\(e,nextEngagementStatus\(e\)/);
 });
 
-test('migration runs on boot so stored engagements reach the contract', () => {
-  assert.match(require('./contract-source.cjs')('core/state.js'), /migrateEngagementsToLifecycle\(state\.engagements\)/);
-});
 // --- C03: the confirmed snapshot PG09 seals -----------------------------------------------------
 
 function sealedFixture() {
@@ -129,23 +106,6 @@ function sealedFixture() {
   ctx.state.engagements.push(e);
   return { ctx, e };
 }
-
-test('C03 sealing PG09 records what was confirmed, versioned, and opens internal work', () => {
-  const { ctx, e } = sealedFixture();
-  const snap = ctx.sealConfirmedSnapshot(e, 'test');
-  assert.equal(snap.version, 1);
-  assert.equal(snap.schemaVersion, 3);
-  assert.equal(snap.finalClosure, true,'only explicit PG09 closure produces an active handoff snapshot');
-  assert.equal(snap.stageId, 'S09');
-  assert.equal(snap.company.name, 'Nordia Retail');
-  assert.equal(snap.contacts[0].role, 'Directora de Operaciones');
-  assert.equal(snap.diagnosticMaster.version, '1.2', 'the snapshot names the Diagnostic Master it was captured under');
-  assert.equal(snap.processSteps.length, 1, 'superseded steps are not part of the confirmed AS-IS');
-  assert.equal(snap.priority, 'Alta');
-  assert.equal(snap.businessAreaId, 'D04');
-  // Sealing PG09 is what moves the engagement into internal work.
-  assert.equal(e.status, 'Trabajo interno');
-});
 
 test('C03 legacy pre-PG09 seals are reopened once and cannot remain active handoff snapshots', () => {
   const { ctx, e } = sealedFixture();
@@ -175,21 +135,6 @@ test('C03 the snapshot is immutable and unaffected by later master or capture ed
   assert.equal(still.processSteps.length, 1);
 });
 
-test('C03 re-sealing appends a version only when the capture actually changed', () => {
-  const { ctx, e } = sealedFixture();
-  const v1 = ctx.sealConfirmedSnapshot(e, 'primera');
-  const same = ctx.sealConfirmedSnapshot(e, 'sin cambios');
-  assert.equal(same.version, 1, 'an unchanged re-confirmation does not pile up versions');
-  assert.equal(e.confirmedSnapshots.length, 1);
-  e.processSteps.push({ id: 'S2', status: 'ACTIVE', step_name: 'Validación de stock' });
-  const v2 = ctx.sealConfirmedSnapshot(e, 'tras editar el mapa');
-  assert.equal(v2.version, 2);
-  assert.equal(e.confirmedSnapshots.length, 2);
-  assert.equal(v1.processSteps.length, 1, 'the earlier version is never rewritten');
-  assert.equal(ctx.confirmedSnapshot(e).version, 2, 'the latest sealed version is the one of record');
-  assert.equal(e.status, 'Trabajo interno', 're-sealing does not move the lifecycle twice');
-});
-
 test('C03 nothing is sealed until the AS-IS is actually confirmed', () => {
   const { ctx, e } = sealedFixture();
   e.confirmedAsIs = false;
@@ -198,59 +143,4 @@ test('C03 nothing is sealed until the AS-IS is actually confirmed', () => {
   assert.equal(ctx.engagementOfRecord(e), e, 'before PG09 the live engagement is all there is');
 });
 
-test('C03 internal work reads the sealed capture but keeps the live engagement identity', () => {
-  const { ctx, e } = sealedFixture();
-  ctx.sealConfirmedSnapshot(e, 'test');
-  e.answers.DF011 = 'Editado después';
-  e.diagnosticOutput = { recommendation: {} };
-  const record = ctx.engagementOfRecord(e);
-  assert.equal(record.id, 'E1');
-  assert.equal(record.answers.DF011, 'Gestión de pedidos online', 'the engines run on the confirmed capture');
-  assert.ok(record.diagnosticOutput, 'outputs produced after PG09 stay on the live engagement');
-  assert.equal(record.confirmedSnapshotVersion, 1);
-});
-
-test('C03 invalidation hides the historical snapshot from active internal work', () => {
-  const { ctx, e } = sealedFixture();
-  const history = ctx.sealConfirmedSnapshot(e, 'primera');
-  e.confirmedAsIs = false;
-  e.answers.DF093 = '';
-  assert.equal(ctx.confirmedSnapshot(e), null, 'an invalidated snapshot is not the active handoff');
-  assert.equal(ctx.hasConfirmedSnapshot(e), false, 'historical versions cannot open active internal work');
-  assert.equal(ctx.engagementOfRecord(e), e, 'an invalidated record never reads obsolete capture');
-  assert.equal(e.confirmedSnapshots.length, 1, 'the audit history remains append-only');
-  assert.equal(e.confirmedSnapshots[0], history, 'the historical content is preserved');
-  // After confirming the changed capture, it becomes a new version, without rewriting v1.
-  e.processSteps.push({ id: 'S3', status: 'ACTIVE', step_name: 'Nueva validación' });
-  e.confirmedAsIs = true;
-  const latest = ctx.sealConfirmedSnapshot(e, 'segunda');
-  assert.equal(latest.version, 2);
-  assert.equal(ctx.confirmedSnapshot(e).version, 2);
-  assert.equal(history.processSteps.length, 1);
-});
-
-test('C03 results and calculation cannot bypass an invalidated confirmation', () => {
-  const results = require('./contract-source.cjs')('pages/results.js');
-  const resultsContext = read('domain/result-context.js');
-  const engine = require('./contract-source.cjs')('services/engine-adapter.js');
-  const lifecycle = require('./contract-source.cjs')('domain/process-lifecycle.js');
-  const state = require('./contract-source.cjs')('core/state.js');
-  assert.match(results, /if\(!hasConfirmedEngagementSnapshot\(e\)\) return pageTop\(/);
-  assert.match(resultsContext, /e\?\.lastEngineSnapshotVersion===snap\.version&&\(typeof engineGateOutputFresh/);
-  assert.match(resultsContext,/engineGateOutputFresh\(e\)/);
-  assert.match(engine, /currentSnapshot\.version!==sourceSnapshot\.version/);
-  assert.match(lifecycle, /invalidateDerivedState\(e,'cambio en capa AS-IS: '\+from\)/);
-  assert.match(state, /e\.lastEngineSnapshotVersion=null/);
-});
-
-test('C03 the confirmed snapshot is a different thing from the Session Display projection', () => {
-  const sessionSnapshot = read('domain/session-snapshot.js');
-  const engagement = read('domain/engagement.js');
-  assert.doesNotMatch(sessionSnapshot, /confirmedSnapshots|sealConfirmedSnapshot/,
-    'the client-safe projection must not become the historic record');
-  assert.match(engagement, /domain\/session-snapshot\.js/, 'the historic record states the distinction');
-  // Confirming the AS-IS is what seals it, and the engines consume it.
-  assert.match(require('./contract-source.cjs')('domain/process-lifecycle.js'), /sealConfirmedSnapshot\(e,/);
-  assert.match(require('./contract-source.cjs')('services/engine-adapter.js'), /engagementOfRecord\(engagement\)/);
-});
 // [AUNEA-UAT-ENG-LIFECYCLE-010] END

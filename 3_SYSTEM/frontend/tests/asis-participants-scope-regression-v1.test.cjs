@@ -30,19 +30,6 @@ const session=()=>({
   answers:{DF017:['CUSTOMER','SALES','OPERATIONS','MANAGER']},
   processSteps:[{actor:'ADMIN'},{actor:'FINANCE'},{actor:'MANAGER'},{actor:'OUTDATED',status:'SUPERSEDED'}]
 });
-test('previous DF017 scope and real step actors differ, both sides reported',()=>{
-  const v=ctx.processParticipantsScopeReview(session());
-  assert.deepEqual(Array.from(v.onlyDeclared),['CUSTOMER','SALES','OPERATIONS']);
-  assert.deepEqual(Array.from(v.onlyMapped),['ADMIN','FINANCE']);
-});
-test('reordered and duplicate roles do not create a false discrepancy',()=>{
-  const e=session();e.answers.DF017=['MANAGER','ADMIN','FINANCE','ADMIN'];
-  assert.equal(ctx.processParticipantsScopeReview(e),null);
-});
-test('incomplete map and no prior role list do not manufacture a discrepancy',()=>{
-  const e=session();e.processSteps=[];assert.equal(ctx.processParticipantsScopeReview(e),null);
-  e.processSteps=[{actor:'FINANCE'}];e.answers.DF017=[];assert.equal(ctx.processParticipantsScopeReview(e),null);
-});
 test('superseded steps are ignored and review never mutates source data',()=>{
   const e=session(),before=JSON.stringify(e);
   ctx.processParticipantsScopeReview(e);
@@ -58,23 +45,6 @@ test('PG09 surfaces a human review, not a fabricated replacement or engine concl
   assert.doesNotMatch(item.message,/\b(?:PG\d{2}|DF\d{3})\b/);
   assert.equal(JSON.stringify(e),before);
   assert.ok(r.blockers.length>=1,'a material disagreement requires explicit final human reconciliation');
-});
-test('PG09 does not show a role-conflict review after reconciliation',()=>{
-  const e=session();e.answers.DF017=['ADMIN','FINANCE','MANAGER'];
-  const r=ctx.preCloseConsistencyReview(e,{blockers:[]});
-  assert.equal(r.blockers.some(x=>x.code==='DF017_PARTICIPANT_SCOPE'),false);
-});
-test('an explicit version-bound final confirmation removes the scope blocker without editing steps',()=>{
-  const e=session();e.answerDetails={};
-  const before=JSON.stringify(e.processSteps),declared=e.answers.DF017;
-  const mapped=[...new Set(e.processSteps.filter(s=>s.status!=='SUPERSEDED').map(s=>s.actor))];
-  e.answerDetails.DF017__initial_scope=[...declared];
-  e.answers.DF017=['ADMIN','FINANCE','MANAGER'];
-  e.answerDetails.DF017__final_scope_confirmation={fingerprint:JSON.stringify({declared:[...e.answers.DF017].sort(),mapped:[...mapped].sort()})};
-  assert.equal(ctx.processParticipantsScopeReview(e),null);
-  assert.equal(JSON.stringify(e.processSteps),before);
-  e.processSteps.push({actor:'HR'});
-  assert.ok(ctx.processParticipantsScopeReview(e),'adding a new actor must invalidate the previous role confirmation');
 });
 test('PG09 shows initial PG02 roles, map roles and confirms the selected final set without rewriting steps',()=>{
  const page=require('./contract-source.cjs')('pages/diagnostic-stages.js');

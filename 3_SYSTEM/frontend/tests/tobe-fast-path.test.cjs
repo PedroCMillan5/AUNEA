@@ -35,37 +35,6 @@ function elegir(h,valor){
   h.fill('[data-tobe-field="transformation"]',valor);
 }
 
-test('Seis selecciones bastan para abrir la puerta, sin escribir un carácter',async t=>{
-  const h=await bootRuntime();
-  t.after(()=>h.close());
-  await borradorNuevo(h);
-
-  const total=Number(h.w.eval(`latestTobe(currentEng()).items.length`));
-  assert.equal(total,6,'el caso tiene sus seis actividades reales');
-
-  for(let i=0;i<total;i++){
-    elegir(h,'Se mantiene');
-    await reposar(h);
-  }
-
-  const estado=JSON.parse(h.w.eval(`(()=>{const e=currentEng(),p=latestTobe(e);
-    return JSON.stringify({
-      bloqueos:tobeReviewBlockers(e,p).length,
-      configuradas:p.items.filter(x=>!tobeActivityDesignIssue(x)).length,
-      puertaAbierta:tobeReviewReadiness(e,p)===null,
-      // Ni un solo motivo escrito: si alguno tuviera texto, el camino rápido no sería tal.
-      motivos:p.items.filter(x=>String(x.problemResolved||'').trim()).length
-    });})()`));
-  assert.equal(estado.motivos,0,'no se ha escrito ningún motivo');
-  assert.equal(estado.configuradas,6,'las seis quedan configuradas');
-  assert.equal(estado.bloqueos,0,'sin bloqueos');
-  assert.equal(estado.puertaAbierta,true,'la puerta de revisión se abre');
-
-  const boton=h.d.querySelector('#advanceTobe');
-  assert.equal(boton.disabled,false,'y el botón está habilitado de verdad, no sólo la regla');
-  assert.equal(h.errors.join('|'),'');
-});
-
 test('El salto automático avanza al elegir, y nunca al teclear',async t=>{
   const h=await bootRuntime();
   t.after(()=>h.close());
@@ -104,51 +73,6 @@ test('El salto automático avanza al elegir, y nunca al teclear',async t=>{
   assert.equal(h.errors.join('|'),'');
 });
 
-test('Las pestañas reflejan el progreso sin bajar a la última pantalla',async t=>{
-  const h=await bootRuntime();
-  t.after(()=>h.close());
-  await borradorNuevo(h);
-
-  const estados=()=>[...h.d.querySelectorAll('.tobe-guided-tabs [data-tobe-activity-state]')]
-    .map(b=>b.getAttribute('data-tobe-activity-state'));
-  assert.ok(estados().length>=6,'cada actividad tiene su pestaña');
-  assert.ok(estados().every(s=>s==='pendiente'),'en un borrador nuevo ninguna está configurada');
-
-  elegir(h,'Se mantiene');
-  await reposar(h);
-  assert.equal(estados().filter(s=>s==='hecha').length,1,
-    'la configurada se marca en su pestaña, sin tener que mirar el panel del final');
-  assert.equal(h.errors.join('|'),'');
-});
-
-test('Conservar una actividad con hallazgos avisa, pero no cierra la puerta',async t=>{
-  const h=await bootRuntime();
-  t.after(()=>h.close());
-  await borradorNuevo(h);
-
-  const informe=JSON.parse(h.w.eval(`(()=>{const e=currentEng(),p=latestTobe(e);
-    for(const it of p.items) it.transformation='Se mantiene';
-    const filas=p.items.map(it=>{
-      const hallazgos=(typeof tobeOptimizationFindings==='function'
-        ?tobeOptimizationFindings(e,p,it):[]).filter(x=>x.code==='UNJUSTIFIED_CHANGE');
-      return {paso:it.sourceStepName,avisa:hallazgos.length>0,
-        severidades:[...new Set(hallazgos.map(x=>x.severity))]};
-    });
-    return JSON.stringify({filas,puertaAbierta:tobeReviewReadiness(e,p)===null});})()`));
-
-  const avisan=informe.filas.filter(f=>f.avisa);
-  assert.ok(avisan.length>0,
-    'la salvaguarda sigue viva: alguna actividad con hallazgos reclama explicación');
-  assert.ok(avisan.every(f=>f.severidades.every(s=>s==='REVIEW')),
-    'avisa en REVIEW, nunca en BLOCKING: la decisión del propietario fue no bloquear');
-  assert.equal(informe.puertaAbierta,true,
-    'y la puerta sigue abierta pese a los avisos');
-
-  // Las actividades sin hallazgos no reclaman nada: no hay que explicar lo que no tiene problema.
-  assert.ok(informe.filas.some(f=>!f.avisa),
-    'una actividad sin hallazgos se conserva en silencio');
-  assert.equal(h.errors.join('|'),'');
-});
 // [AUNEA-UAT-PG11-FAST-PATH-600] END
 
 // Guarda del salto: recorría sólo p.items, así que una actividad añadida en el TO-BE quedaba

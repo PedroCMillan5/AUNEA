@@ -455,13 +455,6 @@
       "purpose": "Verificar el traspaso entre resultados y escenarios",
       "operations": []
     },
-    "CMP-940054": {
-      "paths": [
-        "3_SYSTEM/frontend/tests/internal-work-p0.test.cjs"
-      ],
-      "purpose": "Verificar la vigencia del diagnóstico y sus consumidores",
-      "operations": []
-    },
     "CMP-940055": {
       "paths": [
         "3_SYSTEM/frontend/tests/pg10-analysis.test.cjs"
@@ -474,13 +467,6 @@
         "3_SYSTEM/frontend/tests/pg10-baseline.test.cjs"
       ],
       "purpose": "Verificar la línea base AS-IS",
-      "operations": []
-    },
-    "CMP-940057": {
-      "paths": [
-        "3_SYSTEM/frontend/tests/pg10-cost-risk.test.cjs"
-      ],
-      "purpose": "Verificar el coste y el riesgo de origen",
       "operations": []
     },
     "CMP-940058": {
@@ -558,13 +544,6 @@
         "3_SYSTEM/frontend/tests/uat-map-derivatives.test.cjs"
       ],
       "purpose": "Verificar la procedencia de los datos derivados",
-      "operations": []
-    },
-    "CMP-940069": {
-      "paths": [
-        "3_SYSTEM/frontend/tests/uat-results-handoff.test.cjs"
-      ],
-      "purpose": "Verificar el paso de diagnóstico a rediseño",
       "operations": []
     },
     "CMP-940070": {
@@ -1922,6 +1901,13 @@
       ],
       "purpose": "Agrupar las pruebas por módulo con un mapa medido y lanzar sólo las de lo que ha cambiado",
       "operations": []
+    },
+    "CMP-940225": {
+      "paths": [
+        "tools/aunea-mutantes.cjs"
+      ],
+      "purpose": "Medir qué pruebas detectan cada fallo rompiendo el producto a propósito",
+      "operations": []
     }
   },
   "legacy": {
@@ -2039,13 +2025,9 @@
     "3_SYSTEM/frontend/services/backend-client.js": 300,
     "3_SYSTEM/frontend/services/schema.js": 300,
     "3_SYSTEM/frontend/tests/acciones-sin-red.test.cjs": 300,
-    "3_SYSTEM/frontend/tests/admin-page.test.cjs": 300,
     "3_SYSTEM/frontend/tests/ai-agent-service-v1.test.cjs": 300,
     "3_SYSTEM/frontend/tests/all-surfaces-walk.test.cjs": 300,
     "3_SYSTEM/frontend/tests/app-identity-v1.test.cjs": 300,
-    "3_SYSTEM/frontend/tests/asis-branch-completeness.test.cjs": 300,
-    "3_SYSTEM/frontend/tests/asis-graph-integrity-regression-v1.test.cjs": 300,
-    "3_SYSTEM/frontend/tests/asis-layer-navigation-v1.test.cjs": 300,
     "3_SYSTEM/frontend/tests/asis-participants-scope-regression-v1.test.cjs": 300,
     "3_SYSTEM/frontend/tests/asis-scope-coherence-v1.test.cjs": 300,
     "3_SYSTEM/frontend/tests/asis-workbench-v1.test.cjs": 300,
@@ -2066,23 +2048,19 @@
     "3_SYSTEM/frontend/tests/demand-stage-v1.test.cjs": 300,
     "3_SYSTEM/frontend/tests/df051-review-v1.test.cjs": 300,
     "3_SYSTEM/frontend/tests/df074-risk-owner-phase2-v1.test.cjs": 300,
-    "3_SYSTEM/frontend/tests/diagnostic-sufficiency-v1.test.cjs": 300,
     "3_SYSTEM/frontend/tests/dos-tarifas.test.cjs": 300,
     "3_SYSTEM/frontend/tests/dropdown-contract-v1.test.cjs": 300,
     "3_SYSTEM/frontend/tests/economia-informativa.test.cjs": 300,
     "3_SYSTEM/frontend/tests/economic-builder-v1.test.cjs": 435,
     "3_SYSTEM/frontend/tests/engagement-lifecycle-v1.test.cjs": 300,
     "3_SYSTEM/frontend/tests/engine-adapter-v1.test.cjs": 300,
-    "3_SYSTEM/frontend/tests/escenarios-sin-motor.test.cjs": 300,
     "3_SYSTEM/frontend/tests/evidence-provenance-regression-v1.test.cjs": 300,
     "3_SYSTEM/frontend/tests/f4-candidate-evidence.test.cjs": 300,
     "3_SYSTEM/frontend/tests/firmas-literales.test.cjs": 300,
     "3_SYSTEM/frontend/tests/home-frozen-v1.test.cjs": 300,
     "3_SYSTEM/frontend/tests/i18n-labels-v1.test.cjs": 300,
     "3_SYSTEM/frontend/tests/ia-aplicabilidad.test.cjs": 143,
-    "3_SYSTEM/frontend/tests/implementation-page.test.cjs": 300,
     "3_SYSTEM/frontend/tests/internal-ai-pilot-review.test.cjs": 483,
-    "3_SYSTEM/frontend/tests/lagunas-diagnostico.test.cjs": 300,
     "3_SYSTEM/frontend/tests/local-state-status-regression-v1.test.cjs": 300,
     "3_SYSTEM/frontend/tests/mode-v1.test.cjs": 300,
     "3_SYSTEM/frontend/tests/module-manifest.test.cjs": 300,
@@ -2092,7 +2070,6 @@
     "3_SYSTEM/frontend/tests/pain-candidates-v1.test.cjs": 300,
     "3_SYSTEM/frontend/tests/persistence-revalidation-v1.test.cjs": 300,
     "3_SYSTEM/frontend/tests/pg01-dependencies-v1.test.cjs": 300,
-    "3_SYSTEM/frontend/tests/pg02-scope-ux-regression-v1.test.cjs": 300,
     "3_SYSTEM/frontend/tests/pg05-unified-validation-v1.test.cjs": 300,
     "3_SYSTEM/frontend/tests/pg09-final-ux.test.cjs": 300,
     "3_SYSTEM/frontend/tests/pg11-ai-step-apply.test.cjs": 313,
@@ -2104,7 +2081,6 @@
     "3_SYSTEM/frontend/tests/pg11-global-quality.test.cjs": 300,
     "3_SYSTEM/frontend/tests/pg11-guided-inline.test.cjs": 578,
     "3_SYSTEM/frontend/tests/pg11-journey-fixture.cjs": 300,
-    "3_SYSTEM/frontend/tests/pg11-module-boundaries.test.cjs": 300,
     "3_SYSTEM/frontend/tests/pg11-original-oracles.test.cjs": 300,
     "3_SYSTEM/frontend/tests/pg11-source.cjs": 300,
     "3_SYSTEM/frontend/tests/pg11-transactions.test.cjs": 300,
@@ -2123,7 +2099,6 @@
     "3_SYSTEM/frontend/tests/projects-page.test.cjs": 300,
     "3_SYSTEM/frontend/tests/puertas-primer-eslabon.test.cjs": 300,
     "3_SYSTEM/frontend/tests/quote-page.test.cjs": 300,
-    "3_SYSTEM/frontend/tests/recommendation-page.test.cjs": 300,
     "3_SYSTEM/frontend/tests/renderer-v1.test.cjs": 410,
     "3_SYSTEM/frontend/tests/required-mark-v1.test.cjs": 300,
     "3_SYSTEM/frontend/tests/results-context.test.cjs": 300,
@@ -2133,7 +2108,6 @@
     "3_SYSTEM/frontend/tests/risk-capture-v1.test.cjs": 300,
     "3_SYSTEM/frontend/tests/runtime-harness.cjs": 300,
     "3_SYSTEM/frontend/tests/ruta-excepcion-coste.test.cjs": 300,
-    "3_SYSTEM/frontend/tests/scenario-choice.test.cjs": 300,
     "3_SYSTEM/frontend/tests/schema-v11.test.cjs": 300,
     "3_SYSTEM/frontend/tests/sello-version.test.cjs": 300,
     "3_SYSTEM/frontend/tests/session-display-v1.test.cjs": 300,
@@ -2141,19 +2115,15 @@
     "3_SYSTEM/frontend/tests/shell-reference-v1.test.cjs": 300,
     "3_SYSTEM/frontend/tests/sistema-sin-puerta.test.cjs": 300,
     "3_SYSTEM/frontend/tests/studies-actions-gated-v1.test.cjs": 300,
-    "3_SYSTEM/frontend/tests/studies-list-v1.test.cjs": 300,
     "3_SYSTEM/frontend/tests/style-tokens.test.cjs": 300,
     "3_SYSTEM/frontend/tests/system-builder-puerta.test.cjs": 300,
     "3_SYSTEM/frontend/tests/three-cases-end-to-end.cjs": 354,
-    "3_SYSTEM/frontend/tests/tobe-autosave.test.cjs": 300,
-    "3_SYSTEM/frontend/tests/tobe-constraints.test.cjs": 300,
     "3_SYSTEM/frontend/tests/tobe-fast-path.test.cjs": 300,
     "3_SYSTEM/frontend/tests/tobe-human-decisions-v1.test.cjs": 300,
     "3_SYSTEM/frontend/tests/tobe-orientation.test.cjs": 300,
     "3_SYSTEM/frontend/tests/tobe-review-readiness.test.cjs": 300,
     "3_SYSTEM/frontend/tests/tobe-ruta-rechazo.test.cjs": 300,
     "3_SYSTEM/frontend/tests/tobe-time-comparison.test.cjs": 300,
-    "3_SYSTEM/frontend/tests/tobe-v1.test.cjs": 300,
     "3_SYSTEM/frontend/tests/uat-browser-smoke.cjs": 1761,
     "3_SYSTEM/frontend/tests/uat-crm-phase1-v1.test.cjs": 300,
     "3_SYSTEM/frontend/tests/uat-economia-declarada.test.cjs": 300,
@@ -3141,7 +3111,17 @@
     "FN-940927": "seleccion",
     "FN-940928": "lanza",
     "FN-940929": "regiones",
-    "FN-940930": "funcionesTocadas"
+    "FN-940930": "funcionesTocadas",
+    "FN-940931": "lineasCongeladas",
+    "FN-940932": "sinCadenas",
+    "FN-940933": "mutaLinea",
+    "FN-940934": "mutantes",
+    "FN-940939": "mutantesTexto",
+    "FN-940935": "seleccionDe",
+    "FN-940938": "nombra",
+    "FN-940936": "fallos",
+    "FN-940937": "trabajador",
+    "FN-940940": "reconstruye"
   },
   "retired": [],
   "links": [

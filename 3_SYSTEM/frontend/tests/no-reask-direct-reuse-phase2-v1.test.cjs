@@ -49,20 +49,6 @@ const cases=[
 for(const [id,expected] of cases)test(id+' derives its expected value from source',()=>{
  assert.equal(JSON.stringify(ctx.reusedValue(id,fixture())),JSON.stringify(expected));
 });
-test('stale time projection returns undefined rather than a browser-side sum',()=>{
- const e=fixture();e._sessionTimeProjection.requestKey='STALE';
- assert.equal(ctx.reusedValue('DF078',e),undefined);
- assert.equal(ctx.reusedValue('DF079',e),undefined);
-});
-test('risk with incomplete reversibility makes DF074 unresolved',()=>{
- const e=fixture();e.risks.push({description:'Pendiente',reversibility:''});
- assert.equal(ctx.reusedValue('DF074',e),undefined);
-});
-test('PG02 initial DF017 answer wins over map actors until final human reconciliation',()=>{
- const e=fixture();e.answers.DF017=['ADMIN','OPERATIONS'];
- assert.equal(JSON.stringify(ctx.effectiveValue({Field_ID:'DF017',Ask_Mode:'PREFILL_CONFIRM'},e)),JSON.stringify(['ADMIN','OPERATIONS']));
- assert.equal(ctx.reusedValue('DF017',e),undefined);
-});
 test('derived confirmation fingerprint becomes stale after source change',()=>{
  const e=fixture(),f={Field_ID:'DF050'},initial=ctx.reusedValue('DF050',e);
  e.answerDetails={DF050__derived_confirmation:{fingerprint:JSON.stringify(initial)}};

@@ -34,120 +34,6 @@ const stub={
  toast:t=>{toastLog.push(t)}
 };
 const {context,fn,allKeys}=buildGateContext(stub);
-test('No gate inference invents No from empty capture',()=>{
- const e=record();
- assert.equal(fn.unresolvedEngineGates(e).length,5);
- for(const c of fn.ENGINE_GATE_CONTRACT){
-  const review=fn.engineGateReviewEvidence(c,e);
-  assert.equal(review.suggestion,'');
-  assert.equal(review.status,'INSUFFICIENT');
- }
-});
-
-test('Levante-shaped record shows actual sources, avoids AI and tool capability claims',()=>{
- const e=record();
- e.processSteps=[
-  {step_name:'Recibir factura del proveedor',tool:'EMAIL',inputs:['PDF']},
-  {step_name:'Determinar si procede aprobación',step_type:'ST04',tool:'EMAIL',decision_criteria:[]},
-  {step_name:'Aprobar factura',step_type:'ST05',tool:'EMAIL'},
-  {step_name:'Registrar en ERP y archivar',tool:'ERP',inputs:['PDF'],manual_actions:['REKEY']}
- ];
- e.frictions=[{friction_type:'P09',client_label:'Falta de visibilidad del estado',observable_signal:'Seguimiento manual por correo',evidence_type:'EV04'}];
- const byKey=Object.fromEntries(fn.ENGINE_GATE_CONTRACT.map(c=>[c.key,fn.engineGateReviewEvidence(c,e)]));
- assert.match(JSON.stringify(byKey.process_design_first.sources),/Determinar si procede aprobación/);
- assert.equal(byKey.existing_tool_can_close.suggestion,'');
- assert.match(JSON.stringify(byKey.existing_tool_can_close.sources),/ERP/);
- assert.equal(byKey.unstructured_interpretation_need.suggestion,'');
- assert.match(JSON.stringify(byKey.unstructured_interpretation_need.sources),/PDF|Recibir factura/);
- assert.equal(byKey.bounded_action_space.suggestion,'');
- assert.equal(byKey.management_visibility_need.suggestion,'YES');
- const card=fn.engineGateCard(fn.ENGINE_GATE_CONTRACT[4],e);
- assert.match(card,/Propuesta de AUNEA: Sí/);
- assert.match(card,/data-gate-selected="engine_gate_management_visibility_need" value=""/);
- assert.doesNotMatch(card,/RULE_RECOMMENDATION|RULE_LEVEL_AI|IN-R-11/);
-});
-
-test('Explicitly confirmed answers preserve five existing backend booleans and snapshot provenance',()=>{
- current=record();nodes=[];modal=null;runCount=0;persistCount=0;
- fn.openEngineGateReview();
- assert.equal(modal.title,'Decisiones del consultor');
- assert.equal((modal.body.match(/class="engine-review-card"/g)||[]).length,5);
- assert.doesNotMatch(modal.body,/Confirmación del consultor antes de calcular/);
- assert.match(modal.body,/Pendiente no equivale a No/);
- assert.match(modal.body,/No son campos pendientes del cliente/);
- assert.match(modal.body,/Cómo completarlas/);
- assert.match(modal.body,/puede proponer una respuesta, pero no la marca por ti/);
- assert.match(modal.body,/Decisión 1 de 5/);
- assert.match(modal.body,/Decisión 5 de 5/);
- assert.equal(modal.label,'Confirmar decisiones y calcular recomendación');
- const before=JSON.stringify(current.engineGates);
- nodes=allKeys.map((key,i)=>({dataset:{engineGate:key},value:i===4?'YES':''}));
- modal.confirm();
- assert.equal(runCount,0);assert.equal(persistCount,0);
- assert.equal(JSON.stringify(current.engineGates),before);
- assert.equal(Object.keys(current.engineGates).length,0);
- nodes=allKeys.map((key,i)=>({dataset:{engineGate:key},value:i===4?'YES':'NO'}));
- modal.confirm();
- assert.equal(runCount,1);assert.equal(persistCount,1);
- assert.equal(fn.unresolvedEngineGates(current).length,0);
- assert.equal(current.engineGateReview.snapshotVersion,1);
- assert.equal(Object.keys(current.engineGateReview.decisions).length,5);
- assert.equal(current.engineGates.management_visibility_need,'YES');
- assert.equal(current.engineGates.bounded_action_space,'NO');
-});
-
-test('A later snapshot invalidates all five decisions, including their consultant approval',()=>{
- const e=record();
- Object.assign(e.engineGates,Object.fromEntries(allKeys.map(k=>[k,'YES'])));
- assert.equal(fn.unresolvedEngineGates(e).length,5,'bare binary flags cannot stand in for human approval');
- e.engineGateReview={snapshotVersion:1,decisions:Object.fromEntries(allKeys.map(k=>[k,{answer:'YES',basis:'REVIEW'}]))};
- assert.equal(fn.unresolvedEngineGates(e).length,0);
- e.snapshot.version=2;
- assert.equal(fn.unresolvedEngineGates(e).length,5);
- e.snapshot.version=1;
- e.engineGates[allKeys[0]]='NO';
- assert.equal(fn.unresolvedEngineGates(e).length,1,'changed value is no longer the answer approved');
-});
-
-test('The adapter keeps the canonical five backend flags and one-to-one polarity',()=>{
- const expected=[
-  'existing_tool_can_cover:gateBool(g.existing_tool_can_close)',
-  'process_design_preconditions_ok:!gateBool(g.process_design_first)',
-  'requires_unstructured_ai_assistance:gateBool(g.unstructured_interpretation_need)',
-  'requires_bounded_agent_action:gateBool(g.bounded_action_space)',
-  'requires_management_visibility:gateBool(g.management_visibility_need)'
- ];
- for(const f of expected)assert.ok(adapter.includes(f),f);
- assert.match(css,/AUNEA-FE-ENGINE-GATES-UX-151/);
-});
-
-test('Gate edits invalidate only diagnostic outputs generated with an earlier decision set',()=>{
- const e=record();
- Object.assign(e.engineGates,Object.fromEntries(allKeys.map(k=>[k,'NO'])));
- e.lastEngineGateFingerprint=fn.engineGateFingerprint(e);
- assert.equal(fn.engineGateOutputFresh(e),true);
- e.engineGates.management_visibility_need='YES';
- assert.equal(fn.engineGateOutputFresh(e),false);
- const resultsContext=fs.readFileSync(path.join(root,'domain/result-context.js'),'utf8');
- const review=fs.readFileSync(path.join(root,'domain/output-review.js'),'utf8');
- const shell=require('./contract-source.cjs')('ui/shell.js');
- assert.match(resultsContext,/engineGateOutputFresh\(e\)/);
- assert.match(review,/currentDiagnosticOutput\(e\)/);
- assert.match(shell,/reviewEngineGates.*openEngineGateReview/);
- assert.match(adapter,/\.lastEngineGateFingerprint=sourceGateFingerprint/);
-});
-
-test('Review is calculated from immutable confirmed snapshot when available',()=>{
- const ctx=vm.createContext({...stub,engagementOfRecord:e=>e.sealedRecord||e});
- const gates=vm.runInContext(approvalFn+'\n'+source+'\n({engineGateReviewEvidence,ENGINE_GATE_CONTRACT})',ctx);
- const e=record();
- e.processSteps=[{step_name:'Live edit not in snapshot',tool:'NEW_TOOL'}];
- e.sealedRecord={answers:{},processSteps:[{step_name:'Factura recibida',tool:'ERP'}],frictions:[]};
- const info=gates.engineGateReviewEvidence(gates.ENGINE_GATE_CONTRACT[1],e);
- assert.match(JSON.stringify(info.sources),/ERP/);
- assert.doesNotMatch(JSON.stringify(info.sources),/NEW_TOOL/);
-});
-
 
 test('Structured DF027 and DF081 never display [object Object], preserve values and units',()=>{
  const e=record();
@@ -165,20 +51,6 @@ test('Structured DF027 and DF081 never display [object Object], preserve values 
  assert.match(JSON.stringify(info.sources),/Paso 1 — Recibir factura/);
  assert.doesNotMatch(html,/\[object Object\]|UAT-LIT-P1|UAT-LIT-P2/);
 });
-test('Pair integration identifiers render readable step names, no duplicated tool list',()=>{
- const e=record();
- e.processSteps=[
-  {id:'UAT-LIT-P3',step_name:'Aprobar factura',tool:'EMAIL'},
-  {id:'UAT-LIT-P4',step_name:'Registrar en ERP',tool:'ERP'}
- ];
- e.answers.DF054=['pair:UAT-LIT-P3:UAT-LIT-P4'];
- e.answers.DF046=['EMAIL','ERP'];
- const info=fn.engineGateReviewEvidence(fn.ENGINE_GATE_CONTRACT[1],e);
- const body=JSON.stringify(info.sources);
- assert.match(body,/Aprobar factura.*Registrar en ERP/);
- assert.doesNotMatch(body,/UAT-LIT|pair:/);
- assert.equal(info.sources.filter(s=>/Herramientas actuales/.test(s.label)).length,1);
-});
 test('Inherited approval criteria do not produce a false missing-criterion warning',()=>{
  const e=record();
  e.processSteps=[
@@ -193,42 +65,6 @@ test('Inherited approval criteria do not produce a false missing-criterion warni
  assert.match(joined,/hereda el criterio de Paso 1/);
  const card=fn.engineGateCard(fn.ENGINE_GATE_CONTRACT[0],e);
  assert.match(card,/¿Es necesario rediseñar el proceso antes de automatizar?/);
-});
-test('Unsupported structured objects are not treated as facts or converted to raw object strings',()=>{
- const e=record();
- e.answers.DF027={unrecognized:true};
- const info=fn.engineGateReviewEvidence(fn.ENGINE_GATE_CONTRACT[4],e);
- assert.doesNotMatch(JSON.stringify(info.sources),/\[object Object\]/);
- assert.ok(!info.sources.some(x=>x.label.startsWith('Cola de trabajo declarada')));
-});
-
-test('The reopened popup distinguishes verified review state from a technical proposal',()=>{
- const e=record();
- e.answers.DF086=['VISIBILITY'];
- e.frictions=[{friction_type:'P09',client_label:'Falta visibilidad'}];
- e.engineGates=Object.fromEntries(allKeys.map(k=>[k,'NO']));
- e.engineGates.management_visibility_need='YES';
- const c=fn.ENGINE_GATE_CONTRACT[4];
- assert.match(fn.engineGateCard(c,e),/Propuesta para contrastar/);
- assert.doesNotMatch(fn.engineGateCard(c,e),/Confirmada por el consultor/);
- e.engineGateReview={snapshotVersion:1,decisions:Object.fromEntries(allKeys.map(k=>[k,{answer:e.engineGates[k],basis:'REVIEW'}]))};
- assert.match(fn.engineGateCard(c,e),/Confirmada por el consultor/);
- assert.match(fn.engineGateCard(c,e),/Respuesta confirmada por el consultor/);
- e.engineGateReview.decisions[c.key].answer='NO';
- assert.doesNotMatch(fn.engineGateCard(c,e),/Confirmada por el consultor/);
-});
-
-test('A changed snapshot while the review modal remains open cannot save stale decisions',()=>{
- current=record();modal=null;nodes=[];runCount=0;persistCount=0;
- fn.openEngineGateReview();
- const first=modal;
- current.snapshot.version=2;
- nodes=allKeys.map(key=>({dataset:{engineGate:key},value:'NO'}));
- first.confirm();
- assert.equal(runCount,0);
- assert.equal(persistCount,0);
- assert.equal(fn.unresolvedEngineGates(current).length,5);
- assert.equal(current.engineGateReview,undefined);
 });
 
 test('A source-identical binary fingerprint never publishes a result without a valid consultant review',()=>{

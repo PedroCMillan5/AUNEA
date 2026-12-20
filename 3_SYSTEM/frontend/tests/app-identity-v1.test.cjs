@@ -6,38 +6,6 @@ const project=fs.readFileSync(path.join(root,'domain/project.js'),'utf8');
 const state=require('./contract-source.cjs')('core/state.js');
 const shell=require('./contract-source.cjs')('ui/shell.js');
 
-test('shared shell uses the official logo and Pedro Carrasco consultant identity',()=>{
-  assert.match(html,/assets\/brand\/Logo\.png/);
-  assert.doesNotMatch(html,/aunea-system-dark\.jpg/);
-  assert.match(html,/<b>Pedro Carrasco<\/b><small>Consultor<\/small>/);
-  assert.match(html,/class="avatar">PC</);
-  assert.doesNotMatch(html,/id="globalSearch"/,'global search has been intentionally removed from the common header');
-  assert.match(html,/id="topbarActiveStudy"/,'selected study belongs in the topbar');
-  assert.doesNotMatch(html,/class="sidebar-foot"/,'the bottom duplicate brand is removed');
-});
-
-test('workspace pearl covers both main and content surfaces without white outer gutters',()=>{
-  assert.match(css,/\.main\{background:#E6E6E6\}/);
-  assert.match(css,/\.content\{[^}]*max-width:none[^}]*background:#E6E6E6/);
-});
-
-test('home navigation tiles stay white without overriding standard primary buttons',()=>{
-  assert.match(css,/\.content \.hero-action,\.content \.hero-action\.primary\{background:#fff;color:var\(--ink\);border-color:var\(--line\)\}/);
-  assert.match(css,/\.content \.hero-action \.arrow,\.content \.hero-action\.primary \.arrow\{color:var\(--ink\)\}/);
-  assert.doesNotMatch(css,/\.content \.btn[^\{]*\{background:#fff/);
-});
-
-test('select styling is centralized and all form controls preserve rounded geometry',()=>{
-  assert.match(css,/select,\.field select,\.filter-row select,\.compound-control select,\.entity-picker select/);
-  assert.match(css,/border-radius:var\(--radius-sm\)/);
-  assert.match(css,/select:hover/);
-  assert.match(css,/select:focus/);
-  assert.match(css,/select:disabled/);
-  assert.match(css,/select option/);
-  assert.match(css,/\.field-pending select/);
-  assert.match(css,/\.field input,\.field textarea,\.filter-row input,\.compound-control input,\.entity-picker input\{border-radius:var\(--radius-sm\)\}/);
-});
-
 test('project creation persists the AUNEA owner independently from client contacts',()=>{
   const vm=require('node:vm');
   const snapshot={company:{id:'CO'},contacts:[{id:'CT-confirmado'}]};

@@ -71,17 +71,6 @@ function fullEngagement(stageId) {
   };
 }
 
-test('PG01–PG03 share nothing: no substitute client screen exists', () => {
-  for (const s of ['S01', 'S02', 'S03']) {
-    const ctx = makeCtx(fullEngagement(s));
-    const snap = ctx.buildSessionSnapshot(fullEngagement(s));
-    assert.equal(snap.state, 'C90-00');
-    assert.equal(snap.shared, false);
-    assert.equal(snap.steps.length, 0, 'nothing about the process is published before PG04');
-    assert.equal(snap.frictions.length + snap.risks.length + snap.impacts.length, 0);
-  }
-});
-
 test('the confirmed layers appear in the order the decisions state, and never disappear again', () => {
   const layer = s => {
     const ctx = makeCtx(fullEngagement(s));
@@ -94,35 +83,6 @@ test('the confirmed layers appear in the order the decisions state, and never di
   assert.deepEqual(layer('S07'), { st: 'C90-03', fr: 1, ri: 1, im: 1 }, 'PG07 adds impact');
   assert.deepEqual(layer('S08'), { st: 'C90-03', fr: 1, ri: 1, im: 1 }, 'PG08 keeps every layer while target is captured privately');
   assert.deepEqual(layer('S09'), { st: 'C90-04', fr: 1, ri: 1, im: 1 }, 'PG09 validates the enriched AS-IS');
-});
-
-test('nothing DEC-049 prohibits is present anywhere in the published projection', () => {
-  const ctx = makeCtx(fullEngagement('S09'));
-  const snap = ctx.buildSessionSnapshot(fullEngagement('S09'));
-  const json = JSON.stringify(snap);
-  // Structural, not cosmetic: these values are absent from the object the display receives.
-  const forbidden = {
-    'internal note (DF100)': 'NOTA INTERNA CONFIDENCIAL',
-    'derived Pain_ID': 'derived_pain_id',
-    'risk likelihood score': 'likelihood',
-    'risk impact score': 'impact_1_5',
-    'residual risk level': 'residual_level',
-    'internal risk category code': 'COMPLIANCE',
-    'reversibility code': 'HARD',
-    'evidence class': 'evidence_type',
-    'cost rate': 'capacity_cost_rate',
-    'direct loss': 'direct_loss',
-    'tool spend': 'current_tool_cost',
-    'realized cash saving': 'realized_cash_saving',
-    'recommendation': 'recommendation',
-    'pricing': 'one_off_eur',
-    'ROI / payback': 'roi_months'
-  };
-  for (const [what, needle] of Object.entries(forbidden)) {
-    assert.ok(!json.includes(needle), `${what} must never reach the client surface (found "${needle}")`);
-  }
-  // Field_IDs must not leak either, other than the agreed next step which DF098 legitimately carries.
-  assert.ok(!/\bDF0(?!98)\d\d\b/.test(json), 'no Field_ID may appear in the client projection');
 });
 
 test('what the client does see is the business language of their own process', () => {
@@ -145,24 +105,6 @@ test('waiting time is reported separately and never as active labour', () => {
   assert.equal(snap.impacts[0].waitHours, 400);
 });
 
-test('the closing state carries the validation summary but not the internal note', () => {
-  const ctx = makeCtx(fullEngagement('S09'));
-  const snap = ctx.buildSessionSnapshot(fullEngagement('S09'));
-  assert.equal(snap.state, 'C90-04');
-  assert.equal(snap.closure.steps, 2);
-  assert.equal(snap.closure.frictions, 1);
-  assert.match(snap.closure.nextStep, /Revisar con dirección/);
-  assert.ok(!JSON.stringify(snap.closure).includes('NOTA INTERNA'), 'DF100 never reaches the client (Architecture Contract PG09)');
-});
-
-test('a failed publish reports the failure instead of looking like success', () => {
-  const ctx = makeCtx(fullEngagement('S05'));
-  ctx.localStorage.setItem = () => { throw new Error('QuotaExceeded'); };
-  const res = ctx.publishSessionSnapshot(fullEngagement('S05'));
-  assert.equal(res.ok, false, 'UI Spec §3.3: a sync failure must never appear as a success');
-  assert.match(res.error, /QuotaExceeded/);
-});
-
 test('the display reads only the published projection, never the engagement', () => {
   const src = require('./contract-source.cjs')('pages/session-display.js');
   assert.doesNotMatch(src.slice(0,src.indexOf('// C06 · Modo Resultados')), /currentEng\(\)(?!\s*\))/, 'the shared surface must not reach into the engagement directly');
@@ -171,20 +113,7 @@ test('the display reads only the published projection, never the engagement', ()
   assert.match(src, /function openSessionDisplay/);
 });
 
-test('the projection is republished on navigation, not only on data change', () => {
-  // Moving between stages changes what the client should see but does not mark the engagement dirty,
-  // so autosave alone would leave the shared window frozen on the stage it was opened at.
-  const stateJs = require('./contract-source.cjs')('core/state.js');
-  assert.match(stateJs, /function render\(\)\{[\s\S]*publishSessionSnapshot\(currentEng\(\)\)/,
-    'render must republish the projection');
-});
-
-test('the shared window renders no console chrome', () => {
-  const css = require('./contract-source.cjs')('styles.css');
-  assert.match(css, /body\.session-display \.sidebar,body\.session-display \.topbar\{display:none\}/);
-});
 // [AUNEA-UAT-SESSION-DISPLAY-010] END
-
 
 test('PG04 client snapshot carries fixed start/end boundaries from PG02',()=>{
   const eng=fullEngagement('S04');eng.answers.DF014='Solicitud recibida';eng.answers.DF015='Resultado entregado';

@@ -65,28 +65,6 @@ const RUTAS=['escenarios','recomendacion'];
 const cuantos=h=>h.w.document.querySelectorAll('.econ-informative').length;
 const texto=h=>h.w.document.body.textContent.replace(/\s+/g,' ');
 
-test('con la valoración completa, las dos pantallas enseñan el total como orientativo',async t=>{
-  const h=await arranca(t,{capacity:COMPLETA});
-  for(const r of RUTAS){
-    h.open(r);
-    assert.equal(cuantos(h),1,`${r} tiene que enseñar el bloque una vez`);
-    const t0=texto(h);
-    assert.match(t0,/17\.408/,`${r} enseña la cifra que el motor ya calculó`);
-    assert.match(t0,/orientativo/i,`${r} la marca como orientativa`);
-    // El formato se deriva del propio runtime para no fijar aquí una redacción de moneda.
-    // Con céntimos: eur() redondea a euros enteros y convertiría 9,07 € en «9 €».
-    // El formateador de moneda mete un espacio fino antes del €, y texto() lo normaliza: hay que
-    // normalizar también lo esperado o la comparación falla por un carácter invisible.
-    const porCaso=h.w.eval('conCentimos(9.07)').replace(/\s+/g,' ')+' por caso';
-    assert.ok(t0.includes(porCaso),
-      `${r} enseña el valor por caso con céntimos, no redondeado`);
-    assert.doesNotMatch(t0,/Equivale a 9 € por caso/,
-      'un valor por caso redondeado a euros enteros pierde el sentido');
-    assert.doesNotMatch(t0,/subtotal/i,`${r} no puede llamar subtotal a un total completo`);
-  }
-  assert.equal(h.errors.length,0,h.errors.join('\n'));
-});
-
 test('con la valoración incompleta, se dice que es un subtotal y cuántas actividades cubre',async t=>{
   const h=await arranca(t,{capacity:PARCIAL}),cap0=PARCIAL;
   for(const r of RUTAS){
@@ -128,35 +106,4 @@ test('la cifra nunca se presenta como business case ni como ahorro',async t=>{
   }
 });
 
-test('mientras no haya horas declaradas, dice qué declarar y lleva a la etapa 7',async t=>{
-  const h=await arranca(t,{capacity:PARCIAL});
-  for(const r of RUTAS){
-    h.open(r);
-    // Redacción revisada el 16/12: la frase anterior («horas anuales por rol») hacía creer
-    // que había que inventarlas. Se fija la sustancia, no aquella frase.
-    assert.match(texto(h),/falta una .{0,20}fila de impacto con horas anuales/i,
-      `${r} dice qué falta declarar`);
-    assert.match(texto(h),/entran solas desde el mapa/i,
-      `${r} dice de dónde salen las horas, para no pedir que se inventen`);
-    assert.ok(h.w.document.querySelector('.econ-informative [data-stage-nav="S07"]'),
-      `${r} tiene que llevar a donde se declara, no sólo nombrarlo`);
-  }
-  assert.equal(h.errors.length,0,h.errors.join('\n'));
-});
-
-test('con horas declaradas desaparece el encargo, y sin diagnóstico no aparece nada nuevo',async t=>{
-  const conHoras=await arranca(t,{capacity:PARCIAL,activeHours:848});
-  conHoras.open('escenarios');
-  assert.equal(cuantos(conHoras),1,'la cifra orientativa se sigue enseñando');
-  assert.ok(!conHoras.w.document.querySelector('[data-stage-nav="S07"]'),
-    'si ya hay horas declaradas, pedirlas otra vez sobra');
-  conHoras.close();
-
-  const sinCapacidad=await arranca(t,{capacity:null});
-  for(const r of RUTAS){
-    sinCapacidad.open(r);
-    assert.equal(cuantos(sinCapacidad),0,`${r} sin valoración tiene que quedarse como estaba`);
-  }
-  assert.equal(sinCapacidad.errors.length,0,sinCapacidad.errors.join('\n'));
-});
 // [AUNEA-UAT-ECON-INFORMATIVE-690] END

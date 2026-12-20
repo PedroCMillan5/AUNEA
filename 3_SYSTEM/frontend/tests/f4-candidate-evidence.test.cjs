@@ -27,10 +27,4 @@ test('F4: friction and risk candidate evidence is deduplicated without losing pr
   assert.equal(target.rationale,'Original');
 });
 
-test('F4: candidate evidence merger does not determine review status or persist data',()=>{
-  const target={step_ids:['S1'],review_questions:[],source_signals:[],_candidate_ids:[]};
-  assert.equal(context.mergeReviewCandidateEvidence(target,{step_ids:['S1'],candidate_id:''}),target);
-  assert.equal(Object.hasOwn(target,'_review_status'),false);
-  assert.equal(target._candidate_ids.length,0);
-});
 // [AUNEA-UAT-F4-CANDIDATE-EVIDENCE-115] END

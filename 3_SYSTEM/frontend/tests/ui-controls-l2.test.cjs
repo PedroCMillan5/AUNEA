@@ -32,37 +32,6 @@ test('PG11 and PG12 mode buttons share pressed-state markup without inventing a 
  assert.match(require('./contract-source.cjs')('pages/tobe.js'),/auneaUiModeButton\(/);
  assert.match(require('./contract-source.cjs')('pages/comparison.js'),/auneaUiModeButton\(/);
 });
-test('named selects reuse real canonical hidden-input/option engine with labels, not duplicate data',()=>{
- const c=choices();
- const html=c.auneaUiNamedSelect('Ruta del proceso','tobeRoute_X',
- [{value:'A',label:'Actividad A'},{value:'B',label:'Actividad B'}],'A',{
- extra:'data-tobe-route="normal" data-tobe-route-step="X"'
- });
- assert.match(html,/class="canonical-aunea-select" data-aunea-ui-control="select"/);
- assert.match(html,/type="hidden" id="tobeRoute_X" value="A" data-tobe-route="normal"/);
- assert.match(html,/<summary aria-label="Ruta del proceso">/);
- assert.match(html,/data-aunea-select-option="tobeRoute_X"/);
- assert.match(html,/role="listbox"/);
- assert.match(html,/class="selected" data-aunea-select-option="tobeRoute_X" data-value="A"/);
- assert.throws(()=>c.auneaUiNamedSelect('',"id",[],'A'),/requires a visible label/);
- const tobe=require('./contract-source.cjs')('pages/tobe.js'),flow=require('./contract-source.cjs')('pages/tobe-flow.js'),projects=read('pages/projects.js');
- assert.ok((tobe.match(/auneaUiNamedSelect\(/g)||[]).length>=3);
- assert.ok(flow.includes('auneaUiNamedSelect(label,'));
- assert.ok(projects.includes("auneaUiNamedSelect('Medición existente en el escenario'"));
-});
-test('PG12 disclosure uses one real existing owner without an extra accordion implementation',()=>{
- const source=block(renderer,'AUNEA-FE-GLOBAL-DISCLOSURE-450');
- assert.ok(source);
- const disclosure=vm.runInNewContext(source+
- '\n;({auneaUiDisclosureStart,auneaUiDisclosureEnd})',{
- attr:escapeHtml,esc:escapeHtml,document:undefined
- });
- const html=disclosure.auneaUiDisclosureStart({
- variant:'legacy',className:'pg12-count-audit',title:'Comprobar contadores y procedencia'
- })+disclosure.auneaUiDisclosureEnd();
- assert.equal(html,'<details class="pg12-count-audit"><summary>Comprobar contadores y procedencia</summary></details>');
- assert.ok((require('./contract-source.cjs')('pages/comparison.js').match(/auneaUiDisclosureStart\(\{variant:'legacy'/g)||[]).length>=2);
-});
 test('consultant Apply/Keep/Edit buttons use one renderer and only Keep exposes pressed state',()=>{
  const c=choices();
  const keep=c.auneaUiFieldDecisionButton('Mantener',
@@ -78,14 +47,6 @@ test('consultant Apply/Keep/Edit buttons use one renderer and only Keep exposes 
  assert.throws(()=>c.auneaUiFieldDecisionButton('Otro','data-delete-business="1"'),/Unsupported/);
  const source=require('./contract-source.cjs')('pages/tobe-review.js');
  assert.match(source,/auneaUiFieldDecisionButton\(label,attribute,active,title\)/);
-});
-test('warnings expose state without mutating business status or CSS token ownership',()=>{
- const c=choices();
- const output=c.auneaUiFeedbackMessage('warn','Versión <histórica> & sin fuente');
- assert.match(output,/class="notice warn" role="status" aria-live="polite"/);
- assert.match(output,/Versión &lt;histórica&gt; &amp; sin fuente/);
- assert.throws(()=>c.auneaUiFeedbackMessage('approved', 'x'),/Unsupported/);
- assert.ok((require('./contract-source.cjs')('pages/comparison.js').match(/auneaUiFeedbackMessage\('warn'/g)||[]).length>=3);
 });
 function fakeModalEnvironment(){
  const events={},attrs={},active={focused:false,isConnected:true,focus(){this.focused=true;doc.activeElement=this;}};
@@ -139,25 +100,6 @@ test('non-FROZEN project dialogs carry dialog semantics and restore invoking foc
  assert.equal(env.active.focused,true);
  assert.match(read('pages/projects.js'),/auneaUiOpenModal\('Registrar ejecución real'/);
  assert.match(read('pages/projects.js'),/auneaUiOpenModal\('Registrar resultado medido'/);
-});
-test('Escape protects dirty form; clean Escape closes; save disables duplicate submission',()=>{
- const env=fakeModalEnvironment();
- env.api.auneaUiOpenModal('Resultado medido','<input>',()=>{env.calls.saved++});
- const evt=()=>({key:'Escape',preventDefault(){this.prevented=true},
-  stopPropagation(){this.stopped=true}});
- let e=evt();env.dialog.events.input();env.dialog.events.keydown(e);
- assert.equal(env.calls.closed,0);
- assert.equal(e.prevented,true);
- assert.match(env.calls.toasts[0],/cambios sin guardar/);
- env.save.onclick();
- assert.equal(env.calls.saved,1);
- env.cancel.onclick();
- assert.equal(env.calls.closed,1);
- const fresh=fakeModalEnvironment();
- fresh.api.auneaUiOpenModal('Resultado medido','<input>',()=>{});
- const escape=evt();fresh.dialog.events.keydown(escape);
- assert.equal(fresh.calls.closed,1);
- assert.equal(fresh.active.focused,true);
 });
 test('legacy FROZEN owners and global modal remain unchanged; L2 is explicit opt-in',()=>{
  assert.doesNotMatch(require('./contract-source.cjs')('pages/tobe.js'),/auneaUiOpenModal\(/);

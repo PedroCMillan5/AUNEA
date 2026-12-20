@@ -10,37 +10,7 @@ const e={companyId:'c1',answers:{},answerDetails:{},processSteps:[{id:'s1',statu
 const ctx={console,schema:{option_sets:{OS_X:{options:[{value:'A',label:'Alpha'},{value:'B',label:'Beta'}]},OS_WORKAROUND:{options:[{value:'CHASE',label:'Seguimiento manual'},{value:'NO_WORKAROUND',label:'No existe'}]},OS_SENSITIVE_DATA:{options:[{value:'PERSONAL',label:'Datos personales'},{value:'NONE',label:'Ninguno'}]},OS_REVERSIBILITY:{options:[{value:'EASY',label:'Fácilmente reversible'},{value:'PARTIAL',label:'Parcialmente reversible'},{value:'HARD',label:'Difícil de revertir'}]}}},state:{companies:[{id:'c1',name:'ACME'}],contacts:[{id:'p1',companyId:'c1',name:'Ana',role:'Ops',status:'Activo'},{id:'p2',companyId:'c1',name:'Beto',role:'IT',status:'Inactivo'}]},currentEng:()=>e,normalizeArray:v=>Array.isArray(v)?v:(v==null||v===''?[]:[v]),esc:v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),attr:v=>String(v??'').replaceAll('"','&quot;'),labelFrom:(s,v)=>v,bindForms:()=>{},setAnswer:(fid,v)=>{e.answers[fid]=v},now:()=>'',markDirty:()=>{},toast:()=>{},render:()=>{},formatDateEs:v=>{const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?`${m[3]}/${m[2]}/${m[1]}`:String(v||'—')},document:{querySelectorAll:()=>[],querySelector:()=>null}};
 vm.createContext(ctx);vm.runInContext(code,ctx);
 test('searchable dropdown remains catalog-backed and uses the single AUNEA Select primitive',()=>{const html=ctx.renderControl({Field_ID:'DF002',Control_UI:'SEARCHABLE_DROPDOWN',Option_Set_ID:'OS_X',Validation:'permitir Otro'},'A',ctx.schema.option_sets.OS_X.options,e);assert.match(html,/data-aunea-select="DF002"/);assert.match(html,/data-aunea-select-search="DF002"/);assert.match(html,/data-aunea-select-option="DF002"/);assert.doesNotMatch(html,/<datalist/);assert.doesNotMatch(html,/<select/);});
-test('number+unit is structured',()=>{const html=ctx.renderControl({Field_ID:'DF021',Control_UI:'NUMBER_WITH_UNIT'},'',[],e);assert.match(html,/data-number-value="DF021"/);assert.match(html,/data-number-unit="DF021"/);});
 
-test('all canonical single-select controls share searchable AUNEA Select instead of browser-native dropdowns',()=>{
-  const opts=[{value:'A',label:'Alpha'},{value:'B',label:'Beta'}];
-  for(const control of ['DROPDOWN','CONTACT_REFERENCE','CRM_REFERENCE_OR_TEXT']){
-    const html=ctx.renderControl({Field_ID:'DF004',Control_UI:control},'A',opts,e);
-    assert.match(html,/class="aunea-select"/,control+' must use AUNEA Select');
-    assert.match(html,/data-aunea-select-search="DF004"/,control+' must expose the shared filter');
-    assert.doesNotMatch(html,/<select/,control+' must not render a native select');
-  }
-  const compound=ctx.renderControl({Field_ID:'DF021',Control_UI:'NUMBER_WITH_UNIT'},{value:10,unit:'case'},[],e);
-  assert.match(compound,/class="aunea-select"/,'compound unit dropdown uses same component');
-  assert.match(compound,/data-aunea-select-search=/,'compound dropdowns inherit the same filter');
-  assert.doesNotMatch(compound,/<select/);
-});
-
-test('AUNEA Select search respects contextual options until Mostrar más expands them',()=>{
-  const source=require('./contract-source.cjs')('ui/renderer.js');
-  assert.match(source,/hasAttribute\('data-context-catalog-extra'\)/);
-  assert.match(source,/dataset\.contextExpanded!=='1'/);
-  assert.match(source,/contextHidden\?'none'/);
-});
-
-test('AUNEA Select search is enabled by default and keeps one shared filtering contract',()=>{
-  const source=require('./contract-source.cjs')('ui/renderer.js');
-  assert.match(source,/searchable=true/);
-  assert.match(source,/data-aunea-select-search/);
-  assert.match(source,/data-aunea-select-option/);
-  assert.match(source,/includes\(term\)\?'':'none'/);
-});
-test('multiselect keeps choices',()=>{const html=ctx.renderControl({Field_ID:'DF008',Control_UI:'MULTISELECT_WITH_OTHER'},['A'],ctx.schema.option_sets.OS_X.options,e);assert.match(html,/data-multi="DF008"/);assert.match(html,/detail-input/);});
 test('unknown structured controls never degrade to free text',()=>{const html=ctx.renderControl({Field_ID:'DF999',Control_UI:'UNSUPPORTED_STRUCTURED'},'',[],e);assert.match(html,/control-error/);assert.doesNotMatch(html,/data-answer="DF999"/);});
 
 test('Otro detail is hidden by default and only shown once a detail value already exists',()=>{
@@ -84,12 +54,6 @@ test('DF054 STEP_SYSTEM_PAIR_SELECTOR only surfaces cross-system handoffs and do
   assert.doesNotMatch(deduped,/pair:s1:s2/,'a handoff already captured as duplicate entry must not be asked again');
 });
 
-test('DF054 only persists the candidate ids the consultant explicitly confirms, via the same shared checkbox mechanism as any other multiselect',()=>{
-  const eng={processSteps:[{id:'s1',status:'ACTIVE',step_name:'Alta',tool:'CRM'},{id:'s2',status:'ACTIVE',step_name:'Aprobación',tool:'EXCEL'}]};
-  const html=ctx.renderControl({Field_ID:'DF054',Control_UI:'STEP_SYSTEM_PAIR_SELECTOR'},['pair:s1:s2'],[],eng);
-  assert.match(html,/value="pair:s1:s2"[^>]*data-multi="DF054"[^>]*checked/);
-});
-
 test('DF098 DROPDOWN_WITH_OWNER_DATE serializes to a plain "<acción> — <owner> — <fecha>" string (matching the confirmed backend contract), only once all three pieces are present — never a partial value, never an object',()=>{
   e.answerDetails={};e.answers={};
   const html=ctx.renderControl({Field_ID:'DF098',Control_UI:'DROPDOWN_WITH_OWNER_DATE',Option_Set_ID:'OS_X'},'',ctx.schema.option_sets.OS_X.options,e);
@@ -126,33 +90,6 @@ test('TEXT_LONG_INTERNAL never renders the literal string "off" and stays intern
   assert.match(empty,/class="internal-only"/);
 });
 
-test('DF010 Otra behaves like other conditional Other controls',()=>{
-  e.answerDetails={};
-  const opts=[{value:'BUDGET',label:'Presupuesto'},{value:'OTHER',label:'Otra'}];
-  const hidden=ctx.renderControl({Field_ID:'DF010',Control_UI:'MULTISELECT_WITH_DETAIL'},[],opts,e);
-  assert.match(hidden,/value="OTHER"[^>]*data-other-toggle="DF010"/);
-  assert.match(hidden,/data-detail-wrap="DF010"[^>]*style="display:none"/);
-  const shown=ctx.renderControl({Field_ID:'DF010',Control_UI:'MULTISELECT_WITH_DETAIL'},['OTHER'],opts,e);
-  assert.doesNotMatch(shown,/data-detail-wrap="DF010"[^>]*style="display:none"/);
-  e.answerDetails={};
-});
-
-test('DF007 offers inline creation of a real Contact',()=>{
-  const html=ctx.renderControl({Field_ID:'DF007',Control_UI:'CONTACT_MULTISELECT'},[],[],e);
-  assert.match(html,/data-create-contact-for-field="DF007"/);
-  assert.match(html,/Crear contacto y añadirlo/);
-});
-
-test('PG02 DF017 Otro reveals detail only when selected',()=>{
-  e.answerDetails={};
-  const opts=[{value:'OPERATIONS',label:'Operaciones'},{value:'OTHER',label:'Otro'}];
-  const hidden=ctx.renderControl({Field_ID:'DF017',Control_UI:'MULTISELECT_REFERENCE'},[],opts,e);
-  assert.match(hidden,/value="OTHER"[^>]*data-other-toggle="DF017"/);
-  assert.match(hidden,/data-detail-wrap="DF017"[^>]*style="display:none"/);
-  const shown=ctx.renderControl({Field_ID:'DF017',Control_UI:'MULTISELECT_REFERENCE'},['OTHER'],opts,e);
-  assert.doesNotMatch(shown,/data-detail-wrap="DF017"[^>]*style="display:none"/);
-});
-
 test('S03 backlog shows cases, requires integer capture and uses canonical No se mide state',()=>{
   const field={Field_ID:'DF027',Control_UI:'NUMBER_WITH_NONE_UNKNOWN'};
   const html=ctx.renderControl(field,{value:22,mode:''},[],e);
@@ -161,22 +98,6 @@ test('S03 backlog shows cases, requires integer capture and uses canonical No se
   assert.match(html,/No se mide/);
   assert.doesNotMatch(html,/No aplica/);
 });
-
-test('S03 seasonality detail appears only for material seasonality choices',()=>{
-  const field={Field_ID:'DF024',Control_UI:'DROPDOWN_WITH_DETAIL'};
-  const opts=[
-    {value:'NONE',label:'No relevante'},
-    {value:'PREDICTABLE',label:'Picos previsibles'},
-    {value:'UNKNOWN',label:'No se sabe'}
-  ];
-  const none=ctx.renderControl(field,'NONE',opts,e);
-  assert.match(none,/data-seasonality-detail="DF024" style="display:none"/);
-  const peak=ctx.renderControl(field,'PREDICTABLE',opts,e);
-  assert.match(peak,/data-seasonality-detail="DF024"/);
-  assert.doesNotMatch(peak,/data-seasonality-detail="DF024" style="display:none"/);
-});
-
-
 
 test('S08 yellow context box renders real prior and current selections, never a decorative label',()=>{
   const renderer=require('./contract-source.cjs')('ui/renderer.js');
@@ -248,17 +169,6 @@ test('S08 keeps one simple pattern after DF086: options plus yellow context, wit
   e.answers.DF010=undefined;
 });
 
-test('PG02 DF020 Otra reveals detail only when selected',()=>{
-  e.answerDetails={};
-  const opts=[{value:'SERVICE',label:'Servicio / producto'},{value:'OTHER',label:'Otra'}];
-  const hidden=ctx.renderControl({Field_ID:'DF020',Control_UI:'MULTISELECT_WITH_DETAIL'},[],opts,e);
-  assert.match(hidden,/value="OTHER"[^>]*data-other-toggle="DF020"/);
-  assert.match(hidden,/data-detail-wrap="DF020"[^>]*style="display:none"/);
-  const shown=ctx.renderControl({Field_ID:'DF020',Control_UI:'MULTISELECT_WITH_DETAIL'},['OTHER'],opts,e);
-  assert.doesNotMatch(shown,/data-detail-wrap="DF020"[^>]*style="display:none"/);
-});
-
-
 test('dropdown/combobox detail stays hidden unless canonical Otro is selected',()=>{
   e.answerDetails={};
   const opts=[{value:'EMAIL',label:'Email'},{value:'OTHER',label:'Otro'}];
@@ -270,7 +180,6 @@ test('dropdown/combobox detail stays hidden unless canonical Otro is selected',(
   const noOther=ctx.renderControl({Field_ID:'DF024',Control_UI:'DROPDOWN_WITH_DETAIL'},'SEASONAL',[{value:'SEASONAL',label:'Estacional'}],e);
   assert.match(noOther,/detail-wrap/,'detail remains available when the canonical set has no Otro branch');
 });
-
 
 test('DF086 MULTISELECT_WITH_PRIORITY shows selected outcomes immediately below the selector and keeps a structured top 3',()=>{
   e.answerDetails={DF086_priority:['TRACEABILITY','FASTER','QUALITY']};
@@ -292,67 +201,7 @@ test('DF086 MULTISELECT_WITH_PRIORITY shows selected outcomes immediately below 
   e.answerDetails={};
 });
 
-test('DF086 priority block stays hidden until at least two outcomes are selected and renderer enforces a five-result ceiling in its binder',()=>{
-  const opts=[{value:'A',label:'A'},{value:'B',label:'B'},{value:'OTHER',label:'Otro'}];
-  const one=ctx.renderControl({Field_ID:'DF086',Control_UI:'MULTISELECT_WITH_PRIORITY'},['A'],opts,e);
-  assert.doesNotMatch(one,/data-priority-order="DF086"/);
-  assert.match(code,/selected\.length>5/);
-  assert.match(code,/Selecciona como máximo 5 resultados/);
-});
-
-
-
-test('DF051 captures multiple reintroductions with affected data + source + destination and keeps suggestions unconfirmed',()=>{
-  const eng={answers:{DF051:[
-    {data:'Datos de la factura',from:'s1',to:'s3'},
-    {data:'Número de pedido',from:'s2',to:'s3'}
-  ]},answerDetails:{},processSteps:[
-    {id:'s1',status:'ACTIVE',step_name:'Recibir factura',inputs:['PDF'],outputs:['PDF'],manual_actions:[]},
-    {id:'s2',status:'ACTIVE',step_name:'Cotejar pedido',inputs:['RECORD'],outputs:['RECORD'],manual_actions:[]},
-    {id:'s3',status:'ACTIVE',step_name:'Registrar en ERP',inputs:['RECORD'],manual_actions:['REKEY']}
-  ]};
-  const html=ctx.renderControl({Field_ID:'DF051',Control_UI:'STEP_PAIR_LIST_SELECTOR'},eng.answers.DF051,[],eng);
-  assert.match(html,/Datos de la factura/);
-  assert.match(html,/Número de pedido/);
-  assert.match(html,/Información afectada/);
-  assert.match(html,/Disponible originalmente en/);
-  assert.match(html,/Se vuelve a introducir en/);
-  assert.match(html,/data-duplicate-index="0"/);
-  assert.match(html,/data-duplicate-index="1"/);
-  assert.match(html,/\+ Añadir reintroducción/);
-  assert.match(html,/Posibles reintroducciones detectadas/);
-  assert.match(html,/data-duplicate-confirm=/);
-  assert.doesNotMatch(html,/data-duplicate-confirm=[^>]*checked/,'a suggestion is never persisted or preconfirmed by rendering');
-  eng.processSteps[2].inputs=['PDF','RECORD'];
-  const ambiguous=ctx.renderControl({Field_ID:'DF051',Control_UI:'STEP_PAIR_LIST_SELECTOR'},eng.answers.DF051,[],eng);
-  assert.doesNotMatch(ambiguous,/Posibles reintroducciones detectadas/,'ambiguous shared artifacts must not explode into candidate combinations');
-});
-
 // [AUNEA-UAT-RENDER-010] END
-
-test('DF098 uses the selected top-right AUNEA consultant as readonly owner and keeps action/owner/date in one semantic row',()=>{
-  e.answerDetails={};e.answers={};
-  ctx.currentAuneaOwnerName=()=> 'Consultor Seleccionado';
-  const html=ctx.renderControl({Field_ID:'DF098',Control_UI:'DROPDOWN_WITH_OWNER_DATE',Option_Set_ID:'OS_X'},'',ctx.schema.option_sets.OS_X.options,e);
-  assert.match(html,/class="nextstep-inline"/);
-  assert.match(html,/data-nextstep-owner="DF098"[^>]*value="Consultor Seleccionado"[^>]*readonly/);
-  e.answerDetails={DF098__action:'A',DF098__date:'2026-10-13'};
-  ctx.document.querySelector=sel=>sel.includes('data-aunea-select')?{querySelector:()=>({textContent:'Alpha'})}:null;
-  ctx.syncNextStep('DF098');
-  assert.match(e.answers.DF098,/Alpha — Consultor Seleccionado — 13\/10\/2026/);
-});
-
-test('DF074 renders the current canonical long-text question with no reversibility dropdown or step selector',()=>{
-  const eng={answers:{},answerDetails:{},processSteps:[
-    {id:'s1',status:'ACTIVE',step_name:'Recibir factura'},
-    {id:'s2',status:'ACTIVE',step_name:'Aprobar factura'}
-  ]};
-  const html=ctx.renderControl({Field_ID:'DF074',Control_UI:'TEXT_LONG'},'',[],eng);
-  assert.match(html,/<textarea[^>]*data-answer="DF074"/);
-  assert.doesNotMatch(html,/data-aunea-select="DF074"/);
-  assert.doesNotMatch(html,/Pasos afectados/);
-  assert.doesNotMatch(html,/data-linked-step/);
-});
 
 test('DF099 renders permission and scope as one inline control and scope is canonical detail metadata',()=>{
   e.answerDetails={DF099:'Uso para elaborar diagnóstico'};
@@ -363,7 +212,6 @@ test('DF099 renders permission and scope as one inline control and scope is cano
   assert.match(html,/data-detail-answer="DF099"/);
 });
 
-
 test('date unknown is selected, disables the input and never writes UNKNOWN into a date value',()=>{
  const html=ctx.renderControl({Field_ID:'DF097',Control_UI:'DATE_WITH_UNKNOWN'},'UNKNOWN',[],e);
  assert.match(html,/data-date-es="DF097" data-date-es-target="answer" value="" disabled aria-disabled="true"/);
@@ -372,31 +220,6 @@ test('date unknown is selected, disables the input and never writes UNKNOWN into
  const available=ctx.renderControl({Field_ID:'DF097',Control_UI:'DATE_WITH_UNKNOWN'},'2026-10-14',[],e);
  assert.match(available,/aria-pressed="false"/);
  assert.doesNotMatch(available,/disabled/);
-});
-
-test('generated closure checklist uses semantic bullets and preserves the agreed follow-up',()=>{
- const html=ctx.renderControl({Field_ID:'DF095',Control_UI:'SYSTEM_GENERATED_CHECKLIST'},['Documento de aprobación','Ejemplo de solicitud'],[],{answers:{DF098:'Solicitar soporte — Pedro — 14/10/2026'}});
- assert.match(html,/<ul class="readonly-checklist-list">/);
- assert.equal((html.match(/<li class="readonly-checklist-item">/g)||[]).length,2);
- assert.match(html,/Seguimiento acordado/);
-});
-
-test('PG04 captures automation exclusions before the map without requesting step links from a preloaded fixture',()=>{
-  const saved={stageId:e.stageId,layerConfirmations:e.layerConfirmations};
-  try{
-    e.stageId='S08';e.layerConfirmations={map:false};
-    const opts=[{value:'FINAL_DECISION',label:'Decisión final'}];
-    const f={Field_ID:'DF088',Control_UI:'MULTISELECT_WITH_STEP_REFERENCE'};
-    const initial=ctx.renderControl(f,['FINAL_DECISION'],opts,e);
-    assert.match(initial,/Decisión final/);
-    assert.doesNotMatch(initial,/Pasos afectados|linked-step-group/,'future map must not be a PG04 dependency');
-    e.layerConfirmations.map=true;
-    const revisited=ctx.renderControl(f,['FINAL_DECISION'],opts,e);
-    assert.doesNotMatch(revisited,/Pasos afectados|linked-step-group/,'PG04 remains a capture page; step relations belong to the downstream process review');
-  }finally{
-    e.stageId=saved.stageId;
-    e.layerConfirmations=saved.layerConfirmations;
-  }
 });
 
 test('F5: linked-step renderer single/multi have one owner and keep their original controls',()=>{

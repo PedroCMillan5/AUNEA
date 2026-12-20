@@ -54,7 +54,9 @@ function rehacer(){
   const funciones=path.join(tmp,'funciones.txt'),salida=path.join(tmp,'mapa.txt');
   const donde=indiceFunciones();
   fs.writeFileSync(funciones,[...donde.keys()].join('\n'));
-  const pruebas=fs.readdirSync(path.join(FE,'tests')).filter(x=>x.endsWith('.test.cjs')).sort();
+  // La guarda del propio mapa se excluye: falla, con razon, mientras el mapa esta viejo.
+  const pruebas=fs.readdirSync(path.join(FE,'tests'))
+    .filter(x=>x.endsWith('.test.cjs')&&x!=='mapa-pruebas.test.cjs').sort();
   const r=spawnSync(process.execPath,['--test',...pruebas.map(f=>'tests/'+f)],{cwd:FE,
     encoding:'utf8',maxBuffer:1<<28,env:{...process.env,AUNEA_MAPA_SALIDA:salida,
       AUNEA_COBERTURA_FUNCIONES:funciones,

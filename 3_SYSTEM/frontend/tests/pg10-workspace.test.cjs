@@ -2,25 +2,6 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {fs,path,root,results,sharedNoticeSource,workbench,state}=require('./internal-work-fixture.cjs');
 // [AUNEA-UAT-PG10-WORKSPACE-167] START — Stable layout, source-only synthesis and preserved review actions.
-test('PG10 uses exactly six sections in one stable rendering path with no recommendation cards',()=>{
-  const start=results.indexOf('function resultsPage('),end=results.indexOf('\n// ['+'AUNEA-FE-PG10-WORKSPACE-167] END',start);
-  assert.ok(start>=0&&end>start);
-  const page=results.slice(start,end);
-  const sections=['Resumen del estudio','Estado actual y mapa AS-IS','Integridad de datos y gaps',
-    'Diagnóstico calculado','Conclusiones y prioridades','Revisión y continuación'];
-  sections.forEach((name,i)=>assert.equal(page.split("auneaUiLegacySection('"+(i+1)+'. '+name+"'").length-1,1,name));
-  assert.equal((page.match(/auneaUiLegacySection\('/g)||[]).length,6);
-  assert.doesNotMatch(page,/section\('Recomendación preliminar'|section\('Alternativas de intervención a contrastar'/);
-  assert.match(page,/const official=currentDiagnosticOutput\(e\)/);
-  assert.match(page,/if\(!hasConfirmedEngagementSnapshot\(e\)\) return pageTop/);
-  assert.match(page,/recommendationReady/);
-  assert.match(page,/asisCoverageHtml\(e,official/);
-  assert.match(page,/asisBaselineHtml\(e\)/);
-  assert.match(page,/diagnosisFindingsHtml\(record,official\.pain_results/);
-  assert.match(page,/pg10SynthesisHtml\(record,data\)/);
-  assert.match(page,/pg10ReviewHtml\(e,official,asis/);
-  assert.match(page,/pg10-critical-points/);
-});
 test('PG10 shared trace excludes historical economic and risk records from active findings',()=>{
   const from=results.indexOf('function diagnosisTrace(');
   const to=results.indexOf('function diagnosisReadonlyMap(',from);
@@ -151,29 +132,6 @@ test('PG10 review distinguishes preliminary PG11 from official design and never 
   assert.doesNotMatch(official,/Consultar TO-BE preliminar/);
   assert.equal((official.match(/id="reviewEngineGates"/g)||[]).length,1);
 });
-test('PG11 preliminary view states its purpose, remains read-only and routes back to PG10',()=>{
-  const start=results.indexOf("function tobePage()"),
-    end=results.indexOf("// [AUNEA-FE-PG11-WORKSPACE-205] END",start);
-  assert.ok(start>0&&end>start);
-  const source=results.slice(start,end);
-  assert.match(source,/TO-BE preliminar/);
-  assert.match(source,/Para qué sirve esta vista/);
-  assert.match(source,/Qué puedes hacer ahora/);
-  assert.match(source,/Qué falta para diseñar/);
-  assert.match(source,/Qué no sucede aquí/);
-  assert.match(source,/no se crea ni aprueba un TO-BE/);
-  assert.match(source,/no se calculan ahorros o precios futuros/);
-  assert.match(source,/Volver a revisión del AS-IS/);
-  assert.match(source,/data-page="resultados"/);
-  assert.match(source,/cinco decisiones técnicas internas/);
-  assert.match(source,/recomendación oficial vigente/);
-  const startPreliminary=source.indexOf('if(!currentDiagnosticOutput(e))');
-  const endPreliminary=source.indexOf('if(!p)return pageTop',startPreliminary);
-  assert.ok(startPreliminary>0&&endPreliminary>startPreliminary,
-    'the optional version-recovery screen precedes the read-only PG10 gate');
-  const preliminary=source.slice(startPreliminary,endPreliminary);
-  assert.doesNotMatch(preliminary,/id="createTobeDraft"|advanceTobeStatus\(/);
-});
 test('PG10 AS-IS source navigation returns to exactly the prior review position without mutating Engagement',()=>{
   const stateJs=require('./contract-source.cjs')('core/state.js');
   const processJs=require('./contract-source.cjs')('domain/process.js');
@@ -209,37 +167,6 @@ test('PG10 AS-IS source navigation returns to exactly the prior review position 
   assert.equal(api.canReturnToPg10FromAsis(e),false);
   assert.equal(JSON.stringify(e),snapshots,'source lookup never edits confirmed input');
 });
-test('PG10 requirements stay informational and the primary decision action keeps the existing review handler',()=>{
-  const shellJs=require('./contract-source.cjs')('ui/shell.js');
-  assert.match(shellJs,/reviewEngineGates.*openEngineGateReview/);
-  const source=results.slice(results.indexOf('function pg10ReviewHtml('),results.indexOf('\nfunction resultsPage('));
-  assert.match(source,/Ver condiciones para generar la recomendación/);
-  assert.match(source,/id="pg10RecommendationStatus"/);
-  assert.match(source,/id="reviewEngineGates"/);
-  assert.match(source,/class="btn btn-primary" id="reviewEngineGates"/);
-  assert.doesNotMatch(source,/id="checkRecommendationReadiness"/);
-  assert.match(source,/id="pg10OpenAsisSources"/);
-  assert.match(source,/data-page="tobe"/);
-  assert.doesNotMatch(source,/function\s+runDiagnosis\s*\(/);
-});
-test('PG10 collapsed map source cards open from map and finding navigation',()=>{
-  const start=results.indexOf('function bindDiagnosticMapPointNavigation('),end=results.indexOf('\nfunction ',start+10);
-  const source=results.slice(start,end);
-  assert.match(source,/closest\?\.\('\.pg10-critical-points'\)/);
-  assert.match(source,/if\(parent\)parent\.open=true/);
-  assert.match(source,/\.diagnosis-finding a\[href/);
-  assert.match(source,/\.pg10-conclusion-source\[href/);
-});
 // [AUNEA-UAT-PG10-WORKSPACE-167] END
 
-// [AUNEA-UAT-PG10-DIAGNOSTIC-ACTION-168] START
-test('PG10 analysis action has a visible gap below the informational notice',()=>{
-  const css=require('./contract-source.cjs')('ui-system.css');
-  const from=workbench.indexOf('function asisBaselineHtml(');
-  const body=workbench.slice(from,workbench.indexOf('// ['+'AUNEA-FE-PG10-ASIS-ECON-165] END',from));
-  assert.match(body,/class="notice info"/);
-  assert.match(body,/id="analyzeAsisOnly"/);
-  assert.ok(css.includes('#analyzeAsisOnly{margin-top:16px;}'));
-});
-// [AUNEA-UAT-PG10-DIAGNOSTIC-ACTION-168] END
 // [AUNEA-UAT-PG10-WORKSPACE-784] END

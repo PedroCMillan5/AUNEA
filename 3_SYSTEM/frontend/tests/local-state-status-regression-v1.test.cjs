@@ -14,17 +14,6 @@ function create(){
  vm.runInContext(portion("function fieldSavedPresentation(){","// ["+"AUNEA-FE-FIELD-STATUS-136"+"] END"),env);
  return {env,storage,toasts,state}
 }
-test('saved check means successful localStorage write and persisted dirty=false',()=>{
- const {env,storage,state}=create();
- env.markDirty('edición de prueba');
- assert.match(env.fieldStatusIcon('saved'),/field-status-pending/);
- assert.doesNotMatch(env.fieldStatusIcon('saved'),/field-status-saved/);
- assert.equal(env.saveState('QA'),true);
- assert.equal(state.dirty,false);
- assert.equal(JSON.parse(storage['uat-status']).dirty,false);
- assert.match(env.fieldStatusIcon('saved'),/field-status-saved/);
- assert.match(env.fieldStatusIcon('saved'),/Valor guardado en el estudio/);
-});
 test('failed storage never shows a success check or clears dirty state',()=>{
  const {env,state,toasts}=create();
  env.localStorage.setItem=()=>{throw new Error('QuotaExceededError')};
@@ -34,10 +23,5 @@ test('failed storage never shows a success check or clears dirty state',()=>{
  assert.match(env.fieldStatusIcon('saved'),/field-status-error/);
  assert.match(env.fieldStatusIcon('saved'),/No se pudo guardar/);
  assert.ok(toasts.some(t=>/No se pudo guardar/.test(t)));
-});
-test('reused-source icon remains provenance, not falsely a persistence check',()=>{
- const {env}=create();env.markDirty('cambio');
- assert.match(env.fieldStatusIcon('reused','Contactos'),/field-status-reused/);
- assert.match(env.fieldStatusIcon('reused','Contactos'),/Autocompletado desde Contactos/);
 });
 // [AUNEA-UAT-LOCAL-SAVE-142] END

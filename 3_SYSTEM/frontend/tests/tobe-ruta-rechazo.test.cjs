@@ -52,23 +52,6 @@ test('el mapa del TO-BE ofrece las dos rutas de una aprobacion heredada',async()
   }finally{await h.close()}
 });
 
-test('una decision heredada sigue ofreciendo las dos, y una actividad normal solo una',async()=>{
-  const h=await bootRuntime();
-  try{
-    await borradorNuevo(h);
-    const tipos=tiposFuturos(h),mapa=rutasDelMapa(h);
-    const decision=Object.keys(tipos).find(id=>tipos[id]==='ST04');
-    assert.ok(decision,'el expediente debe traer una decision heredada');
-    assert.ok(mapa[decision].includes('exception')&&mapa[decision].includes('normal'),
-      'la decision conserva sus dos rutas');
-    const normales=Object.keys(tipos).filter(id=>tipos[id]==='ST02');
-    assert.ok(normales.length,'debe haber actividades sin bifurcacion');
-    for(const id of normales)
-      assert.deepEqual(mapa[id],['normal'],
-        'una actividad que no se bifurca no debe ofrecer ruta NO: '+id);
-  }finally{await h.close()}
-});
-
 // La invariante que de verdad protege: las DOS superficies tienen que pedir lo mismo. El
 // defecto no era que faltara una regla, era que el mapa y el panel usaban reglas distintas.
 test('el mapa y el panel de rutas piden exactamente las mismas rutas',async()=>{

@@ -47,19 +47,6 @@ function ctxWith(seed = {}) {
   return ctx;
 }
 
-test('the Contact schema is exactly what DEC-061 closes', () => {
-  const src = read('domain/contact.js');
-  for (const field of ['firstName', 'lastName', 'role', 'email', 'phone', 'status', 'notes', 'companyId']) {
-    assert.ok(src.includes(field), `Contact must carry ${field}`);
-  }
-  assert.doesNotMatch(src, /id="cContactLanguage"|id="cContactCountry"/, 'Spain-only Contact capture has no Language/Country controls');
-  const ctx = ctxWith();
-  assert.deepEqual([...ctx.$('CONTACT_STATUS')], ['Activo', 'Pendiente', 'Inactivo']);
-  assert.ok(ctx.$('CONTACT_ROLE_OPTIONS').includes('Dirección general'));
-  assert.ok(ctx.$('CONTACT_ROLE_OPTIONS').includes('Project Management / PMO'));
-  assert.equal(ctx.$('CONTACT_NOTES_MAX'), 500);
-});
-
 test('name and surname are persisted as two separate fields', () => {
   const ctx = ctxWith();
   ctx.state.contacts.push({ id: 'C1', companyId: 'X', firstName: 'Laura', lastName: 'Martínez' });
@@ -82,14 +69,6 @@ test('principal is a Company relation, never an attribute of the Contact', () =>
   assert.ok(!ctx.isPrimaryContact(ctx.contactById('C1')));
   // Toggling the current primary clears it.
   ctx.setPrimaryContact('CO1', 'C2');
-  assert.equal(ctx.companyById('CO1').primaryContactId, null);
-});
-
-test('a contact from another company cannot become the primary', () => {
-  const ctx = ctxWith();
-  ctx.state.companies.push({ id: 'CO1', name: 'Nordia', primaryContactId: null });
-  ctx.state.contacts.push({ id: 'C9', companyId: 'OTHER', firstName: 'Ajena' });
-  ctx.setPrimaryContact('CO1', 'C9');
   assert.equal(ctx.companyById('CO1').primaryContactId, null);
 });
 
@@ -123,13 +102,6 @@ test('an inactive contact can be reactivated without recreating identity', () =>
   assert.equal(ctx.reactivateContact('C1'), true);
   assert.equal(ctx.contactById('C1').status, 'Activo');
   assert.equal(ctx.state.contacts.length, 1);
-});
-
-test('no destructive cascade deletes a company along with its contacts', () => {
-  const src = read('domain/company.js');
-  assert.ok(src.includes('function archiveCompany'), 'companies are archived, not deleted');
-  assert.doesNotMatch(src, /state\.contacts\s*=\s*state\.contacts\.filter\(x\s*=>\s*x\.companyId\s*!==/,
-    'removing a company must never cascade into its contacts (DEC-061/055)');
 });
 
 test('legacy Contact shapes migrate to DEC-061 without losing anything', () => {
@@ -182,17 +154,6 @@ test('the company size band is derived from the canonical employee count', () =>
   assert.equal(ctx.companySizeBand({}), '—', 'an unknown size reads as unknown, never as a guess');
 });
 
-test('company states come from the approved reference', () => {
-  const ctx = ctxWith();
-  for (const s of ['Cliente', 'Prospecto', 'Colaborador', 'Archivada']) assert.ok(ctx.$('COMPANY_STATUS').includes(s));
-});
-
-test('an Engagement created from an Opportunity references the origin instead of copying it', () => {
-  const src = read('domain/opportunity.js');
-  assert.match(src, /e\.opportunityId\s*=\s*o\.id/, 'the origin is stored as a reference');
-  assert.doesNotMatch(src, /e\.answers\s*=\s*\{\s*\.\.\.o/, 'opportunity data must not be copied into the engagement');
-});
-
 test('the CRM pages read state and never own it', () => {
   for (const p of ['pages/crm-companies.js', 'pages/crm-contacts.js', 'pages/crm-interactions.js', 'pages/crm-opportunities.js']) {
     const src = read(p);
@@ -201,119 +162,12 @@ test('the CRM pages read state and never own it', () => {
   }
 });
 
-test('the two reference-governed pages declare the reference they reproduce', () => {
-  assert.match(read('pages/crm-companies.js'), /'I90-00-01'/);
-  assert.match(read('pages/crm-contacts.js'), /'I90-00-02'/);
-});
-
-test('Contactos reproduces the visible columns of IMG90-00-02, in order', () => {
-  const src = read('pages/crm-contacts.js');
-  const head = src.slice(src.indexOf('<thead>'), src.indexOf('</thead>'));
-  const cols = [...head.matchAll(/<th>([^<]*)<\/th>/g)].map(m => m[1].trim()).filter(Boolean);
-  assert.deepEqual(cols, ['Nombre', 'Empresa', 'Cargo', 'Email', 'Teléfono', 'Estado', 'Principal', 'Última interacción']);
-});
-
-test('Empresas reproduces the visible columns of IMG90-00-01, in order', () => {
-  const src = read('pages/crm-companies.js');
-  const head = src.slice(src.indexOf('<thead>'), src.indexOf('</thead>'));
-  const cols = [...head.matchAll(/<th>([^<]*)<\/th>/g)].map(m => m[1].trim()).filter(Boolean);
-  assert.deepEqual(cols, ['Empresa', 'Sector', 'Tamaño', 'Estado', 'Contacto principal', 'Fecha de alta', 'Acciones']);
-});
-test('Contactos supports all-company scope, AUNEA filters, interactions and no direct Project creation',()=>{
-  const page=read('pages/crm-contacts.js'),shell=require('./contract-source.cjs')('ui/shell.js'),domain=read('domain/contact.js');
-  assert.match(page,/return companyById\(state\.selectedCompanyId\) \|\| null/);
-  assert.match(page,/Todas las empresas/);
-  assert.match(page,/Quitar empresa/);
-  assert.match(page,/Incluir inactivos/);
-  assert.match(page,/data-contact-filter-option/);
-  assert.match(page,/data-contact-interaction/);
-  assert.match(page,/data-contact-study/);
-  assert.doesNotMatch(page,/data-contact-project|Crear proyecto/);
-  assert.match(domain,/contactSelectControl\('cContactRole'/);
-  assert.match(domain,/contactSelectControl\('cContactStatus'/);
-  assert.match(shell,/addInteraction\(\{companyId:ct\.companyId,contactIds:\[ct\.id\]\}\)/);
-});
-
-test('AUNEA dropdowns close when focus moves outside or to another selector',()=>{
-  const shell=require('./contract-source.cjs')('ui/shell.js');
-  assert.match(shell,/details\.aunea-select\[open\]/);
-  assert.match(shell,/if\(box!==inside\)box\.open=false/);
-  assert.match(shell,/e\.key==='Escape'/);
-});
-
-test('Contactos company picker is one anchored AUNEA control, not duplicated text plus selector',()=>{
-  const page=read('pages/crm-contacts.js'),css=require('./contract-source.cjs')('ui-system.css');
-  assert.match(page,/contact-company-control/);
-  assert.match(page,/class="aunea-select entity-picker-select"/);
-  assert.doesNotMatch(page,/ep-grow"><small>Empresa<\/small><b>\$\{esc\(label\)\}<\/b><\/div>\s*<details class="aunea-select entity-picker-select"/);
-  assert.match(css,/\.contact-company-control\{position:relative;flex:1/);
-  assert.match(css,/\.entity-picker-select \.aunea-select-menu\{width:100%;min-width:100%;left:0;right:auto/);
-});
-
-test('Empresas uses Status only as a filter and moves actions to the bottom bar',()=>{
-  const page=read('pages/crm-companies.js');
-  assert.doesNotMatch(page,/COMPANY_TABS|data-company-tab/);
-  assert.match(page,/const statuses=COMPANY_STATUS\.filter\(v=>v!=='Archivada'\)\.map/);
-  assert.match(page,/includeArchivedCompanies/);
-  assert.doesNotMatch(page,/Acciones rápidas/);
-  assert.match(page,/actionBar\(left,right\)/);
-  assert.match(page,/data-company-contact-new/);
-  assert.match(page,/data-company-opportunity/);
-  assert.match(page,/data-company-interaction/);
-});
-
-test('Contactos keeps actions only in the bottom bar, not duplicated in inspector',()=>{
-  const page=read('pages/crm-contacts.js');
-  assert.doesNotMatch(page,/insCard\('Acciones rápidas'/);
-  assert.match(page,/actionBar\(left,right\)/);
-  assert.match(page,/data-contact-interaction/);
-  assert.match(page,/data-contact-study/);
-});
-
-test('Interacciones has nested Company then Contact filters',()=>{
-  const page=read('pages/crm-interactions.js'),shell=require('./contract-source.cjs')('ui/shell.js');
-  assert.match(page,/interactionFilterControl\('companyId','Empresa'/);
-  assert.match(page,/interactionFilterControl\('contactId','Contacto'/);
-  assert.match(page,/f\.companyId\?state\.contacts\.filter\(c=>c\.companyId===f\.companyId\)/);
-  assert.match(page,/if\(f\.contactId&&!\(i\.contactIds\|\|\[\]\)\.includes\(f\.contactId\)\)return false/);
-  assert.match(shell,/if\(key==='companyId'\)state\.interactionFilters\.contactId=''/);
-});
-
-test('Oportunidades has nested Company then Contact filters',()=>{
-  const page=read('pages/crm-opportunities.js'),shell=require('./contract-source.cjs')('ui/shell.js');
-  assert.match(page,/opportunityFilterControl\('companyId','Empresa'/);
-  assert.match(page,/opportunityFilterControl\('contactId','Contacto'/);
-  assert.match(page,/f\.companyId\?state\.contacts\.filter\(c=>c\.companyId===f\.companyId\)/);
-  assert.match(page,/if\(f\.contactId&&!\(o\.contactIds\|\|\[\]\)\.includes\(f\.contactId\)\)return false/);
-  assert.match(shell,/if\(key==='companyId'\)state\.opportunityFilters\.contactId=''/);
-});
-
-test('Contact modal has one Active option and Contact rows use row click without checkbox',()=>{
-  const domain=read('domain/contact.js'),page=read('pages/crm-contacts.js'),css=require('./contract-source.cjs')('ui-system.css');
-  assert.match(domain,/contactSelectControl\('cContactStatus','Estado',CONTACT_STATUS,ct\.status\|\|'Activo','Selecciona estado'\)/);
-  assert.doesNotMatch(page,/aria-label="Seleccionar \$\{attr\(contactFullName\(c\)\)\}"/);
-  assert.doesNotMatch(page,/<th><\/th><th>Nombre<\/th>/);
-  assert.match(page,/class="contact-row \$\{c\.id===sel\?'row-selected':''\}"/);
-  assert.match(css,/\.contact-row\{cursor:pointer\}/);
-});
-
 test('Interaction outcome badge sizes to text and never wraps',()=>{
   const page=read('pages/crm-interactions.js'),css=require('./contract-source.cjs')('ui-system.css');
   assert.match(page,/class="interaction-outcome-cell"/);
   assert.match(page,/badge interaction-outcome/);
   assert.match(css,/\.interaction-outcome-cell\{width:1%;white-space:nowrap\}/);
   assert.match(css,/\.interaction-outcome\{display:inline-flex;width:max-content;max-width:none;white-space:nowrap\}/);
-});
-
-test('Nuevo estudio uses nested Company then Contact selectors',()=>{
-  const core=require('./contract-source.cjs')('core/state.js');
-  assert.match(core,/studyModalSelect\('mStudyCompany','Empresa'/);
-  assert.match(core,/studyModalSelect\('mStudyContact','Contacto principal'/);
-  assert.match(core,/if\(id==='mStudyCompany'\)/);
-  assert.match(core,/state\.contacts\.filter\(c=>c\.companyId===companyId&&c\.status!=='Inactivo'\)/);
-  assert.match(core,/Selecciona primero una empresa/);
-  assert.match(core,/El contacto debe pertenecer a la empresa seleccionada/);
-  assert.doesNotMatch(core,/Empresa UAT|\$\{esc\(companyById\(c\.companyId\)\?\.name\|\|''\)\} · \$\{esc\(contactFullName\(c\)\)\}/);
 });
 
 // [AUNEA-UAT-CRM-010] END
