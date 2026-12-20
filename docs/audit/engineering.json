@@ -1971,6 +1971,20 @@
       ],
       "purpose": "Cubrir por comportamiento qué pasa si la revisión de resultados, el piloto IA, su auditoría o los eventos de PG11 dejan de comportarse como hoy",
       "operations": []
+    },
+    "CMP-940235": {
+      "paths": [
+        "tools/aunea-release.cjs"
+      ],
+      "purpose": "Regenerar las cifras del manifiesto de versión desde el repositorio y sellar la acreditación",
+      "operations": []
+    },
+    "CMP-940236": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/release-manifest.test.cjs"
+      ],
+      "purpose": "Exigir que el manifiesto de versión coincida con el repositorio y siga en REVIEW",
+      "operations": []
     }
   },
   "legacy": {

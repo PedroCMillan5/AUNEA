@@ -8,6 +8,53 @@ Rama de desarrollo: `work/as-is-ux-simplification-20260930`.
 
 ---
 
+## V2.0 REVIEW — 2026-12-20
+
+Sigue en **REVIEW**. Para salir de ahí faltan dos cosas que no puede hacer una máquina: la
+aceptación visual humana en Windows y Edge, y un expediente de cliente real.
+
+### Lo que se nota al usar la aplicación
+
+- **La vista cliente está encendida** (sesión de 90 minutos y Modo Resultados), y lo que el
+  cliente lee está en español y presenta el impacto gobernado. `b77f2f64`, `dcfdefb5`
+- **El TO-BE se puede despachar**: mantener una actividad es un clic, hay un asistente fijo que
+  avanza según cierras, y se guarda solo. `7dcb39f9`, `41df37ed`, `31f6be07`
+- **El precio se calcula por horas a 100 €**, con un recargo sobre todas las horas según el grado
+  de IA: 20 % asistida, 30 % agente, 50 % multiagente. El multiagente se ofrece desde N3, y lo que
+  el catálogo no contempla se bloquea diciendo por qué. `ac330740`, `b5d3ab03`, `18f84366`
+- **Cada euro dice de quién es**: el precio de implantación es de AUNEA; el coste por hora de cada
+  perfil lo declara el cliente (DF076 «Coste de capacidad por hora del rol»). `879f1897`
+- **Las pantallas explican su vacío**: por qué no hay precio, por qué el business case está vacío,
+  qué falta para cuantificar un hallazgo. `aea4aff5`, `b34ff713`, `be805c03`, `fe4e3140`
+- **El título de la pestaña dice qué versión estás ejecutando**, para saber si ves la última.
+  `1fb21bed`
+- **Escenarios compara las opciones**, y el System Builder y tres capacidades del servidor tienen
+  por fin una pantalla desde la que usarse. `4cac4b89`, `01d68837`, `4121b859`
+- **El expediente se guarda cifrado en el servidor** con una sola sesión de edición, y avisa de
+  que perder la clave del estudio es irrecuperable. `0522b2d2`, `1fdb9df6`
+
+### Reglas de captura nuevas
+
+- Toda decisión y toda aprobación exigen sus dos rutas antes de confirmar el AS-IS. `f8ea3b21`
+- Una ruta de excepción declarada exige lo que cuesta recorrerla, o la declaración expresa de que
+  no cuesta nada. `d87528b3`
+- Un riesgo retirado ya no bloquea la confirmación de la capa de riesgos (fallo real encontrado al
+  cubrir las pruebas). `0d9948f6`
+
+### Por dentro
+
+- **Ningún fichero de producto pasa de 300 líneas**: 32 ficheros partidos en componentes con 931
+  funciones identificadas, sin cambiar el comportamiento. `aed405f5` … `90735e54`
+- **Pruebas por módulo**: `npm run t:cambios` lanza solo las de lo que has tocado. `6b592256`
+- **Suite reducida y más fuerte**: de 1.241 pruebas en 78 s a 722 en 27 s. Se retiraron las que no
+  detectaban nada, y las 309 roturas de lógica que ninguna detectaba están cubiertas (304) o
+  anotadas como equivalentes (5). `35308be7`, `e700fb23`, `22acc29a`, `0d9948f6`, `89714d1b`
+- **El manifiesto de versión ya no se desfasa**: sus cifras salen de `tools/aunea-release.cjs` y una
+  prueba falla si no coinciden con el repositorio.
+- El defecto D15 estaba mal diagnosticado: el guardado en el servidor nunca estuvo desenchufado.
+
+---
+
 ## V2.0 REVIEW — 2026-12-09
 
 ### El recorrido llega de punta a punta

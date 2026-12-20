@@ -554,16 +554,21 @@ que devuelve el motor de verdad** en esa pantalla.
 
 ## DEUDA CONOCIDA ACEPTABLE
 
-### D15 · Todo vive en el navegador mientras el almacén del servidor funciona y está desenchufado
+### D15 · ~~Todo vive en el navegador mientras el almacén del servidor está desenchufado~~ — mal diagnosticado, CERRADO 2026-12-20
 
-El producto guarda **todo** en el almacenamiento local del navegador, y la única
-portabilidad es una descarga manual en JSON. Hoy: un solo equipo, un solo navegador, sin
-copia y sin trabajo a varias manos.
+**Lo que escribí era falso.** Medido el 20/12/2026 sobre el código:
 
-Mientras tanto, el almacén del servidor **funciona**. Medido: guardé un expediente de
-prueba, lo recuperé, y la fila estaba físicamente en el fichero SQLite del backend.
-Enchufarlo es fontanería, no diseño. Es la respuesta de verdad a «por qué no es
-escalable»: **la mitad escalable está construida y desconectada**.
+- El expediente **sí** se guarda en el servidor, **cifrado**: `services/study-sync.js` lo sube con
+  `PUT /v1/study-versions/{locator}`, con una sola sesión de edición, y se recupera desde otro
+  equipo con su clave (DEC-041/054/055).
+- El panel está en Admin: `ui/shell.js` pinta `studySync.panel()` y el de la copia de recuperación.
+  El recorrido de los tres expedientes en Chromium lo ejercita.
+- Lo que no se usa es el almacén **en claro** `PUT /v1/engagements/{id}`, y no debe usarse: DEC-041
+  exige que el servidor no vea nunca el expediente sin cifrar. Lo que medí el 11/12 como «almacén
+  funcionando y desenchufado» era ese, y enchufarlo habría incumplido una decisión vigente.
+
+El catálogo de funcionalidades decía «ninguna pantalla» porque su generador no reconocía el panel
+pintado en Admin; desde el 20/12 la fila apunta a Admin y está **completa**.
 
 ### D16 · Tres errores sólo alcanzables forzando la página a mano
 

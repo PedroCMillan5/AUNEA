@@ -3,70 +3,45 @@
   "status": "REVIEW",
   "never": "PRODUCTION",
   "status_reason": "Las pruebas automáticas pasan, pero ninguna acredita la aceptación visual humana ni un expediente de cliente real. Nada sale de REVIEW sin la firma del propietario en docs/UAT_MANUAL_PROPIETARIO_20261209.md.",
-  "generated_at": "2026-12-09",
   "branch": "work/as-is-ux-simplification-20260930",
-  "source_head": "6868ee9f86236d3fb6b8ba994c38ebb1165f4187",
   "surfaces": {
-    "routes": 24,
-    "stages": 9,
-    "hash_windows": 3,
-    "total": 36,
-    "paused": [
-      "#session",
-      "#results",
-      "modoresultados"
-    ],
-    "paused_reason": "CLIENT_DISPLAY_PAUSED=true en pages/session-display.js, por decisión del propietario"
+    "routes": 23,
+    "client_display_paused": false
   },
   "counts": {
-    "activeFiles": 448,
-    "archivedFiles": 14,
-    "frontendFiles": 243,
-    "backendFiles": 92,
+    "runtimeModules": 146,
+    "runtimeLines": 23085,
+    "frontendTestFiles": 138,
+    "backendTestFiles": 45,
     "workflows": 8,
-    "runtimeModules": 50,
-    "runtimeLines": 18828,
-    "frontendTests": 101,
-    "backendTests": 42,
-    "indexedBlockIds": 572,
-    "indexedPaths": 201,
+    "indexedBlockIds": 814,
     "frozenPages": 9
   },
-  "tests": {
-    "frontend": 1083,
-    "backend": 493,
-    "browser_harnesses": [
-      "uat-browser-smoke.cjs",
-      "pg11-browser-journey.cjs",
-      "pg11-dom-journey.cjs",
-      "pg12-browser-acceptance.cjs",
-      "three-cases-end-to-end.cjs"
-    ]
-  },
   "synthetic_cases": [
+    "email-orders",
     "invoices",
-    "unified-requests",
-    "email-orders"
+    "unified-requests"
   ],
-  "synthetic_cases_note": "Recorren el producto de punta a punta sobre su mapa real de seis pasos. Sus cifras son inventadas para la prueba: no son un cliente real.",
   "frozen_pages": {
-    "version": 10,
-    "count": 9,
-    "rule": "Se prueban, no se modifican. La referencia de píxel no se re-bendice: decide CI."
+    "version": 11,
+    "count": 9
   },
   "open_blockers": {
-    "owner_decisions": [
-      "Tiempo y frecuencia del reproceso de una factura rechazada",
-      "Si la espera del paso es pérdida de la fricción",
-      "Si la demanda debe reflejarse por paso en el mapa AS-IS",
-      "Contextualizar los filtros de riesgo al proceso",
-      "Semántica de «pérdida monetaria directa» comprensible para el cliente",
-      "Regla actor → coste empresa/hora anualizado",
-      "Aceptación visual humana en Windows y Edge nativos"
+    "to_leave_review": [
+      "Aceptación visual humana en Windows y Edge nativos, con la firma del propietario en docs/UAT_MANUAL_PROPIETARIO_20261209.md (regla 9).",
+      "Un expediente de cliente real recorrido de punta a punta."
     ],
-    "engineering": [
-      "Proveedor Ollama vivo sin acreditar en el gate",
-      "El motor devuelve cobertura y riesgo idénticos para las tres opciones en el caso de facturas, con precio autorizado sólo en la asistida"
+    "product_questions_open": [
+      "Si el volumen debe mostrarse por paso en el mapa AS-IS (comprobado 2026-12-20: el mapa sigue sin mostrarlo).",
+      "Qué significa «Pérdida monetaria directa» para un cliente (comprobado 2026-12-20: la fricción sigue pidiéndola sin explicación).",
+      "Contextualizar los filtros de riesgo al proceso (anotado el 2026-12-09; no hay en el código una definición de «contextualizado» contra la que medirlo)."
+    ],
+    "resolved_since_2026_12_09": [
+      "Reproceso de una factura rechazada: la ruta existe y la regla de coste de una ruta de rechazo (bloque 749) se cumple; los tiempos son datos del expediente sintético.",
+      "Espera del paso frente a pérdida de la fricción: se mantiene el canon, la espera no se monetiza (PROJECT_RULES regla 7, DEC-032/033).",
+      "Coste por hora de cada perfil: lo declara el cliente (DF076 «Coste de capacidad por hora del rol»), separado del precio de implantación de AUNEA (100 €/h).",
+      "Proveedor Ollama vivo: acreditado en CI por el flujo aunea-pg11-live-ollama-uat.yml.",
+      "Las tres opciones ya no comparten precio: horas × 100 € con recargo del 20 % (asistida), 30 % (agente) y 50 % (multiagente, ofrecido desde N3)."
     ]
   },
   "documents_in_review": [
@@ -75,7 +50,12 @@
     "Architecture Contract v1.8",
     "Contrato maestro de UI/UX"
   ],
-  "excluded_by_design": {
-    "I3": "Autonomía avanzada de IA, declarada FUTURE_ONLY en domain/analysis-workbench.js"
-  }
+  "updated": "2026-12-20",
+  "synthetic_cases_note": "Recorren el producto de punta a punta. Sus cifras (tarifas, tiempos, frecuencias) ocupan el lugar de lo que declararía un cliente: son datos de prueba que se mantienen con el código, no decisiones del propietario.",
+  "browser_harnesses": [
+    "pg11-browser-journey.cjs",
+    "pg12-browser-acceptance.cjs",
+    "three-cases-end-to-end.cjs",
+    "uat-browser-smoke.cjs"
+  ]
 }
