@@ -6,10 +6,12 @@
 // INPUTS: el TO-BE vigente y la respuesta de /implementation-hours. OUTPUTS: el campo y su nota.
 // SIDE_EFFECTS: una lectura al servidor tras abrir o editar el TO-BE, solo con el servidor conectado.
 // CHANGE_RISK: MEDIUM (de estas horas sale el precio).
+// La sugerencia del servidor vive en memoria: nunca se escribe dentro del TO-BE versionado.
+let __auneaTobeHoursSuggestion=null;
 // FN-940968
 function tobeHoursKey(p){
-  return JSON.stringify([...(p?.items||[]),...tobeAddedSteps(p||{})].map(x=>[tobeFlowItemId(x),x.transformation||'',
-    !!x.isAddition,String(x.futureTime||'')]));
+  return JSON.stringify([state.activeEngagementId,p?.version,[...(p?.items||[]),...tobeAddedSteps(p||{})].map(x=>[tobeFlowItemId(x),
+    x.transformation||'',!!x.isAddition,String(x.futureTime||'')])]);
 }
 // FN-940969
 function tobeHoursValue(value){
@@ -25,13 +27,14 @@ function tobeHoursActivities(p){
 }
 // FN-940971
 function tobeHoursSuggested(p,item){
-  const s=p?.hoursSuggestion;
+  const s=__auneaTobeHoursSuggestion;
   if(!s||s.key!==tobeHoursKey(p))return null;
   return s.byId?.[tobeFlowItemId(item)]??null;
 }
 // FN-940972
 function tobeHoursNote(p,item){
-  const auto=tobeHoursSuggested(p,item),own=tobeHoursValue(item.implementationHours),s=p?.hoursSuggestion;
+  const auto=tobeHoursSuggested(p,item),own=tobeHoursValue(item.implementationHours);
+  const s=__auneaTobeHoursSuggestion?.key===tobeHoursKey(p)?__auneaTobeHoursSuggestion:null;
   const basis=s?.reference_hours!=null?' Reparto de las '+num(s.reference_hours)+' h de referencia del nivel '+esc(s.level||'')+
     ' según el tiempo que hoy ocupa cada actividad.':'';
   if(own!=null)return 'Ajustada por ti.'+(auto!=null?' La automática era '+num(auto)+' h.':'');
@@ -64,7 +67,7 @@ function refreshTobeHoursField(p){
 // FN-940975
 async function requestTobeHoursSuggestion(e){
   const p=latestTobe(e);
-  if(!state.backendOnline||!e||!p||!tobeEditable(p)||!currentDiagnosticOutput(e)||p.hoursSuggestion?.key===tobeHoursKey(p))return;
+  if(!state.backendOnline||!e||!p||!tobeEditable(p)||!currentDiagnosticOutput(e)||__auneaTobeHoursSuggestion?.key===tobeHoursKey(p))return;
   const key=tobeHoursKey(p);
   try{
     const r=await fetch(state.backendUrl+'/v1/engagements/'+encodeURIComponent(e.id)+'/implementation-hours',
@@ -72,9 +75,8 @@ async function requestTobeHoursSuggestion(e){
         body:JSON.stringify({activities:tobeHoursActivities(p)})});
     const data=await r.json().catch(()=>null);
     if(!r.ok||!data||key!==tobeHoursKey(latestTobe(e)))return;
-    p.hoursSuggestion={key,level:data.level,reference_hours:data.reference_hours,missing:data.missing,
+    __auneaTobeHoursSuggestion={key,level:data.level,reference_hours:data.reference_hours,missing:data.missing,
       byId:Object.fromEntries((data.activities||[]).map(a=>[a.step_id,a.suggested_hours]))};
-    markDirty();
     if(state.activePage==='tobe')refreshTobeHoursField(p);
   }catch(_){/* Sin servidor el campo se queda manual; nada que reintentar aquí. */}
 }

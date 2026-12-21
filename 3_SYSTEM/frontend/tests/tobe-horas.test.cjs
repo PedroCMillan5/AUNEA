@@ -24,7 +24,7 @@ test('el campo sale sólo en las actividades que cambian', ()=>{
 });
 
 test('la sugerencia del servidor se ve como automática; la del consultor manda', ()=>{
-  run(`window.__p=${P};__p.hoursSuggestion={key:tobeHoursKey(__p),level:'N3',reference_hours:45,byId:{S1:30,S3:15}}`);
+  run(`window.__p=${P};__auneaTobeHoursSuggestion={key:tobeHoursKey(__p),level:'N3',reference_hours:45,byId:{S1:30,S3:15}}`);
   const auto=run(`tobeImplementationHoursHtml(__p,__p.items[0],true)`);
   assert.match(auto,/Automática: 30 h\. Reparto de las 45 h de referencia del nivel N3/);
   assert.match(auto,/placeholder="30 h"/);

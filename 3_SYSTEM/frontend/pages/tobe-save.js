@@ -13,6 +13,8 @@ function saveTobeFromDom(e){
     const item=[...p.items,...tobeAddedSteps(p)].find(x=>x.id===el.dataset.tobeItem);
     if(item){
       const key=el.dataset.tobeField;
+      // Las horas sólo se escriben si el consultor pone una cifra: abrir la actividad no cambia nada.
+      if(key==='implementationHours'&&!String(el.value).trim()&&item[key]==null)return;
       item[key]=key==='futureTime'&&el.value!==el.defaultValue?tobeMinutesInput(el.value):el.value;
     }
   });
