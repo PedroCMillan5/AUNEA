@@ -102,6 +102,7 @@ function singleUatPage(){
   const stageButtons=e?'<div class="row aunea-ui-flex-actions">'+stages.map(([id,label])=>'<button class="btn btn-small btn-outline" data-single-uat-stage="'+id+'">'+label+'</button>').join('')+'</div>':'';
   const card=e?section('Única UAT · Recepción y aprobación de facturas',
     'Empresa sintética: '+esc(company?.name||e.companyId)+' · todos los datos aplicables están precargados; la validación final queda deliberadamente pendiente de confirmación.',
+    (typeof uatStaleNotice==='function'?uatStaleNotice(e):'')+
     '<div class="notice '+(audit.pass?'good':'warn')+'"><b>Estado end-to-end:</b> '+(audit.pass?'PASS · lista para revisar desde Contexto hasta Trabajo interno':'hay datos pendientes de reconciliar')+'.</div>'+
     '<div class="grid g4 aunea-ui-mt-12"><div class="card metric"><small>Estudios</small><strong>1</strong></div><div class="card metric"><small>Pasos</small><strong>'+activeSteps(e).length+'</strong></div><div class="card metric"><small>Fricciones</small><strong>'+activeFrictions(e).length+'</strong></div><div class="card metric"><small>Riesgos</small><strong>'+e.risks.length+'</strong></div></div>'+
     '<h3 class="aunea-ui-mt-16">Recorrer las 9 pantallas</h3>'+stageButtons+

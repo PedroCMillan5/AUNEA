@@ -54,7 +54,7 @@ function scenariosPage(){
 
   // 2026-12-19: el catalogo se filtra por el nivel funcional del diagnostico, porque
   // REF_PRODUCT_OPTION dice desde que nivel se ofrece cada grado de IA.
-  const options=solutionOptionCatalogue(o?.recommendation?.functional_level_id||null);
+  const options=pricedSolutionOptions(o);
   const pending=options.filter(x=>!solutionOptionResult(e,o,x)).length;
   // Sin motor las tarjetas decían «Pendiente de calcular» y el único aviso era un toast de 2,6 s:
   // al desaparecer, la pantalla quedaba igual que antes de pulsar. Es el último estado medido
@@ -68,13 +68,14 @@ function scenariosPage(){
 
   return pageTop('Escenarios','Qué resuelve, qué exige, qué riesgo deja y qué cuesta cada forma de resolverlo.',
       action+`<button class="btn" id="newScenario">Crear alternativa a medida</button>`)
+    +scenarioReadinessPanel(e,o)
     +implementationScenario(e)
     +scenarioDecision(e,o)
     +section('Las formas de resolverlo',
-      'El mismo alcance funcional, tres niveles de inteligencia. Cobertura, riesgo y precio los calcula el motor sobre el snapshot confirmado; la interfaz no estima nada.',
+      'El mismo alcance funcional con distintos grados de IA. Cobertura, riesgo y precio los calcula el motor sobre el snapshot confirmado; la interfaz no estima nada.',
       `<div class="option-grid">${options.map(x=>solutionOptionColumn(e,o,x)).join('')}</div>`
       +(pending?`<p class="field-help aunea-ui-mt-12">${pending===options.length?'Todavía no se ha calculado ninguna opción.':`Faltan ${pending} por calcular.`} ${sinMotor
-        ?'El motor no está conectado y es quien calcula cobertura, riesgo y precio: aquí no puede aparecer nada hasta que responda. Pulsa «Comparar las tres opciones» para reintentar la conexión.'
+        ?'El motor no está conectado y es quien calcula cobertura, riesgo y precio: aquí no puede aparecer nada hasta que responda. Pulsa «Comparar» para reintentar la conexión.'
         :'Pulsa «Comparar las opciones».'}</p>`:'')
       +aiLevelsEquivalentNotice(e,o)
       +sameBasePriceNotice(e,o)

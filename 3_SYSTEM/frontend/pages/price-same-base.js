@@ -25,7 +25,7 @@ function aiLevelsEquivalentNotice(e,o){
   // ofrecibles a este nivel funcional QUE EL MOTOR HAYA CALCULADO: de uno sin calcular no se puede
   // afirmar ni igualdad ni diferencia, y callar por su culpa ocultaria lo que si se sabe de los
   // demas. Hacen falta al menos dos calculados, y la nota solo sale si todos coinciden.
-  const calculados=solutionOptionCatalogue(o?.recommendation?.functional_level_id||null)
+  const calculados=solutionOptionCatalogue(solutionOptionLevel(o))
     .filter(x=>x.aiId!=='I0')
     .map(x=>({opcion:x,caps:(()=>{
       const r=solutionOptionResult(e,o,x);

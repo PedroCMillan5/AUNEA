@@ -72,9 +72,23 @@ function scenarioDecision(e,o){
   if(state.uiMode!=='INTERNAL'||!o.optimal_scenario?.scenario_id)return '';
   const all=[o.optimal_scenario,...(e.scenarioResults||[])],selected=e.selectedScenarioIndex??0;
   const order=[...new Set([0,selected,...all.map((s,i)=>i).reverse()])].filter(i=>all[i]);
-  const entries=order.map(i=>({s:all[i],i,current:scenarioIsCurrent(e,all[i])}));
-  const row=(title,fn)=>auneaUiTableRow([title,...entries.map(({s,i,current})=>fn(s,i,current))],entries.map((_,i)=>i+1));
+  // Una opción calculada otra vez (con horas, o con otras horas) sustituye a la anterior en la
+  // tabla; la elegida se ve siempre. Sin esto cada recálculo añadía una columna. 2026-12-21.
+  const superseded=(s,i)=>i!==0&&i!==selected&&!s.assumptions?.length&&
+    solutionOptionCatalogue().some(x=>x.aiId===s.ai_level_id&&x.actionId===s.action_id&&solutionOptionResult(e,o,x)!==s);
+  const entries=order.filter(i=>!superseded(all[i],i)).map(i=>({s:all[i],i,current:scenarioIsCurrent(e,all[i])}));
   const pending='<span class="field-help">Sin calcular</span>';
+  // Si todas las columnas esperan lo mismo se dice una vez, no veinte: el recuadro de arriba
+  // explica qué falta y dónde se arregla.
+  const esperas=new Set([pending,'Sin versión de diseño vinculada','Faltan horas de construcción','Bloqueada']);
+  const row=(title,fn)=>{
+    const cells=entries.map(({s,i,current})=>fn(s,i,current));
+    if(entries.length>1&&esperas.has(cells[0])&&cells.every(c=>c===cells[0]))
+      return '<tr><td>'+esc(title)+'</td><td colspan="'+entries.length+'"><span class="field-help">'+(cells[0]===pending
+        ?'Sin calcular en ninguna: el motor sólo lo calcula sobre supuestos de ahorro declarados, con «Crear alternativa a medida».'
+        :'Pendiente en todas: '+esc(cells[0])+'. Mira «Qué falta para comparar con precio».')+'</span></td></tr>';
+    return auneaUiTableRow([title,...cells],entries.map((_,i)=>i+1));
+  };
   const list=(values,label)=>values.length?'<details><summary>'+label+' ('+values.length+')</summary>'+
     values.map(v=>'<p>'+esc(v)+'</p>').join('')+'</details>':'—';
   const caps=(s,k)=>(s.capability_delta?.[k]||[]).map(id=>businessEngineLabel('capability',id));
@@ -145,8 +159,8 @@ function faltanHorasNota(entries){
   const cuales=[falta.has('IMPLEMENTATION')?'las de construcción':null,
                 falta.has('AI')?'las de IA, en cotizaciones anteriores a CFG-P09':null].filter(Boolean).join(' y ');
   return '<p class="field-help"><b>Las columnas sin importe esperan horas estimadas</b> —'+
-    esc(cuales)+'—. Se declaran en «Coste de implantación», dentro de Recomendación / pricing, '+
-    'sobre la recomendación óptima. '+
+    esc(cuales)+'—. Se declaran arriba, en «Qué falta para comparar con precio», para todas las opciones a la vez, '+
+    'o en «Coste de implantación», dentro de Recomendación / pricing. '+
     '<button class="btn btn-small btn-outline" data-page="recomendacion">Estimar las horas</button></p>';
 }
 // [AUNEA-FE-MISSING-EFFORT-742] END

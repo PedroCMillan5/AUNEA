@@ -155,9 +155,21 @@ function engineRationaleEs(kind,text){
       'Tool/vendor TCO must be refreshed at quote date.':'El coste total de herramientas y proveedores hay que actualizarlo a la fecha de la cotización.',
       'I1 requires explicit AI evaluation/configuration effort; no percentage uplift is used.':'La IA asistida exige estimar de forma explícita el trabajo de evaluación y configuración; no se aplica un recargo porcentual.',
       'I2/R2 requires manual control and pricing review.':'Un agente acotado con riesgo medio exige revisión manual de controles y de precio.',
-      'Critical risk or I3 prevents automatic quote readiness.':'Con riesgo crítico, o con autonomía avanzada de IA, el precio no se autoriza de forma automática.'
+      'Critical risk or I3 prevents automatic quote readiness.':'Con riesgo crítico, o con autonomía avanzada de IA, el precio no se autoriza de forma automática.',
+      'Critical residual risk prevents automatic quote readiness.':'Con riesgo residual crítico (R3) el precio no se autoriza de forma automática: revisa los controles en Riesgos.',
+      'System build hours are not estimated yet: the one-off is priced per hour (CFG-P09).':'Faltan las horas de construcción: la implantación se cobra por hora.'
     };
     if(map[raw])return map[raw];
+    // Mensajes con datos dentro (engines_pricing.py, pricing_applicability.py). 2026-12-21.
+    const ia=x=>typeof aiLevelLabel==='function'?aiLevelLabel(x):x;
+    let m=raw.match(/^No canonical System pricing mapping for functional level: (\S+)$/);
+    if(m)return m[1]==='NONE'?'Esta opción no tiene nivel funcional, así que no hay tarifa de sistema que aplicar.':
+      'El catálogo no tiene precio de sistema para el nivel funcional '+m[1]+'.';
+    m=raw.match(/^Canonical pricing (?:row missing|value invalid|value missing): (\S+)$/);
+    if(m)return 'Falta o es inválido el dato de precio '+m[1]+' en el catálogo.';
+    m=raw.match(/^(N\d) with (I\d) is not a catalogue option: (?:N\d only offers (.+)\.|N\d offers no AI level\.)$/);
+    if(m)return m[1]+' con '+ia(m[2])+' no es una opción del catálogo: '+
+      (m[3]?m[1]+' solo ofrece '+m[3].split(', ').map(ia).join(', ')+'.':m[1]+' no ofrece ningún nivel de IA.');
   }
   if(kind==='specification'){
     // Lo que la especificación declara pendiente antes de poder construir (solution_spec.py).

@@ -86,6 +86,8 @@ class Recommendation(BaseModel):
     preconditions: list[str] = Field(default_factory=list)
     missing_information: list[str] = Field(default_factory=list)
     input_ids_used: list[str] = Field(default_factory=list)
+    # Nivel que exigen las capacidades aunque la acción óptima no sea un sistema (Escenarios).
+    required_functional_level_id: Literal["N1","N2","N3","N4"] | None = None
 
 class Quote(BaseModel):
     product_id: str | None = None

@@ -94,6 +94,7 @@ function postBind(){
   if(by('scenarioDecision'))bindScenarioDecision(by('scenarioDecision'));
   if(by('newScenario'))by('newScenario').onclick=()=>createScenario();
   if(by('compareOptions'))by('compareOptions').onclick=compareSolutionOptions;
+  if(by('scenarioHours'))bindScenarioReadiness();
   // Elegir una opción fija el escenario que se cotiza: el mismo índice que Cotización ya gobierna.
   document.querySelectorAll('[data-pick-option]').forEach(b=>b.onclick=()=>{
     const e=currentEng(),o=currentDiagnosticOutput(e);

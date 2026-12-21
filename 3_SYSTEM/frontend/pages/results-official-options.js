@@ -41,9 +41,13 @@ async function requestScenario(e,o,scenario){
 // FN-940772
 function solutionOptionResult(e,o,option){
   const all=[o?.optimal_scenario,...(e?.scenarioResults||[])].filter(Boolean);
-  const n=o?.recommendation?.functional_level_id;
-  return all.find(s=>!s.implementation&&!s.assumptions?.length&&(!n||!s.functional_level_id||s.functional_level_id===n)&&
-    s.ai_level_id===option.aiId&&s.action_id===option.actionId)||null;
+  const n=solutionOptionLevel(o);
+  const same=s=>!s.assumptions?.length&&(!n||!s.functional_level_id||s.functional_level_id===n)&&
+    s.ai_level_id===option.aiId&&s.action_id===option.actionId;
+  // Con horas declaradas en Escenarios cada opción lleva su implantación: manda la última calculada
+  // sobre el TO-BE vigente. Sin ella, la comparación sin horas. 2026-12-21.
+  const priced=all.filter(s=>s.implementation&&same(s)&&scenarioIsCurrent(e,s)).pop();
+  return priced||all.find(s=>!s.implementation&&same(s))||null;
 }
 // Todas se calculan al mismo nivel funcional que recomienda el motor, para que la comparación sea
 // entre inteligencias y no entre alcances distintos. Si no hay recomendación, se deja que decida el
@@ -57,13 +61,13 @@ async function compareSolutionOptions(){
   // pedía conectar un backend que ya estaba levantado. Se repinta para que la pantalla refleje
   // lo recién medido en vez de dejar sólo un aviso que se va. 2026-12-15.
   if(!state.backendOnline&&!(await checkBackend())){render();return toast('Conecta el backend para comparar opciones.')}
-  const level=o.recommendation?.functional_level_id||null;
-  if(solutionOptionCatalogue(o?.recommendation?.functional_level_id||null).every(x=>solutionOptionResult(e,o,x)))
+  const level=solutionOptionLevel(o);
+  if(solutionOptionCatalogue(level).every(x=>solutionOptionResult(e,o,x)))
     return document.getElementById('scenarioDecision')?.scrollIntoView({block:'start'});
   const btn=document.getElementById('compareOptions');
   if(btn){btn.disabled=true;btn.textContent='Comparando…'}
   const failed=[];
-  for(const option of solutionOptionCatalogue()){
+  for(const option of solutionOptionCatalogue(level)){
     if(solutionOptionResult(e,o,option))continue;
     try{
       const result=await requestScenario(e,o,{
@@ -86,9 +90,11 @@ async function compareSolutionOptions(){
 // FN-940774
 function quoteScenarioName(scenario,index){
   if(scenario?.action_id==='ACT00')return 'Mantener el proceso actual';
-  if(scenario?.implementation||scenario?.assumptions?.length)return scenario.scenario_name+' · '+(index+1);
+  if(scenario?.assumptions?.length)return scenario.scenario_name+' · '+(index+1);
+  // Una opción con horas declaradas sigue siendo esa opción: se llama igual. 2026-12-21.
   const option=solutionOptionCatalogue().find(x=>
     x.aiId===scenario?.ai_level_id&&x.actionId===scenario?.action_id);
+  if(!option&&scenario?.implementation)return scenario.scenario_name+' · '+(index+1);
   return option?solutionOptionLabel(option.aiId):`Alternativa ${index+1}`;
 }
 // FN-940775

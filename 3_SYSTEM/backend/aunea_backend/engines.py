@@ -58,6 +58,26 @@ class RecommendationEngine:
             dedup[key]=c
         return list(dedup.values())
 
+    def _required_level(self, caps, q, ctx) -> tuple[str, bool]:
+        max_n = 1
+        for c in caps:
+            if not c.required:
+                continue
+            ref=self.cap_ref.get(c.capability_id,{})
+            typical=str(ref.get("Typical_Level_Min") or ref.get("Typical_Level") or ref.get("Typical_N") or "N1")
+            max_n=max(max_n, level_rank(typical,"N"))
+        # FL-03 consumes IN-R-10: material exception/non-normal paths justify the exception-capable
+        # layer; this does not invent N3 when no exception complexity was captured.
+        steps = q.get("_process_steps") or []
+        has_exception = _present_value(q.get("DF066")) or any(
+            isinstance(step, dict) and _present_value(step.get("exception_path")) for step in steps
+        )
+        if has_exception:
+            max_n=max(max_n,3)
+        if ctx.engagement.requires_management_visibility:
+            max_n=max(max_n,4)
+        return f"N{min(max_n,4)}", bool(has_exception)
+
     def run(
         self,
         ctx: EngineContext,
@@ -73,6 +93,9 @@ class RecommendationEngine:
         used = _covered_input_ids(coverage, "RecommendationEngine")
         missing_ids = _missing_input_ids(coverage, "RecommendationEngine")
         missing_information = [f"{input_id} pendiente según cobertura canónica" for input_id in missing_ids]
+        # El nivel que exigen las capacidades se calcula siempre, también cuando la acción óptima no
+        # construye un sistema: las alternativas de sistema de Escenarios lo necesitan para cotizar.
+        required_n, has_exception = self._required_level(caps, q, ctx)
 
         # RT_RECOMMENDATION.Preconditions is the governed place for target/constraint inputs that
         # shape implementation without inventing a new action rule.
@@ -98,6 +121,7 @@ class RecommendationEngine:
                 preconditions=preconditions,
                 missing_information=missing_information,
                 input_ids_used=used,
+                required_functional_level_id=required_n,
             )
 
         if missing_ids:
@@ -126,28 +150,9 @@ class RecommendationEngine:
         if risk.residual_level == "R3" and ai in {"I1","I2"}:
             return result("ACT06", "MEDIUM", why=["High-impact/critical AI risk requires specialist governance before implementation."])
 
-        max_n = 1
-        for c in caps:
-            if not c.required:
-                continue
-            ref=self.cap_ref.get(c.capability_id,{})
-            typical=str(ref.get("Typical_Level_Min") or ref.get("Typical_Level") or ref.get("Typical_N") or "N1")
-            max_n=max(max_n, level_rank(typical,"N"))
-
-        # FL-03 consumes IN-R-10: material exception/non-normal paths justify the exception-capable
-        # layer; this does not invent N3 when no exception complexity was captured.
-        steps = q.get("_process_steps") or []
-        has_exception = _present_value(q.get("DF066")) or any(
-            isinstance(step, dict) and _present_value(step.get("exception_path")) for step in steps
-        )
         if has_exception:
-            max_n=max(max_n,3)
             rationale.append("Material exception path requires explicit exception-capable operation (FL-03).")
-
-        if ctx.engagement.requires_management_visibility:
-            max_n=max(max_n,4)
-
-        n=f"N{min(max_n,4)}"
+        n=required_n
         if action in {"ACT01","ACT06","ACT00"}:
             n = None
         if action == "ACT02" and n is None:

@@ -283,6 +283,11 @@
     },
     {
       "layer": "pages",
+      "path": "pages/scenarios-readiness.js",
+      "block_id": "AUNEA-FE-SCENARIOS-READINESS-953"
+    },
+    {
+      "layer": "pages",
       "path": "pages/results-official-decision.js",
       "block_id": "AUNEA-FE-RESULTS-OFFICIAL-DECISION-858"
     },
@@ -640,6 +645,11 @@
       "layer": "uat",
       "path": "uat/endtoend-cases-invoice.js",
       "block_id": "AUNEA-FE-ENDTOEND-CASES-INVOICE-869"
+    },
+    {
+      "layer": "uat",
+      "path": "uat/fixture-freshness.js",
+      "block_id": "AUNEA-FE-UAT-FIXTURE-FRESHNESS-954"
     },
     {
       "layer": "pages",

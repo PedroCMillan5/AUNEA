@@ -1985,6 +1985,41 @@
       ],
       "purpose": "Exigir que el manifiesto de versión coincida con el repositorio y siga en REVIEW",
       "operations": []
+    },
+    "CMP-940237": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/scenarios-readiness.js"
+      ],
+      "purpose": "Decir en Escenarios qué falta para comparar con precio y pedir al motor el precio de cada opción con las mismas horas",
+      "operations": []
+    },
+    "CMP-940238": {
+      "paths": [
+        "3_SYSTEM/frontend/uat/fixture-freshness.js"
+      ],
+      "purpose": "Avisar de que el expediente de prueba se cargó con una versión anterior del caso",
+      "operations": []
+    },
+    "CMP-940239": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/escenarios-recuadro.test.cjs"
+      ],
+      "purpose": "Exigir el comportamiento del recuadro de Escenarios y del aviso de expediente anticuado",
+      "operations": []
+    },
+    "CMP-940240": {
+      "paths": [
+        "3_SYSTEM/backend/tests/test_scenarios_required_level.py"
+      ],
+      "purpose": "Exigir que las alternativas de sistema conserven el nivel funcional que piden las capacidades",
+      "operations": []
+    },
+    "CMP-940241": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/escenarios-precio-navegador.cjs"
+      ],
+      "purpose": "Comprobar en Chromium el precio de cada opción en Escenarios con las horas declaradas",
+      "operations": []
     }
   },
   "legacy": {
@@ -3198,7 +3233,20 @@
     "FN-940938": "nombra",
     "FN-940936": "fallos",
     "FN-940937": "trabajador",
-    "FN-940940": "reconstruye"
+    "FN-940940": "reconstruye",
+    "FN-940941": "solutionOptionLevel",
+    "FN-940942": "pricedSolutionOptions",
+    "FN-940943": "scenarioDeclaredHours",
+    "FN-940944": "scenarioReadiness",
+    "FN-940945": "scenarioReadinessPanel",
+    "FN-940946": "scenarioHoursForm",
+    "FN-940947": "scenarioHoursScope",
+    "FN-940948": "priceSolutionOptions",
+    "FN-940949": "bindScenarioReadiness",
+    "FN-940950": "uatFixtureFingerprint",
+    "FN-940951": "readUatRepoFingerprint",
+    "FN-940952": "uatFixtureStale",
+    "FN-940953": "uatStaleNotice"
   },
   "retired": [],
   "links": [

@@ -186,6 +186,7 @@ const groups={
     "pages/results-official.js",
     "pages/results-official-implementation.js",
     "pages/results-official-options.js",
+    "pages/scenarios-readiness.js",
     "pages/results-official-decision.js",
     "pages/results-official-quote.js"
   ],

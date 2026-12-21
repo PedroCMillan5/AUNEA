@@ -30,6 +30,14 @@ from .engines_risk import RiskEngine
 # OUTPUTS: ScenarioResult.
 # SIDE_EFFECTS: scenario UUID; no persistent writes.
 # CHANGE_RISK: CRITICAL.
+
+# Una alternativa de sistema cotiza al nivel que exigen las capacidades, aunque el óptimo sea un
+# rediseño o una revisión especializada sin nivel propio (ACT00/ACT01/ACT06).
+def _base_level(optimal_rec, action):
+    if optimal_rec.functional_level_id is not None:
+        return optimal_rec.functional_level_id
+    return None if action in {"ACT00","ACT01","ACT06"} else optimal_rec.required_functional_level_id
+
 class ScenarioComparator:
     def __init__(self, pricing: PricingEngine, risk_engine: RiskEngine):
         self.pricing=pricing; self.risk_engine=risk_engine
@@ -119,7 +127,7 @@ class ScenarioComparator:
         if req is None:
             action=optimal_rec.action_id; n=optimal_rec.functional_level_id; i=optimal_rec.ai_level_id; name="Optimal"; stype="OPTIMAL"; assumptions=[]; scope=None
         else:
-            action=req.action_id or optimal_rec.action_id; n=req.functional_level_id if req.functional_level_id is not None else optimal_rec.functional_level_id; i=req.ai_level_id if req.ai_level_id is not None else optimal_rec.ai_level_id; name=req.scenario_name; stype="OVERRIDE"; assumptions=req.assumptions; scope=req.commercial_scope
+            action=req.action_id or optimal_rec.action_id; n=req.functional_level_id if req.functional_level_id is not None else _base_level(optimal_rec,req.action_id or optimal_rec.action_id); i=req.ai_level_id if req.ai_level_id is not None else optimal_rec.ai_level_id; name=req.scenario_name; stype="OVERRIDE"; assumptions=req.assumptions; scope=req.commercial_scope
         if not name.strip():
             raise ValueError("Indica un nombre para la alternativa.")
         if req and action not in by_id("REF_ACTION","Action_ID"):
@@ -151,7 +159,7 @@ class ScenarioComparator:
                 raise ValueError("El alcance pertenece a otro diagnóstico.")
             if not scope or not set(type(scope).model_fields).issubset(scope.model_fields_set):
                 raise ValueError("Completa todos los importes y condiciones de implantación.")
-            if changed and (n!=optimal_rec.functional_level_id or
+            if changed and (n!=(optimal_rec.functional_level_id or optimal_rec.required_functional_level_id) or
                             (action,i) not in {("ACT03","I0"),("ACT04","I1"),("ACT05","I2"),("ACT07","I3")}):
                 raise ValueError("Elige una opción de solución vigente al nivel funcional del diagnóstico.")
             parts={}

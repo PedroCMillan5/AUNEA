@@ -105,13 +105,13 @@ function rellenarTobe(){
       // óptima, para que lo elegido tenga que demostrarse hasta el final.
       await page.evaluate(()=>{state.activePage='escenarios';render();});
       await page.locator('#compareOptions').click();
-      await page.waitForFunction(()=>solutionOptionCatalogue().every(o=>
-        solutionOptionResult(currentEng(),currentDiagnosticOutput(currentEng()),o)),null,{timeout:30000});
+      await page.waitForFunction(()=>solutionOptionCatalogue().every(o=>solutionOptionResult(currentEng(),currentDiagnosticOutput(currentEng()),o)),null,{timeout:30000});
       const opciones=await page.evaluate(()=>JSON.stringify(
         solutionOptionCatalogue().map(o=>({ai:o.aiId,
           calculada:!!solutionOptionResult(currentEng(),currentDiagnosticOutput(currentEng()),o)}))));
       const calculadas=JSON.parse(opciones).filter(o=>o.calculada);
       assert.ok(calculadas.length===JSON.parse(opciones).length,caso+': el motor no devolvió todas las opciones ofrecibles (cuantas hay lo dice REF_PRODUCT_OPTION): '+opciones);
+      await require('./escenarios-precio-navegador.cjs')(page,caso); // 4b · horas y precio de cada opción
       const elegida=calculadas[calculadas.length-1].ai;
       await page.locator(`[data-pick-option="${elegida}"]`).click();
       const indice=await page.evaluate(()=>currentEng().selectedScenarioIndex);

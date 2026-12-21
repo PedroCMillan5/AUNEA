@@ -164,6 +164,8 @@ function uat3Seed(c){
     confirmedAsIs:false,confirmedSnapshots:[],diagnosticOutput:null,scenarioResults:[],selectedScenario:null,selectedScenarioIndex:0,
     engineGates:{},createdAt:UAT3_DATE,updatedAt:UAT3_DATE,
     uatProvenance:'Caso sintético, con valores coherentes para revisar el recorrido y encontrar incoherencias; no es evidencia medida.'};
+  // La huella del caso sembrado: si el caso del repositorio cambia, el producto lo avisa. 2026-12-21.
+  if(typeof uatFixtureFingerprint==='function')engagement.uatFixtureFingerprint=uatFixtureFingerprint(c);
   return {company,contacts,opportunity,interaction,engagement,source:c};
 }
 // Older UAT exports carry two obsolete UI annotations. Remove only those exact
