@@ -1,13 +1,13 @@
 {
   "status": "STATIC_DESIGN_INVENTORY",
-  "scope": "146 runtime JS files, 2 CSS, 9 FROZEN pages; read-only and heuristic",
+  "scope": "148 runtime JS files, 2 CSS, 9 FROZEN pages; read-only and heuristic",
   "restrictions": [
     "No modify FROZEN",
     "No infer dead CSS from static absence",
     "No move backend calculations or data owners"
   ],
   "metrics": {
-    "modules": 146,
+    "modules": 148,
     "cssClasses": 1147,
     "classesCrossFile": 107,
     "repeatedSelectorContextGroups": 138,
@@ -325,6 +325,7 @@
             "pages/results-official.js",
             "pages/results-official-implementation.js",
             "pages/results-official-options.js",
+            "pages/scenarios-readiness.js",
             "pages/results-official-decision.js",
             "pages/results-official-quote.js",
             "domain/tobe-transactions-workbench.js",
@@ -349,6 +350,7 @@
             "pages/projects.js",
             "ui/shell-bind.js",
             "services/study-sync.js",
+            "uat/fixture-freshness.js",
             "domain/internal-ai-pilot-audit.js"
           ]
         },
@@ -433,6 +435,7 @@
             "ui/shell-bind.js",
             "services/study-sync.js",
             "uat/visible.js",
+            "uat/fixture-freshness.js",
             "pages/internal-work-events.js",
             "domain/internal-ai-pilot-audit.js",
             "domain/internal-ai-pilot-panels.js",
@@ -599,6 +602,7 @@
             "ui/shell-bind.js",
             "services/study-sync.js",
             "uat/visible.js",
+            "uat/fixture-freshness.js",
             "pages/internal-work-events.js",
             "domain/internal-ai-pilot-audit.js",
             "domain/internal-ai-pilot-panels.js",
@@ -648,6 +652,7 @@
             "domain/process-asis-layers.js",
             "pages/projects.js",
             "services/study-sync.js",
+            "uat/fixture-freshness.js",
             "domain/internal-ai-pilot-audit.js",
             "domain/internal-ai-pilot-panels.js",
             "pages/tobe-global.js"
@@ -711,6 +716,7 @@
             "ui/shell-bind.js",
             "services/study-sync.js",
             "uat/visible.js",
+            "uat/fixture-freshness.js",
             "pages/internal-work-events.js",
             "domain/internal-ai-pilot-audit.js",
             "domain/internal-ai-pilot-panels.js",
@@ -952,6 +958,7 @@
             "pages/results-official.js",
             "pages/results-official-implementation.js",
             "pages/results-official-options.js",
+            "pages/scenarios-readiness.js",
             "pages/results-official-decision.js",
             "pages/results-official-quote.js",
             "domain/tobe-transactions-workbench.js",
@@ -985,6 +992,7 @@
             "services/persistence-recovery.js",
             "services/study-sync.js",
             "uat/visible.js",
+            "uat/fixture-freshness.js",
             "pages/internal-work-events-actions.js",
             "domain/internal-ai-pilot-audit.js",
             "domain/internal-ai-pilot-panels.js",
@@ -1012,6 +1020,7 @@
             "pages/results-trace.js",
             "pages/results-official.js",
             "pages/results-official-implementation.js",
+            "pages/scenarios-readiness.js",
             "pages/results-official-quote.js",
             "domain/tobe-transactions-open.js",
             "pages/tobe-inspector.js",
@@ -1032,6 +1041,7 @@
             "ui/shell.js",
             "services/study-sync.js",
             "uat/visible.js",
+            "uat/fixture-freshness.js",
             "domain/internal-ai-pilot-panels.js",
             "pages/tobe-global-overview.js"
           ]
@@ -1054,6 +1064,7 @@
             "pages/results-workspace.js",
             "pages/results-official.js",
             "pages/results-official-implementation.js",
+            "pages/scenarios-readiness.js",
             "pages/results-official-decision.js",
             "domain/tobe-transactions-workbench.js",
             "domain/tobe-transactions-open.js",
@@ -1289,6 +1300,7 @@
             "domain/risk.js",
             "domain/economics-capture.js",
             "pages/results-official-implementation.js",
+            "pages/scenarios-readiness.js",
             "pages/results-official-quote.js",
             "domain/tobe-transactions-open.js",
             "pages/tobe-time-review.js",
@@ -1493,7 +1505,7 @@
       "path": "core/i18n.js",
       "layer": "core",
       "blockId": "AUNEA-FE-I18N-LABELS-010",
-      "lines": 193,
+      "lines": 205,
       "family": [],
       "view": false,
       "inlineStyleAttributes": 0,
@@ -2748,7 +2760,7 @@
       "path": "pages/results-official.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-RESULTS-OFFICIAL-PAGES-410",
-      "lines": 171,
+      "lines": 172,
       "family": [
         "Resultados / PG10"
       ],
@@ -2816,7 +2828,7 @@
       "path": "pages/results-official-options.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-RESULTS-OFFICIAL-OPTIONS-857",
-      "lines": 145,
+      "lines": 151,
       "family": [
         "Resultados / PG10"
       ],
@@ -2834,10 +2846,29 @@
       ]
     },
     {
+      "path": "pages/scenarios-readiness.js",
+      "layer": "pages",
+      "blockId": "AUNEA-FE-SCENARIOS-READINESS-953",
+      "lines": 132,
+      "family": [],
+      "view": true,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "aunea-ui-mt-12",
+        "btn",
+        "btn-outline",
+        "btn-primary",
+        "btn-small",
+        "field-help",
+        "form-grid",
+        "required"
+      ]
+    },
+    {
       "path": "pages/results-official-decision.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-RESULTS-OFFICIAL-DECISION-858",
-      "lines": 194,
+      "lines": 208,
       "family": [
         "Resultados / PG10"
       ],
@@ -4538,7 +4569,7 @@
       "path": "ui/shell-bind.js",
       "layer": "ui",
       "blockId": "AUNEA-FE-SHELL-BIND-841",
-      "lines": 202,
+      "lines": 203,
       "family": [
         "CRM / PG00",
         "Transversal / engine"
@@ -4639,7 +4670,7 @@
       "path": "uat/visible.js",
       "layer": "uat",
       "blockId": "AUNEA-FE-UAT-VISIBLE-055",
-      "lines": 129,
+      "lines": 130,
       "family": [],
       "view": false,
       "inlineStyleAttributes": 0,
@@ -4680,7 +4711,7 @@
       "path": "uat/endtoend-cases-seed.js",
       "layer": "uat",
       "blockId": "AUNEA-FE-ENDTOEND-CASES-SEED-868",
-      "lines": 186,
+      "lines": 188,
       "family": [],
       "view": false,
       "inlineStyleAttributes": 0,
@@ -4695,6 +4726,23 @@
       "view": false,
       "inlineStyleAttributes": 0,
       "referencedCssClasses": []
+    },
+    {
+      "path": "uat/fixture-freshness.js",
+      "layer": "uat",
+      "blockId": "AUNEA-FE-UAT-FIXTURE-FRESHNESS-954",
+      "lines": 56,
+      "family": [],
+      "view": false,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "btn",
+        "btn-primary",
+        "btn-small",
+        "field-help",
+        "notice",
+        "warn"
+      ]
     },
     {
       "path": "pages/internal-work-events-actions.js",
@@ -6344,6 +6392,7 @@
         "pages/price-same-base.js",
         "pages/results-official.js",
         "pages/results-official-implementation.js",
+        "pages/scenarios-readiness.js",
         "pages/results-official-quote.js",
         "pages/comparison-view.js",
         "pages/comparison-impact.js",
@@ -6674,6 +6723,7 @@
         "pages/results-official.js",
         "pages/results-official-implementation.js",
         "pages/results-official-options.js",
+        "pages/scenarios-readiness.js",
         "pages/results-official-decision.js",
         "pages/results-official-quote.js",
         "domain/tobe-transactions-workbench.js",
@@ -6707,6 +6757,7 @@
         "services/persistence-recovery.js",
         "services/study-sync.js",
         "uat/visible.js",
+        "uat/fixture-freshness.js",
         "pages/internal-work-events-actions.js",
         "domain/internal-ai-pilot-audit.js",
         "domain/internal-ai-pilot-panels.js",
@@ -6763,6 +6814,7 @@
         "pages/results-workspace.js",
         "pages/results-official.js",
         "pages/results-official-implementation.js",
+        "pages/scenarios-readiness.js",
         "pages/results-official-decision.js",
         "domain/tobe-transactions-workbench.js",
         "domain/tobe-transactions-open.js",
@@ -6812,6 +6864,7 @@
         "pages/results-trace.js",
         "pages/results-official.js",
         "pages/results-official-implementation.js",
+        "pages/scenarios-readiness.js",
         "pages/results-official-quote.js",
         "domain/tobe-transactions-open.js",
         "pages/tobe-inspector.js",
@@ -6832,6 +6885,7 @@
         "ui/shell.js",
         "services/study-sync.js",
         "uat/visible.js",
+        "uat/fixture-freshness.js",
         "domain/internal-ai-pilot-panels.js",
         "pages/tobe-global-overview.js"
       ],
@@ -6860,6 +6914,7 @@
         "domain/economics-capture.js",
         "pages/results-official-implementation.js",
         "pages/results-official-options.js",
+        "pages/scenarios-readiness.js",
         "pages/results-official-decision.js",
         "domain/tobe-transactions-workbench.js",
         "pages/tobe-checkpoint.js",
@@ -6879,6 +6934,7 @@
         "domain/process-asis-review.js",
         "domain/process-consultant-pages.js",
         "uat/visible.js",
+        "uat/fixture-freshness.js",
         "pages/tobe-global-overview.js"
       ],
       "frozenRisk": true,
@@ -9233,6 +9289,7 @@
         "pages/results-official.js",
         "pages/results-official-implementation.js",
         "pages/results-official-options.js",
+        "pages/scenarios-readiness.js",
         "pages/results-official-decision.js",
         "pages/results-official-quote.js",
         "domain/tobe-transactions-workbench.js",
@@ -9257,6 +9314,7 @@
         "pages/projects.js",
         "ui/shell-bind.js",
         "services/study-sync.js",
+        "uat/fixture-freshness.js",
         "domain/internal-ai-pilot-audit.js"
       ],
       "frozenRisk": true,
@@ -9525,6 +9583,7 @@
         "domain/risk.js",
         "domain/economics-capture.js",
         "pages/results-official-implementation.js",
+        "pages/scenarios-readiness.js",
         "pages/results-official-quote.js",
         "domain/tobe-transactions-open.js",
         "pages/tobe-time-review.js",
@@ -10902,6 +10961,7 @@
         "ui/shell-bind.js",
         "services/study-sync.js",
         "uat/visible.js",
+        "uat/fixture-freshness.js",
         "pages/internal-work-events.js",
         "domain/internal-ai-pilot-audit.js",
         "domain/internal-ai-pilot-panels.js",
@@ -14697,6 +14757,7 @@
         "domain/no-reask.js",
         "domain/no-reask-reuse.js",
         "pages/results-official-implementation.js",
+        "pages/scenarios-readiness.js",
         "pages/tobe-inspector.js",
         "pages/comparison-impact.js"
       ],
@@ -19471,6 +19532,7 @@
         "domain/process-asis-layers.js",
         "pages/projects.js",
         "services/study-sync.js",
+        "uat/fixture-freshness.js",
         "domain/internal-ai-pilot-audit.js",
         "domain/internal-ai-pilot-panels.js",
         "pages/tobe-global.js"
@@ -21598,6 +21660,7 @@
           "pages/results-official.js",
           "pages/results-official-implementation.js",
           "pages/results-official-options.js",
+          "pages/scenarios-readiness.js",
           "pages/results-official-decision.js",
           "pages/results-official-quote.js",
           "domain/tobe-transactions-workbench.js",
@@ -21631,6 +21694,7 @@
           "services/persistence-recovery.js",
           "services/study-sync.js",
           "uat/visible.js",
+          "uat/fixture-freshness.js",
           "pages/internal-work-events-actions.js",
           "domain/internal-ai-pilot-audit.js",
           "domain/internal-ai-pilot-panels.js",
@@ -21661,6 +21725,7 @@
           "pages/results-workspace.js",
           "pages/results-official.js",
           "pages/results-official-implementation.js",
+          "pages/scenarios-readiness.js",
           "pages/results-official-decision.js",
           "domain/tobe-transactions-workbench.js",
           "domain/tobe-transactions-open.js",
@@ -21713,6 +21778,7 @@
           "pages/results-trace.js",
           "pages/results-official.js",
           "pages/results-official-implementation.js",
+          "pages/scenarios-readiness.js",
           "pages/results-official-quote.js",
           "domain/tobe-transactions-open.js",
           "pages/tobe-inspector.js",
@@ -21733,6 +21799,7 @@
           "ui/shell.js",
           "services/study-sync.js",
           "uat/visible.js",
+          "uat/fixture-freshness.js",
           "domain/internal-ai-pilot-panels.js",
           "pages/tobe-global-overview.js"
         ],
@@ -21764,6 +21831,7 @@
           "domain/economics-capture.js",
           "pages/results-official-implementation.js",
           "pages/results-official-options.js",
+          "pages/scenarios-readiness.js",
           "pages/results-official-decision.js",
           "domain/tobe-transactions-workbench.js",
           "pages/tobe-checkpoint.js",
@@ -21783,6 +21851,7 @@
           "domain/process-asis-review.js",
           "domain/process-consultant-pages.js",
           "uat/visible.js",
+          "uat/fixture-freshness.js",
           "pages/tobe-global-overview.js"
         ],
         "status": "FROZEN_PROTECTED",
@@ -22319,6 +22388,7 @@
           "pages/results-official.js",
           "pages/results-official-implementation.js",
           "pages/results-official-options.js",
+          "pages/scenarios-readiness.js",
           "pages/results-official-decision.js",
           "pages/results-official-quote.js",
           "domain/tobe-transactions-workbench.js",
@@ -22343,6 +22413,7 @@
           "pages/projects.js",
           "ui/shell-bind.js",
           "services/study-sync.js",
+          "uat/fixture-freshness.js",
           "domain/internal-ai-pilot-audit.js"
         ],
         "status": "FROZEN_PROTECTED",
@@ -22512,6 +22583,7 @@
           "domain/risk.js",
           "domain/economics-capture.js",
           "pages/results-official-implementation.js",
+          "pages/scenarios-readiness.js",
           "pages/results-official-quote.js",
           "domain/tobe-transactions-open.js",
           "pages/tobe-time-review.js",
@@ -23041,6 +23113,7 @@
           "ui/shell-bind.js",
           "services/study-sync.js",
           "uat/visible.js",
+          "uat/fixture-freshness.js",
           "pages/internal-work-events.js",
           "domain/internal-ai-pilot-audit.js",
           "domain/internal-ai-pilot-panels.js",
@@ -23684,6 +23757,7 @@
           "domain/process-asis-layers.js",
           "pages/projects.js",
           "services/study-sync.js",
+          "uat/fixture-freshness.js",
           "domain/internal-ai-pilot-audit.js",
           "domain/internal-ai-pilot-panels.js",
           "pages/tobe-global.js"
