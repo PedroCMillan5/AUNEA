@@ -1,13 +1,13 @@
 {
   "status": "STATIC_DESIGN_INVENTORY",
-  "scope": "148 runtime JS files, 2 CSS, 9 FROZEN pages; read-only and heuristic",
+  "scope": "150 runtime JS files, 2 CSS, 9 FROZEN pages; read-only and heuristic",
   "restrictions": [
     "No modify FROZEN",
     "No infer dead CSS from static absence",
     "No move backend calculations or data owners"
   ],
   "metrics": {
-    "modules": 148,
+    "modules": 150,
     "cssClasses": 1147,
     "classesCrossFile": 107,
     "repeatedSelectorContextGroups": 138,
@@ -326,6 +326,7 @@
             "pages/results-official-implementation.js",
             "pages/results-official-options.js",
             "pages/scenarios-readiness.js",
+            "pages/scenarios-business-case.js",
             "pages/results-official-decision.js",
             "pages/results-official-quote.js",
             "domain/tobe-transactions-workbench.js",
@@ -333,6 +334,7 @@
             "pages/tobe-controls.js",
             "pages/tobe-guidance.js",
             "pages/tobe-time-review.js",
+            "pages/tobe-hours.js",
             "pages/tobe-decision-source.js",
             "pages/tobe-inspector.js",
             "pages/tobe.js",
@@ -758,6 +760,7 @@
           ],
           "consumers": [
             "ui/renderer-primitives.js",
+            "pages/scenarios-business-case.js",
             "pages/crm-companies.js",
             "pages/crm-contacts.js",
             "pages/crm-interactions.js",
@@ -959,6 +962,7 @@
             "pages/results-official-implementation.js",
             "pages/results-official-options.js",
             "pages/scenarios-readiness.js",
+            "pages/scenarios-business-case.js",
             "pages/results-official-decision.js",
             "pages/results-official-quote.js",
             "domain/tobe-transactions-workbench.js",
@@ -1020,7 +1024,7 @@
             "pages/results-trace.js",
             "pages/results-official.js",
             "pages/results-official-implementation.js",
-            "pages/scenarios-readiness.js",
+            "pages/scenarios-business-case.js",
             "pages/results-official-quote.js",
             "domain/tobe-transactions-open.js",
             "pages/tobe-inspector.js",
@@ -1065,6 +1069,7 @@
             "pages/results-official.js",
             "pages/results-official-implementation.js",
             "pages/scenarios-readiness.js",
+            "pages/scenarios-business-case.js",
             "pages/results-official-decision.js",
             "domain/tobe-transactions-workbench.js",
             "domain/tobe-transactions-open.js",
@@ -1265,6 +1270,7 @@
             "pages/tobe-checkpoint.js",
             "pages/tobe-decisions.js",
             "pages/tobe-time-review.js",
+            "pages/tobe-hours.js",
             "pages/tobe-inspector.js",
             "pages/tobe.js",
             "pages/tobe-review-inline.js",
@@ -1300,7 +1306,6 @@
             "domain/risk.js",
             "domain/economics-capture.js",
             "pages/results-official-implementation.js",
-            "pages/scenarios-readiness.js",
             "pages/results-official-quote.js",
             "domain/tobe-transactions-open.js",
             "pages/tobe-time-review.js",
@@ -2760,7 +2765,7 @@
       "path": "pages/results-official.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-RESULTS-OFFICIAL-PAGES-410",
-      "lines": 172,
+      "lines": 173,
       "family": [
         "Resultados / PG10"
       ],
@@ -2849,7 +2854,22 @@
       "path": "pages/scenarios-readiness.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-SCENARIOS-READINESS-953",
-      "lines": 132,
+      "lines": 76,
+      "family": [],
+      "view": true,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "btn",
+        "btn-outline",
+        "btn-small",
+        "field-help"
+      ]
+    },
+    {
+      "path": "pages/scenarios-business-case.js",
+      "layer": "pages",
+      "blockId": "AUNEA-FE-SCENARIOS-BUSINESS-CASE-960",
+      "lines": 124,
       "family": [],
       "view": true,
       "inlineStyleAttributes": 0,
@@ -2860,8 +2880,7 @@
         "btn-primary",
         "btn-small",
         "field-help",
-        "form-grid",
-        "required"
+        "table-wrap"
       ]
     },
     {
@@ -3285,6 +3304,20 @@
       ]
     },
     {
+      "path": "pages/tobe-hours.js",
+      "layer": "pages",
+      "blockId": "AUNEA-FE-TOBE-HOURS-959",
+      "lines": 82,
+      "family": [],
+      "view": true,
+      "inlineStyleAttributes": 0,
+      "referencedCssClasses": [
+        "field",
+        "field-help",
+        "tobe-time-readout"
+      ]
+    },
+    {
       "path": "pages/tobe-decision-source.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-PG11-UNIFIED-DECISIONS-357",
@@ -3312,7 +3345,7 @@
       "path": "pages/tobe-inspector.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-TOBE-INSPECTOR-760",
-      "lines": 237,
+      "lines": 238,
       "family": [
         "Trabajo interno / PG11"
       ],
@@ -3679,7 +3712,7 @@
       "path": "pages/comparison-impact.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-COMPARISON-IMPACT-843",
-      "lines": 224,
+      "lines": 225,
       "family": [
         "Comparación / posterior"
       ],
@@ -3703,7 +3736,7 @@
       "path": "domain/output-review.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-OUTPUT-REVIEW-010",
-      "lines": 127,
+      "lines": 131,
       "family": [
         "Comparación / posterior"
       ],
@@ -3932,7 +3965,7 @@
       "path": "pages/session-display-results.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-SESSION-DISPLAY-RESULTS-846",
-      "lines": 258,
+      "lines": 260,
       "family": [
         "Sesión / PG01–PG09"
       ],
@@ -4569,7 +4602,7 @@
       "path": "ui/shell-bind.js",
       "layer": "ui",
       "blockId": "AUNEA-FE-SHELL-BIND-841",
-      "lines": 203,
+      "lines": 204,
       "family": [
         "CRM / PG00",
         "Transversal / engine"
@@ -4785,7 +4818,7 @@
       "path": "pages/internal-work-events-autosave.js",
       "layer": "pages",
       "blockId": "AUNEA-FE-INTERNAL-WORK-EVENTS-AUTOSAVE-862",
-      "lines": 125,
+      "lines": 126,
       "family": [
         "Trabajo interno / PG11"
       ],
@@ -6392,7 +6425,7 @@
         "pages/price-same-base.js",
         "pages/results-official.js",
         "pages/results-official-implementation.js",
-        "pages/scenarios-readiness.js",
+        "pages/scenarios-business-case.js",
         "pages/results-official-quote.js",
         "pages/comparison-view.js",
         "pages/comparison-impact.js",
@@ -6724,6 +6757,7 @@
         "pages/results-official-implementation.js",
         "pages/results-official-options.js",
         "pages/scenarios-readiness.js",
+        "pages/scenarios-business-case.js",
         "pages/results-official-decision.js",
         "pages/results-official-quote.js",
         "domain/tobe-transactions-workbench.js",
@@ -6815,6 +6849,7 @@
         "pages/results-official.js",
         "pages/results-official-implementation.js",
         "pages/scenarios-readiness.js",
+        "pages/scenarios-business-case.js",
         "pages/results-official-decision.js",
         "domain/tobe-transactions-workbench.js",
         "domain/tobe-transactions-open.js",
@@ -6864,7 +6899,7 @@
         "pages/results-trace.js",
         "pages/results-official.js",
         "pages/results-official-implementation.js",
-        "pages/scenarios-readiness.js",
+        "pages/scenarios-business-case.js",
         "pages/results-official-quote.js",
         "domain/tobe-transactions-open.js",
         "pages/tobe-inspector.js",
@@ -6915,6 +6950,7 @@
         "pages/results-official-implementation.js",
         "pages/results-official-options.js",
         "pages/scenarios-readiness.js",
+        "pages/scenarios-business-case.js",
         "pages/results-official-decision.js",
         "domain/tobe-transactions-workbench.js",
         "pages/tobe-checkpoint.js",
@@ -9236,6 +9272,7 @@
         "pages/tobe-checkpoint.js",
         "pages/tobe-decisions.js",
         "pages/tobe-time-review.js",
+        "pages/tobe-hours.js",
         "pages/tobe-inspector.js",
         "pages/tobe.js",
         "pages/tobe-review-inline.js",
@@ -9290,6 +9327,7 @@
         "pages/results-official-implementation.js",
         "pages/results-official-options.js",
         "pages/scenarios-readiness.js",
+        "pages/scenarios-business-case.js",
         "pages/results-official-decision.js",
         "pages/results-official-quote.js",
         "domain/tobe-transactions-workbench.js",
@@ -9297,6 +9335,7 @@
         "pages/tobe-controls.js",
         "pages/tobe-guidance.js",
         "pages/tobe-time-review.js",
+        "pages/tobe-hours.js",
         "pages/tobe-decision-source.js",
         "pages/tobe-inspector.js",
         "pages/tobe.js",
@@ -9583,7 +9622,6 @@
         "domain/risk.js",
         "domain/economics-capture.js",
         "pages/results-official-implementation.js",
-        "pages/scenarios-readiness.js",
         "pages/results-official-quote.js",
         "domain/tobe-transactions-open.js",
         "pages/tobe-time-review.js",
@@ -14757,7 +14795,6 @@
         "domain/no-reask.js",
         "domain/no-reask-reuse.js",
         "pages/results-official-implementation.js",
-        "pages/scenarios-readiness.js",
         "pages/tobe-inspector.js",
         "pages/comparison-impact.js"
       ],
@@ -16128,6 +16165,7 @@
       "ruleOccurrences": 8,
       "runtimeConsumers": [
         "ui/renderer-primitives.js",
+        "pages/scenarios-business-case.js",
         "pages/crm-companies.js",
         "pages/crm-contacts.js",
         "pages/crm-interactions.js",
@@ -19248,7 +19286,8 @@
       ],
       "ruleOccurrences": 2,
       "runtimeConsumers": [
-        "pages/tobe-time-review.js"
+        "pages/tobe-time-review.js",
+        "pages/tobe-hours.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -21661,6 +21700,7 @@
           "pages/results-official-implementation.js",
           "pages/results-official-options.js",
           "pages/scenarios-readiness.js",
+          "pages/scenarios-business-case.js",
           "pages/results-official-decision.js",
           "pages/results-official-quote.js",
           "domain/tobe-transactions-workbench.js",
@@ -21726,6 +21766,7 @@
           "pages/results-official.js",
           "pages/results-official-implementation.js",
           "pages/scenarios-readiness.js",
+          "pages/scenarios-business-case.js",
           "pages/results-official-decision.js",
           "domain/tobe-transactions-workbench.js",
           "domain/tobe-transactions-open.js",
@@ -21778,7 +21819,7 @@
           "pages/results-trace.js",
           "pages/results-official.js",
           "pages/results-official-implementation.js",
-          "pages/scenarios-readiness.js",
+          "pages/scenarios-business-case.js",
           "pages/results-official-quote.js",
           "domain/tobe-transactions-open.js",
           "pages/tobe-inspector.js",
@@ -21832,6 +21873,7 @@
           "pages/results-official-implementation.js",
           "pages/results-official-options.js",
           "pages/scenarios-readiness.js",
+          "pages/scenarios-business-case.js",
           "pages/results-official-decision.js",
           "domain/tobe-transactions-workbench.js",
           "pages/tobe-checkpoint.js",
@@ -22332,6 +22374,7 @@
           "pages/tobe-checkpoint.js",
           "pages/tobe-decisions.js",
           "pages/tobe-time-review.js",
+          "pages/tobe-hours.js",
           "pages/tobe-inspector.js",
           "pages/tobe.js",
           "pages/tobe-review-inline.js",
@@ -22389,6 +22432,7 @@
           "pages/results-official-implementation.js",
           "pages/results-official-options.js",
           "pages/scenarios-readiness.js",
+          "pages/scenarios-business-case.js",
           "pages/results-official-decision.js",
           "pages/results-official-quote.js",
           "domain/tobe-transactions-workbench.js",
@@ -22396,6 +22440,7 @@
           "pages/tobe-controls.js",
           "pages/tobe-guidance.js",
           "pages/tobe-time-review.js",
+          "pages/tobe-hours.js",
           "pages/tobe-decision-source.js",
           "pages/tobe-inspector.js",
           "pages/tobe.js",
@@ -22583,7 +22628,6 @@
           "domain/risk.js",
           "domain/economics-capture.js",
           "pages/results-official-implementation.js",
-          "pages/scenarios-readiness.js",
           "pages/results-official-quote.js",
           "domain/tobe-transactions-open.js",
           "pages/tobe-time-review.js",
@@ -23631,6 +23675,7 @@
         ],
         "consumers": [
           "ui/renderer-primitives.js",
+          "pages/scenarios-business-case.js",
           "pages/crm-companies.js",
           "pages/crm-contacts.js",
           "pages/crm-interactions.js",
