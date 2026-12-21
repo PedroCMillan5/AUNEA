@@ -28,11 +28,14 @@ function internalAiGlobalRefresh(e){
       selected=tobeSelectedItem(live,draft),
       html=tobeAlternativesHtml(live,draft,selected);
     if(html)opportunities.outerHTML=html;
-    const sourceSummary=document.querySelector('#tobeStepDesign .tobe-decision-context-compact');
+    // Replace the whole outer block, never the inner history: the summary
+    // renders the history itself, so swapping only the inner node nested a
+    // new copy on every progress tick.
+    const sourceSummary=document.querySelector('#tobeStepDesign .tobe-decision-context');
     if(sourceSummary&&typeof tobeDecisionSourceSummaryHtml==='function'){
-      const wasOpen=sourceSummary.open;
+      const wasOpen=!!sourceSummary.querySelector('.tobe-decision-context-compact')?.open;
       sourceSummary.outerHTML=tobeDecisionSourceSummaryHtml(live,draft,selected);
-      const updated=document.querySelector('#tobeStepDesign .tobe-decision-context-compact');
+      const updated=document.querySelector('#tobeStepDesign .tobe-decision-context .tobe-decision-context-compact');
       if(updated)updated.open=wasOpen;
     }
   }

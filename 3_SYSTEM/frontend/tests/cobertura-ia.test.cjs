@@ -145,6 +145,18 @@ test('refrescar el análisis global repinta su bloque', t=>{
   assert.equal(doc.getElementById('tobeGlobalAnalysis').textContent,'nuevo');
 });
 
+test('repintar el análisis global no mete un bloque de problemas dentro de otro', t=>{
+  const block=`'<div class="tobe-decision-context" data-tobe-decision="S1"><p>Problemas</p><details class="tobe-decision-context-compact"><summary>Historial</summary></details></div>'`;
+  stub(t,'tobeAlternativesHtml',`()=>'<div id="tobeOpportunityWorkbench"></div>'`);
+  stub(t,'tobeSelectedItem',`()=>({sourceStepId:'S1'})`);
+  stub(t,'tobeDecisionSourceSummaryHtml',`()=>${block}`);
+  const host=html(t,'<div id="tobeOpportunityWorkbench"></div><div id="tobeStepDesign">'+eval(block).replace('<details class','<details open class')+'</div>');
+  run(`internalAiGlobalRefresh(currentEng())`);run(`internalAiGlobalRefresh(currentEng())`);
+  assert.equal(host.querySelectorAll('.tobe-decision-context').length,1);
+  assert.equal(host.querySelectorAll('.tobe-decision-context-compact').length,1);
+  assert.equal(host.querySelector('.tobe-decision-context-compact').open,true,'el historial abierto sigue abierto');
+});
+
 test('el primer intento de un lote global envía la petición original', async()=>{
   const sent=await run(`(async()=>{let b;await internalAiGlobalScopedCall('K-LOTE',async(n,x)=>{b=x;return 'ok'})({lote:1});return JSON.stringify(b)})()`);
   assert.deepEqual(JSON.parse(sent),{lote:1});
