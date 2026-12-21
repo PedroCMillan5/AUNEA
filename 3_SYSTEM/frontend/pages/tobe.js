@@ -133,7 +133,7 @@ function tobePage(){
         auneaUiRegionStart('inspector',{id:'tobeInspector',className:'tobe-inspector',
           ariaLabel:'Ficha de la actividad'})+tobeInspectorHtml(e,p)+
         auneaUiRegionEnd('inspector')+'</section>'+
-      '<details class="tobe-context-panel" id="tobeContextPanel"'+(__auneaTobeContextOpen?' open':'')+'><summary><strong>Contexto del proceso y análisis IA global</strong>'+
+      '<details class="tobe-context-panel" id="tobeContextPanel"'+(__auneaTobeContextOpen||document.getElementById('tobeContextPanel')?.open?' open':'')+'><summary><strong>Contexto del proceso y análisis IA global</strong>'+
         '<span class="tobe-muted">Objetivos, capacidad y propuestas globales. Cada propuesta ya aparece en la ficha de su actividad.</span></summary>'+
         tobeContextOverviewHtml(e,p,tobeCapacityHtml(e,p))+tobeGlobalOverviewHtml(e,p)+'</details>'+
       (editable?'<details class="tobe-ai-stage" id="tobeAiWorkspace" data-engagement-id="'+attr(e.id)+
