@@ -223,6 +223,7 @@ function tobeInspectorHtml(e,p){
       tobeDecisionReadoutHtml(e,p,item)+
       tobeOptimizationPanelHtml(e,p,item)+
       tobeFutureTimeReviewHtml(item,sourceStep,editable)+
+      tobeImplementationHoursHtml(p,item,editable)+
       '<div class="tobe-guided-field-actions">'+
         (editable?'<button type="button" class="btn btn-outline" data-tobe-guided-save="1">Guardar borrador</button>':'')+
         '<button type="button" class="btn btn-outline" data-tobe-guided-check="1">Comprobar requisitos</button>'+

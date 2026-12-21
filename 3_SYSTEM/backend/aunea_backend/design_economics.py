@@ -22,6 +22,8 @@ class Activity(BaseModel, extra="forbid"):
     normal: str
     exception: str = ""
     criterion: str = ""
+    # Horas de implantación que fija el consultor (CFG-P10). Sin ella, manda el reparto automático.
+    implementation_hours: float | None = Field(default=None, ge=0, allow_inf_nan=False)
 
 
 class DesignEconomicsRequest(CostSource, extra="forbid"):

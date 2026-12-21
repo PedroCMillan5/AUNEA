@@ -102,6 +102,7 @@ function internalWorkEventsAutosave({tobeMaybeAdvanceActivity}){
     if(!e||!tobeEditable(latestTobe(e)))return;
     if(saveTobeFromDom(e)!==false)markDirty('Diseño TO-BE actualizado');
     refreshTobePendingWork();
+    requestTobeHoursSuggestion(e);
     // El salto se decide aquí porque éste es el momento en que el modelo ya es cierto; hacerlo
     // en el propio «change» leería la actividad antes de volcar el valor que acaba de elegirse.
     tobeMaybeAdvanceActivity();

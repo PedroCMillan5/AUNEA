@@ -10,6 +10,7 @@
 //   el recorrido se completa sobre cada mapa y que lo elegido es lo que llega al final.
 // CHANGE_RISK: MEDIUM.
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
+const {rellenarTobe,horasEnElTobe}=require('./escenarios-precio-navegador.cjs');
 const {chromium}=require('playwright');const root=path.resolve(__dirname,'..');
 const backend=process.env.AUNEA_UAT_BACKEND||'http://127.0.0.1:8017';
 const TIPOS={'.js':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.png':'image/png','.svg':'image/svg+xml'};
@@ -23,29 +24,6 @@ const CASOS=['invoices','unified-requests','email-orders'];
 
 // Rellena el TO-BE con valores tomados de los catálogos gobernados, no inventados: la primera
 // actividad cambia de verdad para que la comparación tenga contenido, el resto se mantiene.
-function rellenarTobe(){
-  const e=currentEng(),p=latestTobe(e);
-  const artefactos=fieldOptions('OS_ARTIFACT_TYPE').filter(o=>!/otro/i.test(o.label||o.value||''));
-  const artefacto=artefactos[0].value;
-  p.items.forEach((item,i)=>{
-    if(i===0){
-      item.transformation='Se asiste con IA';
-      item.futureActor='Responsable del proceso';
-      item.problemResolved='La asistencia retira la reintroducción manual que hoy duplica el trabajo.';
-      item.tool='Herramienta existente del cliente';
-      item.inputs=[artefacto];item.outputs=[artefacto];
-      item.controlsRisk='Revisión del responsable antes de registrar.';
-      item.automationAi='La asistencia propone y el responsable confirma.';
-      item.humanSupervision='El responsable valida cada propuesta antes de darla por buena.';
-    }else{
-      item.transformation='Se mantiene';
-      item.futureActor='Responsable del proceso';
-      item.problemResolved='Se mantiene la actividad existente mientras no se acredite una mejora.';
-    }
-  });
-  markDirty('UAT tres casos');
-  return JSON.stringify(tobeReviewBlockers(e,p).map(b=>b.name+': '+b.message));
-}
 
 (async()=>{
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -79,6 +57,7 @@ function rellenarTobe(){
       assert.ok(Number(bloqueosAntes)>0,caso+': un TO-BE recién nacido no puede ir a revisión');
       const pendientes=JSON.parse(await page.evaluate(rellenarTobe));
       assert.deepEqual(pendientes,[],caso+': quedan pendientes tras rellenar: '+pendientes.join(' | '));
+      await horasEnElTobe(page,caso);
 
       const estados=await page.evaluate(()=>{const e=currentEng();
         advanceTobeStatus(e,'REVIEWED');const revisado=latestTobe(e).status;
@@ -148,6 +127,9 @@ function rellenarTobe(){
       const published=await client.evaluate(()=>readResultsProjection());
       assert.equal(published.reviewId,rev.id);
       assert.equal(published.businessCase.priceAuthorized,false);
+      // El trabajo liberado de la opción elegida llega al cliente por la revisión; con R3 no hay caso de negocio.
+      const conCaso=await page.evaluate(()=>!!currentBusinessCase(currentEng()));
+      assert.equal(typeof published.businessCase.freedHours,conCaso?'number':'object',caso+': trabajo liberado en Modo Resultados');
       await client.close();
       assert.ok(rev.id,caso+': la revisión humana no llega a aprobada');
 

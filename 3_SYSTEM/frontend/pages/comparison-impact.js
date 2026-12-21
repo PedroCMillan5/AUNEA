@@ -23,7 +23,8 @@ function designEconomicsInput(e){
     return {step_id:id,name:tobeFlowItemName(item),added:!!item.isAddition,
       transformation:item.transformation,future_minutes:time.estimated,time_entered:!!time.raw,rationale:time.assumption,
       future_actor:tobeFutureCatalogValue('OS_ACTOR_ROLE',item.futureActor),
-      normal:route.normal||'',exception:route.exception||'',criterion:flow.decisionCriteria[id]||''};
+      normal:route.normal||'',exception:route.exception||'',criterion:flow.decisionCriteria[id]||'',
+      implementation_hours:tobeHoursValue(item.implementationHours)};
   })};
 }
 // FN-940610

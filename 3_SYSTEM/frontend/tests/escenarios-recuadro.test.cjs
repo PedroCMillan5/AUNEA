@@ -1,6 +1,6 @@
 // [AUNEA-TEST-SCENARIOS-READINESS-955] START — Qué falta para comparar con precio y aviso de expediente anticuado.
-// PURPOSE: Fijar el comportamiento del recuadro de Escenarios, del cálculo de las cuatro opciones
-//          con las mismas horas y del aviso de expediente de prueba de una versión anterior.
+// PURPOSE: Fijar el comportamiento del recuadro de Escenarios, del caso de negocio por opción
+//          (horas, coste, ahorro y amortización) y del aviso de expediente de prueba de una versión anterior.
 // SOURCE: pages/scenarios-readiness.js, pages/results-official-options.js, uat/fixture-freshness.js.
 // INPUTS: runtime sin red y el expediente de facturas. OUTPUTS: aserciones de comportamiento.
 // SIDE_EFFECTS: ninguno fuera del jsdom. CHANGE_RISK: LOW.
@@ -43,36 +43,52 @@ test('sin TO-BE revisado, el recuadro dice qué falta una sola vez y no pide hor
   assert.match(html,/✓ Riesgo residual no crítico/);
   assert.match(html,/Faltan 3 de 5 pasos/);
   assert.doesNotMatch(html,/id="scenarioHours"/);
-  assert.match(html,/se declaran aquí en cuanto el TO-BE esté revisado/);
+  const panel=run(`businessCasePanel(currentEng(),currentDiagnosticOutput())`);
+  assert.doesNotMatch(panel,/id="scenarioHours"/);
+  assert.match(panel,/Se calcula en cuanto el TO-BE esté revisado/);
 });
 
 test('con riesgo crítico lo dice y no ofrece el campo de horas', t=>{
   diagnostico(t,{risk:'R3'});stub(t,'designCostSource',`()=>(${SOURCE})`);
   const html=run(`scenarioReadinessPanel(currentEng(),currentDiagnosticOutput())`);
   assert.match(html,/Pendiente · Riesgo residual no crítico.*crítico \(R3\)/s);
-  assert.doesNotMatch(html,/id="scenarioHours"/);
-  assert.match(html,/cuando el riesgo residual deje de ser crítico/);
+  const panel=run(`businessCasePanel(currentEng(),currentDiagnosticOutput())`);
+  assert.doesNotMatch(panel,/id="scenarioHours"/);
+  assert.match(panel,/riesgo residual es crítico/);
 });
 
-test('con TO-BE revisado aparece el campo; con las mismas horas en todas, todo listo', t=>{
-  diagnostico(t);stub(t,'designCostSource',`()=>(${SOURCE})`);
+// Lo que devuelve /options-business-case: la recomendada y una opción de sistema.
+const CASO=`{options:[{action_id:'ACT02',ai_level_id:'I0',functional_level_id:'N3',recommended:true,hours:45,
+  quote:{one_off_eur:4500,ai_uplift_pct:0},saving:{hours:32,eur:704,complete:true,gaps:[]},payback_months:76.7},
+  {action_id:'ACT04',ai_level_id:'I1',functional_level_id:'N3',recommended:false,hours:45,
+  quote:{one_off_eur:5400,ai_uplift_pct:20},saving:{hours:32,eur:704,complete:true,gaps:[]},payback_months:92},
+  {action_id:'ACT03',ai_level_id:'I0',functional_level_id:'N3',recommended:false,hours:0,quote:null,
+  missing:'Ninguna actividad que cambia puede implantarse con esta opción.',saving:{hours:0,eur:0,complete:true,gaps:[]},payback_months:null}],
+  note:'El ahorro es capacidad de trabajo liberada; no es ahorro de caja.'}`;
+
+test('con TO-BE revisado se ofrece calcular; con el caso de negocio vigente, todo listo y la tabla', t=>{
+  diagnostico(t);stub(t,'designCostSource',`()=>(${SOURCE})`);stub(t,'businessCaseKey',`()=>'k'`);
   let html=run(`scenarioReadinessPanel(currentEng(),currentDiagnosticOutput())`);
-  assert.match(html,/id="scenarioHours"/);
-  assert.match(html,/Pendiente · Horas de construcción/);
-  run(`currentEng().scenarioResults=[${conHoras('I0','ACT03',40,4000)},${conHoras('I1','ACT04',40,4800)},
-    ${conHoras('I2','ACT05',40,5200)},${conHoras('I3','ACT07',40,6000)}]`);
-  assert.equal(run(`scenarioDeclaredHours(currentEng(),currentDiagnosticOutput())`),40);
+  assert.match(html,/Pendiente · Coste, ahorro y amortización por opción/);
+  let panel=run(`businessCasePanel(currentEng(),currentDiagnosticOutput())`);
+  assert.match(panel,/id="scenarioHours"[^]*Calcular coste, ahorro y amortización/);
+  run(`currentEng().businessCase={key:'k',data:${CASO}};currentEng().scenarioResults=[${conHoras('I0','ACT03',45,4500)},
+    ${conHoras('I1','ACT04',45,5400)},${conHoras('I2','ACT05',45,5850)},${conHoras('I3','ACT07',45,6750)}]`);
+  t.after(()=>run('delete currentEng().businessCase'));
   html=run(`scenarioReadinessPanel(currentEng(),currentDiagnosticOutput())`);
   assert.match(html,/Todo listo/);
-  assert.match(html,/value="40"/);
-  assert.match(html,/Recalcular precios/);
-});
-
-test('si las opciones no comparten horas, las horas siguen pendientes', t=>{
-  diagnostico(t);stub(t,'designCostSource',`()=>(${SOURCE})`);
-  run(`currentEng().scenarioResults=[${conHoras('I0','ACT03',40,4000)},${conHoras('I1','ACT04',30,3600)},
-    ${conHoras('I2','ACT05',40,5200)},${conHoras('I3','ACT07',40,6000)}]`);
-  assert.equal(run(`scenarioDeclaredHours(currentEng(),currentDiagnosticOutput())`),null);
+  panel=run(`businessCasePanel(currentEng(),currentDiagnosticOutput())`);
+  assert.match(panel,/Recalcular coste, ahorro y amortización/);
+  assert.equal((panel.match(/data-business-case-recommended/g)||[]).length,1);
+  assert.match(panel,/Optimización de herramientas existentes <b>· Recomendada/);
+  assert.match(panel,/\(\+20 % IA\)/);
+  assert.match(panel,/76,7 meses/);
+  assert.match(panel,/Ninguna actividad que cambia puede implantarse/);
+  assert.match(panel,/no es ahorro de caja/);
+  assert.equal(run(`businessCaseRecommendedPrice(currentEng())`),run('eur(4500)')+' · 45 h');
+  // Un diseño distinto deja el caso de negocio sin vigencia: vuelve a quedar pendiente.
+  stub(t,'businessCaseKey',`()=>'otro'`);
+  assert.equal(run(`currentBusinessCase(currentEng())`),null);
 });
 
 test('la opción calculada con horas sustituye a la calculada sin ellas', t=>{
@@ -89,19 +105,19 @@ test('sin nivel propio en el óptimo, las opciones usan el que exigen las capaci
   assert.deepEqual(json(`pricedSolutionOptions(currentDiagnosticOutput()).map(x=>x.aiId)`),['I0','I1','I2','I3']);
 });
 
-test('calcular precios pide una cotización por opción, con las mismas horas y el TO-BE vigente', async t=>{
+test('cotizar el caso de negocio pide una cotización por opción con sus horas y elige la recomendada', async t=>{
   diagnostico(t);stub(t,'designCostSource',`()=>(${SOURCE})`);
-  stub(t,'requestScenario',`async(e,o,req)=>{window.__reqs.push(req);if(req.ai_level_id==='I2')throw Error('bloqueada');return {scenario_id:'R-'+req.ai_level_id}}`);
+  stub(t,'requestScenario',`async(e,o,req)=>{window.__reqs.push(req);if(req.ai_level_id==='I1')throw Error('bloqueada');return {scenario_id:'R-'+req.action_id}}`);
   stub(t,'currentImplementation','()=>null');
-  run('window.__reqs=[]');
-  await run('(async()=>{window.__f=await priceSolutionOptions(25)})()');
+  run('window.__reqs=[];currentEng().selectedScenarioIndex=0');
+  await run(`(async()=>{window.__f=await priceBusinessCaseOptions(currentEng(),${CASO})})()`);
   const reqs=json('window.__reqs');
-  assert.deepEqual(reqs.map(x=>x.ai_level_id),['I0','I1','I2','I3']);
-  assert.ok(reqs.every(x=>x.commercial_scope.additional_effort_hours===25&&x.cost_source.tobe_version===2&&x.functional_level_id==='N3'));
+  // La opción sin horas no se cotiza; cada una lleva las suyas y el alcance completo.
+  assert.deepEqual(reqs.map(x=>x.action_id),['ACT02','ACT04']);
+  assert.ok(reqs.every(x=>x.commercial_scope.additional_effort_hours===45&&x.cost_source.tobe_version===2));
   assert.ok(reqs.every(x=>Object.keys(x.commercial_scope).length===9),'el motor exige el alcance completo');
-  // Una opción que falla no impide las demás, y se dice cuál.
-  assert.deepEqual(json('window.__f'),['Con agente acotado: bloqueada']);
-  assert.deepEqual(json(`currentEng().scenarioResults.map(s=>s.scenario_id)`),['R-I0','R-I1','R-I3']);
+  assert.deepEqual(json('window.__f'),['Asistida por IA: bloqueada']);
+  assert.equal(run('currentEng().selectedScenarioIndex'),1,'la recomendada queda elegida para Cotización');
 });
 
 test('las horas de Escenarios conservan los importes y casillas ya guardados en Cotización', t=>{

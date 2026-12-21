@@ -1,0 +1,24 @@
+{
+  "_why": "Decision del propietario, 21/12/2026: las horas de cada trabajo se estiman por actividad del TO-BE, rellenas automaticamente desde el catalogo y corregibles por el consultor (la IA puede proponer ajustes). El catalogo no traia ningun dato de esfuerzo; lo unico que dimensionaba cada servicio era su precio de referencia por nivel (PR-S01..PR-S04), que desde v0.11 ya no se suma. Esas referencias se redimensionan a horas a la tarifa CFG-P02 (100 EUR/h): N1 12 h, N2 30 h, N3 45 h, N4 57 h. CFG-P10 declara como se reparten entre las actividades que cambian.",
+  "version": "v0.12",
+  "tables": {
+    "REF_PRICING": [
+      {"idField": "Pricing_ID", "id": "PR-S01", "addField": {"Reference_Hours": 12}},
+      {"idField": "Pricing_ID", "id": "PR-S02", "addField": {"Reference_Hours": 30}},
+      {"idField": "Pricing_ID", "id": "PR-S03", "addField": {"Reference_Hours": 45}},
+      {"idField": "Pricing_ID", "id": "PR-S04", "addField": {"Reference_Hours": 57}}
+    ],
+    "CFG_PRICING_POLICY": [
+      {"idField": "Policy_ID", "id": "CFG-P10", "add": {
+        "Policy_ID": "CFG-P10",
+        "Policy_Name": "Estimated build hours per TO-BE activity",
+        "Value": "REFERENCE_HOURS_SPLIT_BY_CURRENT_ACTIVE_TIME",
+        "Unit": "model",
+        "Rule_Type": "INTERNAL_RULE",
+        "Source_IDs": "SRC-AUNEA-DEC-001",
+        "Status": "ACTIVE",
+        "Interpretation": "Las horas de implantacion se estiman por actividad del TO-BE que cambia. La cifra automatica reparte REF_PRICING.Reference_Hours del nivel funcional (PR-S01..PR-S04) entre esas actividades en proporcion a su tiempo activo actual por ocurrencia (una actividad nueva pesa su tiempo futuro). El consultor puede corregir cada cifra; la corregida manda. Una actividad 'Se asiste con IA' no se implanta sin IA (I0). La optimizacion de herramientas existentes usa las mismas horas, sin recargo de IA."
+      }}
+    ]
+  }
+}

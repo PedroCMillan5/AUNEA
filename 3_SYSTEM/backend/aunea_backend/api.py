@@ -10,6 +10,7 @@ from fastapi import HTTPException, Response, Request as FastAPIRequest
 from pydantic import BaseModel
 from .models import EngagementInput, ScenarioRequest, DiagnosticOutput
 from .design_economics import DesignEconomicsRequest
+from .business_case import HoursRequest, BusinessCaseRequest, activity_hours, options_business_case
 from .registry import rule_bundle_version, load_registry
 from .capture_binding import CaptureBinding
 from .uat import run_canonical_uat
@@ -212,6 +213,26 @@ def design_economics(engagement_id: str, payload: DesignEconomicsRequest):
     try:
         source, base = engine.studies.current(engagement_id)
         return engine.diagnostics.project_design(source, base, payload)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+
+
+# FN-940966
+@app.post("/v1/engagements/{engagement_id}/implementation-hours")
+def implementation_hours(engagement_id: str, payload: HoursRequest):
+    try:
+        source, base = engine.studies.current(engagement_id)
+        return activity_hours(source, base, payload.activities)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+
+
+# FN-940967
+@app.post("/v1/engagements/{engagement_id}/options-business-case")
+def business_case(engagement_id: str, payload: BusinessCaseRequest):
+    try:
+        source, base = engine.studies.current(engagement_id)
+        return options_business_case(engine.diagnostics, source, base, payload)
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
 

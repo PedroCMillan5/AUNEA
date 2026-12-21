@@ -1990,7 +1990,7 @@
       "paths": [
         "3_SYSTEM/frontend/pages/scenarios-readiness.js"
       ],
-      "purpose": "Decir en Escenarios qué falta para comparar con precio y pedir al motor el precio de cada opción con las mismas horas",
+      "purpose": "Decir en Escenarios qué falta para comparar con precio y reutilizar el alcance comercial guardado",
       "operations": []
     },
     "CMP-940238": {
@@ -2019,6 +2019,41 @@
         "3_SYSTEM/frontend/tests/escenarios-precio-navegador.cjs"
       ],
       "purpose": "Comprobar en Chromium el precio de cada opción en Escenarios con las horas declaradas",
+      "operations": []
+    },
+    "CMP-940242": {
+      "paths": [
+        "3_SYSTEM/backend/aunea_backend/business_case.py"
+      ],
+      "purpose": "Repartir las horas de referencia entre las actividades del TO-BE que cambian y calcular coste, trabajo liberado y amortización por opción",
+      "operations": []
+    },
+    "CMP-940243": {
+      "paths": [
+        "3_SYSTEM/backend/tests/test_business_case.py"
+      ],
+      "purpose": "Exigir el reparto exacto de horas, que mande la cifra del consultor y el coste, ahorro y amortización por opción",
+      "operations": []
+    },
+    "CMP-940244": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-hours.js"
+      ],
+      "purpose": "Enseñar y ajustar en el TO-BE las horas para implantar cada actividad que cambia",
+      "operations": []
+    },
+    "CMP-940245": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/scenarios-business-case.js"
+      ],
+      "purpose": "Enseñar en Escenarios y Recomendación el coste, el trabajo liberado y la amortización de cada opción y cotizarlas",
+      "operations": []
+    },
+    "CMP-940246": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/tobe-horas.test.cjs"
+      ],
+      "purpose": "Fijar el campo de horas del TO-BE, la cifra del consultor y que solo se pide con servidor",
       "operations": []
     }
   },
@@ -2267,7 +2302,7 @@
     "3_SYSTEM/backend/data/diagnostic_input_contract_v12.json",
     "3_SYSTEM/backend/data/pain_rule_engine_v12.json",
     "3_SYSTEM/backend/data/registry-changes/2026-12-18-tarifa-por-hora.json",
-    "3_SYSTEM/backend/data/registry_v011.json.gz.b64",
+    "3_SYSTEM/backend/data/registry_v012.json.gz.b64",
     "3_SYSTEM/backend/tests/fixtures/qa55_positive_owner_sources_v1.json",
     "3_SYSTEM/frontend/.gitignore",
     "3_SYSTEM/frontend/FROZEN_PAGES.json",
@@ -2300,7 +2335,8 @@
     "3_SYSTEM/frontend/tests/mapa-pruebas.json",
     "3_SYSTEM/frontend/uat/cases/email-orders.json",
     "3_SYSTEM/frontend/uat/cases/invoices.json",
-    "3_SYSTEM/frontend/uat/cases/unified-requests.json"
+    "3_SYSTEM/frontend/uat/cases/unified-requests.json",
+    "3_SYSTEM/backend/data/registry-changes/2026-12-21-horas-de-referencia.json"
   ],
   "identities": {
     "FN-940001": "capture_digests",
@@ -3236,20 +3272,54 @@
     "FN-940940": "reconstruye",
     "FN-940941": "solutionOptionLevel",
     "FN-940942": "pricedSolutionOptions",
-    "FN-940943": "scenarioDeclaredHours",
     "FN-940944": "scenarioReadiness",
     "FN-940945": "scenarioReadinessPanel",
-    "FN-940946": "scenarioHoursForm",
     "FN-940947": "scenarioHoursScope",
-    "FN-940948": "priceSolutionOptions",
-    "FN-940949": "bindScenarioReadiness",
     "FN-940950": "uatFixtureFingerprint",
     "FN-940951": "readUatRepoFingerprint",
     "FN-940952": "uatFixtureStale",
     "FN-940953": "uatStaleNotice",
-    "FN-940954": "checkUatFixtureFreshness"
+    "FN-940954": "checkUatFixtureFreshness",
+    "FN-940955": "reference_level",
+    "FN-940956": "reference_hours",
+    "FN-940957": "split_hours",
+    "FN-940958": "activity_hours",
+    "FN-940959": "option_hours",
+    "FN-940960": "option_design",
+    "FN-940961": "saving",
+    "FN-940962": "scope_for",
+    "FN-940963": "price",
+    "FN-940964": "payback_months",
+    "FN-940965": "options_business_case",
+    "FN-940966": "implementation_hours",
+    "FN-940967": "business_case",
+    "FN-940968": "tobeHoursKey",
+    "FN-940969": "tobeHoursValue",
+    "FN-940970": "tobeHoursActivities",
+    "FN-940971": "tobeHoursSuggested",
+    "FN-940972": "tobeHoursNote",
+    "FN-940973": "tobeImplementationHoursHtml",
+    "FN-940974": "refreshTobeHoursField",
+    "FN-940975": "requestTobeHoursSuggestion",
+    "FN-940976": "businessCaseKey",
+    "FN-940977": "currentBusinessCase",
+    "FN-940978": "businessCaseOptionName",
+    "FN-940979": "businessCaseScope",
+    "FN-940980": "requestBusinessCase",
+    "FN-940981": "priceBusinessCaseOptions",
+    "FN-940982": "businessCaseMoney",
+    "FN-940983": "businessCaseRow",
+    "FN-940984": "businessCaseTable",
+    "FN-940985": "businessCasePanel",
+    "FN-940987": "businessCaseRecommendedPrice",
+    "FN-940986": "bindBusinessCase"
   },
-  "retired": [],
+  "retired": [
+    "FN-940943",
+    "FN-940946",
+    "FN-940948",
+    "FN-940949"
+  ],
   "links": [
     [
       "FN-940128",

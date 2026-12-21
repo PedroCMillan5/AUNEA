@@ -158,6 +158,7 @@ const groups={
     "pages/tobe-canvas.js",
     "pages/tobe-integration.js",
     "pages/tobe-time-review.js",
+    "pages/tobe-hours.js",
     "pages/tobe-decision-source.js",
     "pages/tobe-inspector.js",
     "pages/tobe-reconcile.js",
@@ -187,6 +188,7 @@ const groups={
     "pages/results-official-implementation.js",
     "pages/results-official-options.js",
     "pages/scenarios-readiness.js",
+    "pages/scenarios-business-case.js",
     "pages/results-official-decision.js",
     "pages/results-official-quote.js"
   ],

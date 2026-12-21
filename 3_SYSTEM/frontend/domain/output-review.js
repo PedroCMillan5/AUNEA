@@ -13,8 +13,12 @@ function reviewSources(e) {
   const estimate=scenario.implementation?.source;
   if(estimate&&(estimate.input_snapshot_hash!==output.input_snapshot_hash||
       estimate.tobe_version!==tobe.version||estimate.source_snapshot_version!==snap.version))return null;
+  // El caso de negocio de la opción elegida (horas, trabajo liberado, amortización) se congela con la
+  // revisión. Sólo se añade si existe, para no cambiar la huella de las revisiones anteriores.
+  const option=(typeof currentBusinessCase==='function'?currentBusinessCase(e)?.options:null||[])?.find(x=>
+    x.action_id===scenario.action_id&&(x.ai_level_id||'I0')===(scenario.ai_level_id||'I0'));
   // Same version numbers alone cannot detect an in-place edit after recovery.
-  return {snapshotVersion:snap.version,tobeVersion:tobe.version,output,scenario,
+  return {snapshotVersion:snap.version,tobeVersion:tobe.version,output,scenario,...(option?{option}:{}),
     snapshot:snap,design:tobe,process:snap.answers?.DF011||e.title||'',
     company:snap.company?.name||(typeof companyById==='function'&&companyById(e.companyId)?.name)||''};
 }

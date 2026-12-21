@@ -45,7 +45,8 @@ test('la comparacion dice donde se estiman las horas que faltan',async()=>{
     assert.match(t,/Faltan horas de IA/,'la columna de IA no lo dice');
     assert.match(t,/esperan horas estimadas/,'no dice que las columnas vacias esperan horas');
     assert.match(t,/las de construcción y las de IA/,'no nombra las dos clases que faltan');
-    assert.match(t,/Coste de implantación/,'no dice donde se declaran');
+    // 2026-12-21: las horas salen del TO-BE, una por actividad que cambia, y se calculan desde Escenarios.
+    assert.match(t,/Salen del TO-BE, una cifra por actividad que cambia/,'no dice de donde salen las horas');
   }finally{h.close();}
 });
 // [AUNEA-UAT-PRICE-RISK-744] END

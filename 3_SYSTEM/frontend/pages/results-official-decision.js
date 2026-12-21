@@ -159,9 +159,9 @@ function faltanHorasNota(entries){
   const cuales=[falta.has('IMPLEMENTATION')?'las de construcción':null,
                 falta.has('AI')?'las de IA, en cotizaciones anteriores a CFG-P09':null].filter(Boolean).join(' y ');
   return '<p class="field-help"><b>Las columnas sin importe esperan horas estimadas</b> —'+
-    esc(cuales)+'—. Se declaran arriba, en «Qué falta para comparar con precio», para todas las opciones a la vez, '+
-    'o en «Coste de implantación», dentro de Recomendación / pricing. '+
-    '<button class="btn btn-small btn-outline" data-page="recomendacion">Estimar las horas</button></p>';
+    esc(cuales)+'—. Salen del TO-BE, una cifra por actividad que cambia: pulsa arriba «Calcular coste, ahorro '+
+    'y amortización» y cada opción queda cotizada con las suyas. '+
+    '<button class="btn btn-small btn-outline" data-page="tobe">Ver las horas en el TO-BE</button></p>';
 }
 // [AUNEA-FE-MISSING-EFFORT-742] END
 // FN-940785

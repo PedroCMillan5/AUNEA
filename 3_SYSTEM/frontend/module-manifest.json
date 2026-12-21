@@ -288,6 +288,11 @@
     },
     {
       "layer": "pages",
+      "path": "pages/scenarios-business-case.js",
+      "block_id": "AUNEA-FE-SCENARIOS-BUSINESS-CASE-960"
+    },
+    {
+      "layer": "pages",
       "path": "pages/results-official-decision.js",
       "block_id": "AUNEA-FE-RESULTS-OFFICIAL-DECISION-858"
     },
@@ -380,6 +385,11 @@
       "layer": "pages",
       "path": "pages/tobe-time-review.js",
       "block_id": "AUNEA-FE-PG11-TIME-REVIEW-352"
+    },
+    {
+      "layer": "pages",
+      "path": "pages/tobe-hours.js",
+      "block_id": "AUNEA-FE-TOBE-HOURS-959"
     },
     {
       "layer": "pages",
