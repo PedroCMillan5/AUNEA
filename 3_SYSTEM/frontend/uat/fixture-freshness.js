@@ -44,12 +44,17 @@ function uatStaleNotice(e){
     +'Vuelve a cargarlo: se sustituye sólo el expediente de prueba.</p>'
     +'<button class="btn btn-small btn-primary" data-uat-reload>Volver a cargar el expediente de prueba</button></div>';
 }
+// Se llama una vez desde boot.js, nunca al pintar: una lectura por repintado dejaba trabajo en
+// segundo plano vivo tras cada pantalla.
+// FN-940954
+async function checkUatFixtureFreshness(){
+  if(typeof singleUatEngagement!=='function'||!singleUatEngagement())return;
+  await readUatRepoFingerprint();
+  if(uatFixtureStale(singleUatEngagement())&&['uat','escenarios'].includes(state.activePage))render();
+}
 const __uatFreshnessPostBindBase=postBind;
 postBind=function(){
   __uatFreshnessPostBindBase();
   document.querySelectorAll('[data-uat-reload]').forEach(b=>b.onclick=()=>loadSingleUat());
-  const e=typeof singleUatEngagement==='function'?singleUatEngagement():null;
-  if(e&&uatRepoFingerprint===undefined)
-    readUatRepoFingerprint().then(()=>{if(uatFixtureStale(e)&&['uat','escenarios'].includes(state.activePage))render();});
 };
 // [AUNEA-FE-UAT-FIXTURE-FRESHNESS-954] END

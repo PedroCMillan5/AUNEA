@@ -3246,7 +3246,8 @@
     "FN-940950": "uatFixtureFingerprint",
     "FN-940951": "readUatRepoFingerprint",
     "FN-940952": "uatFixtureStale",
-    "FN-940953": "uatStaleNotice"
+    "FN-940953": "uatStaleNotice",
+    "FN-940954": "checkUatFixtureFreshness"
   },
   "retired": [],
   "links": [

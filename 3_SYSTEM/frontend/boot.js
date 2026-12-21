@@ -38,6 +38,9 @@ else{
     if(typeof startProcessEditorLease==='function')startProcessEditorLease();
   }else if(typeof startProcessEditorLeaseMonitor==='function')startProcessEditorLeaseMonitor();
   initCanonicalV12();
+  // Una sola lectura del caso de prueba al arrancar: si el expediente cargado es de una versión
+  // anterior, UAT / QA y Escenarios lo avisan. 2026-12-21.
+  if(typeof checkUatFixtureFreshness==='function')checkUatFixtureFreshness();
 
 }
 // [AUNEA-FE-BOOT-INIT-010] END

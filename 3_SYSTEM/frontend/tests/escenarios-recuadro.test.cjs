@@ -130,4 +130,16 @@ test('la huella del caso detecta un expediente sembrado con otra versión del ca
   run(`currentEng().uatFixtureFingerprint=window.__fp`);
 });
 
+test('la comprobación al arrancar lee el caso una vez y repinta sólo si hay aviso que dar', async t=>{
+  stub(t,'render','()=>{window.__pintadas=(window.__pintadas||0)+1}');
+  run(`uatRepoFingerprint=undefined;window.__pintadas=0;state.activePage='escenarios'`);
+  await run('checkUatFixtureFreshness()');
+  assert.equal(run('uatRepoFingerprint'),run('currentEng().uatFixtureFingerprint'),'lee la huella del caso del repositorio');
+  assert.equal(run('window.__pintadas'),0,'un expediente al día no repinta');
+  run(`window.__fp=currentEng().uatFixtureFingerprint;currentEng().uatFixtureFingerprint='00000000'`);
+  await run('checkUatFixtureFreshness()');
+  assert.equal(run('window.__pintadas'),1,'uno anterior repinta para enseñar el aviso');
+  run(`currentEng().uatFixtureFingerprint=window.__fp;state.activePage='inicio'`);
+});
+
 // [AUNEA-TEST-SCENARIOS-READINESS-955] END
