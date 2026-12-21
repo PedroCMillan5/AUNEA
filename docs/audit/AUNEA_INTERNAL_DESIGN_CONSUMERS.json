@@ -4914,7 +4914,7 @@
       "path": "domain/internal-ai-pilot-global-support.js",
       "layer": "domain",
       "blockId": "AUNEA-FE-INTERNAL-AI-PILOT-GLOBAL-SUPPORT-814",
-      "lines": 130,
+      "lines": 133,
       "family": [
         "Trabajo interno / PG11"
       ],
@@ -4922,7 +4922,11 @@
       "inlineStyleAttributes": 0,
       "referencedCssClasses": [
         "confirmed",
-        "main"
+        "main",
+        "nested",
+        "on",
+        "progress",
+        "tobe-decision-context"
       ]
     },
     {
@@ -10875,7 +10879,8 @@
       "ruleOccurrences": 2,
       "runtimeConsumers": [
         "domain/process.js",
-        "domain/process-controls.js"
+        "domain/process-controls.js",
+        "domain/internal-ai-pilot-global-support.js"
       ],
       "frozenRisk": true,
       "classification": "REFERENCED"
@@ -11129,6 +11134,7 @@
         "pages/internal-work-events-actions.js",
         "pages/internal-work-events-inspector.js",
         "pages/internal-work-events-decisions.js",
+        "domain/internal-ai-pilot-global-support.js",
         "domain/internal-ai-pilot-audit.js",
         "domain/internal-ai-pilot-review.js",
         "pages/tobe-global.js"
@@ -14592,6 +14598,7 @@
         "core/state-answers.js",
         "domain/process-asis-overview.js",
         "domain/completion.js",
+        "domain/internal-ai-pilot-global-support.js",
         "domain/internal-ai-pilot-global.js",
         "domain/internal-ai-pilot-steps.js",
         "domain/internal-ai-pilot-review.js"
@@ -17166,7 +17173,8 @@
       ],
       "ruleOccurrences": 6,
       "runtimeConsumers": [
-        "pages/tobe-decision-source.js"
+        "pages/tobe-decision-source.js",
+        "domain/internal-ai-pilot-global-support.js"
       ],
       "frozenRisk": false,
       "classification": "REFERENCED"
@@ -23245,6 +23253,7 @@
           "pages/internal-work-events-actions.js",
           "pages/internal-work-events-inspector.js",
           "pages/internal-work-events-decisions.js",
+          "domain/internal-ai-pilot-global-support.js",
           "domain/internal-ai-pilot-audit.js",
           "domain/internal-ai-pilot-review.js",
           "pages/tobe-global.js"
