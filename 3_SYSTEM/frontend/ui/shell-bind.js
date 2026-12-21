@@ -94,7 +94,7 @@ function postBind(){
   if(by('scenarioDecision'))bindScenarioDecision(by('scenarioDecision'));
   if(by('newScenario'))by('newScenario').onclick=()=>createScenario();
   if(by('compareOptions'))by('compareOptions').onclick=compareSolutionOptions;
-  if(by('scenarioHours'))bindBusinessCase();
+  if(state.activePage==='escenarios'&&typeof bindScenarioComparison==='function')bindScenarioComparison();
   if(state.activePage==='tobe'&&state.backendOnline)requestTobeHoursSuggestion(currentEng());
   // Elegir una opción fija el escenario que se cotiza: el mismo índice que Cotización ya gobierna.
   document.querySelectorAll('[data-pick-option]').forEach(b=>b.onclick=()=>{

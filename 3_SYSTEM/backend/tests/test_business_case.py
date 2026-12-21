@@ -31,9 +31,11 @@ def test_unchanged_activities_get_no_hours_and_consultant_wins():
     assert out["level"] == "N2" and out["reference_hours"] == 30
     assert [(r["step_id"], r["hours"], r["source"]) for r in out["activities"]] == [
         ("P1", 7.5, "automatica"), ("P2", 22.5, "automatica")]
+    assert out["total_hours"] == 30
     acts[0].implementation_hours = 10
     first = activity_hours(eng, base, acts)["activities"][0]
     assert (first["hours"], first["suggested_hours"], first["source"]) == (10, 7.5, "ajustada")
+    assert activity_hours(eng, base, acts)["total_hours"] == 32.5, "the total follows the consultant's figure"
 
 
 def test_without_ai_an_ai_assisted_activity_is_neither_built_nor_saved():

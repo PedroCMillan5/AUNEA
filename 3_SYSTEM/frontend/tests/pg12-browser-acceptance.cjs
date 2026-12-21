@@ -328,28 +328,30 @@ async function main(){
     await page.locator('#saveCostScenario').click();
     await page.getByText('Alternativa guardada.',{exact:true}).waitFor({timeout:5000});
     assert.equal(await json(page,()=>JSON.stringify(currentDiagnosticOutput(currentEng()).optimal_scenario)),optimum);
-    assert.equal(await json(page,()=>currentEng().scenarioResults.at(-1).scenario_id),preview.scenario_id);
+    await page.waitForFunction(()=>!/Calculando/.test(document.getElementById('content').innerText),null,{timeout:60000});
+    const at=id=>json(page, // 2026-12-21: Escenarios cotiza solo; las posiciones se buscan por id
+      i=>[currentDiagnosticOutput(currentEng()).optimal_scenario,...currentEng().scenarioResults].findIndex(s=>s.scenario_id===i),id);
+    assert.ok(await at(preview.scenario_id)>0,'la alternativa guardada está en el estudio');
     await page.reload();
     await page.waitForFunction(()=>typeof currentEng==='function'&&currentEng()?.scenarioResults?.length);
-    assert.equal(await json(page,()=>currentEng().scenarioResults.at(-1).implementation.commercial_scope.additional_effort_hours),24);
+    assert.equal(await json(page,i=>currentEng().scenarioResults.find(s=>s.scenario_id===i).implementation.commercial_scope.additional_effort_hours,preview.scenario_id),24);
     await page.evaluate(()=>setPage('escenarios'));
+    await page.locator('#scenarioMore > summary').click();
     const matrix=page.locator('#scenarioMatrix');
-    await matrix.locator('[data-simulate="1"]').click();
-    await page.locator('#scName').fill('Piloto de solicitudes');
-    await page.locator('#scCash_0').fill('1560');
+    await matrix.locator('[data-simulate="'+await at(preview.scenario_id)+'"]').click();
+    await page.locator('#scName').fill('Piloto de solicitudes');await page.locator('#scCash_0').fill('1560');
     await page.locator('#modalSave').click();
     await page.locator('#scError').getByText(/Explica el fundamento/).waitFor({timeout:3000});
     await page.locator('#scRationale_0').fill('Hipótesis de piloto. Retirar un contrato anual de 2160 € y descontar 600 € de gastos nuevos.');
     await page.locator('#modalSave').click();
-    await matrix.locator('[data-scenario-select="2"]').click({timeout:6000});
-    const selected=await json(page,()=>currentEng().scenarioResults[1]);
-    // 2026-12-18: con la tarifa por hora (100 EUR, CFG-P02) las 24 h de implantacion valen 2400
-    // EUR en vez de los 1200 de 3 jornadas a 400, asi que la inversion inicial sube a 2500 y con
-    // ella el retorno y el coste a 36 meses. Las cifras son del motor, no inventadas aqui.
+    await page.waitForFunction(()=>currentEng().scenarioResults.some(s=>s.assumptions?.length),null,{timeout:10000});
+    const sim=await json(page,()=>1+currentEng().scenarioResults.findIndex(s=>s.assumptions?.length));
+    await matrix.locator('[data-scenario-select="'+sim+'"]').click({timeout:6000});
+    const selected=await json(page,i=>currentEng().scenarioResults[i-1],sim);
+    // 24 h x 100 EUR (CFG-P02) + 200 externos - 100 de credito = 2500; cifras del motor (2026-12-18).
     assert.equal(selected.quote.one_off_eur,2500);
-    assert.equal(selected.payback_months,19.23);
-    assert.equal(selected.quote.tco_36m_eur,4300);
-    assert.equal(await json(page,()=>currentEng().selectedScenarioIndex),2);
+    assert.equal(selected.payback_months,19.23);assert.equal(selected.quote.tco_36m_eur,4300);
+    assert.equal(await json(page,()=>currentEng().selectedScenarioIndex),sim);
     assert.equal(await json(page,()=>JSON.stringify(currentDiagnosticOutput(currentEng()).optimal_scenario)),optimum);
     assert.match(await matrix.innerText(),/19,2 meses/);
     await page.locator('#toast.show').waitFor({state:'hidden'});
@@ -359,21 +361,19 @@ async function main(){
     await page.locator('#scenarioDecision .table-wrap').evaluate(el=>el.scrollTop=el.scrollHeight);
     await page.locator('#scenarioDecision').screenshot({path:path.join(evidence,'pg14-return.png')});
     await page.reload();
-    await page.waitForFunction(()=>typeof currentEng==='function'&&currentEng()?.selectedScenarioIndex===2);
+    await page.waitForFunction(i=>typeof currentEng==='function'&&currentEng()?.selectedScenarioIndex===i,sim);
     await page.evaluate(()=>setPage('quote'));
-    assert.equal(await page.locator('#quoteScenario').inputValue(),'2');
-    await page.evaluate(()=>setPage('escenarios'));
+    assert.equal(await page.locator('#quoteScenario').inputValue(),String(sim));
+    await page.evaluate(()=>setPage('escenarios'));await page.locator('#scenarioMore > summary').click();
+    const antes=await json(page,()=>currentEng().scenarioResults.length);
     await page.locator('#keepCurrent').click();
-    await matrix.locator('[data-scenario-select="3"]').waitFor({timeout:5000});
-    assert.equal(await json(page,()=>currentEng().scenarioResults[2].payback_months),null);
+    await page.waitForFunction(n=>currentEng().scenarioResults.length===n+1,antes,{timeout:5000});
+    assert.equal(await json(page,()=>{const s=currentEng().scenarioResults.at(-1);return s.action_id+'|'+s.payback_months}),'ACT00|null');
     await matrix.locator('[data-scenario-select="0"]').click();
     assert.equal(await json(page,()=>currentEng().selectedScenarioIndex),0);
-    assert.equal(await json(page,()=>currentEng().scenarioResults.length),3);
-    await page.locator('#compareOptions').click();
-    await page.waitForFunction(()=>currentEng().scenarioResults.length===6,null,{timeout:10000});
-    const assisted=await json(page,()=>currentEng().scenarioResults.findIndex(s=>s.ai_level_id==='I1')+1);
-    await matrix.locator('[data-estimate="'+assisted+'"]').click({timeout:5000});
-    assert.equal(await page.locator('#cost_additional_effort_hours').inputValue(),'');
+    await page.evaluate(()=>{const e=currentEng(),s=e.scenarioResults.find(x=>x.ai_level_id==='I1'); // formulario manual
+      implementationTarget={key:currentImplementation(e).key,scenarioId:s.scenario_id};setPage('recomendacion');});
+    assert.equal(await page.locator('#cost_additional_effort_hours').inputValue(),'45','la opción ya viene cotizada con las horas del TO-BE');
     assert.equal(await page.locator('#cost_ai_effort_hours').count(),0,'CFG-P09: el formulario ofrece un campo de horas de IA que el motor rechaza');
     for(const f of await page.locator('#costScope input[type=number]').all())await f.fill('0'); await page.locator('#cost_additional_effort_hours').fill('45');
     const pricing=page.waitForResponse(r=>r.url().endsWith('/implementation-cost'));

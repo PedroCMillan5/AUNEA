@@ -293,6 +293,11 @@
     },
     {
       "layer": "pages",
+      "path": "pages/scenarios-comparison.js",
+      "block_id": "AUNEA-FE-SCENARIOS-COMPARISON-970"
+    },
+    {
+      "layer": "pages",
       "path": "pages/results-official-decision.js",
       "block_id": "AUNEA-FE-RESULTS-OFFICIAL-DECISION-858"
     },

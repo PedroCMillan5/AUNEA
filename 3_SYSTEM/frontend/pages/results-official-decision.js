@@ -68,7 +68,7 @@ function scenarioBasis(s){
   return items.length?'<details><summary>Ver supuestos y fuentes</summary>'+items.join('')+'</details>':'Sin supuestos';
 }
 // FN-940783
-function scenarioDecision(e,o){
+function scenarioDecision(e,o,inner=false){
   if(state.uiMode!=='INTERNAL'||!o.optimal_scenario?.scenario_id)return '';
   const all=[o.optimal_scenario,...(e.scenarioResults||[])],selected=e.selectedScenarioIndex??0;
   const order=[...new Set([0,selected,...all.map((s,i)=>i).reverse()])].filter(i=>all[i]);
@@ -140,8 +140,7 @@ function scenarioDecision(e,o){
       if(scenarioMissingEffort(s.quote))return scenarioMissingEffortLabel(s.quote);
       return s.economics?.realized_cash_saving_eur_annual>0?pending:'Falta ahorro de caja positivo';
     })+row('Evidencia',scenarioBasis);
-  return section('Comparación y decisión','El óptimo sigue siendo la referencia. La selección se usa en Cotización y Revisión humana.',
-    '<div id="scenarioDecision">'+auneaUiDataTable(['Criterio',...entries.map(({s,i})=>scenarioTitle(s,i))],rows,{id:'scenarioMatrix'})+
+  const body='<div id="scenarioDecision">'+auneaUiDataTable(['Criterio',...entries.map(({s,i})=>scenarioTitle(s,i))],rows,{id:'scenarioMatrix'})+
     '<p class="field-help">La recuperación divide la inversión por el ahorro mensual de caja. Las horas liberadas y las pérdidas evitables se muestran por separado. Los importes provisionales dependen de la validación del alcance.</p>'+
     // [AUNEA-FE-MISSING-EFFORT-742] START
     // Donde se declaran las horas que faltan: el formulario «Coste de implantación» de
@@ -149,7 +148,9 @@ function scenarioDecision(e,o){
     faltanHorasNota(entries)+
     // [AUNEA-FE-MISSING-EFFORT-742] END
     '<button class="btn btn-outline" data-page="quote">Ver cotización</button> <button class="btn btn-outline" data-page="revision">Revisión humana</button>'+
-    (!all.some(s=>s.action_id==='ACT00')?'<button class="btn" id="keepCurrent">Comparar con el proceso actual</button>':'')+'</div>');
+    (!all.some(s=>s.action_id==='ACT00')?'<button class="btn" id="keepCurrent">Comparar con el proceso actual</button>':'')+'</div>';
+  // Dentro de «Más detalle» de Escenarios va sin tarjeta propia (2026-12-21).
+  return inner?body:section('Comparación y decisión','El óptimo sigue siendo la referencia. La selección se usa en Cotización y Revisión humana.',body);
 }
 // [AUNEA-FE-MISSING-EFFORT-742] START
 // FN-940784
@@ -159,8 +160,8 @@ function faltanHorasNota(entries){
   const cuales=[falta.has('IMPLEMENTATION')?'las de construcción':null,
                 falta.has('AI')?'las de IA, en cotizaciones anteriores a CFG-P09':null].filter(Boolean).join(' y ');
   return '<p class="field-help"><b>Las columnas sin importe esperan horas estimadas</b> —'+
-    esc(cuales)+'—. Salen del TO-BE, una cifra por actividad que cambia: pulsa arriba «Calcular coste, ahorro '+
-    'y amortización» y cada opción queda cotizada con las suyas. '+
+    esc(cuales)+'—. Salen del TO-BE, una cifra por actividad que cambia: Escenarios las calcula solo al abrirse '+
+    'y cada opción queda cotizada con las suyas. '+
     '<button class="btn btn-small btn-outline" data-page="tobe">Ver las horas en el TO-BE</button></p>';
 }
 // [AUNEA-FE-MISSING-EFFORT-742] END

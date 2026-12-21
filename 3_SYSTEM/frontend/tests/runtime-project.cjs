@@ -69,7 +69,8 @@ module.exports=async function verifyProject({t,w,d,click,fill,until,schema,railP
     await until(()=>w.eval('(currentEng().scenarioResults||[]).length')===cuantas);
     assert.equal(compareCalls.map(x=>x.ai_level_id).join('|'),ofrecibles,
       'Escenarios compara exactamente los niveles que el catálogo ofrece a este nivel funcional, en orden');
-    assert.equal(d.querySelectorAll('.option-grid .option-card').length,cuantas,
+    // 2026-12-21: una sola comparación; cada opción ofrecible es una columna de la misma tabla.
+    assert.equal(d.querySelectorAll('#scenarioComparison [data-comparison-col]').length,cuantas,
       'cada opción ofrecible se presenta una al lado de otra');
     // Elegir la que NO es la óptima por defecto: el agente acotado.
     click('[data-pick-option="I2"]');

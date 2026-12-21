@@ -55,3 +55,12 @@
 #tobeStepDesign>:is(.tobe-ficha-heading,.tobe-design-lede,.tobe-design-time,.tobe-guided-field-actions,.notice){
   margin-left:16px;margin-right:16px}
 #tobeStepDesign>.tobe-ficha-heading{padding-top:12px}
+.tobe-process-flow .tobe-hours-total{margin:4px 0 8px;padding:8px 10px;border-radius:8px;background:var(--bg);font-size:13px}
+/* Escenarios · comparación única (AUNEA-FE-SCENARIOS-COMPARISON-970) */
+.scenario-comparison th[data-comparison-col].is-recommended{background:var(--bg);box-shadow:inset 0 -3px 0 var(--ink)}
+.scenario-comparison tbody th{text-align:left;white-space:nowrap;font-weight:600}
+.scenario-comparison td{vertical-align:top}
+.scenario-comparison tr[data-comparison-row="cost"] td,.scenario-comparison tr[data-comparison-row="payback"] td{font-size:15px}
+.scenario-summary{margin:0 0 12px;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.scenario-more>summary{cursor:pointer;font-weight:600}
+.scenario-more>h3{margin:18px 0 8px;font-size:15px}

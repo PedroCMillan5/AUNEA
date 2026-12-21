@@ -6,7 +6,7 @@
 // SOURCE: CFG-P10, CFG-P02/P09, PROJECT_RULES regla 7 (la capacidad liberada no es caja), DEC-034.
 // INPUTS: el diseño revisado (designEconomicsInput) y el alcance comercial guardado en Cotización.
 // OUTPUTS: e.businessCase, ligado a la versión exacta del diseño, y las alternativas cotizadas.
-// SIDE_EFFECTS: llamadas al servidor al pulsar «Calcular»; alternativas guardadas en el estudio.
+// SIDE_EFFECTS: llamadas al servidor (las lanza autoBusinessCase); alternativas guardadas en el estudio.
 // CHANGE_RISK: HIGH (es la cifra del cliente).
 // FN-940976
 function businessCaseKey(e){
@@ -85,39 +85,24 @@ function businessCaseTable(data){
     '<p class="field-help">'+esc(data.note)+' La espera no se valora en euros.</p>'+
     (gaps.length?'<p class="field-help">Ahorro parcial: '+gaps.map(esc).join(' ')+'</p>':'');
 }
+// En Recomendación: la tabla del caso de negocio, calculada sola (autoBusinessCase). Sin botón.
 // FN-940985
 function businessCasePanel(e,o){
   const data=currentBusinessCase(e),source=typeof designCostSource==='function'?designCostSource(e):null;
-  const button=state.uiMode==='INTERNAL'&&source&&o?.risk_result?.residual_level!=='R3'?
-    '<form id="scenarioHours" class="aunea-ui-mt-12"><button class="btn btn-primary" type="submit">'+
-    (data?'Recalcular':'Calcular')+' coste, ahorro y amortización</button></form>'+
-    '<p id="scenarioHoursStatus" class="field-help" aria-live="polite"></p>':'';
+  const run=typeof businessCaseRunState==='function'?businessCaseRunState(e,o):{status:'idle'};
   const why=o?.risk_result?.residual_level==='R3'?'El riesgo residual es crítico: el precio no se autoriza hasta revisar los controles.':
     !source?'Se calcula en cuanto el TO-BE esté revisado. Las horas salen de cada actividad que cambia.':
     'Las horas salen del TO-BE: cada actividad que cambia lleva las suyas, automáticas o ajustadas por ti.';
+  const status=run.status==='running'?'<p class="field-help" role="status">Calculando coste, ahorro y amortización de cada opción…</p>':
+    run.status==='error'?'<p class="notice warn" role="status">'+esc(run.message)+' <button class="btn btn-small" data-page="escenarios">Ir a Escenarios</button></p>':
+    !data&&source?'<p class="field-help">Se calcula solo al abrir Escenarios. <button type="button" class="btn btn-small btn-outline" data-page="escenarios">Ir a Escenarios</button></p>':'';
   return section('Coste, ahorro y amortización por opción',why,
-    (data?businessCaseTable(data):'')+button+(source?' <button type="button" class="btn btn-small btn-outline" data-page="tobe">Ajustar horas en el TO-BE</button>':''));
+    (data?businessCaseTable(data):'')+status+(source?' <button type="button" class="btn btn-small btn-outline" data-page="tobe">Ajustar horas en el TO-BE</button>':''));
 }
 // El precio de la recomendada, con sus horas, para la cabecera de Recomendación.
 // FN-940987
 function businessCaseRecommendedPrice(e){
   const x=(currentBusinessCase(e)?.options||[]).find(o=>o.recommended&&o.quote);
   return x?eur(x.quote.one_off_eur)+(x.hours!=null?' · '+num(x.hours)+' h':''):null;
-}
-// FN-940986
-function bindBusinessCase(){
-  const form=document.getElementById('scenarioHours'),status=document.getElementById('scenarioHoursStatus');
-  if(!form)return;
-  form.onsubmit=async ev=>{
-    ev.preventDefault();
-    const button=form.querySelector('button[type="submit"]');
-    button.disabled=true;status.textContent='Calculando coste, ahorro y amortización de cada opción…';
-    try{
-      const data=await requestBusinessCase(currentEng());
-      const failed=await priceBusinessCaseOptions(currentEng(),data);
-      markDirty('Caso de negocio por opción calculado');render();
-      if(failed.length)toast('No se han podido cotizar todas las opciones. '+failed[0]);
-    }catch(err){status.textContent=err.message;button.disabled=false;}
-  };
 }
 // [AUNEA-FE-SCENARIOS-BUSINESS-CASE-960] END

@@ -2111,6 +2111,20 @@
       ],
       "purpose": "Prueba de que la ficha enseña sólo lo que exige la transformación",
       "operations": []
+    },
+    "CMP-940255": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/scenarios-comparison.js"
+      ],
+      "purpose": "Comparación única de opciones en Escenarios, con precio y amortización calculados por el servidor",
+      "operations": []
+    },
+    "CMP-940256": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/escenarios-comparacion.test.cjs"
+      ],
+      "purpose": "Prueba de la comparación única de Escenarios",
+      "operations": []
     }
   },
   "legacy": {
@@ -3159,7 +3173,6 @@
     "FN-940772": "solutionOptionResult",
     "FN-940773": "compareSolutionOptions",
     "FN-940774": "quoteScenarioName",
-    "FN-940775": "solutionOptionColumn",
     "FN-940776": "scenarioIsCurrent",
     "FN-940777": "scenarioMissingEffort",
     "FN-940778": "scenarioMissingEffortLabel",
@@ -3367,7 +3380,6 @@
     "FN-940984": "businessCaseTable",
     "FN-940985": "businessCasePanel",
     "FN-940987": "businessCaseRecommendedPrice",
-    "FN-940986": "bindBusinessCase",
     "FN-940988": "tobeEditFlow",
     "FN-940989": "tobeFlowIsDecision",
     "FN-940990": "tobeFlowIncoming",
@@ -3392,7 +3404,18 @@
     "FN-941009": "tobeDesignFieldHtml",
     "FN-941010": "tobeArtifactLegendHtml",
     "FN-941011": "tobeDesignFieldsSplit",
-    "FN-941012": "tobeMoreDetailHtml"
+    "FN-941012": "tobeMoreDetailHtml",
+    "FN-941013": "tobeHoursTotalHtml",
+    "FN-941014": "businessCaseCanRun",
+    "FN-941015": "businessCaseRunState",
+    "FN-941016": "autoBusinessCase",
+    "FN-941017": "scenarioComparisonColumns",
+    "FN-941018": "scenarioComparisonCell",
+    "FN-941019": "scenarioComparisonPick",
+    "FN-941020": "scenarioComparisonSummary",
+    "FN-941021": "scenarioComparisonHtml",
+    "FN-941022": "bindScenarioComparison",
+    "FN-941023": "scenarioOptionTraitsHtml"
   },
   "retired": [
     "FN-940943",

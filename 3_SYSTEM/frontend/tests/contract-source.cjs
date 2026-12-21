@@ -192,6 +192,7 @@ const groups={
     "pages/results-official-options.js",
     "pages/scenarios-readiness.js",
     "pages/scenarios-business-case.js",
+    "pages/scenarios-comparison.js",
     "pages/results-official-decision.js",
     "pages/results-official-quote.js"
   ],

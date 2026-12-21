@@ -18,8 +18,6 @@ const assert=require('node:assert/strict');
 const {bootRuntime,seedCase,sealSynthetic}=require('./runtime-harness.cjs');
 
 const texto=h=>h.w.document.body.textContent.replace(/\s+/g,' ');
-const nota=h=>h.w.document.querySelectorAll('.same-base-price').length;
-const bloque=h=>h.w.document.querySelector('.same-base-price')?.textContent.replace(/\s+/g,' ')||'';
 
 // Las opciones tal y como las devuelve el motor. PROVISIONAL, no BLOCKED: con el modelo por horas
 // una opción sin horas declaradas queda provisional, no bloqueada.
@@ -58,15 +56,14 @@ async function enEscenarios(t,opts){
 const RECOMENDACION={action_id:'ACT03',functional_level_id:'N3',ai_level_id:'I0'};
 
 test('no se escribe ninguna tarifa: esa cifra la publica el backend', async (t)=>{
-  // CFG-P02 vive en el registro del servidor y sólo llega con el desglose de implantación. Sin
-  // desglose calculado la nota tiene que remitir a él, no inventar un importe por hora.
+  // CFG-P02 vive en el registro del servidor. 2026-12-21: la nota del «mismo precio» se retiró con
+  // la comparación única de Escenarios (los precios ya difieren por el recargo), pero la regla sigue:
+  // la página no afirma ningún importe por hora que no le haya dado el servidor.
   const h=await enEscenarios(t,{opciones:TRES,recomendacion:RECOMENDACION});
-  const b=bloque(h);
-  assert.doesNotMatch(b,/\d+(?:[.,]\d+)?\s*€/,'la nota afirma una tarifa que no recibe: '+b);
-  assert.match(b,/desglose/,'no remite al desglose, que es donde sí está la tarifa: '+b);
+  assert.doesNotMatch(texto(h),/\d+(?:[.,]\d+)?\s*€\s*(?:\/\s*h\b|la hora|por hora)/,'la página afirma una tarifa que no recibe');
+  assert.equal(h.w.document.querySelectorAll('.same-base-price').length,0,'la nota retirada no vuelve');
   assert.equal(h.errors.join('|'),'');
 });
-
 test('el formulario de coste no ofrece un campo que el motor rechaza', async (t)=>{
   // 2026-12-19: el motor RECHAZA un alcance que declare ai_effort_hours («el grado de IA es un
   // recargo sobre las horas»). El formulario seguía pidiéndolas y ninguna prueba lo veía: bastaba

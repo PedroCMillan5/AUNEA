@@ -43,9 +43,9 @@ function scenarioReadiness(e,o){
       todo:!tobe?'Todavía no hay TO-BE. Las horas se estiman sobre el proceso futuro revisado.'
         :'El TO-BE está en borrador o no corresponde al diagnóstico vigente. Márcalo como revisado.'},
     {id:'horas',done:!!business,label:'Coste, ahorro y amortización por opción',
-      todo:'Pulsa «Calcular coste, ahorro y amortización». Las horas salen de cada actividad del TO-BE que cambia.'},
+      todo:'Se calcula solo al abrir Escenarios con el servidor conectado. Las horas salen de cada actividad del TO-BE que cambia.'},
     {id:'opciones',done:compared,label:'Opciones comparadas',
-      todo:'Pulsa «Comparar» para que el motor calcule cobertura y riesgo de cada opción.'}
+      todo:'Se calcula a la vez que el coste: el motor da la cobertura y el riesgo de cada opción.'}
   ];
 }
 // FN-940945

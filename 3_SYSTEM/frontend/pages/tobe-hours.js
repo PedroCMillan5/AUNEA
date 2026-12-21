@@ -47,15 +47,31 @@ function tobeImplementationHoursHtml(p,item,editable){
   if((item.transformation||'Se mantiene')==='Se mantiene')return '';
   const auto=tobeHoursSuggested(p,item),own=tobeHoursValue(item.implementationHours);
   const note='<p class="field-help" data-tobe-hours-note="'+attr(item.id)+'">'+tobeHoursNote(p,item)+'</p>';
-  if(!editable)return '<div class="tobe-time-readout"><p>Horas para implantarlo · '+
-    esc(own!=null?num(own)+' h (ajustada)':auto!=null?num(auto)+' h (automática)':'Sin calcular')+'</p></div>';
+  if(!editable){
+    const s=__auneaTobeHoursSuggestion?.key===tobeHoursKey(p)?__auneaTobeHoursSuggestion:null;
+    return '<div class="tobe-time-readout" data-tobe-hours-readout="'+attr(item.id)+'"><p>Horas para implantarlo · '+
+      esc(own!=null?num(own)+' h (ajustada)':auto!=null?num(auto)+' h (automática)':s?.missing||'Calculando…')+'</p></div>';
+  }
   return '<div class="field" data-tobe-hours="'+attr(item.id)+'"><label>Horas para implantarlo</label>'+note+
     '<input data-tobe-item="'+attr(item.id)+'" data-tobe-field="implementationHours" inputmode="decimal" value="'+
     attr(own!=null?String(item.implementationHours):'')+'" placeholder="'+attr(auto!=null?num(auto)+' h':'')+'"></div>';
 }
+// El total lo devuelve el servidor (suma de la cifra vigente de cada actividad que cambia).
+// FN-941013
+function tobeHoursTotalHtml(p){
+  const s=__auneaTobeHoursSuggestion?.key===tobeHoursKey(p)?__auneaTobeHoursSuggestion:null;
+  const text=s?.total_hours!=null?'<b>'+num(s.total_hours)+' h</b> de implantación en este diseño. Precio y amortización por opción, en Escenarios.':
+    s?.missing?esc(s.missing):state.backendOnline?'Calculando las horas de implantación…':
+    'Las horas de implantación se calculan con el servidor conectado.';
+  return '<p class="tobe-hours-total" data-tobe-hours-total="1">'+text+'</p>';
+}
 // FN-940974
 function refreshTobeHoursField(p){
+  const total=document.querySelector('[data-tobe-hours-total]');
+  if(total)total.outerHTML=tobeHoursTotalHtml(p);
   [...(p.items||[]),...tobeAddedSteps(p)].forEach(item=>{
+    const readout=document.querySelector('[data-tobe-hours-readout="'+CSS.escape(String(item.id))+'"]');
+    if(readout)readout.outerHTML=tobeImplementationHoursHtml(p,item,false);
     const note=document.querySelector('[data-tobe-hours-note="'+CSS.escape(String(item.id))+'"]');
     if(note)note.innerHTML=tobeHoursNote(p,item);
     const input=document.querySelector('[data-tobe-hours="'+CSS.escape(String(item.id))+'"] input');
@@ -67,17 +83,21 @@ function refreshTobeHoursField(p){
 // FN-940975
 async function requestTobeHoursSuggestion(e){
   const p=latestTobe(e);
-  if(!state.backendOnline||!e||!p||!tobeEditable(p)||!currentDiagnosticOutput(e)||__auneaTobeHoursSuggestion?.key===tobeHoursKey(p))return;
+  // También con el TO-BE revisado: en solo lectura la cifra se enseña igual (antes decía «Sin calcular»).
+  if(!state.backendOnline||!e||!p||!currentDiagnosticOutput(e)||__auneaTobeHoursSuggestion?.key===tobeHoursKey(p))return;
   const key=tobeHoursKey(p);
   try{
     const r=await fetch(state.backendUrl+'/v1/engagements/'+encodeURIComponent(e.id)+'/implementation-hours',
       {method:'POST',cache:'no-store',redirect:'error',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({activities:tobeHoursActivities(p)})});
     const data=await r.json().catch(()=>null);
-    if(!r.ok||!data||key!==tobeHoursKey(latestTobe(e)))return;
-    __auneaTobeHoursSuggestion={key,level:data.level,reference_hours:data.reference_hours,missing:data.missing,
+    if(key!==tobeHoursKey(latestTobe(e)))return;
+    // Si el servidor rechaza, se dice por qué en vez de seguir prometiendo que «se rellena sola».
+    __auneaTobeHoursSuggestion=!r.ok||!data?{key,byId:{},missing:typeof data?.detail==='string'?data.detail:
+      'El servidor no ha podido estimar las horas.'}:{key,level:data.level,reference_hours:data.reference_hours,
+      missing:data.missing,total_hours:data.total_hours,
       byId:Object.fromEntries((data.activities||[]).map(a=>[a.step_id,a.suggested_hours]))};
-    if(state.activePage==='tobe')refreshTobeHoursField(p);
+    if(state.activePage==='tobe')refreshTobeHoursField(latestTobe(e));
   }catch(_){/* Sin servidor el campo se queda manual; nada que reintentar aquí. */}
 }
 // [AUNEA-FE-TOBE-HOURS-959] END

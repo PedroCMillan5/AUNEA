@@ -47,40 +47,4 @@ function aiLevelsEquivalentNotice(e,o){
     +`</div>`;
 }
 // [AUNEA-FE-OPTION-AUTHORITY-733] END
-// Con el multiagente las opciones comparables pueden ser dos, tres o cuatro: el texto deja de
-// decir «las tres» a secas.
-// numeroEnLetra vive en pages/results-official.js (bloque 410), que tambien la usa y es el
-// que reconstruye el oraculo de pruebas; en el navegador los dos scripts son globales.
-// Recargo por grado de IA tal y como lo declara el catálogo, en el orden en que se ofrecen.
-// Devuelve [] si la tabla no trae la columna: entonces no se afirma nada sobre recargos.
-function aiUpliftRows(functionalLevelId){
-  const tabla=schema?.tables?.REF_LEVEL_AI||[];
-  return solutionOptionCatalogue(functionalLevelId||null).map(x=>{
-    const fila=tabla.find(r=>String(r.AI_Level_ID)===String(x.aiId));
-    const pct=Number(fila?.Hour_Uplift_Pct);
-    return Number.isFinite(pct)?{aiId:x.aiId,pct}:null;
-  }).filter(Boolean);
-}
-function sameBasePriceNotice(e,o){
-  const nivel=o?.recommendation?.functional_level_id||null;
-  const filas=aiUpliftRows(nivel);
-  if(filas.length<2)return '';
-  // Sin ninguna opcion calculada no hay nada que comparar: explicar la composicion seria ruido.
-  const calculadas=(e?.scenarioResults||[]).filter(s=>solutionOptionCatalogue(s.functional_level_id||null)
-    .some(x=>x.aiId===s.ai_level_id&&x.actionId===s.action_id));
-  if(!calculadas.length)return '';
-  const tarifa=tarifaHoraVigente();
-  const recargos=filas.filter(r=>r.pct>0)
-    .map(r=>`${esc(solutionOptionLabel(r.aiId))} +${num(r.pct)} %`);
-  const sinRecargo=filas.filter(r=>!r.pct).map(r=>esc(solutionOptionLabel(r.aiId)));
-  // Un empate sólo se explica si es real: al menos dos opciones calculadas con el mismo importe.
-  const precios=calculadas.map(s=>s.quote?.one_off_eur).filter(v=>typeof v==='number'&&v>0);
-  const empate=precios.length>=2&&new Set(precios).size===1;
-  return `<div class="notice info aunea-ui-mt-12 same-base-price"><b>El precio sale de las horas de construcción, no de un catálogo cerrado</b>`
-    +`<p class="field-help">Cada hora de construcción se factura a ${tarifa==null?'la tarifa de implantación de AUNEA, que aparece en el desglose al calcular':esc(eur(tarifa))+' la hora'}. Sobre ese total se aplica el recargo del grado de IA: ${sinRecargo.length?sinRecargo.join(' y ')+' no lleva recargo; ':''}${recargos.join(', ')}. El recargo se aplica a <b>todas</b> las horas del trabajo, no sólo a unas horas de IA: por eso ya no se declaran aparte.</p>`
-    +(empate
-      ?`<p class="field-help">Las ${numeroEnLetra(precios.length)} opciones calculadas coinciden en importe porque llevan <b>las mismas horas y el mismo recargo</b>. En cuanto una declare otras horas, o se compare con un grado de IA distinto, la cifra deja de coincidir.</p>`
-      :`<p class="field-help">Si una opción aparece sin importe, es que todavía no tiene horas declaradas: el precio no se puede calcular sin ellas.</p>`)
-    +`</div>`;
-}
 // [AUNEA-FE-PRICE-SAME-BASE-720] END

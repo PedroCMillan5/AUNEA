@@ -21,7 +21,7 @@ module.exports=async function preciosEnEscenarios(page,caso){
   }else{
   // 2026-12-21: no se teclea ninguna hora. Salen del TO-BE (una cifra automática por actividad que
   // cambia) y el servidor devuelve, por opción, horas, coste, trabajo liberado y amortización.
-  await page.locator('#scenarioHours button[type="submit"]').click();
+  // 2026-12-21: sin botón. Al entrar en Escenarios el cálculo arranca solo.
   await page.waitForFunction(()=>{const e=currentEng(),d=currentBusinessCase(e);
     return d&&d.options.filter(x=>x.quote).every(x=>(e.scenarioResults||[]).some(s=>s.action_id===x.action_id&&
       (s.ai_level_id||'I0')===(x.ai_level_id||'I0')&&s.implementation));},null,{timeout:90000});
@@ -36,9 +36,14 @@ module.exports=async function preciosEnEscenarios(page,caso){
   }
   const rec=caso_.options.find(x=>x.recommended);
   assert.ok(rec.quote,caso+': la recomendada tiene precio '+JSON.stringify(rec));
-  assert.equal(await page.locator('[data-business-case-recommended]').count(),1,caso+': la tabla marca la recomendada');
+  await page.waitForFunction(()=>!/Calculando/.test(document.querySelector('#scenarioComparison')?.closest('.section')?.innerText||'Calculando'),null,{timeout:60000});
+  assert.equal(await page.locator('#scenarioComparison th.is-recommended').count(),1,caso+': la tabla marca la recomendada');
+  const filas=await page.locator('#scenarioComparison tr[data-comparison-row]').evaluateAll(t=>t.map(x=>x.dataset.comparisonRow));
+  assert.deepEqual(filas,['what','solves','hours','cost','freed','value','payback','risk','pick'],caso+': una tabla con lo que hay que decidir');
+  assert.match(await page.locator('#scenarioComparison tr[data-comparison-row="payback"]').innerText(),/meses|No se amortiza/,caso+': se ve la amortización');
   const listo=await page.locator('#content').innerText();
-  assert.match(listo,/Todo listo: cada opción tiene su precio/,caso+': el recuadro debe dar por cerrados los pasos');
+  assert.doesNotMatch(listo,/Qué falta para comparar con precio/,caso+': con todo calculado el recuadro de pendientes desaparece');
+  assert.match(listo,/Recomendada: /,caso+': el resumen nombra la recomendada');
   if(caso==='invoices')await page.screenshot({path:'tests/browser-evidence/escenarios-con-precio.png',fullPage:true});
   // Recomendación y Cotización enseñan el precio de la recomendada sin pedir nada más.
   const eurRec=await page.evaluate(v=>eur(v),rec.quote.one_off_eur);

@@ -97,7 +97,9 @@ def activity_hours(engagement: EngagementInput, base: DiagnosticOutput, activiti
                          hours=own if own is not None else auto,
                          source="ajustada" if own is not None else "automatica"))
     missing = None if total is not None else "El diagnóstico no fija un nivel funcional con horas de referencia."
-    return dict(level=level, reference_hours=total, activities=rows, missing=missing)
+    known = [r["hours"] for r in rows if r["hours"] is not None]
+    total_hours = round(sum(known), 1) if known else None
+    return dict(level=level, reference_hours=total, activities=rows, missing=missing, total_hours=total_hours)
 
 
 # FN-940959

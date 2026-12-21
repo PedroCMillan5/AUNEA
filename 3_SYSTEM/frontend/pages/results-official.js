@@ -52,39 +52,24 @@ function scenariosPage(){
     +section('Puntos críticos y oportunidades','Basado únicamente en el snapshot confirmado.',asisPointCardsHtml(asisAnalysisSource(e)))
     +section('Tres alternativas a contrastar','Sin cálculos futuros ni precios mientras no existan supuestos y propuesta canónica.',asisDirectionCardsHtml(e));
 
-  // 2026-12-19: el catalogo se filtra por el nivel funcional del diagnostico, porque
-  // REF_PRODUCT_OPTION dice desde que nivel se ofrece cada grado de IA.
-  const options=pricedSolutionOptions(o);
-  const pending=options.filter(x=>!solutionOptionResult(e,o,x)).length;
-  // Sin motor las tarjetas decían «Pendiente de calcular» y el único aviso era un toast de 2,6 s:
-  // al desaparecer, la pantalla quedaba igual que antes de pulsar. Es el último estado medido
-  // de la sonda, que corre al arrancar y cada 5 s, así que puede ir por detrás; pulsar el botón
-  // vuelve a sondear y a pintar. El distintivo de la cabecera es el indicador vivo. 2026-12-15.
-  const sinMotor=state.backendOnline===false;
-  // Nada se calcula al entrar: el consultor pide la comparación cuando la quiere.
-  const action=pending
-    ?`<button class="btn btn-primary" id="compareOptions">Comparar las ${numeroEnLetra(options.length)} opciones</button>`
-    :`<button class="btn btn-outline" id="compareOptions">Ver comparación</button>`;
-
-  return pageTop('Escenarios','Qué resuelve, qué exige, qué riesgo deja y qué cuesta cada forma de resolverlo.',
-      action+`<button class="btn" id="newScenario">Crear alternativa a medida</button>`)
-    +scenarioReadinessPanel(e,o)
-    +businessCasePanel(e,o)
+  // 2026-12-21: una sola comparación, calculada sola al entrar (scenarios-comparison.js). Lo que
+  // antes eran tres superficies —caso de negocio tras un botón, matriz y tarjetas— queda en una
+  // tabla; el resto, en un único «Más detalle».
+  const readiness=scenarioReadiness(e,o).some(x=>!x.done)?scenarioReadinessPanel(e,o):'';
+  return pageTop('Escenarios','Qué resuelve, qué cuesta y en cuánto se amortiza cada forma de resolverlo.','')
+    +readiness
+    +scenarioComparisonHtml(e,o)
     +implementationScenario(e)
-    +scenarioDecision(e,o)
-    +section('Las formas de resolverlo',
-      'El mismo alcance funcional con distintos grados de IA. Cobertura, riesgo y precio los calcula el motor sobre el snapshot confirmado; la interfaz no estima nada.',
-      `<div class="option-grid">${options.map(x=>solutionOptionColumn(e,o,x)).join('')}</div>`
-      +(pending?`<p class="field-help aunea-ui-mt-12">${pending===options.length?'Todavía no se ha calculado ninguna opción.':`Faltan ${pending} por calcular.`} ${sinMotor
-        ?'El motor no está conectado y es quien calcula cobertura, riesgo y precio: aquí no puede aparecer nada hasta que responda. Pulsa «Comparar» para reintentar la conexión.'
-        :'Pulsa «Comparar las opciones».'}</p>`:'')
-      +aiLevelsEquivalentNotice(e,o)
-      +sameBasePriceNotice(e,o)
-      +informativeCapacityNotice(o))
-    +auneaUiLegacySection('Detalle de los cálculos',
-      'Consulta el desglose de las alternativas y las condiciones pendientes de revisar.',
-      `<details class="step-group"><summary><span>Alternativas calculadas</span><span class="conditional-tag">${(e.scenarioResults||[]).length}</span></summary>`
-      +`<div class="scenario-grid">${(e.scenarioResults||[]).map((x,i)=>`<div class="card scenario-card"><h3>${esc(x.scenario_name||'Alternativa '+(i+1))}</h3>${scenarioBody(x)}</div>`).join('')||'<p class="field-help">Aún no hay alternativas a medida.</p>'}</div></details>`)
+    +'<details class="card card-pad scenario-more" id="scenarioMore"'+(typeof __auneaScenarioMoreOpen!=='undefined'&&(__auneaScenarioMoreOpen||document.getElementById('scenarioMore')?.open)?' open':'')+'><summary>Más detalle</summary>'
+    +scenarioOptionTraitsHtml(e,o)
+    +'<h3>Todas las alternativas calculadas</h3>'+scenarioDecision(e,o,true)
+    +aiLevelsEquivalentNotice(e,o)+informativeCapacityNotice(o)
+    +'<p class="aunea-ui-mt-12"><button class="btn btn-outline" id="scenarioRecalc">Recalcular coste, ahorro y amortización</button> '
+    +'<button class="btn btn-outline" id="compareOptions">Recalcular cobertura y riesgo</button> '
+    +'<button class="btn" id="newScenario">Crear alternativa a medida</button> '
+    +'<button type="button" class="btn btn-outline" data-page="tobe">Ajustar horas en el TO-BE</button></p>'
+    +`<div class="scenario-grid">${(e.scenarioResults||[]).filter(x=>x.assumptions?.length).map((x,i)=>`<div class="card scenario-card"><h3>${esc(x.scenario_name||'Alternativa '+(i+1))}</h3>${scenarioBody(x)}</div>`).join('')}</div>`
+    +'</details>'
     +`<div class="internal-only">${section('Biblioteca interna','Consulta de productos, niveles y acciones; la cotización final sigue el backend.',libraryHtml())}</div>`;
 }
 // Por qué Pricing no autoriza el precio. El motor lo explica en quote.notes (engines.py

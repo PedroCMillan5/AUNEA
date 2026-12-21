@@ -82,9 +82,9 @@ const CASOS=['invoices','unified-requests','email-orders'];
 
       // 4 · Escenarios: las tres opciones se calculan con el motor y se elige una que NO es la
       // óptima, para que lo elegido tenga que demostrarse hasta el final.
+      // 2026-12-21: nada se pulsa: al entrar, Escenarios calcula coste, cobertura y riesgo de cada opción.
       await page.evaluate(()=>{state.activePage='escenarios';render();});
-      await page.locator('#compareOptions').click();
-      await page.waitForFunction(()=>solutionOptionCatalogue().every(o=>solutionOptionResult(currentEng(),currentDiagnosticOutput(currentEng()),o)),null,{timeout:30000});
+      await page.waitForFunction(()=>solutionOptionCatalogue().every(o=>solutionOptionResult(currentEng(),currentDiagnosticOutput(currentEng()),o)),null,{timeout:90000});
       const opciones=await page.evaluate(()=>JSON.stringify(
         solutionOptionCatalogue().map(o=>({ai:o.aiId,
           calculada:!!solutionOptionResult(currentEng(),currentDiagnosticOutput(currentEng()),o)}))));

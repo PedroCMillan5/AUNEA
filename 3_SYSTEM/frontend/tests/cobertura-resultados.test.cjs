@@ -153,18 +153,22 @@ test('el PDF no se genera si la vista aprobada ya no coincide', async(t)=>{
 });
 
 test('la opción elegida se marca como elegida', ()=>{
+  // 2026-12-21: las tarjetas se retiraron; la marca vive en la fila «Decisión» de la comparación única.
   run(`window.__opt=solutionOptionCatalogue(null)[0];
     currentEng().scenarioResults=[{scenario_id:'S1',action_id:__opt.actionId,ai_level_id:__opt.aiId,quote:{status:'BLOCKED'}}];
     currentEng().selectedScenarioIndex=1`);
-  const html=run(`solutionOptionColumn(currentEng(),{recommendation:{}},__opt)`);
+  const html=run(`scenarioComparisonPick(currentEng(),{optimal_scenario:{scenario_id:'OPT'}},{id:__opt.aiId,option:__opt,result:currentEng().scenarioResults[0]})`);
+  const otra=run(`scenarioComparisonPick(currentEng(),{optimal_scenario:{scenario_id:'OPT'}},{id:'optimal',option:null,result:null})`);
   run(`currentEng().scenarioResults=[];currentEng().selectedScenarioIndex=0`);
-  assert.match(html,/Opción elegida/);
+  assert.match(html,/Elegida/);
+  assert.doesNotMatch(otra,/Elegida|data-pick-option/);
 });
 
 test('Escenarios ofrece sólo las opciones del nivel recomendado', (t)=>{
   stub(t,'currentDiagnosticOutput',`()=>({optimal_scenario:{scenario_id:'OPT',action_id:'ACT03',ai_level_id:'I0',functional_level_id:'N1',quote:{status:'BLOCKED'}},recommendation:{functional_level_id:'N1',action_id:'ACT03',ai_level_id:'I0'},economic_result:{}})`);
   const html=run(`scenariosPage()`);
-  assert.equal(frag(html).querySelectorAll('[data-option]').length,run(`solutionOptionCatalogue('N1').length`));
+  assert.equal(frag(html).querySelectorAll('#scenarioComparison [data-comparison-col]').length,run(`solutionOptionCatalogue('N1').length`));
+  assert.equal(frag(html).querySelectorAll('[data-option]').length,0,'las tarjetas retiradas no vuelven');
 });
 
 test('una alternativa preconfigurada abre con su nombre', async(t)=>{

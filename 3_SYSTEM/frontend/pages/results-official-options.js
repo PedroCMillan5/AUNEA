@@ -97,54 +97,6 @@ function quoteScenarioName(scenario,index){
   if(!option&&scenario?.implementation)return scenario.scenario_name+' · '+(index+1);
   return option?solutionOptionLabel(option.aiId):`Alternativa ${index+1}`;
 }
-// FN-940775
-function solutionOptionColumn(e,o,option){
-  const r=solutionOptionResult(e,o,option);
-  const chosen=r&&(e.scenarioResults||[]).indexOf(r)+1===(e.selectedScenarioIndex??0);
-  const row=(label,value)=>`<div class="option-row"><small>${esc(label)}</small><div>${value}</div></div>`;
-  const list=items=>items&&items.length?`<ul class="plain-list">${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<span class="field-help">—</span>';
-  // Cobertura y capacidades vienen del motor; si no hay resultado, se dice, no se rellena.
-  const solves=r?(()=>{
-    const coverage=scenarioCoverage(r);
-    return coverage.length?list(coverage):'Sin hallazgos aplicables';
-  })():'<span class="field-help">Pendiente de calcular</span>';
-  const caps=r?.capability_delta?.included||[];
-  const adds=!r?'<span class="field-help">Pendiente de calcular</span>'
-    :caps.length?list(caps.map(id=>businessEngineLabel('capability',id))):'Sin capacidades acreditadas';
-  const risk=r?.risk?.status==='RISK_REASSESS_REQUIRED'?'Reevaluar los controles':r?.risk?.residual_level?esc(engineLabel('risk_level',r.risk.residual_level)):'<span class="field-help">Pendiente de calcular</span>';
-  // Precio sólo si lo da el motor. Ni estimaciones ni ceros.
-  const price=!r?'<span class="field-help">Pendiente de calcular</span>'
-    :r.quote?.status==='BLOCKED'?'<span class="field-help">Sin precio autorizado</span>'
-    :scenarioMissingEffort(r.quote)?'<span class="field-help">'+esc(scenarioMissingEffortLabel(r.quote))+'</span>'
-    :r.quote?.one_off_eur==null?'<span class="field-help">No disponible</span>'
-    :`<b>${eur(r.quote.one_off_eur)}</b>${r.quote.status==='PROVISIONAL'?'<span class="field-help"> Provisional</span>':''}${r.payback_months!=null?`<span class="field-help">Retorno en ${num(r.payback_months)} meses</span>`:''}`;
-  const priceWhy=r?quoteBlockReasons(r.quote):'';
-  // [AUNEA-FE-OPTION-AUTHORITY-803] START — Qué puede decidir cada nivel, del catálogo gobernado
-  // SOURCE: REF_LEVEL_AI.Decision_Authority. Es el único campo que distingue I1 de I2: _caps_for
-  // (engines.py 585-596) sólo bloquea capacidades de IA cuando el nivel es I0, así que asistida y
-  // agente acotado incluyen exactamente las mismas. Si el catálogo no trae el campo, no hay fila.
-  const autoridadCruda=(schema?.tables?.REF_LEVEL_AI||[])
-    .find(x=>x.AI_Level_ID===option.aiId)?.Decision_Authority||'';
-  const autoridad=autoridadCruda
-    ?businessEngineLabel('decision_authority',option.aiId,autoridadCruda):'';
-  // [AUNEA-FE-OPTION-AUTHORITY-803] END
-  const pick=r?`<button class="btn btn-small ${chosen?'btn-primary':'btn-outline'}" data-pick-option="${attr(option.aiId)}">${chosen?'Opción elegida':'Elegir esta opción'}</button>`:'';
-  return `<div class="card option-card${chosen?' is-chosen':''}" data-option="${attr(option.aiId)}">
-    <header class="option-head"><span class="tobe-eyebrow">${esc(option.aiId)}</span>
-      <h3>${esc(solutionOptionLabel(option.aiId))}</h3>
-      <p class="field-help">${esc(option.approach)}</p></header>
-    ${autoridad?row('Qué puede decidir','<span class="field-help">'+esc(autoridad)+'</span>'):''}
-    ${row('Cuándo aplica','<span class="field-help">'+esc(option.condition)+'</span>')}
-    ${row('Qué resuelve',solves)}
-    ${row('Qué aporta',adds)}
-    ${row('Qué exige',list(option.dependencies))}
-    ${row('Qué hay que vigilar','<span class="field-help">'+esc(option.drawback)+'</span>')}
-    ${row('Riesgo que queda',risk)}
-    ${row('Qué cuesta',price+priceWhy)}
-    <div class="option-foot">${pick}</div>
-  </div>`;
-}
-
 // [AUNEA-FE-SCENARIO-OPTIONS-520] END
 
 // [AUNEA-FE-RESULTS-OFFICIAL-OPTIONS-857] END

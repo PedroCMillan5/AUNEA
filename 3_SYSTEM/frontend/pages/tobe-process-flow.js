@@ -46,7 +46,7 @@ function tobeProcessFlowHtml(e,p){
       '</button>'+branches+(decision?'':plus(row.id))+'</li>';
   }).join('');
   return '<section class="tobe-process-flow" aria-label="Proceso futuro">'+
-    '<h2>Proceso futuro</h2>'+
+    '<h2>Proceso futuro</h2>'+(typeof tobeHoursTotalHtml==='function'?tobeHoursTotalHtml(p):'')+
     '<p class="tobe-muted">Pulsa una actividad para diseñarla a la derecha. Con «+» insertas una nueva en ese punto.</p>'+
     (integrity?'<p class="notice warn" role="status">'+esc(integrity)+'</p>':'')+
     '<ol class="tobe-pf-list"><li class="tobe-pf-boundary">● Inicio</li>'+rows+

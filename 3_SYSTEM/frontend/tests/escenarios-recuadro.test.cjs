@@ -66,19 +66,24 @@ const CASO=`{options:[{action_id:'ACT02',ai_level_id:'I0',functional_level_id:'N
   missing:'Ninguna actividad que cambia puede implantarse con esta opción.',saving:{hours:0,eur:0,complete:true,gaps:[]},payback_months:null}],
   note:'El ahorro es capacidad de trabajo liberada; no es ahorro de caja.'}`;
 
-test('con TO-BE revisado se ofrece calcular; con el caso de negocio vigente, todo listo y la tabla', t=>{
+test('con TO-BE revisado y servidor se calcula solo, sin botón; con el caso de negocio vigente, todo listo y la tabla', t=>{
   diagnostico(t);stub(t,'designCostSource',`()=>(${SOURCE})`);stub(t,'businessCaseKey',`()=>'k'`);
   let html=run(`scenarioReadinessPanel(currentEng(),currentDiagnosticOutput())`);
   assert.match(html,/Pendiente · Coste, ahorro y amortización por opción/);
+  run(`state.backendOnline=true;state.activePage='recomendacion'`);t.after(()=>run(`state.backendOnline=false;state.activePage='inicio'`));
   let panel=run(`businessCasePanel(currentEng(),currentDiagnosticOutput())`);
-  assert.match(panel,/id="scenarioHours"[^]*Calcular coste, ahorro y amortización/);
+  assert.match(panel,/Se calcula solo al abrir Escenarios[^]*data-page="escenarios"/,'Recomendación no repinta su formulario: remite a Escenarios');
+  run(`state.activePage='escenarios'`);
+  panel=run(`businessCasePanel(currentEng(),currentDiagnosticOutput())`);
+  assert.match(panel,/Calculando coste, ahorro y amortización/,'en Escenarios el cálculo arranca solo');
+  assert.doesNotMatch(panel,/id="scenarioHours"/,'no hay botón que pulsar para ver el precio');
   run(`currentEng().businessCase={key:'k',data:${CASO}};currentEng().scenarioResults=[${conHoras('I0','ACT03',45,4500)},
     ${conHoras('I1','ACT04',45,5400)},${conHoras('I2','ACT05',45,5850)},${conHoras('I3','ACT07',45,6750)}]`);
   t.after(()=>run('delete currentEng().businessCase'));
   html=run(`scenarioReadinessPanel(currentEng(),currentDiagnosticOutput())`);
   assert.match(html,/Todo listo/);
   panel=run(`businessCasePanel(currentEng(),currentDiagnosticOutput())`);
-  assert.match(panel,/Recalcular coste, ahorro y amortización/);
+  assert.doesNotMatch(panel,/Calculando/,'con el caso vigente ya no se calcula');
   assert.equal((panel.match(/data-business-case-recommended/g)||[]).length,1);
   assert.match(panel,/Optimización de herramientas existentes <b>· Recomendada/);
   assert.match(panel,/\(\+20 % IA\)/);

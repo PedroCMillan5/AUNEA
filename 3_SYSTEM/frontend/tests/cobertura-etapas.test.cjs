@@ -132,7 +132,6 @@ test('con un solo grado de IA ofrecible no hay notas de comparación de precio',
     {functional_level_id:'N1',ai_level_id:'I0',action_id:'${act}',quote:{status:'PROVISIONAL',one_off_eur:1}},
     ...solutionOptionCatalogue(null).filter(x=>x.aiId!=='I0').map(x=>({ai_level_id:x.aiId,action_id:x.actionId,capability_delta:{included:['C1']}}))]`);
   try{
-    assert.equal(run(`sameBasePriceNotice(currentEng(),{recommendation:{functional_level_id:'N1'}})`),'');
     assert.equal(run(`aiLevelsEquivalentNotice(currentEng(),{recommendation:{functional_level_id:'N1'}})`),'');
     assert.notEqual(run(`aiLevelsEquivalentNotice(currentEng(),{recommendation:{functional_level_id:'N3'}})`),'');
   }finally{run(`currentEng().scenarioResults=window.__sr`);}
