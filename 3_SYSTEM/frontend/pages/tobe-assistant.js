@@ -68,12 +68,11 @@ function tobeAssistantHtml(e,p,blockers,editable){
   // Qué hace cada sección y cuál es la única que escribe. Vivía en la guía, que se perdía al
   // primer scroll; aquí queda a mano y se pliega cuando ya no hace falta.
   const secciones='<p class="tobe-assistant-sections">'+
-    '<b>03.1 Entender el AS-IS</b> cómo funciona hoy. Sólo lectura. · '+
-    '<b>03.2 Revisar oportunidades de mejora</b> lo que las reglas y la IA te proponen. '+
-    'Sólo lectura. · '+
-    '<b>03.3 Configurar la actividad futura</b> la única sección que escribe en el TO-BE.</p>';
-  const cierre='<p class="tobe-assistant-end">Revisa las rutas en «Mapa TO-BE»: las conexiones '+
-    'sólo se editan ahí. Cuando no falte nada, marca el diseño como revisado y apruébalo para '+
+    '<b>Hoy</b> cómo funciona ahora. · <b>Problemas y propuestas</b> lo que las reglas y la IA te proponen. · '+
+    '<b>Diseño futuro</b> lo único que escribe en el TO-BE: sólo los datos que exige «Qué cambia». · '+
+    '<b>Más detalle</b> el AS-IS completo, las opciones de mejora y los datos opcionales.</p>';
+  const cierre='<p class="tobe-assistant-end">Las rutas de cada actividad se editan en su ficha, '+
+    'bajo «Rutas». Cuando no falte nada, marca el diseño como revisado y apruébalo para '+
     'cliente. Eso abre «AS-IS vs TO-BE» y el resto del trabajo interno.</p>';
   // Los tres párrafos vivos se emiten siempre, vacíos y ocultos cuando no aplican: así el
   // refresco escribe dentro de nodos que ya existen y no tiene que insertar ni borrar elementos

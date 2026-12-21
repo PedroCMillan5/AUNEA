@@ -46,7 +46,7 @@ function tobeDecisionReadoutHtml(e,p,item){
 function tobeFlowInspector(e,p,item){
   if(item.transformation==='Se elimina'){
     return '<section class="tobe-route-editor" id="tobeStepRoutes">'+
-      '<h3>03.4 · Conectar el proceso futuro</h3>'+
+      '<h3>Rutas de esta actividad</h3>'+
       '<p class="notice warn">Esta actividad se retira únicamente del TO-BE. Reconecta las rutas entrantes y, si corresponde, selecciona un inicio válido. El AS-IS se conserva intacto.</p></section>';
   }
   const flow=tobeFlowOwner(e,p),stepId=tobeFlowItemId(item),routes=flow.routes[stepId]||{},
@@ -60,7 +60,7 @@ function tobeFlowInspector(e,p,item){
       extra:'data-tobe-route="'+kind+'" data-tobe-route-step="'+attr(stepId)+'"',
       placeholder:'Selecciona destino'}):'<input disabled value="'+attr(opts.find(x=>x.value===value)?.label||value||'Pendiente')+'">')+
     '<p class="field-help">Selecciona el destino de esta ruta en el proceso futuro. Una ruta pendiente bloquea la revisión.</p></div>';
-  return '<section class="tobe-route-editor" id="tobeStepRoutes"><h3>03.4 · Conectar el proceso futuro</h3>'+
+  return '<section class="tobe-route-editor" id="tobeStepRoutes"><h3>Rutas de esta actividad</h3>'+
     '<p class="tobe-muted">Edita aquí las rutas del TO-BE. No se modificarán las conexiones del AS-IS confirmado.</p>'+
     (decision?tobeDecisionReadoutHtml(e,p,item):'')+
     (decision?'<div class="field tobe-decision-criterion-edit">'+

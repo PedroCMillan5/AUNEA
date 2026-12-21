@@ -9,12 +9,12 @@
     "client_display_paused": false
   },
   "counts": {
-    "runtimeModules": 153,
-    "runtimeLines": 23753,
-    "frontendTestFiles": 141,
+    "runtimeModules": 154,
+    "runtimeLines": 23702,
+    "frontendTestFiles": 142,
     "backendTestFiles": 47,
     "workflows": 8,
-    "indexedBlockIds": 829,
+    "indexedBlockIds": 831,
     "frozenPages": 9
   },
   "synthetic_cases": [

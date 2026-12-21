@@ -101,7 +101,7 @@ function tobeAiAdviceHtml(e,item,includeDecision=true){
     ''+
     (includeDecision?tobeHumanReviewHtml(e,item,!!archived):'')+
     '<p class="tobe-muted">Las oportunidades globales y la propuesta individual son información para contrastar. '+
-      'Decide únicamente en 03.3, campo por campo o mediante la vista previa de una alternativa estructural. '+
+      'Decide únicamente en «Diseño futuro», campo por campo o mediante la vista previa de una alternativa estructural. '+
       'El borrador no cambia por leer o volver a analizar estas propuestas.</p>'+
     '</div>';
 }

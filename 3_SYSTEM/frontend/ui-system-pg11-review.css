@@ -122,75 +122,75 @@ details.tobe-ai-operational-context:not([open])>.tobe-ai-operational-body{
   background:#fff;border:1px solid var(--system-line);
   border-radius:var(--radius-sm);
 }
-.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .form-grid.tobe-design-fields{
+.tobe-workspace[data-tobe-mode="guided"] #tobeInspector .form-grid.tobe-design-fields{
   display:grid;grid-template-columns:minmax(0,1fr);gap:0;
   min-width:0;padding:0;margin:0;align-items:stretch;
 }
-.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-design-fields .tobe-ai-field-row{
+.tobe-workspace[data-tobe-mode="guided"] #tobeInspector .tobe-design-fields .tobe-ai-field-row{
   display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);
   align-items:start;column-gap:20px;row-gap:6px;
   min-height:0;padding:14px 16px;margin:0;
   border-bottom:1px solid var(--system-line);
 }
-.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-design-fields .tobe-ai-field-row:last-child{
+.tobe-workspace[data-tobe-mode="guided"] #tobeInspector .tobe-design-fields .tobe-ai-field-row:last-child{
   border-bottom:0;
 }
-.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-design-fields .tobe-ai-field-row.is-without-proposal{
+.tobe-workspace[data-tobe-mode="guided"] #tobeInspector .tobe-design-fields .tobe-ai-field-row.is-without-proposal{
   grid-template-columns:minmax(0,1fr);
 }
-.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-design-fields .tobe-ai-field-control{
+.tobe-workspace[data-tobe-mode="guided"] #tobeInspector .tobe-design-fields .tobe-ai-field-control{
   min-width:0;max-width:100%;
 }
-.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-design-fields .tobe-ai-field-control>.field{
+.tobe-workspace[data-tobe-mode="guided"] #tobeInspector .tobe-design-fields .tobe-ai-field-control>.field{
   display:grid;grid-template-columns:minmax(0,1fr);
   gap:7px;align-items:start;min-width:0;
 }
-.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-design-fields .tobe-ai-field-control>.field>*{
+.tobe-workspace[data-tobe-mode="guided"] #tobeInspector .tobe-design-fields .tobe-ai-field-control>.field>*{
   grid-column:1;
 }
-.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-design-fields .tobe-ai-field-control>.field>label:first-child{
+.tobe-workspace[data-tobe-mode="guided"] #tobeInspector .tobe-design-fields .tobe-ai-field-control>.field>label:first-child{
   font-size:var(--font-small);font-weight:700;color:var(--system);
   line-height:1.5;margin:0;
 }
-.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-design-fields :is(textarea,input){
+.tobe-workspace[data-tobe-mode="guided"] #tobeInspector .tobe-design-fields :is(textarea,input){
   width:100%;max-width:100%;box-sizing:border-box;
   font-size:var(--font-small);line-height:1.55;
 }
-.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-design-fields textarea{
+.tobe-workspace[data-tobe-mode="guided"] #tobeInspector .tobe-design-fields textarea{
   field-sizing:content;min-height:94px;max-height:none;
   padding:11px 12px;resize:vertical;overflow:auto;
 }
-.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-design-fields :is(input,textarea):focus-visible{
+.tobe-workspace[data-tobe-mode="guided"] #tobeInspector .tobe-design-fields :is(input,textarea):focus-visible{
   outline:2px solid var(--system);outline-offset:1px;
 }
-.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-ai-field-review{
+.tobe-workspace[data-tobe-mode="guided"] #tobeInspector .tobe-ai-field-review{
   display:flex;flex-direction:column;gap:8px;min-width:0;
   padding:11px 13px;background:var(--system-soft);
   border:1px solid var(--system-line);border-radius:var(--radius-sm);
 }
-.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-ai-field-review .tobe-ai-inline{
+.tobe-workspace[data-tobe-mode="guided"] #tobeInspector .tobe-ai-field-review .tobe-ai-inline{
   padding:0;border:0;background:transparent;box-shadow:none;display:grid;gap:6px;
 }
-.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-ai-field-review .tobe-ai-inline>p{
+.tobe-workspace[data-tobe-mode="guided"] #tobeInspector .tobe-ai-field-review .tobe-ai-inline>p{
   margin:0;overflow-wrap:anywhere;
   font-size:var(--font-small);line-height:1.5;
 }
-.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-ai-field-review .tobe-ai-inline>p:first-child{
+.tobe-workspace[data-tobe-mode="guided"] #tobeInspector .tobe-ai-field-review .tobe-ai-inline>p:first-child{
   font-weight:600;color:var(--system);
 }
-.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-ai-field-review .tobe-ai-row-actions{
+.tobe-workspace[data-tobe-mode="guided"] #tobeInspector .tobe-ai-field-review .tobe-ai-row-actions{
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
   align-items:stretch;gap:8px;margin-top:2px;padding-top:9px;
   border-top:1px solid var(--system-line);
   grid-column:auto;width:100%;max-width:none;min-width:0;
 }
-.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-ai-field-review .tobe-ai-row-actions .btn{
+.tobe-workspace[data-tobe-mode="guided"] #tobeInspector .tobe-ai-field-review .tobe-ai-row-actions .btn{
   min-height:34px;
 }
-.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-ai-source-value{
+.tobe-workspace[data-tobe-mode="guided"] #tobeInspector .tobe-ai-source-value{
   margin:0 0 4px;color:var(--muted);font-size:var(--font-caption);line-height:1.45;
 }
-.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-ai-source-value b{color:var(--system)}
+.tobe-workspace[data-tobe-mode="guided"] #tobeInspector .tobe-ai-source-value b{color:var(--system)}
 .tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-design-new-activity>.form-grid{
   grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:14px 16px;
 }
@@ -208,7 +208,7 @@ details.tobe-ai-operational-context:not([open])>.tobe-ai-operational-body{
   padding-top:13px;border-top:1px solid var(--system-line);
 }
 @media(max-width:920px){
-  .tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-design-fields .tobe-ai-field-row{
+  .tobe-workspace[data-tobe-mode="guided"] #tobeInspector .tobe-design-fields .tobe-ai-field-row{
     grid-template-columns:minmax(0,1fr);padding:12px 13px;gap:10px;
   }
   .tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign :is(.tobe-design-time,.tobe-design-new-activity)>.form-grid{

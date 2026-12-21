@@ -34,12 +34,9 @@ function internalWorkEventsInspector(){
       return;
     }
     const section=document.getElementById(button.dataset.tobeJump);
-    const details=section?.querySelector(':scope > details');
-    if(details)details.open=true;
-    if(button.dataset.tobePending){
-      document.querySelector('[data-tobe-mode-switch="guided"]')?.click();
-      focusTobePendingField();return;
-    }
+    // Las opciones y el AS-IS completo viven en «Más detalle»: abrir todo lo que las contiene.
+    for(let node=section;node;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;
+    if(button.dataset.tobePending){focusTobePendingField();return;}
     let target=section;
     if(button.dataset.tobeFinding)
       target=[...section.querySelectorAll('[data-tobe-opportunity-source]')].find(
@@ -49,7 +46,7 @@ function internalWorkEventsInspector(){
         node=>node.dataset.tobeGroup===button.dataset.tobeGroupLink)||section;
     if(button.dataset.tobeAiLink)target=document.getElementById('tobeAiTechnicalDetails')||section;
     if(button.dataset.tobeKeepLink)target=section.querySelector('.tobe-opportunity-keep')||section;
-    if(target?.tagName==='DETAILS')target.open=true;
+    for(let node=target;node&&node!==section;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;
     target?.scrollIntoView?.({behavior:'smooth',block:'start'});
     if(button.dataset.tobeRequestRules)section.querySelector('[data-tobe-load-alternatives]')?.click();
   },true);

@@ -403,6 +403,11 @@
     },
     {
       "layer": "pages",
+      "path": "pages/tobe-inspector-parts.js",
+      "block_id": "AUNEA-FE-TOBE-FICHA-PARTS-968"
+    },
+    {
+      "layer": "pages",
       "path": "pages/tobe-inspector.js",
       "block_id": "AUNEA-FE-TOBE-INSPECTOR-760"
     },

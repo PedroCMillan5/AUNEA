@@ -42,7 +42,7 @@ function tobeOpenAlternative(e,candidate){
   const readonly={...result.projected,status:'REVIEWED'};
   dialog.innerHTML='<h2>Vista previa · '+esc(candidate.title)+'</h2>'+
     '<p class="tobe-preview-intro">Estás comparando el TO-BE guardado con una propuesta temporal. '+
-      'La intervención no modifica el borrador hasta que confirmes. Las ediciones manuales previas de 03.3 '+
+      'La intervención no modifica el borrador hasta que confirmes. Las ediciones manuales previas del diseño futuro '+
       'se guardaron antes de abrir esta ventana; cerrar sólo descarta esta intervención temporal.</p>'+
     (candidate.targetFinding?'<p><b>Hallazgo relacionado:</b> '+esc(candidate.targetFinding)+'</p>':'')+
     (candidate.changeSummary?'<p><b>Intervención:</b> '+esc(candidate.changeSummary)+'</p>':'')+
@@ -59,7 +59,7 @@ function tobeOpenAlternative(e,candidate){
         '<div class="field"><label>'+esc(({stepName:'Nombre de la actividad añadida',problemResolved:'Motivo del control',controlsRisk:'Funcionamiento del control'})[key])+
         '</label><textarea data-tobe-preview-operation="'+index+'" data-tobe-preview-key="'+key+'">'+esc(operation.item[key])+'</textarea></div>').join('')).join('')+
     '</div><p class="field-help">Edita únicamente los valores propuestos: el borrador sigue intacto. '+
-      'Al editar, se recalculan diferencias, rutas y comprobaciones. Los catálogos se configuran en 03.3.</p></details>'+
+      'Al editar, se recalculan diferencias, rutas y comprobaciones. Los catálogos se configuran en «Diseño futuro».</p></details>'+
     tobeAlternativeRouteChoicesHtml(live,p,candidate)+
     '<details class="tobe-preview-map"'+((candidate.operations||[]).length?' open':'')+'>'+
       '<summary>Mapa TO-BE proyectado'+((candidate.operations||[]).length?' · cambio estructural':

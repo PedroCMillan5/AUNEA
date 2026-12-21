@@ -108,7 +108,7 @@ test('legacy whole-proposal discard is kept as read-only history and never locks
  assert.equal((merged.match(/class="field"/g)||[]).length,1);
 });
 
-test('PG11 03.1 uses the common read-only layout and preserves declared AS-IS values',()=>{
+test('PG11 AS-IS detail uses the common read-only layout and preserves declared AS-IS values',()=>{
  const sourceStart=src.indexOf('function tobeOriginalStepFacts(e,item){');
  const sourceEnd=src.indexOf('function tobeSnapshotIssueCards(e,item){',sourceStart);
  const definition=sourceStart>=0&&sourceEnd>sourceStart?src.slice(sourceStart,sourceEnd).trim():'';
@@ -142,7 +142,7 @@ test('PG11 03.1 uses the common read-only layout and preserves declared AS-IS va
  assert.ok(stylesheet.includes('.tobe-workspace[data-tobe-mode="guided"] .tobe-inspector #tobeStepOrigin{'));
  assert.ok(stylesheet.includes('.tobe-origin-fact-group{display:grid'));
  assert.ok(stylesheet.includes('#tobeStepOrigin .tobe-source-list{'));
- assert.match(src,/tobe-origin-header-status/);
+ assert.match(src,/Cómo es hoy · AS-IS confirmado, solo lectura/,'the AS-IS detail still says it is confirmed and read-only');
 });
 test('PG11 step evidence never presents superseded risks as current',()=>{
  const fn=src.match(/function tobeSnapshotIssueCards\(e,item\)\{[\s\S]*?\n\}/)?.[0];

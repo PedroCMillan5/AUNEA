@@ -106,28 +106,28 @@
   display:grid;gap:12px;min-width:0;padding:14px;
 }
 .tobe-workspace[data-tobe-mode="guided"] #tobeStepAdvice .tobe-ai-context-body>p{margin:0}
-.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-decision-context-compact{
+.tobe-workspace[data-tobe-mode="guided"] #tobeInspector .tobe-decision-context-compact{
   display:block;background:var(--system-soft);
   border:1px solid var(--system-line);border-radius:var(--radius-sm);
   padding:0;margin:0;
 }
-.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-decision-context-compact>summary{
+.tobe-workspace[data-tobe-mode="guided"] #tobeInspector .tobe-decision-context-compact>summary{
   cursor:pointer;padding:12px 14px;
   font:700 var(--font-small)/1.5 Inter,"Segoe UI",Arial,sans-serif;color:var(--system);
 }
-.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-decision-context-body{
+.tobe-workspace[data-tobe-mode="guided"] #tobeInspector .tobe-decision-context-body{
   border-top:1px solid var(--system-line);
   padding:12px 14px;display:grid;gap:9px;
 }
-.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-decision-context-body>p{margin:0}
-.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-optimization-details{
+.tobe-workspace[data-tobe-mode="guided"] #tobeInspector .tobe-decision-context-body>p{margin:0}
+.tobe-workspace[data-tobe-mode="guided"] #tobeInspector .tobe-optimization-details{
   border:1px solid var(--system-line);border-radius:var(--radius-sm);overflow:hidden;
 }
-.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-optimization-details>summary{
+.tobe-workspace[data-tobe-mode="guided"] #tobeInspector .tobe-optimization-details>summary{
   cursor:pointer;padding:11px 13px;background:var(--canvas,#f8faf9);
   color:var(--system);font-size:var(--font-small);font-weight:700;
 }
-.tobe-workspace[data-tobe-mode="guided"] #tobeStepDesign .tobe-optimization-details>:not(summary){
+.tobe-workspace[data-tobe-mode="guided"] #tobeInspector .tobe-optimization-details>:not(summary){
   margin:10px 13px;
 }
 @media(max-width:760px){

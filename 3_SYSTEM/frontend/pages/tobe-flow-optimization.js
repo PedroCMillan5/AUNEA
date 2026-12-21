@@ -165,36 +165,28 @@ function tobeOptimizationPanelHtml(e,p,item){
     compatible=results.filter(x=>x.severity==='COMPATIBLE').length,
     issues=pending+incompatible,
     block=tobeFlowIntegrity(e,p),
-    prior=typeof document!=='undefined'?document.querySelector('#tobeStepOptimization .tobe-optimization-details'):null,
-    open=!!block||!!prior?.open,
     rows=results.map(x=>'<li class="tobe-optimization-finding" data-optimization-code="'+attr(x.code)+'">'+
       '<span class="tobe-optimization-severity">'+
         (x.severity==='BLOCK'?'Incompatible':x.severity==='COMPATIBLE'?'Compatible':x.severity==='REVIEW'?'Pendiente':'Comprobar')+'</span>'+
       '<p>'+esc(x.message)+'</p>'+
       (x.related.length?'<small>Actividades relacionadas: '+esc(x.related.join(' · '))+'</small>':'')+
     '</li>').join('');
-  return auneaUiDisclosureStart({id:'tobeStepOptimization',sourceId:item.sourceStepId,
-    variant:'group',className:'tobe-design-group tobe-optimization-panel',
-    number:'04',title:'Impacto del cambio sobre el flujo',
-    description:'Revisión de rutas y dependencias; no modifica conexiones ni acepta propuestas.',
-    // Se abre sólo cuando tiene algo que decir. Abrirlo siempre costaba ~300 px en una página de
-    // 6,6 pantallas; cerrarlo siempre escondería UNJUSTIFIED_CHANGE, el aviso que sostiene la
-    // decisión de 2026-12-10 de no exigir motivo al conservar una actividad. Con hallazgos
-    // pendientes o incompatibles, abierto; sin ellos, plegado y a un clic.
-    open:auneaUiDisclosureOpen('tobeStepOptimization',item.sourceStepId,issues>0),
-    ariaLabel:'Comprobación de dependencias del flujo'})+
+  // Vive dentro de «Más detalle» (2026-12-21), así que ya no es otro desplegable: se ve entero al
+  // abrirlo. Con hallazgos pendientes, la ficha lo avisa arriba (issues>0).
+  return '<div class="tobe-optimization-panel" id="tobeStepOptimization" data-source-step-id="'+
+    attr(item.sourceStepId)+'" aria-label="Comprobación de dependencias del flujo">'+
     '<div class="tobe-optimization-body">'+
       '<div class="tobe-optimization-connections">'+
         '<div><b>Pasos anteriores</b><span>'+esc(names(predecessors))+'</span></div>'+
         '<div><b>Actividad revisada</b><span>'+esc(tobeFlowItemName(item))+'</span></div>'+
         '<div><b>Pasos siguientes</b><span>'+esc(names(successors))+'</span></div>'+
       '</div>'+
-      '<details class="tobe-optimization-details"'+(open?' open':'')+'>'+
-        '<summary>'+(block?'Bloqueo de integridad detectado':
+      '<div class="tobe-optimization-details">'+
+        '<p class="tobe-optimization-headline"><b>'+(block?'Bloqueo de integridad detectado':
           issues?issues+' '+(issues===1?'observación pendiente':'observaciones pendientes')+
             (compatible?' · '+compatible+' compatible'+(compatible===1?'':'s'):''):
           compatible?compatible+' comprobación'+(compatible===1?'':'es')+' compatible'+(compatible===1?'':'s'):
-          'Sin incompatibilidades evidentes · Ver comprobaciones')+'</summary>'+
+          'Sin incompatibilidades evidentes')+'</b></p>'+
         (block?'<p class="notice warn"><b>Integridad del flujo:</b> '+esc(block)+'</p>':'')+
         (results.length?'<p class="tobe-optimization-summary">'+
           (incompatible?incompatible+' incompatibilidades; ':'')+
@@ -204,10 +196,10 @@ function tobeOptimizationPanelHtml(e,p,item){
           '<p class="tobe-optimization-empty">No se han identificado incompatibilidades evidentes entre los datos declarados de este paso y sus conexiones.</p>')+
         '<p class="field-help">Las comprobaciones no acreditan por sí solas viabilidad ni ahorro. '+
           'Dos actividades con una categoría documental común no necesariamente comparten el mismo archivo.</p>'+
-      '</details>'+
+      '</div>'+
       (tobeEditable(p)?'<button type="button" class="btn btn-outline" data-tobe-recheck-optimization="1">'+
         'Guardar y actualizar comprobaciones</button>':'')+
-    '</div>'+auneaUiDisclosureEnd();
+    '</div></div>';
 }
 // [AUNEA-FE-PG11-OPTIMIZATION-CHECK-313] END
 // [AUNEA-FE-TOBE-FLOW-OPTIMIZATION-854] END

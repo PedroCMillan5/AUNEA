@@ -175,8 +175,7 @@ function registerPg12Interactions(){
       __auneaTobeSelection={engagementId:e.id,version:p.version,stepId};
       __auneaTobeMode='guided';
       setPage('tobe');
-      const details=document.getElementById('tobeDesignDetails');
-      if(details){details.open=true;details.scrollIntoView?.({block:'start'});}
+      document.getElementById('tobeStepDesign')?.scrollIntoView?.({block:'start'});
       return;
     }
     const view=event.target?.closest?.('[data-pg12-view]'),

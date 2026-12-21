@@ -36,3 +36,22 @@
   .tobe-process-flow{position:static;max-height:none}
 }
 /* [AUNEA-FE-TOBE-FLOW-STYLE-966] END */
+/* Ficha simplificada (2026-12-21): «Hoy», diseño futuro visible y un único «Más detalle». */
+.tobe-today{display:flex;gap:10px;align-items:baseline;margin:10px 0;padding:10px 12px;
+  border:1px solid var(--system-line);border-radius:var(--radius-sm);background:#fff}
+.tobe-today>b{color:var(--system);flex:none}
+.tobe-ficha-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 8px;font-size:18px}
+.tobe-ficha-heading .tobe-design-status{font-size:12px;font-weight:500;color:var(--muted)}
+.tobe-design-time{margin-top:12px}
+.tobe-design-time>h4{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin:0 0 4px}
+.tobe-design-time-summary{font-weight:400;font-size:12px;color:var(--muted)}
+.tobe-more-detail{margin-top:14px;border:1px solid var(--system-line);border-radius:var(--radius-md);background:#fff}
+.tobe-more-detail>summary{cursor:pointer;padding:12px 14px;font-weight:600;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.tobe-more-detail>summary .tobe-muted{font-weight:400;font-size:12px}
+.tobe-more-detail>summary:focus-visible{outline:3px solid var(--system);outline-offset:2px}
+.tobe-more-detail-body{display:grid;gap:16px;padding:0 14px 14px}
+.tobe-more-section>h4{margin:0 0 8px;padding-top:12px;border-top:1px solid var(--system-line)}
+.tobe-optimization-headline{margin:6px 0}
+#tobeStepDesign>:is(.tobe-ficha-heading,.tobe-design-lede,.tobe-design-time,.tobe-guided-field-actions,.notice){
+  margin-left:16px;margin-right:16px}
+#tobeStepDesign>.tobe-ficha-heading{padding-top:12px}

@@ -161,6 +161,7 @@ const groups={
     "pages/tobe-time-review.js",
     "pages/tobe-hours.js",
     "pages/tobe-decision-source.js",
+    "pages/tobe-inspector-parts.js",
     "pages/tobe-inspector.js",
     "pages/tobe-reconcile.js",
     "pages/tobe-context.js",

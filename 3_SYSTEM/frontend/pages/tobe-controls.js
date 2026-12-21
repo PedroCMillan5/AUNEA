@@ -35,20 +35,6 @@ function tobeRequiredMark(item,key){
   return tobeFieldRequired(item,key)
     ?'<span class="tobe-required-mark" title="Obligatorio para enviar a revisión">obligatorio</span>':'';
 }
-// Cuántos de los campos de un grupo exige la transformación elegida, para decirlo en su cabecera
-// en lugar de que los tres grupos aparenten la misma importancia.
-// FN-940071
-function tobeGroupRequirement(item,keys){
-  const n=keys.filter(k=>tobeFieldRequired(item,k)).length;
-  const t=String(item?.transformation||'').trim();
-  // El sustantivo concuerda con el total, no con la cuenta: «1 de 4 campos», nunca «1 de 4 campo».
-  if(n)return n+' de '+keys.length+(keys.length===1?' campo obligatorio':' campos obligatorios');
-  // Sin transformación elegida, un grupo que hoy no exige nada puede exigirlo luego: lo que lo
-  // decide es ese primer campo, así que se dice eso en lugar de un «ninguno» que se leería como
-  // definitivo. Los grupos que exigen algo siempre ya han contestado arriba.
-  if(!t)return 'lo que exija depende de la transformación que elijas';
-  return 'ninguno obligatorio con «'+t+'»';
-}
 // [AUNEA-FE-PG11-REQUIRED-MARK-591] END
 // FN-940070
 function tobeCatalogField(item,key,label,setId,disabled=false){
@@ -97,9 +83,10 @@ function tobeArtifactField(item,key,label,disabled=false,sourceStep=null){
       }):
       '<p class="notice warn">No se ha cargado el componente canónico de multiselección.</p>';
   return '<div class="field full tobe-artifact-field process-modal-form"'+
+    (tobeFieldRequired(item,key)?' data-tobe-required="1"':'')+
     ' data-tobe-multi-item="'+attr(item.id)+'" data-tobe-multi-key="'+attr(key)+
     '" data-tobe-multi-id="'+attr(htmlId)+'"'+
-    (disabled?' data-tobe-multi-readonly="1"':'')+'><label>'+esc(label)+'</label>'+
+    (disabled?' data-tobe-multi-readonly="1"':'')+'><label>'+esc(label)+tobeRequiredMark(item,key)+'</label>'+
     '<p class="tobe-artifact-provenance-help">Verde: original conservado. Dorado: nuevo en TO-BE. '+
       'Sombreado: original retirado. Sin marca: no seleccionado. Todas las opciones están visibles; el AS-IS no cambia.</p>'+
     (disabled?'<fieldset disabled class="tobe-readonly-options">'+controls+'</fieldset>':controls)+

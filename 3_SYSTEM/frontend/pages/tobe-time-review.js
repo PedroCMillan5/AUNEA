@@ -14,14 +14,13 @@ function tobeFutureTimeReviewHtml(item,sourceStep,editable){
     tobeField(item,'futureTimeAssumption','Supuesto y fuente',item.futureTimeAssumption,'textarea')+
     '</div>':'<div class="tobe-time-readout"><p>Tiempo registrado · '+esc(t.raw||'Sin estimación')+
       '</p><p>Supuesto · '+esc(t.assumption||'Sin documentar')+'</p></div>';
-  return auneaUiDisclosureStart({id:'tobeDesignGroup05',sourceId:tobeFlowItemId(item),variant:'group',
-      className:'tobe-design-time tobe-design-group',number:'05',title:'Tiempo futuro y estimación',
-      description:tobeTimeSummary(t),
-      open:auneaUiDisclosureOpen('tobeDesignGroup05',tobeFlowItemId(item),
-        TOBE_FIELD_GROUP[tobePendingFieldKey(item)]==='05')})+
+  // Sin desplegable (2026-12-21): el tiempo futuro se ve siempre en la ficha. El id y la clase de
+  // la descripción se mantienen porque refreshTobeTimeReview la actualiza en vivo.
+  return '<div class="tobe-design-time" id="tobeDesignGroup05" data-source-step-id="'+attr(tobeFlowItemId(item))+'">'+
+    '<h4>Tiempo futuro <span class="tobe-design-time-summary">'+esc(tobeTimeSummary(t))+'</span></h4>'+
     '<p class="field-help">Trabajo activo AS-IS · '+esc(t.current)+
     ' por ejecución. Se excluye la espera. La diferencia es una hipótesis de tiempo.</p>'+
-    fields+auneaUiDisclosureEnd();
+    fields+'</div>';
 }
 // Only replace the summary and the conditional mark. Keep focus and the typed value intact.
 // FN-940094
@@ -31,7 +30,7 @@ function refreshTobeTimeReview(e,p){
   const item=tobeFlowItem(e,p,group.dataset.sourceStepId);
   if(!item)return;
   const step=tobeProposalSourceSteps(e,p).find(s=>String(s.id)===String(item.sourceStepId));
-  const summary=group.querySelector('.aunea-ui-disclosure__description');
+  const summary=group.querySelector('.tobe-design-time-summary');
   if(summary)summary.textContent=tobeTimeSummary(tobeTimeLabels(item,step));
   const input=group.querySelector('[data-tobe-field="futureTimeAssumption"]');
   if(!input)return;

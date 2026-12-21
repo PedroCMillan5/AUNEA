@@ -14,17 +14,16 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+new 
   const immutable=await page.evaluate(()=>JSON.stringify(confirmedSnapshot(currentEng())));
   // Wait for the real rendered stage, not only the async fixture/HTTP completion.
   // The following style checks must fail explicitly if any section is missing.
-  const stageSelectors=[
-    '#tobeStepOrigin>details>summary','#tobeStepAdvice>details>summary',
-    '#tobeStepDesign>.tobe-stage-disclosure>.tobe-design-header',
-    '#tobeStepOrigin .tobe-stage-heading','#tobeStepAdvice .tobe-stage-heading',
-    '#tobeStepDesign .tobe-stage-heading'
-  ];
+  // Desde 2026-12-21 («Simplificar la ficha») la ficha se lee de arriba abajo: Hoy, problemas y
+  // propuestas, diseño futuro, rutas y un único «Más detalle» con el AS-IS completo y las opciones.
+  const stageSelectors=['#tobeInspector .tobe-today','#tobeInspector .tobe-decision-context',
+    '#tobeStepDesign>.tobe-ficha-heading','#tobeStepRoutes','#tobeMoreDetail>summary',
+    '#tobeMoreDetail #tobeStepOrigin','#tobeMoreDetail #tobeStepAdvice'];
   await page.waitForFunction(selectors=>selectors.every(sel=>document.querySelector(sel)),
     stageSelectors,{timeout:10000});
   const missingStages=await page.evaluate(selectors=>
     selectors.filter(sel=>!document.querySelector(sel)),stageSelectors);
-  assert.deepEqual(missingStages,[],'PG11 must finish rendering all three guided sections');
+  assert.deepEqual(missingStages,[],'PG11 must finish rendering every part of the ficha');
   // Desde 2026-12-21 («Flujo vertical + ficha», decisión del propietario) el TO-BE se diseña en
   // dos columnas: el proceso futuro a la izquierda y la ficha de la actividad a la derecha. Las
   // secciones 01/02 viven en un único desplegable de contexto, y ya no hay pestañas P1…P6 ni un
@@ -57,96 +56,41 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+new 
     assert.equal(await detail.evaluate(el=>el.open),initial,'Inline disclosure must restore '+sel);
   }
   await page.locator('#tobeContextPanel>summary').click();
-  // PG11 visual contract: all three guided sections are one product hierarchy.
-  const stageVisual=await page.evaluate(()=>{
-    const names=['#tobeStepOrigin>details>summary','#tobeStepAdvice>details>summary',
-      '#tobeStepDesign>.tobe-stage-disclosure>.tobe-design-header'],
-      selectors=['#tobeStepOrigin .tobe-stage-heading','#tobeStepAdvice .tobe-stage-heading',
-        '#tobeStepDesign .tobe-stage-heading'];
-    const look=el=>{
-      const c=getComputedStyle(el);
-      return {size:c.fontSize,weight:c.fontWeight,font:c.fontFamily,
-        line:c.lineHeight,bg:c.backgroundColor,padding:c.paddingTop};
-    };
-    return {heads:names.map(x=>look(document.querySelector(x))),
-      titles:selectors.map(x=>look(document.querySelector(x)))};
+  // La ficha en su orden de lectura, en una sola columna, y sin desplegables en el diseño.
+  const ficha=await page.evaluate(()=>{
+    const order=['.tobe-today','.tobe-decision-context','#tobeStepDesign','#tobeStepRoutes','#tobeMoreDetail']
+      .map(sel=>document.querySelector('#tobeInspector '+sel));
+    const r=el=>el.getBoundingClientRect();
+    const item=tobeSelectedItem(currentEng(),latestTobe(currentEng()));
+    const keys=['problemResolved','futureActor','tool','inputs','outputs','controlsRisk','automationAi','humanSupervision'];
+    const shown=[...document.querySelectorAll('#tobeStepDesign [data-tobe-field],#tobeStepDesign [data-tobe-catalog-field],#tobeStepDesign [data-tobe-multi-key]')]
+      .map(x=>x.dataset.tobeField||x.dataset.tobeCatalogField||x.dataset.tobeMultiKey).filter(k=>keys.includes(k));
+    return {ordered:order.every((el,i)=>i===0||!!(order[i-1].compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING)),
+      sameColumn:order.every(el=>Math.abs(r(el).left-r(order[0]).left)<=17&&Math.abs(r(el).right-r(order[0]).right)<=17),
+      designDisclosures:document.querySelectorAll('#tobeStepDesign details:not(.aunea-select)').length,
+      moreOpen:document.getElementById('tobeMoreDetail').open,
+      shown:[...new Set(shown)].sort(),required:tobeRequiredFields(item).filter(k=>keys.includes(k)).sort(),
+      font:getComputedStyle(document.querySelector('#tobeStepDesign>.tobe-ficha-heading')).fontFamily};
   });
-  for(const property of ['bg','padding'])
-    assert.equal(new Set(stageVisual.heads.map(x=>x[property])).size,1,
-      '03.1/03.2/03.3 must share '+property+': '+JSON.stringify(stageVisual.heads));
-  for(const property of ['size','weight','font','line'])
-    assert.equal(new Set(stageVisual.titles.map(x=>x[property])).size,1,
-      '03.1/03.2/03.3 must share title '+property+': '+JSON.stringify(stageVisual.titles));
-  assert.match(stageVisual.titles[0].font,/Sora/);
-  // Compare rendered geometry, not just token strings: 03.3 must occupy the
-  // same shell and horizontal content gutter as the approved 03.2 pattern.
-  const visualAlignment=await page.evaluate(()=>{
-    const rect=sel=>{const r=document.querySelector(sel)?.getBoundingClientRect();
-      return r?{left:r.left,right:r.right,top:r.top,height:r.height}:null;};
-    const body=document.querySelector('#tobeAdviceDetails>.aunea-ui-disclosure__content');
-    return {advice:rect('#tobeStepAdvice'),design:rect('#tobeStepDesign'),
-      adviceHeader:rect('#tobeStepAdvice>.aunea-ui-disclosure>summary'),
-      designHeader:rect('#tobeStepDesign>.tobe-stage-disclosure>summary'),
-      designGroup:rect('#tobeDesignGroup01'),
-      adviceContentLeft:body?body.getBoundingClientRect().left+
-        parseFloat(getComputedStyle(body).paddingLeft):null};
-  });
-  for(const part of ['advice','design','adviceHeader','designHeader','designGroup'])
-    assert.ok(visualAlignment[part],'Missing UX component '+part);
-  const px=(a,b)=>Math.abs(a-b)<=1.5;
-  assert.ok(px(visualAlignment.advice.left,visualAlignment.design.left)&&
-    px(visualAlignment.advice.right,visualAlignment.design.right),
-    '03.2/03.3 must use the same outer horizontal boundaries: '+JSON.stringify(visualAlignment));
-  assert.ok(px(visualAlignment.adviceHeader.left,visualAlignment.designHeader.left)&&
-    px(visualAlignment.adviceHeader.right,visualAlignment.designHeader.right),
-    '03.3 header must not have an additional inset: '+JSON.stringify(visualAlignment));
-  assert.ok(px(visualAlignment.adviceContentLeft,visualAlignment.designGroup.left),
-    '03.3 groups must align with the 03.2 content gutter: '+JSON.stringify(visualAlignment));
-  assert.ok(px(visualAlignment.adviceHeader.height,visualAlignment.designHeader.height),
-    '03.3 header must use compact single-line height like 03.2: '+JSON.stringify(visualAlignment));
-  await page.locator('#tobeDesignDetails').evaluate(el=>{el.open=false;});
-  // 03.2 es sólo lectura y desde 2026-12-10 arranca plegada: la página abre únicamente el grupo
-  // que contiene el siguiente campo pendiente. Se expande igual que lo haría una persona antes de
-  // usar su botón; lo que se comprueba sigue siendo que ese botón abre el editor canónico de 03.3.
-  await page.locator('#tobeStepAdvice>details,#tobeStepAdvice>.aunea-ui-disclosure')
-    .first().evaluate(el=>{el.open=true;});
-   await page.locator('#tobeStepAdvice [data-tobe-jump="tobeStepDesign"]').click();
-   assert.equal(await page.locator('#tobeDesignDetails').evaluate(el=>el.open),true,'03.2 opens the canonical 03.3 editor');
-   assert.ok((await page.locator('#tobeStepAdvice').innerText()).includes('Pendiente de generar alternativas por reglas'));
-   // UX contract: same native disclosure control and same background for every operational group.
-  // Opening a group must not change the data owner.
-  // DECISIÓN REVISADA (2026-12-10, a pedido del propietario): el estado inicial ya NO es «todos
-  // abiertos». La página abre sólo el grupo que contiene el siguiente campo pendiente, porque con
-  // los cinco abiertos la pantalla medía 6,6 pantallas de scroll por actividad. Lo que sigue
-  // siendo contrato es el control, el resumen y el fondo; el estado inicial se deriva ahora de
-  // tobePendingFieldKey, y eso es lo que se comprueba abajo.
-  const groupContract=await page.evaluate(()=>{
-    const ids=['tobeDesignGroup01','tobeDesignGroup02','tobeExecutionFields',
-      'tobeStepOptimization','tobeDesignGroup05'];
-    return ids.map(id=>{
-      const panel=document.getElementById(id),summary=panel?.querySelector(':scope>summary');
-      const style=summary?getComputedStyle(summary):null;
-      return {id,element:panel?.tagName,open:panel?.open,
-        summary:summary?.tagName,bg:style?.backgroundColor,weight:style?.fontWeight};
-    });
-  });
-  assert.ok(groupContract.every(x=>x.element==='DETAILS'&&x.summary==='SUMMARY'),
-    'All five numbered design groups must be operational native disclosures: '+
-      JSON.stringify(groupContract));
-  const abiertos=groupContract.filter(x=>x.open);
-  assert.ok(abiertos.length>=1,
-    'al menos el grupo del siguiente campo pendiente tiene que estar abierto: '+
-      JSON.stringify(groupContract));
-  assert.equal(new Set(groupContract.map(x=>x.bg)).size,1,
-    '01–05 must share the same header background regardless of semantics');
-  // El resumen alterna en los dos sentidos. Se parte del estado que tenga, porque desde
-  // 2026-12-10 el grupo abierto de entrada depende de dónde esté el campo pendiente.
-  const grupo02=page.locator('#tobeDesignGroup02');
-  const estado02=await grupo02.evaluate(el=>el.open);
-  await page.locator('#tobeDesignGroup02>summary').click();
-  assert.equal(await grupo02.evaluate(el=>el.open),!estado02,'el resumen alterna el grupo 02');
-  await page.locator('#tobeDesignGroup02>summary').click();
-  assert.equal(await grupo02.evaluate(el=>el.open),estado02,'y lo devuelve a su estado');
+  assert.equal(ficha.ordered,true,'Hoy, problemas, diseño, rutas y «Más detalle», en ese orden');
+  assert.equal(ficha.sameColumn,true,'every part of the ficha shares one column');
+  assert.equal(ficha.designDisclosures,0,'the future design shows its fields without disclosures');
+  assert.equal(ficha.moreOpen,false,'«Más detalle» starts collapsed');
+  assert.deepEqual(ficha.shown,ficha.required,'the design shows exactly the fields its transformation requires');
+  assert.match(ficha.font,/Sora/);
+  // «Ver opciones» abre «Más detalle» donde viven las alternativas; desde ellas se vuelve al diseño.
+  await page.locator('#tobeInspector .tobe-decision-context [data-tobe-jump="tobeStepAdvice"]:not([data-tobe-request-rules])').first().click();
+  assert.equal(await page.locator('#tobeMoreDetail').evaluate(el=>el.open),true,'«Ver opciones» opens «Más detalle»');
+  assert.equal(await page.locator('#tobeStepAdvice').isVisible(),true);
+  assert.ok((await page.locator('#tobeStepAdvice').innerText()).includes('Pendiente de generar alternativas por reglas'));
+  await page.locator('#tobeStepAdvice [data-tobe-jump="tobeStepDesign"]').first().click();
+  assert.equal(await page.locator('#tobeStepDesign').isVisible(),true,'the options lead back to the one design editor');
+  // El único desplegable alterna en los dos sentidos.
+  await page.locator('#tobeMoreDetail>summary').click();
+  assert.equal(await page.locator('#tobeMoreDetail').evaluate(el=>el.open),false,'«Más detalle» closes');
+  await page.locator('#tobeMoreDetail>summary').click();
+  assert.equal(await page.locator('#tobeMoreDetail').evaluate(el=>el.open),true,'and opens again');
+  await page.locator('#tobeMoreDetail>summary').click();
   // F1: the PG11 caption uses the common DS-003 typography, with local margin only. The second
   // caption (cabecera de la sección 03) se retiró con el diseño en dos columnas del 2026-12-21.
   const captionVisual=await page.evaluate(()=>[
@@ -164,12 +108,12 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+new 
       'PG11 captions must share computed '+property+': '+JSON.stringify(captionVisual));
   assert.equal(captionVisual[0].margin,'0px','Page-local spacing only; typography stays shared');
 
-  await page.locator('#tobeDesignGroup01').evaluate(el=>el.open=false);
   await page.locator('.tobe-assistant-now [data-tobe-pending]').click();
-  assert.ok(await page.locator('#tobeDesignGroup01').evaluate(el=>el.open&&el.contains(document.activeElement)));
+  assert.ok(await page.locator('#tobeStepDesign').evaluate(el=>el.contains(document.activeElement)),
+    'the pending field is focused inside the always-visible design');
   await page.locator('[data-tobe-request-rules]').click();
   await page.locator('#tobeStepAdvice').getByText('Separar el control tras esta actividad',{exact:true}).waitFor();
-  const decision=page.locator('#tobeStepDesign .tobe-decision-context');
+  const decision=page.locator('#tobeInspector .tobe-decision-context');
   assert.match(await decision.innerText(),/Separar el control tras esta actividad/);
   await decision.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
   await decision.screenshot({path:path.join(require('node:os').tmpdir(),'pg11-decision-'+kind+'.png')});
@@ -219,10 +163,9 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+new 
   assert.equal(await page.evaluate(()=>tobeFutureSteps(currentEng(),latestTobe(currentEng())).length),5);
   const route=await page.evaluate(()=>latestTobe(currentEng()).flow.routes.P2);assert.equal(route.normal,'P3');assert.equal(route.exception,'P4');
   assert.equal(await page.evaluate(()=>JSON.stringify(confirmedSnapshot(currentEng()))),immutable);
-  // Deshacer vive en 03.2, junto a las alternativas, y esa sección arranca plegada desde
-  // 2026-12-10; la recarga de arriba la devuelve a su estado inicial. Se expande como lo haría una
-  // persona que vuelve a buscar el botón donde aplicó la alternativa.
-  await page.locator('#tobeAdviceDetails').evaluate(el=>{el.open=true;});
+  // Deshacer vive junto a las alternativas, en «Más detalle», que la recarga deja plegado. Se abre
+  // como lo haría una persona que vuelve a buscar el botón donde aplicó la alternativa.
+  await page.locator('#tobeMoreDetail>summary').click();
   await page.locator('[data-tobe-undo-alternative]').click();await page.waitForFunction(()=>tobeFutureSteps(currentEng(),latestTobe(currentEng())).length===4);
   assert.deepEqual(errors,[]);console.log('PG11_BROWSER_'+kind.toUpperCase()+'_PASS: real backend, preview, cancel, confirm, routes, persistence, reload, undo; AS-IS immutable; no Ollama inference');
   await page.screenshot({path:path.join(require('node:os').tmpdir(),'pg11-'+kind+'.png'),fullPage:true});await context.close();

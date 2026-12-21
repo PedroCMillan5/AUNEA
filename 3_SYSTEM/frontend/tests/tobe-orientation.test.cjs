@@ -46,10 +46,14 @@ test('Los campos obligatorios se ven antes de rellenarlos',async t=>{
   assert.ok(marcados.every(m=>!/Motivo para conservar/i.test(m||'')),
     'el motivo ya no se marca como obligatorio al conservar la actividad');
 
-  // El grupo 02 no exige nada con «Se mantiene», y lo dice en lugar de aparentar lo contrario.
+  // Lo que no se exige con «Se mantiene» no se esconde ni aparenta ser obligatorio: queda en
+  // «Más detalle», cuyo título dice que no es obligatorio con esta transformación.
   const texto=h.d.querySelector('#tobeStepDesign').textContent.replace(/\s+/g,' ');
-  assert.match(texto,/ninguno obligatorio con «Se mantiene»/,
-    'el grupo de funcionamiento futuro declara que no exige nada con esta transformación');
+  const detalle=h.d.querySelector('#tobeMoreDetail')?.textContent.replace(/\s+/g,' ')||'';
+  assert.match(detalle,/Otros datos \(no obligatorios con «Se mantiene»\)/,
+    'los datos no exigidos declaran que no son obligatorios con esta transformación');
+  assert.equal(h.d.querySelectorAll('#tobeMoreDetail [data-tobe-required]').length,0,
+    'nada dentro de «Más detalle» se marca como obligatorio');
   assert.doesNotMatch(texto,/\d+ de \d+ campo obligatorio\b/,
     'el sustantivo concuerda con el total: «1 de 4 campos», nunca «1 de 4 campo»');
 

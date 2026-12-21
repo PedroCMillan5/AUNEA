@@ -118,7 +118,7 @@ function tobeAlternativesHtml(e,p,item){
         '<p><b>Viabilidad:</b> '+esc(r.review?.reason||'Pendiente de contraste')+'</p>'+
         '<p><b>Fuentes:</b> '+esc(tobeHumanReadableRefs(e,ref))+'</p>'+
         '<p class="field-help">Análisis global de solo lectura. No aplica campos ni modifica el borrador; '+
-        'el diseño se configura en 03.3.</p>'+
+        'el diseño se configura en «Diseño futuro».</p>'+
       '</div></details>';
   };
   const opportunity=g=>{
@@ -137,7 +137,7 @@ function tobeAlternativesHtml(e,p,item){
           error?'No se dispone de una alternativa de reglas válida para este hallazgo.':
           !data?'Pendiente de generar alternativas por reglas para este hallazgo.':
           'No hay alternativa específica calculada por reglas para este hallazgo.')+
-          (editable?' Puedes configurar el TO-BE manualmente en 03.3.':'')+'</p>')+
+          (editable?' Puedes configurar el TO-BE manualmente en «Diseño futuro».':'')+'</p>')+
       (globalCount?'<div class="tobe-opportunity-global-list">'+g.global.map(globalCard).join('')+'</div>':'')+
       '</section>';
   };
@@ -148,7 +148,7 @@ function tobeAlternativesHtml(e,p,item){
     '<div class="tobe-alternatives-actions">'+
       (editable?'<button type="button" class="btn btn-outline" data-tobe-load-alternatives="'+attr(item.sourceStepId)+
       '">'+(data?'Actualizar alternativas por reglas':'Generar alternativas con reglas')+'</button>':'')+
-      (editable?'<button type="button" class="btn btn-outline" data-tobe-jump="tobeStepDesign">Configurar en 03.3</button>':'')+
+      (editable?'<button type="button" class="btn btn-outline" data-tobe-jump="tobeStepDesign">Ir al diseño futuro</button>':'')+
       (editable&&canUndo?'<button type="button" class="btn btn-outline" data-tobe-undo-alternative="'+attr(item.sourceStepId)+'">'+
       'Deshacer la última intervención de esta actividad</button>':'')+'</div>'+
     (error?'<p class="notice warn" role="alert"><b>Análisis no completado:</b> '+esc(error)+

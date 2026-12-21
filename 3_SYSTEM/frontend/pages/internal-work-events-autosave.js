@@ -100,6 +100,12 @@ function internalWorkEventsAutosave({tobeMaybeAdvanceActivity}){
     const e=currentEng();
     if(!e||!tobeEditable(latestTobe(e)))return;
     if(saveTobeFromDom(e)!==false)markDirty('Diseño TO-BE actualizado');
+    // La ficha muestra sólo lo que exige «Qué cambia». Si al volcar cambia ese conjunto, se vuelve
+    // a pintar la ficha (nunca la página); sólo ocurre tras elegir en un selector, no al teclear.
+    const box=document.getElementById('tobeInspector'),design=document.getElementById('tobeStepDesign');
+    const live=currentEng(),lp=latestTobe(live),item=tobeSelectedItem(live,lp);
+    if(box&&design&&item&&design.dataset.tobeRequiredSet!==tobeRequiredSetKey(item))
+      box.innerHTML=tobeInspectorHtml(live,lp);
     refreshTobePendingWork();
     requestTobeHoursSuggestion(e);
     // El salto se decide aquí porque éste es el momento en que el modelo ya es cierto; hacerlo

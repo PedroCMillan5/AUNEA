@@ -83,9 +83,9 @@ function tobeAiInlineHint(e,p,item,key){
     (structuredIssue?
       '<p class="field-help tobe-ai-candidate-gap" role="alert"><b>Por qué no se puede aplicar:</b> '+
         esc(structuredIssue.issue||'La propuesta IA no contiene un valor estructurado válido.')+
-        ' <b>Siguiente paso:</b> corrige la propuesta en 03.2 o conserva el valor TO-BE. No vuelvas a preguntar al cliente un dato ya capturado.</p>':
+        ' <b>Siguiente paso:</b> corrige la propuesta en las opciones de mejora o conserva el valor TO-BE. No vuelvas a preguntar al cliente un dato ya capturado.</p>':
       missingAutomationCandidate?
-      '<p class="field-help tobe-ai-candidate-gap"><b>La propuesta está incompleta:</b> en 03.2 se menciona automatización, pero no se especifica una acción utilizable en este campo. '+
+      '<p class="field-help tobe-ai-candidate-gap"><b>La propuesta está incompleta:</b> en las opciones de mejora se menciona automatización, pero no se especifica una acción utilizable en este campo. '+
       'Indica si se ejecutaría con reglas o con IA, con qué condiciones y quién revisaría excepciones. No se habilita aplicar hasta disponer de esa definición.</p>':'')+
     ((matched||skipped)?'<details class="tobe-subdetails"><summary>Fuentes y condiciones del campo</summary>'+
       '<p><b>Referencias de origen:</b> '+esc(refs||'No identificadas')+'</p>'+
@@ -95,7 +95,7 @@ function tobeAiInlineHint(e,p,item,key){
       applied?'<p class="field-help"><b>Estado del campo:</b> sugerencia IA aplicada y guardada.</p>':
       lastChoice?.action==='EDIT'?'<p class="field-help"><b>Estado del campo:</b> alternativa editada por el consultor.</p>':'')+
     (legacyDiscard?'<p class="field-help">Consta un descarte de la propuesta completa en el historial anterior. '+
-      'Este registro no bloquea las decisiones individuales de 03.3.</p>':
+      'Este registro no bloquea las decisiones individuales del diseño futuro.</p>':
       skipped?'<p class="field-help">Valor no aplicable: revísalo en el control original.</p>':'')+
     '</div>';
 }

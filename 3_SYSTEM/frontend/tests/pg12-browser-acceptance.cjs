@@ -47,17 +47,17 @@ async function main(){
     });
     assert.equal(before.status,'DRAFT');
     assert.equal(before.steps,4);
-    // Edit the actual PG11 controls. The synthetic first step takes three active minutes.
+    // Edit the actual PG11 controls (first step: 3 active minutes), visible without opening anything.
     const group=page.locator('#tobeDesignGroup05');
-    await group.locator('summary').click();
+    assert.equal(await group.isVisible(),true,'future time is visible in the ficha without opening anything');
     const minutes=group.locator('[data-tobe-field="futureTime"]');
     const assumption=group.locator('[data-tobe-field="futureTimeAssumption"]');
     await minutes.fill('1,5');
-    await page.waitForFunction(()=>document.querySelector('#tobeDesignGroup05 summary')
+    await page.waitForFunction(()=>document.querySelector('#tobeDesignGroup05 .tobe-design-time-summary')
       ?.textContent.includes('Falta justificar'));
     assert.equal(await minutes.evaluate(el=>document.activeElement===el),true);
     await assumption.fill('Hipótesis de lectura automática con revisión manual');
-    await page.waitForFunction(()=>document.querySelector('#tobeDesignGroup05 summary')
+    await page.waitForFunction(()=>document.querySelector('#tobeDesignGroup05 .tobe-design-time-summary')
       ?.textContent.includes('1,5 min menos'));
     await page.locator('#saveTobe').click();
     await json(page,()=>{state.activePage='comparacion';render();});
@@ -183,7 +183,7 @@ async function main(){
     await search.fill('');
     assert.equal(await page.locator('#pg12ChangesTable tbody tr:visible').count(),4);
     await page.locator('#pg12SelectedDetail [data-pg12-open-design="P4"]').click();
-    await page.waitForSelector('#tobeDesignDetails[open]');
+    await page.waitForSelector('#tobeStepDesign');
     assert.equal(await page.evaluate(()=>tobeFlowItemId(tobeSelectedItem(currentEng(),latestTobe(currentEng())))),'P4');
     assert.equal(await page.evaluate(()=>tobeEditable(latestTobe(currentEng()))),false);
     await page.evaluate(()=>setPage('comparacion'));

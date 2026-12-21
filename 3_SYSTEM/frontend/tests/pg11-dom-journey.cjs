@@ -31,9 +31,10 @@ for(const kind of ['invoice','logistics']){
   const beforeRules=w.document.getElementById('tobeStepAdvice').textContent;
   assert.match(beforeRules,/Pendiente de generar alternativas por reglas/);
   assert.doesNotMatch(beforeRules,/No hay alternativa específica calculada por reglas/);
-  w.document.getElementById('tobeDesignDetails').open=false;
-  w.document.querySelector('#tobeStepAdvice [data-tobe-jump="tobeStepDesign"]').click();
-  assert.equal(w.document.getElementById('tobeDesignDetails').open,true);
+  // «Ver opciones» abre el único desplegable de la ficha, donde viven las alternativas.
+  assert.equal(w.document.getElementById('tobeMoreDetail').open,false);
+  w.document.querySelector('#tobeInspector .tobe-decision-context [data-tobe-jump="tobeStepAdvice"]:not([data-tobe-request-rules])').click();
+  assert.equal(w.document.getElementById('tobeMoreDetail').open,true,'the options open «Más detalle»');
   w.document.querySelector('[data-tobe-load-alternatives="P1"]').click();
   await until(()=>w.document.querySelectorAll('[data-tobe-alternative]').length>0);
   const hash=run('__auneaTobeAlternatives.get(tobeAlternativeKey(currentEng(),latestTobe(currentEng()),"P1")).input_hash');
@@ -53,7 +54,7 @@ for(const kind of ['invoice','logistics']){
     'the TO-BE editor cannot contain duplicated rule-choice cards');
   assert.ok(w.document.querySelector('#tobeAiTechnicalDetails'),
     'global and individual AI sources remain available on demand');
-  assert.ok(w.document.querySelector('#tobeStepDesign .tobe-decision-context-compact'),
+  assert.ok(w.document.querySelector('#tobeInspector .tobe-decision-context-compact'),
     'the single editor retains an audit trail summary');
   const candidate=()=>[...w.document.querySelectorAll('.tobe-alternative')].find(x=>x.textContent.includes('Separar el control tras esta actividad'));
   assert.ok(candidate(),'structural candidate exists');candidate().querySelector('[data-tobe-alternative]').click();

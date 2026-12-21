@@ -17,7 +17,7 @@ function serve(req,res){
 // usar un control se despliega su sección, igual que haría una persona.
 async function abrirSeccionesDeDiseno(page){
   await page.evaluate(()=>{
-    document.querySelectorAll('#tobeInspector details').forEach(d=>{d.open=true;});
+    document.querySelectorAll('#tobeInspector details:not(.aunea-select)').forEach(d=>{d.open=true;});
   });
 }
 async function main(){
@@ -801,31 +801,27 @@ async function main(){
     'PG11 creates one DRAFT, a source-linked node per step, and one contextual inspector');
   const stepGuide=await page.evaluate(()=>{
     const inspector=document.querySelector('#tobeInspector');
-    const origin=inspector?.querySelector('#tobeStepOrigin');
-    const advice=inspector?.querySelector('#tobeStepAdvice');
-    const design=inspector?.querySelector('#tobeStepDesign');
-    return {originBeforeAdvice:!!origin&&!!advice&&
-        !!(origin.compareDocumentPosition(advice)&Node.DOCUMENT_POSITION_FOLLOWING),
-      adviceBeforeDesign:!!advice&&!!design&&
-        !!(advice.compareDocumentPosition(design)&Node.DOCUMENT_POSITION_FOLLOWING),
-      sourceExpanded:!!origin?.querySelector('details[open]'),
-      adviceExpanded:!!advice?.querySelector('details[open]'),
+    const today=inspector?.querySelector('.tobe-today'),design=inspector?.querySelector('#tobeStepDesign'),
+      more=inspector?.querySelector('#tobeMoreDetail');
+    const after=(a,b)=>!!a&&!!b&&!!(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING);
+    return {todayBeforeDesign:after(today,design),designBeforeMore:after(design,more),
+      originInMore:!!more?.querySelector('#tobeStepOrigin'),adviceInMore:!!more?.querySelector('#tobeStepAdvice'),
+      moreExpanded:!!more?.open,
       stepButton:inspector?.querySelectorAll('[data-tobe-generate-selected]').length||0,
       canonicalTransformation:inspector?.querySelectorAll('[data-tobe-field="transformation"]').length||0};
   });
-  // DECISIÓN REVISADA (2026-12-10, a pedido del propietario): 03.1 y 03.2 son sólo lectura y
-  // arrancan PLEGADAS. La página abre únicamente el grupo que contiene el siguiente campo
-  // pendiente, porque con todo abierto la pantalla medía 6,6 pantallas de scroll por actividad.
-  // Lo que sigue siendo contrato es el orden de las tres secciones y que haya un único editor.
-  assert.deepEqual(stepGuide,{originBeforeAdvice:true,adviceBeforeDesign:true,
-    sourceExpanded:false,adviceExpanded:false,stepButton:1,canonicalTransformation:1},
-    'PG11 presents compact AS-IS, available opportunity analysis and one canonical editor in order');
+  // DECISIÓN DEL PROPIETARIO (2026-12-21, «Simplificar la ficha»): «Hoy» y el diseño futuro se
+  // ven sin abrir nada; el AS-IS completo y las opciones de mejora viven en un único «Más
+  // detalle», plegado. Sigue siendo contrato que haya un único editor y una sola acción IA.
+  assert.deepEqual(stepGuide,{todayBeforeDesign:true,designBeforeMore:true,originInMore:true,
+    adviceInMore:true,moreExpanded:false,stepButton:1,canonicalTransformation:1},
+    'PG11 presents today, one canonical editor, and the rest in one collapsed «Más detalle»');
   // El AS-IS confirmado se abre y se cierra sin tocar la fuente, en los dos sentidos.
-  await page.locator('#tobeStepOrigin > details > summary').click();
-  assert.equal(await page.locator('#tobeStepOrigin > details').evaluate(el=>el.open),true,
+  await page.locator('#tobeMoreDetail > summary').click();
+  assert.equal(await page.locator('#tobeStepOrigin').isVisible(),true,
     'the confirmed AS-IS can be consulted on demand');
-  await page.locator('#tobeStepOrigin > details > summary').click();
-  assert.equal(await page.locator('#tobeStepOrigin > details').evaluate(el=>el.open),false,
+  await page.locator('#tobeMoreDetail > summary').click();
+  assert.equal(await page.locator('#tobeStepOrigin').isVisible(),false,
     'confirmed AS-IS can be collapsed without editing the source');
   console.log('PG11_GUIDED_STEP_REVIEW_PASS: '+JSON.stringify(stepGuide));
   // One click changes the inspector, without destroying any draft edits.
@@ -915,8 +911,7 @@ async function main(){
     // 03.2 y su detalle técnico arrancan plegados desde la decisión del 2026-12-10, y cambiar de
     // actividad vuelve a pintar el inspector. Se abren en cada vuelta, como haría quien consulta
     // la recomendación: lo que se comprueba sigue siendo el texto VISIBLE de esa actividad.
-    await page.locator('#tobeAdviceDetails').evaluate(el=>{el.open=true;});
-    await page.locator('#tobeAiTechnicalDetails').evaluate(el=>{el.open=true;});
+    await page.locator('#tobeMoreDetail').evaluate(el=>{el.open=true;});
     const advice=await page.locator('#tobeAiRecommendation').innerText();
     assert.match(advice,new RegExp('Problema sintético vinculado '+(i+1)),
       'inspector must match the selected source step');
@@ -944,8 +939,7 @@ async function main(){
     await page.locator('.tobe-process-flow [data-tobe-select="'+sourceIds[i]+'"]').click();
     // Igual que arriba: 03.2 y su detalle técnico arrancan plegados y el cambio de actividad
     // vuelve a pintar el inspector, así que se abren en cada vuelta antes de leer lo visible.
-    await page.locator('#tobeAdviceDetails').evaluate(el=>{el.open=true;});
-    await page.locator('#tobeAiTechnicalDetails').evaluate(el=>{el.open=true;});
+    await page.locator('#tobeMoreDetail').evaluate(el=>{el.open=true;});
     const advice=await page.locator('#tobeAiRecommendation').innerText();
     assert.match(advice,new RegExp('Problema sintético vinculado '+(i+1)),
       'checkpoint must remain linked to each original source ID after page reload');
@@ -1021,8 +1015,8 @@ async function main(){
     '03.2 must never ask for a second whole-proposal approval');
   assert.equal(await page.locator('[data-tobe-human-decision]').count(),0,
     'no ACCEPT/MODIFY/DISCARD vote is exposed for the entire IA response');
-  assert.equal(await page.locator('#tobeStepDesign .tobe-decision-context').count(),1,
-    '03.3 integrates source context with one editable design');
+  assert.equal(await page.locator('#tobeInspector .tobe-decision-context').count(),1,
+    'the ficha integrates source context once, next to one editable design');
   const consultantReview=await page.evaluate(()=>{
     const e=currentEng(),p=latestTobe(e);
     return {legacy:p.aiDraft?.humanReview?.decisions||null,
@@ -1059,17 +1053,20 @@ async function main(){
     'the synthetic source contains fields without grounded IA suggestions');
   assert.deepEqual(fieldDensity.filter(x=>x.noCandidate&&x.evidencePanels!==0),[],
     '03.3 must omit IA advice and activity-wide evidence when there is no candidate');
-  assert.equal(await page.locator('#tobeStepDesign .tobe-design-transformation .tobe-ai-field-row').count(),2);
-  assert.equal(await page.locator('#tobeStepDesign .tobe-design-operation .tobe-ai-field-row').count(),3);
-  assert.equal(await page.locator('#tobeStepDesign .tobe-design-evidence').count(),1);
+  // Cada uno de los nueve campos de diseño tiene una sola fila con su indicación IA, esté a la
+  // vista (obligatorio) o en «Más detalle» (opcional para la transformación elegida).
+  const aiRows=await page.locator('#tobeInspector .tobe-ai-field-row').evaluateAll(rows=>rows.map(r=>r.getAttribute('data-tobe-row-key')));
+  assert.equal(aiRows.length,9,'nine AI-assisted design rows: '+JSON.stringify(aiRows));
+  assert.equal(new Set(aiRows).size,9,'each design field appears exactly once');
+  assert.equal(await page.locator('#tobeInspector .tobe-design-evidence').count(),1);
   assert.equal(await page.locator('#tobeStepDesign .tobe-design-time').count(),1);
-  assert.ok(await page.locator('#tobeStepDesign [data-tobe-ai-edit-field]').count()>0,
+  assert.ok(await page.locator('#tobeInspector [data-tobe-ai-edit-field]').count()>0,
     'Editar opens the sole existing TO-BE editor, without creating another field');
   assert.equal(await page.locator(
     '#tobeInspector [data-tobe-row-key="controlsRisk"] [data-tobe-ai-keep-field]').count(),0,
     'no Keep decision is offered when IA has no actionable candidate');
   const sideBySideActions=await page.locator(
-    '#tobeStepDesign .tobe-design-transformation .tobe-ai-field-review .tobe-ai-row-actions').first().evaluate(box=>{
+    '#tobeStepDesign .tobe-ai-field-review .tobe-ai-row-actions').first().evaluate(box=>{
       const buttons=[...box.querySelectorAll('button')];
       return {display:getComputedStyle(box).display,
         buttonCount:buttons.length,
@@ -1091,28 +1088,30 @@ async function main(){
 
   // Compact guided layout: the five intervention fields remain visible and
   // the four execution fields stay editable in one expandable canonical group.
-  const execution=page.locator('#tobeExecutionFields');
-  assert.equal(await execution.count(),1);
+  // Ficha simplificada (2026-12-21): los nueve campos de diseño siguen en la ficha; los que exige
+  // «Qué cambia» se ven sin abrir nada y el resto vive en «Más detalle», que conserva su estado.
   assert.equal(await page.locator('#tobeInspector [data-tobe-row-key]').count(),9);
-  const futureRole=page.locator('#tobeExecutionFields [data-tobe-catalog-field="futureActor"]');
-  // The group may already be open if the same consultant expanded it
-  // before reanalysis; it must remain controllable, not be forcibly collapsed.
-  if(await execution.evaluate(x=>x.open))await execution.locator(':scope > summary').click();
-  assert.equal(await futureRole.isVisible(),false,
-    'collapsing secondary fields hides only their presentation, not their values');
-  await execution.locator(':scope > summary').click();
-  assert.equal(await futureRole.isVisible(),true);
+  const futureRole=page.locator('#tobeStepDesign [data-tobe-catalog-field="futureActor"]');
+  assert.equal(await futureRole.isVisible(),true,'the required future role is visible without opening anything');
+  const more=page.locator('#tobeMoreDetail');
+  if(await more.evaluate(x=>x.open))await more.locator(':scope > summary').click();
+  const optional=page.locator('#tobeMoreDetail [data-tobe-row-key]').first();
+  if(await optional.count()){
+    assert.equal(await optional.isVisible(),false,'collapsing «Más detalle» hides only the presentation of optional fields');
+    await more.locator(':scope > summary').click();
+    assert.equal(await optional.isVisible(),true);
+  }else await more.locator(':scope > summary').click();
   await page.evaluate(()=>render());
-  assert.equal(await page.locator('#tobeExecutionFields').evaluate(x=>x.open),true,
-    'expanding the canonical execution group must survive a rerender of the same step');
+  assert.equal(await page.locator('#tobeMoreDetail').evaluate(x=>x.open),true,
+    'an opened «Más detalle» must survive a rerender of the same step');
   // [AUNEA-UAT-PG11-ARTIFACT-OPTIMIZATION-318] START — provenance from
   // canonical source vs extra artifact chosen in the consultant TO-BE DRAFT.
   assert.equal(await page.locator('#tobeStepOptimization').count(),1);
-  assert.match(await page.locator('#tobeStepOptimization').innerText(),/Impacto del cambio sobre el flujo/);
+  assert.match(await page.locator('#tobeMoreDetail').innerText(),/Impacto del cambio sobre el flujo/);
   assert.equal(await page.locator('[data-tobe-recheck-optimization]').count(),1);
   const artifactColors=await page.evaluate(()=>{
     const e=currentEng(),p=latestTobe(e),source=JSON.stringify(tobeProposalSourceSteps(e,p)),
-      box=document.querySelector('#tobeStepDesign [data-tobe-multi-key="inputs"]');
+      box=document.querySelector('#tobeInspector [data-tobe-multi-key="inputs"]');
     if(!box)throw Error('Missing canonical input multiselect in PG11');
     const existing=box.querySelector('.choice[data-artifact-provenance="asis"] input:checked');
     if(!existing)throw Error('Fixture needs at least one confirmed AS-IS input');

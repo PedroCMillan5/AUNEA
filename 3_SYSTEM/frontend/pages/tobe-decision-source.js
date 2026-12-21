@@ -57,7 +57,7 @@ function tobeDecisionSourceSummaryHtml(e,p,item){
       (events.length?'<ol>'+events.slice().reverse().map(record).join('')+'</ol>':'')+
       '<p><b>Análisis global:</b> '+linked.length+' '+(linked.length===1?'oportunidad vinculada':'oportunidades vinculadas')+'.</p>'+
       '<p><b>IA por actividad:</b> '+(traced?'Propuesta guardada.':'Sin propuesta vigente vinculada.')+'</p>'+
-      '<p><b>Reglas:</b> '+(error?'Análisis no vigente.':data?'Análisis disponible en 03.2.':'Sin análisis cargado en esta vista.')+'</p>'+
+      '<p><b>Reglas:</b> '+(error?'Análisis no vigente.':data?'Análisis disponible en las opciones de mejora.':'Sin análisis cargado en esta vista.')+'</p>'+
       '<p>El historial recoge las decisiones sobre propuestas. Los campos del diseño reflejan tus modificaciones posteriores.</p>'+
     '</div></details></div>';
 }

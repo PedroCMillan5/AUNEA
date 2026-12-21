@@ -116,7 +116,7 @@ function internalWorkEventsDecisions(){
           if(disclosure)disclosure.open=true;
           section?.scrollIntoView?.({behavior:'smooth',block:'start'});
         }
-        toast('Intervención guardada en 03.3. El mapa y la validación global reflejan el mismo borrador.');return;
+        toast('Intervención guardada en el diseño futuro. El mapa y la validación global reflejan el mismo borrador.');return;
       }
       if(button.hasAttribute('data-tobe-undo-alternative')){
         if(!saveTobeFromDom(e)||!saveState('Conservar edición antes de deshacer'))throw Error('No se guardó tu edición.');

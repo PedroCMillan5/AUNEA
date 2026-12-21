@@ -2097,6 +2097,20 @@
       ],
       "purpose": "Comprobaciones de navegador del TO-BE como flujo y ficha",
       "operations": []
+    },
+    "CMP-940253": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-inspector-parts.js"
+      ],
+      "purpose": "Piezas de la ficha simplificada de una actividad TO-BE",
+      "operations": []
+    },
+    "CMP-940254": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/tobe-ficha-simple.test.cjs"
+      ],
+      "purpose": "Prueba de que la ficha enseña sólo lo que exige la transformación",
+      "operations": []
     }
   },
   "legacy": {
@@ -2451,7 +2465,6 @@
     "FN-940068": "tobeBlockersMarkup",
     "FN-940069": "tobeArtifactField",
     "FN-940070": "tobeCatalogField",
-    "FN-940071": "tobeGroupRequirement",
     "FN-940072": "tobeRequiredMark",
     "FN-940073": "tobeFieldRequired",
     "FN-940074": "tobeArtifactDisplay",
@@ -3373,7 +3386,13 @@
     "FN-941003": "tobeFlowActionsHtml",
     "FN-941004": "internalWorkEventsFlowEdit",
     "FN-941005": "insertarYComprobar",
-    "FN-941006": "abrirPanelDeContexto"
+    "FN-941006": "abrirPanelDeContexto",
+    "FN-941007": "tobeTodayHtml",
+    "FN-941008": "tobeRequiredSetKey",
+    "FN-941009": "tobeDesignFieldHtml",
+    "FN-941010": "tobeArtifactLegendHtml",
+    "FN-941011": "tobeDesignFieldsSplit",
+    "FN-941012": "tobeMoreDetailHtml"
   },
   "retired": [
     "FN-940943",

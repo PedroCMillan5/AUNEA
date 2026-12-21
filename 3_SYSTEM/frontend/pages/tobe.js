@@ -34,7 +34,7 @@ function tobePage(){
       '<p>La versión TO-BE ya está vinculada al AS-IS confirmado vigente. '+
       'Antes de generar alternativas o confirmarlas, PG10 debe producir un diagnóstico actualizado. '+
       'No es necesario recrear el TO-BE ni volver a introducir sus campos.</p>'+
-      '<p class="notice info">Después de actualizar PG10, vuelve a esta página: 01, 02, 03.1, 03.2, 03.3 y el mapa utilizarán el mismo borrador.</p></section>';
+      '<p class="notice info">Después de actualizar PG10, vuelve a esta página: el proceso futuro y cada ficha utilizarán el mismo borrador.</p></section>';
   if(!currentDiagnosticOutput(e))return pageTop('TO-BE preliminar',
     'Vista de orientación para preparar el diseño futuro; todavía no es un proceso propuesto ni una recomendación aprobada.',
     '<button class="btn btn-primary" data-page="resultados">Volver a revisión del AS-IS</button>')+
@@ -90,7 +90,7 @@ function tobePage(){
       (pendingSteps.length?' · '+pendingSteps.length+(pendingSteps.length===1?' pendiente':' pendientes'):''):
       pastAi?'Propuesta IA histórica · v'+pastAi.version:'Sin propuesta IA vigente',
     aiSummaryDescription=savedAi?
-      'Esta actividad contiene '+proposedCount+' campos sugeridos de 9. Contrasta cada valor y confirma únicamente los cambios útiles en 03.3.':
+      'Esta actividad contiene '+proposedCount+' campos sugeridos de 9. Contrasta cada valor y confirma únicamente los cambios útiles en «Diseño futuro».':
       pendingAi?.items?.size?'En esta actividad: '+proposedCount+' de 9 campos con valor propuesto.'+
       (pendingStepNames.length?' '+(pendingStepNames.length===1?'Paso pendiente de analizar: ':'Pasos pendientes de analizar: ')+pendingStepNames.join(' · ')+'.':''):
       pastAi?'La IA anterior propone '+proposedCount+' de 9 campos para esta actividad; son de consulta, no aplicables en v'+p.version+'.':

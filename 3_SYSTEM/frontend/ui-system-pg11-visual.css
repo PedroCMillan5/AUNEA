@@ -102,7 +102,7 @@
   #tobeStepOrigin .tobe-origin-fact-group h4,
   #tobeStepOrigin .tobe-origin-issues h4,
   #tobeStepAdvice h4,
-  #tobeStepDesign .tobe-decision-context h4
+  #tobeInspector .tobe-decision-context h4
 ){
   font-family:Sora,"Segoe UI",Arial,sans-serif;
   font-size:var(--pg11-visual-subsection);
@@ -113,8 +113,8 @@
 .tobe-workspace[data-tobe-mode="guided"] .tobe-inspector :is(
   #tobeStepOrigin .tobe-original-facts,
   #tobeStepDesign .tobe-design-lede,
-  #tobeStepDesign .tobe-alternatives,
-  #tobeStepDesign .tobe-design-fields
+  #tobeInspector .tobe-alternatives,
+  #tobeInspector .tobe-design-fields
 ),.tobe-alternative-dialog{
   font-family:Inter,"Segoe UI",Arial,sans-serif;
   font-size:var(--pg11-visual-body);

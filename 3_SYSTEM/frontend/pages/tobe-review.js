@@ -251,10 +251,10 @@ function tobeAiFieldCoverageHtml(e,p,item){
     '<b>Debe corregir:</b> el revisor automático detectó un problema concreto. '+
     '<b>Sin sugerencia:</b> la IA omitió este campo; no significa que falte información del cliente. '+
     'Las cantidades se refieren a los campos de esta actividad, no al número de actividades analizadas. '+
-    '<b>Acciones únicas en 03.3:</b> Aplicar abre una vista previa sin modificar todavía el TO-BE; '+
+    '<b>Acciones únicas en «Diseño futuro»:</b> Aplicar abre una vista previa sin modificar todavía el TO-BE; '+
     'confirmar registra el cambio y su origen. Mantener guarda la elección de conservar tu valor. '+
     'Editar modifica el único campo del borrador. Los candidatos incompatibles no se importan. '+
-    'No necesitas aprobar primero la propuesta completa en 03.2.</p></details>'+
+    'No necesitas aprobar primero la propuesta completa en las opciones de mejora.</p></details>'+
     '</div>';
 }
 // [AUNEA-FE-PG11-AI-REVIEW-DIFF-260] END
