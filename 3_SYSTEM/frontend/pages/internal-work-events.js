@@ -20,6 +20,7 @@ function registerInternalWorkPages(){
   const {focusTobePendingField,tobeMaybeAdvanceActivity}=internalWorkEventsInspector();
   const {refreshTobePendingWork,refreshTobeAssistantNow}=internalWorkEventsAutosave({tobeMaybeAdvanceActivity});
   internalWorkEventsFlow({focusTobePendingField,refreshTobePendingWork,refreshTobeAssistantNow});
+  internalWorkEventsFlowEdit();
   internalWorkEventsDecisions();
 
   // [AUNEA-FE-PG11-AI-STEP-APPLY-231] START — human-authorized per-field actions.

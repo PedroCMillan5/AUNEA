@@ -2055,6 +2055,48 @@
       ],
       "purpose": "Fijar el campo de horas del TO-BE, la cifra del consultor y que solo se pide con servidor",
       "operations": []
+    },
+    "CMP-940247": {
+      "paths": [
+        "3_SYSTEM/frontend/domain/tobe-flow-edit.js"
+      ],
+      "purpose": "Diseñar el proceso futuro: orden de lectura, insertar conectada, retirar reconectando, juntar y mover",
+      "operations": []
+    },
+    "CMP-940248": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/tobe-flujo-edicion.test.cjs"
+      ],
+      "purpose": "Fijar que insertar, retirar, juntar y mover dejan el flujo TO-BE válido y se niegan junto a una bifurcación",
+      "operations": []
+    },
+    "CMP-940249": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/tobe-process-flow.js"
+      ],
+      "purpose": "Pintar el proceso futuro de arriba abajo con sus ramas y las acciones de la actividad elegida",
+      "operations": []
+    },
+    "CMP-940250": {
+      "paths": [
+        "3_SYSTEM/frontend/pages/internal-work-events-flow-edit.js"
+      ],
+      "purpose": "Conectar los botones del proceso futuro con sus operaciones, guardando antes y después",
+      "operations": []
+    },
+    "CMP-940251": {
+      "paths": [
+        "3_SYSTEM/frontend/ui-system-pg11-flow.css"
+      ],
+      "purpose": "Estilos del proceso futuro a la izquierda y la ficha a la derecha",
+      "operations": []
+    },
+    "CMP-940252": {
+      "paths": [
+        "3_SYSTEM/frontend/tests/tobe-flujo-navegador.cjs"
+      ],
+      "purpose": "Comprobaciones de navegador del TO-BE como flujo y ficha",
+      "operations": []
     }
   },
   "legacy": {
@@ -3312,7 +3354,26 @@
     "FN-940984": "businessCaseTable",
     "FN-940985": "businessCasePanel",
     "FN-940987": "businessCaseRecommendedPrice",
-    "FN-940986": "bindBusinessCase"
+    "FN-940986": "bindBusinessCase",
+    "FN-940988": "tobeEditFlow",
+    "FN-940989": "tobeFlowIsDecision",
+    "FN-940990": "tobeFlowIncoming",
+    "FN-940991": "tobeFlowOrder",
+    "FN-940992": "tobeInsertAfter",
+    "FN-940993": "tobeDetach",
+    "FN-940994": "tobeRetire",
+    "FN-940995": "tobeCanMerge",
+    "FN-940996": "tobeMerge",
+    "FN-940997": "tobeCanMoveUp",
+    "FN-940998": "tobeMoveUp",
+    "FN-940999": "tobeCanMoveDown",
+    "FN-941000": "tobeMoveDown",
+    "FN-941001": "tobeProcessFlowRouteName",
+    "FN-941002": "tobeProcessFlowHtml",
+    "FN-941003": "tobeFlowActionsHtml",
+    "FN-941004": "internalWorkEventsFlowEdit",
+    "FN-941005": "insertarYComprobar",
+    "FN-941006": "abrirPanelDeContexto"
   },
   "retired": [
     "FN-940943",

@@ -46,9 +46,9 @@ function internalWorkEventsFlow({focusTobePendingField,refreshTobePendingWork,re
     const inspector=document.getElementById('tobeInspector');
     const savedEngagement=currentEng(),savedProposal=latestTobe(savedEngagement);
     if(inspector&&savedEngagement&&savedProposal)inspector.innerHTML=tobeInspectorHtml(savedEngagement,savedProposal);
-    const navigation=document.querySelector('.tobe-guided-nav');
-    if(navigation&&savedEngagement&&savedProposal)
-      navigation.outerHTML=tobeGuidedNavHtml(savedEngagement,savedProposal);
+    const processFlow=document.querySelector('.tobe-process-flow');
+    if(processFlow&&savedEngagement&&savedProposal)
+      processFlow.outerHTML=tobeProcessFlowHtml(savedEngagement,savedProposal);
     const viewport=document.querySelector('.tobe-canvas-viewport'),
       left=viewport?.scrollLeft||0,top=viewport?.scrollTop||0;
     if(viewport&&savedEngagement&&savedProposal){

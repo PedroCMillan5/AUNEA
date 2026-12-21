@@ -13,7 +13,7 @@ async function runUiL4L5Browser({page,outDir}){
   const before=await business(),colorEvidence=[];
   for(const scene of [
     {page:'comparacion',name:'PG12',selector:'.pg12-workspace .pg12-view-selector .btn'},
-    {page:'tobe',name:'PG11',selector:'.tobe-workspace [data-tobe-mode-switch]'}
+    {page:'tobe',name:'PG11',selector:'.tobe-process-flow .tobe-pf-row [data-tobe-select]'}
   ]){
     await page.evaluate(id=>{state.activePage=id;render()},scene.page);
     await page.locator(scene.selector).first().waitFor();

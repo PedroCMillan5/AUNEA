@@ -72,17 +72,16 @@ function internalWorkEventsAutosave({tobeMaybeAdvanceActivity}){
     parrafo('.tobe-assistant-how',live.howHtml);
     parrafo('.tobe-assistant-left',live.leftHtml);
     if(typeof tobeAssistantActivityState!=='function')return;
-    for(const chip of document.querySelectorAll('.tobe-guided-tabs [data-tobe-select]')){
+    for(const chip of document.querySelectorAll('.tobe-process-flow [data-tobe-select]')){
       const item=tobeFlowItem(e,p,chip.getAttribute('data-tobe-select'));
       if(!item)continue;
       const estado=tobeAssistantActivityState(item);
-      chip.setAttribute('data-tobe-activity-state',estado);
       chip.setAttribute('title',tobeFlowItemName(item)+' · '+
         (estado==='hecha'?'configurada':'pendiente'));
-      // Sólo el texto de la marca: el nombre de la pestaña no se toca, y el botón puede tener
+      // Sólo la marca de la fila del proceso: el nombre no se toca, y el botón puede tener
       // el foco mientras esto corre.
-      const marca=chip.querySelector('.tobe-activity-state');
-      if(marca)marca.textContent=estado==='hecha'?'✓':'';
+      const marca=chip.querySelector('[data-tobe-activity-state]');
+      if(marca){marca.setAttribute('data-tobe-activity-state',estado);marca.textContent=estado==='hecha'?'✓':'falta';}
     }
   }
   // Cambiar de actividad tampoco repinta la página: el selector sustituye a mano el inspector,

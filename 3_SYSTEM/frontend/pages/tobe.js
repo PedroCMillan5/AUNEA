@@ -111,8 +111,9 @@ function tobePage(){
         }).length)+' decisiones pendientes de revisar. La versión anterior se conserva.</p>':'')+
       '<section class="tobe-task-guide" aria-label="Qué hacer en Diseño TO-BE">'+
         '<div class="tobe-task-guide-intro"><div><h2>Diseñar el proceso futuro</h2>'+
-          '<p>Trabajas una actividad a la vez. Las reglas y la IA proponen; el consultor decide '+
-          'qué entra en el TO-BE. El AS-IS no se modifica.</p></div>'+
+          '<p>A la izquierda está el proceso futuro: inserta actividades con «+», y súbelas, bájalas, '+
+          'júntalas o retíralas desde su ficha. Pulsa una actividad para decidir a la derecha qué cambia. '+
+          'Las reglas y la IA proponen; tú decides. El AS-IS no se modifica.</p></div>'+
           '</div>'+
         // El contador y la lista de bloqueos los dice el asistente, que no se va con el scroll.
         // Repetirlos aquí costaba ~250 px y dejaba dos textos que podían discrepar.
@@ -123,35 +124,24 @@ function tobePage(){
         // asistente, que no se va con el scroll. Dejarlas en los dos sitios las pondría dos veces
         // en la misma pantalla y costaría ~200 px en una página que sobra por todos lados.
       '</section>'+
-      tobeContextOverviewHtml(e,p,tobeCapacityHtml(e,p))+
-      tobeGlobalOverviewHtml(e,p)+
-      '<section class="tobe-review-workbench aunea-ui-work-surface" aria-label="Diseño TO-BE por actividad">'+
-       '<header class="tobe-review-section-head"><span class="tobe-eyebrow">03 · DISEÑO TO-BE</span>'+ 
-        '<h2 class="aunea-ui-section-title">Revisión por actividad</h2>'+ 
-        '<p class="aunea-ui-section-caption">Revisa el origen, la recomendación IA, los campos y las conexiones del proceso futuro.</p></header>'+
-      tobeGuidedNavHtml(e,p)+
-      '<section class="tobe-map-area"><header class="tobe-workspace-head"><div><span class="tobe-eyebrow">CONSTRUIR EL PROCESO FUTURO</span>'+
-      '<h2>Mapa del proceso propuesto</h2></div><p>Selecciona una actividad para revisar su transformación y editar el TO-BE.</p></header>'+
-      (editable?'<div class="tobe-flow-actions"><button type="button" class="btn btn-outline" id="addTobeStep">Añadir actividad vinculada al AS-IS</button>'+
-        
-        '<span class="tobe-muted">Selecciona una tarjeta para revisarla y arrástrala para moverla. Para conectar, pulsa «Conectar» o «Ruta NO» y selecciona el destino. «Retirar» sólo cambia el TO-BE.</span>'+
-        '<span id="tobeFlowModeStatus" role="status" aria-live="polite"></span></div>':'')+
-      tobeCanvasHtml(e,p)+
-      '<div class="tobe-flow-start field"><label>Inicio del proceso futuro</label>'+
-        (editable?auneaUiNamedSelect('Inicio del proceso futuro','tobeFlowStart',tobeFutureSteps(e,p).map(x=>({value:String(x.id),label:x.step_name})),
-          tobeFlowOwner(e,p).startStepId,{extra:'data-tobe-flow-start="1"',placeholder:'Selecciona actividad inicial'}):
-          '<input disabled value="'+attr(tobeFutureSteps(e,p).find(x=>String(x.id)===tobeFlowOwner(e,p).startStepId)?.step_name||'Pendiente')+'">')+
-      '<p class="field-help">Indica la actividad de inicio del TO-BE. El AS-IS no se modifica.</p></div>'+
-      '<p class="tobe-map-note"><b>Rutas del TO-BE:</b> comienzan como copia del AS-IS confirmado, pero pueden rediseñarse en el inspector. Los pasos incorporados o eliminados sólo pertenecen a la versión TO-BE. Una ruta pendiente, desconectada o sin final bloquea la revisión.</p></section>'+
-      auneaUiRegionStart('inspector',{id:'tobeInspector',className:'tobe-inspector',
-        ariaLabel:'Decisión TO-BE por actividad'})+tobeInspectorHtml(e,p)+
+      // Decisión del propietario 2026-12-21 «Flujo vertical + ficha»: el TO-BE es diseñar el
+      // proceso. A la izquierda el proceso futuro, donde se inserta, retira, junta y mueve; a la
+      // derecha la ficha de la actividad elegida. Sustituye a las pestañas P1…P6, al conmutador
+      // Revisión/Mapa y al lienzo libre, que escondían el proceso en una pestaña aparte.
+      '<section class="tobe-review-workbench tobe-design-layout" aria-label="Diseño del proceso futuro">'+
+        tobeProcessFlowHtml(e,p)+
+        auneaUiRegionStart('inspector',{id:'tobeInspector',className:'tobe-inspector',
+          ariaLabel:'Ficha de la actividad'})+tobeInspectorHtml(e,p)+
         auneaUiRegionEnd('inspector')+'</section>'+
+      '<details class="tobe-context-panel" id="tobeContextPanel"'+(__auneaTobeContextOpen?' open':'')+'><summary><strong>Contexto del proceso y análisis IA global</strong>'+
+        '<span class="tobe-muted">Objetivos, capacidad y propuestas globales. Cada propuesta ya aparece en la ficha de su actividad.</span></summary>'+
+        tobeContextOverviewHtml(e,p,tobeCapacityHtml(e,p))+tobeGlobalOverviewHtml(e,p)+'</details>'+
       (editable?'<details class="tobe-ai-stage" id="tobeAiWorkspace" data-engagement-id="'+attr(e.id)+
         '" data-tobe-version="'+attr(p.version)+'"'+(keepAuditOpen?' open':'')+'>'+
         '<summary><strong class="aunea-ui-aux-heading">Auditoría IA · Detalle técnico (opcional)</strong>'+
         '<span class="tobe-muted">Opcional: consulta el detalle completo. Revisa cada propuesta desde el inspector de su actividad.</span></summary>'+
         '<div id="tobeAiMount"></div></details>':'')+
-      '<section class="tobe-completion"><div><h2 class="aunea-ui-section-title">04 · Validación global</h2><p class="aunea-ui-section-caption">Vista rápida del estado y acciones pendientes. El detalle técnico sigue disponible.</p></div>'+
+      '<section class="tobe-completion"><div><h2 class="aunea-ui-section-title">Comprobar el diseño completo</h2><p class="aunea-ui-section-caption">Vista rápida del estado y acciones pendientes. El detalle técnico sigue disponible.</p></div>'+
         '<button type="button" class="btn btn-outline" id="checkTobeReadiness">Comprobar requisitos</button>'+
         '<div id="tobeReadinessStatus" role="status" aria-live="polite"></div>'+
         tobeCoherencePanel(e,p,report)+'</section>'+

@@ -45,11 +45,11 @@ test('Al cerrar la última actividad el asistente lo refleja entero sin repintar
     'ofrece marcar el diseño como revisado');
   assert.equal(h.d.querySelector('.tobe-assistant-left').hidden,true,
     '«Quedan N puntos» desaparece cuando no queda ninguno');
-  const chips=[...h.d.querySelectorAll('.tobe-guided-tabs [data-tobe-activity-state]')];
+  const chips=[...h.d.querySelectorAll('.tobe-process-flow [data-tobe-activity-state]')];
   assert.equal(chips.length,total);
   assert.ok(chips.every(c=>c.getAttribute('data-tobe-activity-state')==='hecha'),
     'las pestañas se ponen al día');
-  assert.ok(chips.every(c=>c.querySelector('.tobe-activity-state')?.textContent==='✓'),
+  assert.ok(chips.every(c=>c.textContent==='✓'),
     'y ganan su marca');
   assert.equal(h.d.querySelector('#advanceTobe').disabled,false);
   assert.equal(h.errors.join('|'),'');

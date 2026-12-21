@@ -53,7 +53,8 @@
    Scope: PG11/PG12 and explicitly role=dialog project dialogs ONLY.
    The 9 FROZEN pages, system tokens, brand colours and generic selectors are untouched.
    CHANGE_RISK: LOW — visual focus only, no business ownership or data changes. */
-.tobe-workspace [data-tobe-mode-switch]:focus-visible,
+.tobe-workspace .tobe-process-flow :is(.tobe-pf-step,.tobe-pf-insert):focus-visible,
+.tobe-workspace .tobe-flow-actions .btn:focus-visible,
 .tobe-workspace [data-tobe-ai-keep-field]:focus-visible,
 .pg12-workspace .pg12-view-selector .btn:focus-visible,
 .pg12-workspace .pg12-changes-disclosure>summary:focus-visible,

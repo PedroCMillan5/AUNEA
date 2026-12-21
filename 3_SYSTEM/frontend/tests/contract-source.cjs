@@ -50,7 +50,8 @@ const groups={
     "pages/internal-work-events-inspector.js",
     "pages/internal-work-events-autosave.js",
     "pages/internal-work-events-flow.js",
-    "pages/internal-work-events-decisions.js"
+    "pages/internal-work-events-decisions.js",
+    "pages/internal-work-events-flow-edit.js"
   ],
   "pages/tobe-review.js": [
     "pages/tobe-review.js",
@@ -166,7 +167,8 @@ const groups={
     "pages/tobe-navigation.js",
     "pages/tobe-assistant.js",
     "pages/tobe-capacity.js",
-    "pages/tobe.js"
+    "pages/tobe.js",
+    "pages/tobe-process-flow.js"
   ],
   "domain/process-lifecycle.js": [
     "domain/process-supersede.js",

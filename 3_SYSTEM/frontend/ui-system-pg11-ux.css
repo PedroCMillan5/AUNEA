@@ -122,7 +122,6 @@
 .tobe-guided-tabs .btn.is-selected{border-color:var(--system);background:var(--system-soft)}
 .tobe-guided-switch{justify-content:flex-end}
 .tobe-workspace[data-tobe-mode="guided"] .tobe-map-area,
-.tobe-workspace[data-tobe-mode="guided"] #tobeStepRoutes,
 .tobe-workspace[data-tobe-mode="map"] #tobeStepOrigin,
 .tobe-workspace[data-tobe-mode="map"] #tobeStepAdvice,
 .tobe-workspace[data-tobe-mode="map"] #tobeStepDesign,

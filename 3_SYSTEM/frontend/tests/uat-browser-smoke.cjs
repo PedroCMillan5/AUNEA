@@ -1,4 +1,5 @@
 // [AUNEA-UAT-BROWSER-130] START — Native Chromium single-UAT map and reload acceptance.
+const {insertarYComprobar,abrirPanelDeContexto}=require('./tobe-flujo-navegador.cjs');
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'..'),outDir=path.join(root,'tests','browser-evidence');
@@ -794,7 +795,7 @@ async function main(){
   });
   await page.locator('#createTobeDraft').click();
   const pg11=await page.evaluate(()=>({count:currentEng().tobeProposals?.length||0,status:currentEng().tobeProposals?.at(-1)?.status,
-    nodes:document.querySelectorAll('.tobe-guided-tabs [data-tobe-select]').length,
+    nodes:document.querySelectorAll('.tobe-process-flow .tobe-pf-row [data-tobe-select]').length,
     inspectorFields:document.querySelectorAll('[data-tobe-field="transformation"]').length}));
   assert.deepEqual(pg11,{count:1,status:'DRAFT',nodes:tobeSteps,inspectorFields:1},
     'PG11 creates one DRAFT, a source-linked node per step, and one contextual inspector');
@@ -830,11 +831,11 @@ async function main(){
   // One click changes the inspector, without destroying any draft edits.
   const sourceIds=await page.evaluate(()=>latestTobe(currentEng()).items.map(x=>String(x.sourceStepId)));
   if(sourceIds.length>1){
-    await page.locator('.tobe-guided-tabs [data-tobe-select="'+sourceIds[1]+'"]').click();
-    assert.equal(await page.locator('.tobe-guided-tabs [data-tobe-select="'+sourceIds[1]+'"]').getAttribute('aria-pressed'),'true');
+    await page.locator('.tobe-process-flow [data-tobe-select="'+sourceIds[1]+'"]').click();
+    assert.equal(await page.locator('.tobe-process-flow [data-tobe-select="'+sourceIds[1]+'"]').getAttribute('aria-pressed'),'true');
     await page.locator('#tobeInspector [data-tobe-field="problemResolved"]').fill('Mejora revisada en UAT');
-    await page.locator('.tobe-guided-tabs [data-tobe-select="'+sourceIds[0]+'"]').click();
-    await page.locator('.tobe-guided-tabs [data-tobe-select="'+sourceIds[1]+'"]').click();
+    await page.locator('.tobe-process-flow [data-tobe-select="'+sourceIds[0]+'"]').click();
+    await page.locator('.tobe-process-flow [data-tobe-select="'+sourceIds[1]+'"]').click();
     assert.equal(await page.locator('#tobeInspector [data-tobe-field="problemResolved"]').inputValue(),
       'Mejora revisada en UAT','inspector edits survive navigation and real saves');
   }
@@ -845,11 +846,11 @@ async function main(){
     return String(tobeProposalSourceSteps(e,p).find(x=>processDecisionStep(x))?.id||'');
   });
   if(decisionId){
-    await page.locator('.tobe-guided-tabs [data-tobe-select="'+decisionId+'"]').click();
-    await page.locator('.tobe-guided-modes [data-tobe-mode-switch="map"]').click();
+    await page.locator('.tobe-process-flow [data-tobe-select="'+decisionId+'"]').click();
     const criterionField=page.locator('#tobeStepRoutes [data-tobe-decision-criterion]');
     assert.equal(await criterionField.count(),1,
-      'every decision in map mode needs one editable version-owned future condition');
+      'every decision ficha needs one editable version-owned future condition');
+    assert.equal(await criterionField.isVisible(),true,'the decision condition is edited in the ficha itself');
     const before=await page.evaluate(id=>JSON.stringify(
       tobeProposalSourceSteps(currentEng(),latestTobe(currentEng()))
         .find(x=>String(x.id)===id)),decisionId);
@@ -869,8 +870,7 @@ async function main(){
     assert.equal(verified.persisted,condition);
     assert.equal(verified.source,before,'a new TO-BE criterion never mutates AS-IS source');
     assert.ok(verified.view.includes(condition),'P2 readout must reflect the edited criterion');
-    await page.locator('.tobe-guided-modes [data-tobe-mode-switch="guided"]').click();
-    await page.locator('.tobe-guided-tabs [data-tobe-select="'+sourceIds[0]+'"]').click();
+    await page.locator('.tobe-process-flow [data-tobe-select="'+sourceIds[0]+'"]').click();
     console.log('PG11_DECISION_CRITERION_BROWSER_PASS: '+decisionId);
   }
   // [AUNEA-UAT-PG11-DECISION-PERSIST-304] END
@@ -911,7 +911,7 @@ async function main(){
   const inspectorBusinessBefore=await page.evaluate(()=>
     JSON.stringify(latestTobe(currentEng()).items));
   for(let i=0;i<sourceIds.length;i++){
-    await page.locator('.tobe-guided-tabs [data-tobe-select="'+sourceIds[i]+'"]').click();
+    await page.locator('.tobe-process-flow [data-tobe-select="'+sourceIds[i]+'"]').click();
     // 03.2 y su detalle técnico arrancan plegados desde la decisión del 2026-12-10, y cambiar de
     // actividad vuelve a pintar el inspector. Se abren en cada vuelta, como haría quien consulta
     // la recomendación: lo que se comprueba sigue siendo el texto VISIBLE de esa actividad.
@@ -941,7 +941,7 @@ async function main(){
   assert.equal(await page.locator('#retryTobeAiReview').count(),1,
     'review may be retried without regenerating any verified activities');
   for(let i=sourceIds.length-1;i>=0;i--){
-    await page.locator('.tobe-guided-tabs [data-tobe-select="'+sourceIds[i]+'"]').click();
+    await page.locator('.tobe-process-flow [data-tobe-select="'+sourceIds[i]+'"]').click();
     // Igual que arriba: 03.2 y su detalle técnico arrancan plegados y el cambio de actividad
     // vuelve a pintar el inspector, así que se abren en cada vuelta antes de leer lo visible.
     await page.locator('#tobeAdviceDetails').evaluate(el=>{el.open=true;});
@@ -1016,7 +1016,7 @@ async function main(){
   // [AUNEA-UAT-PG11-HUMAN-BROWSER-227] START — Single decision owner.
   // 03.2 is read-only analysis; 03.3 owns the only versioned consultant changes.
   const originalTobeData=await page.evaluate(()=>JSON.stringify(latestTobe(currentEng()).items));
-  await page.locator('.tobe-guided-tabs [data-tobe-select="'+sourceIds[0]+'"]').click();
+  await page.locator('.tobe-process-flow [data-tobe-select="'+sourceIds[0]+'"]').click();
   assert.equal(await page.locator('#tobeHumanReviewNote').count(),0,
     '03.2 must never ask for a second whole-proposal approval');
   assert.equal(await page.locator('[data-tobe-human-decision]').count(),0,
@@ -1238,6 +1238,7 @@ async function main(){
     if(!saveState('Guardar fixture de enlace global'))throw Error('Global link not persisted');
     render();
   });
+  await abrirPanelDeContexto(page);
   const globalOpportunity=page.locator('#tobeGlobalAnalysis .tobe-global-opportunity-detail').first();
   assert.equal(await globalOpportunity.evaluate(el=>el.open),false,
     'the global analysis must show a concise row until explicitly expanded');
@@ -1479,7 +1480,7 @@ async function main(){
   await page.waitForFunction(()=>document.querySelector('#tobeAiWorkspace')?.open===false);
   const uiOrder=await page.evaluate(()=>{
     const content=document.querySelector('.tobe-workspace');
-    const ai=content?.querySelector('#tobeAiWorkspace'),map=content?.querySelector('.tobe-map-area'),
+    const ai=content?.querySelector('#tobeAiWorkspace'),map=content?.querySelector('.tobe-process-flow'),
       inspector=content?.querySelector('#tobeInspector');
     return {mapBeforeInspector:!!map&&!!inspector&&
         map.compareDocumentPosition(inspector)===Node.DOCUMENT_POSITION_FOLLOWING,
@@ -1488,7 +1489,7 @@ async function main(){
       aiCollapsed:!!ai&&!ai.open};
   });
   assert.deepEqual(uiOrder,{mapBeforeInspector:true,inspectorBeforeAi:true,aiCollapsed:true},
-    'PG11 must open on the source-derived process map, with IA audit collapsed below each activity');
+    'PG11 must open on the source-derived future process flow, with IA audit collapsed below each activity');
   await page.locator('#tobeAiWorkspace > summary').click();
   assert.equal(await page.locator('#tobeAiPilotStatus .pg11-ai-step').count(),tobeSteps);
   assert.match(await page.locator('#tobeAiPilotStatus').innerText(),/pendiente de guardar/);
@@ -1561,21 +1562,12 @@ async function main(){
   // [AUNEA-UAT-PG11-PG12-BROWSER-238] START — new source-linked activity,
   // guarded route rewiring, durable TO-BE version and read-only PG12 dual map.
   if(sourceIds.length<2)throw Error('Future-flow browser fixture requires two source activities');
-  await page.locator('.tobe-guided-tabs [data-tobe-select="'+sourceIds[0]+'"]').first().click();
-  await page.locator('.tobe-guided-modes [data-tobe-mode-switch="guided"]').click();
-  assert.equal(await page.locator('.tobe-review-steps').isVisible(),true,
-    'guided review must expose only its three named sections');
-  assert.equal(await page.locator('#tobeStepRoutes').isVisible(),false,
-    'route editor may not appear in activity review');
-  assert.equal(await page.locator('.tobe-review-steps [data-tobe-mode-switch="map"]').count(),0,
-    '03.4 Connect may not masquerade as an activity-review step');
-  await page.locator('.tobe-guided-modes [data-tobe-mode-switch="map"]').click();
+  await page.locator('.tobe-process-flow [data-tobe-select="'+sourceIds[0]+'"]').first().click();
+  assert.equal(await page.locator('.tobe-review-steps,[data-tobe-mode-switch],#addTobeStep').count(),0,
+    'the future process is designed from the flow column, not from tabs or a separate map mode');
   assert.equal(await page.locator('#tobeStepRoutes').isVisible(),true,
-    'route editor must be available in Mapa TO-BE');
-  assert.equal(await page.locator('.tobe-review-steps').isVisible(),false,
-    'activity stage shortcuts must not duplicate map controls');
-  await page.locator('#addTobeStep').click();
-  await page.locator('.tobe-guided-modes [data-tobe-mode-switch="guided"]').click();
+    'each activity ficha shows its own routes next to its design');
+  await insertarYComprobar(page,sourceIds[0]);
   const addition=await page.evaluate(()=>{
     const e=currentEng(),p=latestTobe(e);
     return p.flow?.addedSteps?.at(-1)||null;
@@ -1601,7 +1593,7 @@ async function main(){
     return {transformation:t.value,normal:r.value};
   },{nextId:sourceIds[1],addedId:addition.id});
   assert.equal(newRoute.transformation,'Se incorpora control');
-  await page.locator('.tobe-guided-tabs [data-tobe-select="'+sourceIds[0]+'"]').first().click();
+  await page.locator('.tobe-process-flow [data-tobe-select="'+sourceIds[0]+'"]').first().click();
   await page.evaluate(({addedId,firstId})=>{
     const r=document.querySelector('[data-tobe-route="normal"][data-tobe-route-step="'+firstId+'"]');
     if(!r)throw Error('Original step routing selector missing');

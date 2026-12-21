@@ -25,8 +25,7 @@ function internalWorkEventsInspector(){
     const issue=button.dataset.tobeReviewIssue;
     if(issue){
       if(issue==='__flow__'){
-        document.querySelector('[data-tobe-mode-switch="map"]')?.click();
-        document.querySelector('.tobe-map-area')?.scrollIntoView?.({block:'start'});
+        document.querySelector('.tobe-process-flow')?.scrollIntoView?.({block:'start'});
       }else{
         const target=document.querySelector(issue==='__coherence__'?'.tobe-global-evidence':'#reconcileTobeSource, .tobe-workspace-head');
         for(let node=target;node;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;
@@ -134,7 +133,7 @@ function internalWorkEventsInspector(){
       return;
     }
     const next=[...ids.slice(here+1),...ids.slice(0,Math.max(0,here))].find(id=>pending.has(id));
-    if(next)document.querySelector('.tobe-guided-tabs [data-tobe-select="'+next+'"]')?.click();
+    if(next)document.querySelector('.tobe-process-flow [data-tobe-select="'+next+'"]')?.click();
   }
   document.addEventListener('change',event=>{
     if(state.activePage!=='tobe')return;

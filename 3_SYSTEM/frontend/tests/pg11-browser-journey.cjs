@@ -25,44 +25,30 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+new 
   const missingStages=await page.evaluate(selectors=>
     selectors.filter(sel=>!document.querySelector(sel)),stageSelectors);
   assert.deepEqual(missingStages,[],'PG11 must finish rendering all three guided sections');
-  // Sections 01, 02 and 03 must be identical shared outer surfaces, with one
-  // subordinate compact disclosure owner for 01 and 02 and one 03 workspace.
-  const sectionGeometry=await page.evaluate(()=>{
-    const nodes=['.tobe-context','.tobe-global-analysis','.tobe-review-workbench']
-      .map(x=>document.querySelector(x));
-    const rect=el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right};};
-    const inline=['.tobe-context-details','.tobe-global-monitoring']
-      .map(x=>document.querySelector(x));
-    return {surfaces:nodes.map(el=>el?{...rect(el),padding:getComputedStyle(el).paddingLeft,
-      border:getComputedStyle(el).borderTopWidth}:null),
-      inline:inline.map(el=>el?{className:el.className,tag:el.tagName,
-        summary:el.querySelector(':scope>summary')?.className,
-        bg:getComputedStyle(el.querySelector(':scope>summary')).backgroundColor}:null),
-      workspace:document.querySelector('.tobe-review-workbench'),
-      boundaries:['.tobe-review-workbench>.tobe-guided-nav',
-        '.tobe-review-workbench>#tobeInspector'].map(sel=>{
-          const el=document.querySelector(sel);
-          return el?{border:getComputedStyle(el).borderLeftWidth,
-            padding:getComputedStyle(el).paddingLeft}:null;
-        })};
+  // Desde 2026-12-21 («Flujo vertical + ficha», decisión del propietario) el TO-BE se diseña en
+  // dos columnas: el proceso futuro a la izquierda y la ficha de la actividad a la derecha. Las
+  // secciones 01/02 viven en un único desplegable de contexto, y ya no hay pestañas P1…P6 ni un
+  // modo «Mapa» aparte: el proceso está siempre a la vista.
+  const layout=await page.evaluate(()=>{
+    const flow=document.querySelector('.tobe-design-layout>.tobe-process-flow'),
+      inspector=document.querySelector('.tobe-design-layout>#tobeInspector'),
+      rect=el=>el?.getBoundingClientRect();
+    return {flow:!!flow,inspector:!!inspector,
+      sideBySide:!!flow&&!!inspector&&rect(flow).right<=rect(inspector).left+1,
+      rows:document.querySelectorAll('.tobe-process-flow .tobe-pf-step').length,
+      future:tobeFutureSteps(currentEng(),latestTobe(currentEng())).length,
+      oldNav:!!document.querySelector('.tobe-guided-nav,.tobe-map-area,[data-tobe-mode-switch]'),
+      context:document.querySelector('#tobeContextPanel')?.open,
+      contextHas:['.tobe-context','.tobe-global-analysis'].every(x=>document.querySelector('#tobeContextPanel '+x))};
   });
-  assert.ok(sectionGeometry.surfaces.every(Boolean),'01/02/03 share a visible outer surface');
-  const aligned=(a,b)=>Math.abs(a-b)<1.5;
-  assert.ok(sectionGeometry.surfaces.every(x=>
-    aligned(x.left,sectionGeometry.surfaces[0].left)&&
-    aligned(x.right,sectionGeometry.surfaces[0].right)&&
-    x.border===sectionGeometry.surfaces[0].border&&
-    x.padding===sectionGeometry.surfaces[0].padding),
-    '01/02/03 must share one surface geometry: '+JSON.stringify(sectionGeometry.surfaces));
-  assert.ok(sectionGeometry.inline.every(x=>x?.tag==='DETAILS'&&
-    x.className.includes('aunea-ui-disclosure--inline')&&
-    x.summary.includes('aunea-ui-disclosure__summary')),
-    '01/02 supporting disclosures must use the same global renderer: '+JSON.stringify(sectionGeometry.inline));
-  assert.equal(sectionGeometry.inline[0].bg,sectionGeometry.inline[1].bg,
-    '01/02 disclosure headers must use the same shared background');
-  assert.ok(sectionGeometry.boundaries.every(Boolean),'03 must contain its nav and inspector');
-  assert.ok(sectionGeometry.boundaries.every(x=>x.border==='0px'&&x.padding==='0px'),
-    '03 nav and inspector must not create nested outer cards: '+JSON.stringify(sectionGeometry.boundaries));
+  assert.equal(layout.flow&&layout.inspector,true,'El proceso futuro y la ficha deben estar en la página');
+  assert.equal(layout.sideBySide,true,'A 1440 px el proceso va a la izquierda de la ficha');
+  assert.equal(layout.rows,layout.future,'El proceso enseña todas las actividades futuras');
+  assert.equal(layout.oldNav,false,'No quedan pestañas ni modo mapa aparte');
+  assert.equal(layout.context,false,'El contexto y el análisis global empiezan plegados');
+  assert.equal(layout.contextHas,true,'01 y 02 siguen disponibles dentro del contexto');
+  await page.locator('#tobeContextPanel>summary').click();
+  assert.equal(await page.locator('#tobeContextPanel').evaluate(el=>el.open),true);
   for(const sel of ['.tobe-context-details','.tobe-global-monitoring']){
     const detail=page.locator(sel),initial=await detail.evaluate(el=>el.open);
     await detail.locator(':scope>summary').click();
@@ -70,19 +56,7 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+new 
     await detail.locator(':scope>summary').click();
     assert.equal(await detail.evaluate(el=>el.open),initial,'Inline disclosure must restore '+sel);
   }
-  // Both modes share one surface but never display their own separate work area at once.
-  assert.equal(await page.locator('.tobe-workspace').getAttribute('data-tobe-mode'),'guided');
-  assert.equal(await page.locator('.tobe-map-area').isVisible(),false,
-    'The map must not appear while reviewing activity in guided mode');
-  assert.equal(await page.locator('#tobeInspector').isVisible(),true);
-  await page.locator('.tobe-guided-modes [data-tobe-mode-switch="map"]').click();
-  assert.equal(await page.locator('.tobe-workspace').getAttribute('data-tobe-mode'),'map');
-  assert.equal(await page.locator('.tobe-map-area').isVisible(),true,
-    'Map mode must reveal the map inside the same shared section 03 surface');
-  await page.locator('.tobe-guided-modes [data-tobe-mode-switch="guided"]').click();
-  assert.equal(await page.locator('.tobe-workspace').getAttribute('data-tobe-mode'),'guided');
-  assert.equal(await page.locator('.tobe-map-area').isVisible(),false,
-    'Guided mode must hide map again after switching back');
+  await page.locator('#tobeContextPanel>summary').click();
   // PG11 visual contract: all three guided sections are one product hierarchy.
   const stageVisual=await page.evaluate(()=>{
     const names=['#tobeStepOrigin>details>summary','#tobeStepAdvice>details>summary',
@@ -173,10 +147,10 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+new 
   assert.equal(await grupo02.evaluate(el=>el.open),!estado02,'el resumen alterna el grupo 02');
   await page.locator('#tobeDesignGroup02>summary').click();
   assert.equal(await grupo02.evaluate(el=>el.open),estado02,'y lo devuelve a su estado');
-  // F1: both PG11 captions use the common DS-003 typography, with local margin only.
+  // F1: the PG11 caption uses the common DS-003 typography, with local margin only. The second
+  // caption (cabecera de la sección 03) se retiró con el diseño en dos columnas del 2026-12-21.
   const captionVisual=await page.evaluate(()=>[
-    '.tobe-context-head .aunea-ui-section-caption',
-    '.tobe-review-section-head .aunea-ui-section-caption'
+    '.tobe-context-head .aunea-ui-section-caption'
   ].map(sel=>{
     const el=document.querySelector(sel);
     if(!el)return null;
@@ -184,7 +158,7 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+new 
     return {size:c.fontSize,font:c.fontFamily,weight:c.fontWeight,
       lineHeight:c.lineHeight,color:c.color,margin:c.marginTop};
   }));
-  assert.ok(captionVisual.every(Boolean),'Both shared PG11 captions must exist');
+  assert.ok(captionVisual.every(Boolean),'The shared PG11 caption must exist');
   for(const property of ['size','font','weight','lineHeight','color','margin'])
     assert.equal(new Set(captionVisual.map(x=>x[property])).size,1,
       'PG11 captions must share computed '+property+': '+JSON.stringify(captionVisual));

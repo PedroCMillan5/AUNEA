@@ -26,10 +26,14 @@ async function borradorNuevo(h){
     createTobeDraft(e);state.activePage='tobe';render();})()`);
 }
 
-const rutasDelMapa=h=>[...h.w.document.querySelectorAll('[data-tobe-connect]')]
-  .reduce((acc,b)=>{
-    const id=b.getAttribute('data-tobe-connect');
-    (acc[id]||(acc[id]=[])).push(b.getAttribute('data-tobe-kind'));
+// El proceso futuro (columna izquierda, 2026-12-21) sustituye al lienzo: cada decisión enseña sus
+// dos rutas, y se editan en la ficha de la actividad.
+const rutasDelMapa=h=>[...h.w.document.querySelectorAll('.tobe-process-flow .tobe-pf-row')]
+  .reduce((acc,row)=>{
+    const id=row.querySelector('[data-tobe-select]')?.getAttribute('data-tobe-select');
+    // Una actividad lineal sólo tiene su ruta siguiente, que el flujo dibuja como la línea vertical.
+    const branches=[...row.querySelectorAll('[data-tobe-flow-route]')].map(x=>x.getAttribute('data-tobe-flow-route'));
+    if(id)acc[id]=branches.length?branches:['normal'];
     return acc;
   },{});
 

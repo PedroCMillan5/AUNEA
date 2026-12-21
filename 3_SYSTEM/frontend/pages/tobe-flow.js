@@ -80,7 +80,8 @@ function tobeFlowOwner(e,p){
     addedSteps:Array.isArray(stored?.addedSteps)?stored.addedSteps:[],
     decisionCriteria:stored?.decisionCriteria&&typeof stored.decisionCriteria==='object'?
       {...stored.decisionCriteria}:{},
-    positions:stored?.positions&&typeof stored.positions==='object'?{...stored.positions}:{}
+    positions:stored?.positions&&typeof stored.positions==='object'?{...stored.positions}:{},
+    mergedInto:stored?.mergedInto&&typeof stored.mergedInto==='object'?{...stored.mergedInto}:{}
   };
 }
 // FN-940739

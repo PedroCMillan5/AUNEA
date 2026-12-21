@@ -126,12 +126,8 @@ function tobeInspectorHtml(e,p){
         (nextItem?'<button type="button" class="btn btn-outline btn-small" data-tobe-select="'+
           attr(tobeFlowItemId(nextItem))+'">Siguiente actividad</button>':'')+
       '</div></header>'+
-    '<nav class="tobe-review-steps" aria-label="Orden de revisión">'+
-      '<button type="button" class="btn btn-outline btn-small" data-tobe-jump="tobeStepOrigin">03.1 · Entender el AS-IS</button>'+
-      '<button type="button" class="btn btn-outline btn-small" data-tobe-jump="tobeStepAdvice">03.2 · Revisar oportunidades de mejora</button>'+
-      '<button type="button" class="btn btn-outline btn-small" data-tobe-jump="tobeStepDesign">03.3 · Configurar la actividad futura</button>'+
-
-    '</nav>'+supportingInformation+
+    tobeFlowActionsHtml(e,p,item)+
+    supportingInformation+
     // [AUNEA-FE-PG11-DESIGN-COMPOSITION-310] START — PG11.03, UI only.
     // Existing version-owned TO-BE inputs remain sole edit owners; IA remains
     // advisory. Snapshot AS-IS remains immutable. No new business fields.
